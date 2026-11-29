@@ -36,8 +36,8 @@ function WorkShopPosts({ paginated , stats, filter }: WorkShopPostsProps) {
                         <InfoPanel stats={stats} lang={lang} />
                     </div>
 
-                    {/* Acciones: 3 columnas, con la misma altura que las tarjetas */}
-                    <div className="grid grid-cols-3 gap-4 xl:w-md">
+                    {/* Acciones: una sola fila (4 columnas) para igualar la altura de las tarjetas; en móvil, 2 × 2 */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 xl:w-xl">
                         <WorkShopPostActions lang={lang} />
                     </div>
                 </div>

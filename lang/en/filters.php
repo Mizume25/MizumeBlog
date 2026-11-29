@@ -58,4 +58,16 @@ return [
             'error'   => 'No posts found with (:filters)',
         ],
     ],
+
+    'tags' => [
+        // Label for each filter (?search=)
+        'messages' => [
+            'search' => 'Name',
+        ],
+        // Filter result: success with results, error without them
+        'applied' => [
+            'success' => 'Filters applied (:filters) — :total tag|Filters applied (:filters) — :total tags',
+            'error'   => 'No tags found with (:filters)',
+        ],
+    ],
 ];

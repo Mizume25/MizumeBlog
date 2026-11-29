@@ -1,0 +1,342 @@
+import { Medium } from "@/types/definitions"
+
+export const CATEGORY_SELECT = ["literatura", "animemanga"] as const
+
+export type CATEGORY_VALUE = (typeof CATEGORY_SELECT)[number]
+
+/** Medios que admite cada categoría: el select de medio solo ofrece los de la categoría elegida */
+export const MEDIUM_BY_CATEGORY = {
+    literatura: ["libro", "poema", "novela"],
+    animemanga: ["novela_ligera", "anime", "manga", "pelicula"],
+} as const satisfies Record<CATEGORY_VALUE, readonly Medium[]>
+
+/**
+ * Ejemplos de los campos (Attack on Titan). Van por pestaña de idioma del contenido,
+ * no por idioma de la interfaz: la pestaña ES muestra el ejemplo en español en cualquier UI.
+ */
+export const WORK_PLACEHOLDERS = {
+    title: {
+        default: "Attack on Titan",
+        es: "Ataque a los Titanes",
+        en: "Attack on Titan",
+    },
+    sinopsi: {
+        es: "Hace más de cien años, unos gigantes llamados titanes casi exterminaron a la humanidad. Los supervivientes viven tras tres enormes murallas, hasta que un titán colosal abre una brecha en la exterior…",
+        en: "Over a hundred years ago, giants known as Titans nearly wiped out humanity. The survivors live behind three enormous walls, until a Colossal Titan breaches the outermost one…",
+    },
+    /** La abreviatura no se traduce: siempre la forma inglesa */
+    abbreviation: "AOT",
+} as const
+
+/**
+ * Textos del formulario de works, compartidos por crear y editar.
+ * Lo propio de cada página (cabecera, botón de enviar) va en WORK_PAGES.
+ */
+export const WORK_FORM_CONSTANT = {
+    es: {
+        labels: {
+            title: "Título",
+            sinopsi: "Sinopsis",
+            abbreviation: "Abreviatura",
+            category: "Categoria",
+            medium: "Medio",
+            publish_date: "Fecha de publicación",
+            cover: "Portada",
+            tags: "Etiquetas",
+            author: "Autores",
+        },
+        tags_dialog: {
+            title: "Etiquetas",
+            description: "Elige las etiquetas que describen la obra.",
+            close: "Listo",
+            edit: "Editar",
+            add: "Añadir",
+            empty: "Aún no has elegido etiquetas",
+            search: "Buscar etiqueta…",
+            no_results: "Ninguna etiqueta coincide con la búsqueda",
+            selected: "seleccionadas",
+            remove: "Quitar",
+            clear: "Limpiar",
+        },
+        hints: {
+            one_language: "Al menos un idioma",
+            title: "Solo títulos oficiales o conocidos; no lo traduzcas tú.",
+            sinopsi: "Descripción neutra de la obra; tu opinión va en el post.",
+            abbreviation: "Opcional. Siempre en inglés, la que usa la comunidad (Attack on Titan → AOT).",
+        },
+        select: {
+            title: "Categoría",
+            options: {
+                literatura: "Literatura",
+                animemanga: "Anime / Manga",
+            } satisfies Record<CATEGORY_VALUE, string>,
+        },
+        select_medium: {
+            title: "Medio",
+            options: {
+                libro: "Libro",
+                poema: "Poema",
+                novela: "Novela",
+                novela_ligera: "Novela ligera",
+                anime: "Anime",
+                manga: "Manga",
+                pelicula: "Película",
+            } satisfies Record<Medium, string>,
+        },
+        select_author: {
+            title: "Autor",
+            placeholder: "Elige un autor",
+            empty: "No hay autores registrados",
+            add: "Añadir autor",
+            remove: "Quitar autor",
+        },
+        submit: {
+            processing: "Guardando…",
+        },
+        guide: {
+            header: "Antes de publicar la obra",
+            sections: [
+                {
+                    value: "duplicates",
+                    header: "¿Ya existe esta obra?",
+                    items: [
+                        "Busca la obra por su título, su abreviatura (ej. «Konosuba») o su nombre original antes de crearla.",
+                        "Si al guardar te preguntamos «¿te refieres a…?», revisa la sugerencia: puede que la ficha ya exista.",
+                        "Si ya existe, úsala para tu publicación en lugar de crear una nueva.",
+                    ],
+                },
+                {
+                    value: "neutral",
+                    header: "Cómo escribir la ficha",
+                    items: [
+                        "La ficha describe la obra de forma neutra: título, sinopsis, categoría, medio, autores y etiquetas.",
+                        "Nada de opiniones ni primera persona en la sinopsis («me encantó», «es la mejor…»).",
+                        "Tu opinión y tu análisis van en tu publicación, sin límite de extensión.",
+                    ],
+                    example: {
+                        good_label: "Bien",
+                        good: "Un estudiante muere y despierta en otro mundo, donde descubre que puede volver atrás en el tiempo cada vez que muere.",
+                        bad_label: "Evita",
+                        bad: "Una obra increíble que me hizo llorar; la mejor del género, sin duda.",
+                    },
+                },
+                {
+                    value: "after",
+                    header: "¿Qué pasa al enviarla?",
+                    items: [
+                        "La ficha queda como «sin verificar» hasta que la revise un moderador.",
+                        "Mientras tanto ya puedes escribir publicaciones sobre ella.",
+                        "La ficha es de la comunidad: haberla creado no te da permisos sobre ella.",
+                        "Cualquier cambio posterior se envía como propuesta y pasa por revisión.",
+                    ],
+                },
+            ],
+        },
+        accordion: {
+            help: {
+                header: "Ayuda",
+                text: "Para la creacion/edicion de entidades Obra. Tienes este formulario cuyos campos necesarios unicamente son: Titulo, Autor , Categoria, Medio, Etiqueta. Si necesita ayuda con la creacion y/o edicion de work consulta la serie de links anexados para creacion/edicion de las diferentes entidades asi como el manejo de la interfaz de cada una",
+                links: [
+                    {
+                        label: "Creacion/Edicion de una Obra",
+                        url: "#"
+                    },
+                    {
+                        label: "Creacion/Edicion de un Tag",
+                        url: "#"
+                    },
+                    {
+                        label: "Creacion/Edicion de una Autor",
+                        url: "#"
+                    },
+                    {
+                        label: "Creacion/Edicion de una Publicacion",
+                        url: "#"
+                    },
+                ]
+            },
+            utils: {
+                header: "Formularios",
+                text: "Te anexamos directamente la linea de links para la creacion de entidades que te falten.",
+                forms: {
+                    work: {
+                        label: "Crear una Obra",
+                        url: "#",
+                    },
+                    tag: {
+                        label: "Crear un Tag",
+                        url: "#",
+                    },
+                    author: {
+                        label: "Crear un Autor/ra",
+                        url: "#",
+                    },
+                    post: {
+                        label: "Crear una Publicacion",
+                        url: "#",
+                    },
+                }
+            }
+        }
+    },
+    en: {
+        labels: {
+            title: "Title",
+            sinopsi: "Synopsis",
+            abbreviation: "Abbreviation",
+            category: "Category",
+            medium: "Medium",
+            publish_date: "Publish date",
+            cover: "Cover",
+            tags: "Tags",
+            author: "Autores",
+        },
+        tags_dialog: {
+            title: "Tags",
+            description: "Choose the tags that describe the work.",
+            close: "Done",
+            edit: "Edit",
+            add: "Add",
+            empty: "You haven't chosen any tags yet",
+            search: "Search tag…",
+            no_results: "No tags match your search",
+            selected: "selected",
+            remove: "Remove",
+            clear: "Clear",
+        },
+        hints: {
+            one_language: "At least one language",
+            title: "Only official or well-known titles; don't translate it yourself.",
+            sinopsi: "Neutral description of the work; your opinion goes in the post.",
+            abbreviation: "Optional. Always in English, the one the community uses (Attack on Titan → AOT).",
+        },
+        select: {
+            title: "Category",
+            options: {
+                literatura: "Literature",
+                animemanga: "Anime / Manga",
+            } satisfies Record<CATEGORY_VALUE, string>,
+        },
+        select_medium: {
+            title: "Medium",
+            options: {
+                libro: "Book",
+                poema: "Poem",
+                novela: "Novel",
+                novela_ligera: "Light novel",
+                anime: "Anime",
+                manga: "Manga",
+                pelicula: "Movie",
+            } satisfies Record<Medium, string>,
+        },
+        select_author: {
+            title: "Author",
+            placeholder: "Choose an author",
+            empty: "No authors registered",
+            add: "Add author",
+            remove: "Remove author",
+        },
+        submit: {
+            processing: "Saving…",
+        },
+        guide: {
+            header: "Before publishing the work",
+            sections: [
+                {
+                    value: "duplicates",
+                    header: "Does this work already exist?",
+                    items: [
+                        "Search for the work by its title, abbreviation (e.g. “Konosuba”) or original name before creating it.",
+                        "If we ask “did you mean…?” when saving, check the suggestion: the entry may already exist.",
+                        "If it exists, use it for your post instead of creating a new one.",
+                    ],
+                },
+                {
+                    value: "neutral",
+                    header: "How to write the entry",
+                    items: [
+                        "The entry describes the work neutrally: title, synopsis, category, medium, authors and tags.",
+                        "No opinions or first person in the synopsis (“I loved it”, “it's the best…”).",
+                        "Your opinion and analysis go in your post, with no length limit.",
+                    ],
+                    example: {
+                        good_label: "Good",
+                        good: "A student dies and wakes up in another world, where he discovers he can go back in time every time he dies.",
+                        bad_label: "Avoid",
+                        bad: "An amazing work that made me cry; easily the best of its genre.",
+                    },
+                },
+                {
+                    value: "after",
+                    header: "What happens after submitting?",
+                    items: [
+                        "The entry stays “unverified” until a moderator reviews it.",
+                        "Meanwhile, you can already write posts about it.",
+                        "The entry belongs to the community: creating it gives you no permissions over it.",
+                        "Any later change is sent as a proposal and goes through review.",
+                    ],
+                },
+            ],
+        },
+        accordion: {
+            help: {
+                header: "Help",
+                text: "To create/edit Work entities, use this form where the only required fields are: Title, Author, Category, Medium, and Tag. If you need help creating and/or editing a work, check the attached links for creating/editing the different entities as well as how to use each interface.",
+                links: [
+                    {
+                        label: "Creating/Editing a Work",
+                        url: "#"
+                    },
+                    {
+                        label: "Creating/Editing a Tag",
+                        url: "#"
+                    },
+                    {
+                        label: "Creating/Editing an Author",
+                        url: "#"
+                    },
+                    {
+                        label: "Creating/Editing a Publication",
+                        url: "#"
+                    }
+                ]
+            },
+            utils: {
+                header: "Forms",
+                text: "We have directly attached the list of links for creating any entities you may be missing.",
+                forms: {
+                    work: {
+                        label: "Create a Work",
+                        url: "#",
+                    },
+                    tag: {
+                        label: "Create a Tag",
+                        url: "#",
+                    },
+                    author: {
+                        label: "Create an Author",
+                        url: "#",
+                    },
+                    post: {
+                        label: "Create a Post",
+                        url: "#",
+                    },
+                }
+            }
+        }
+    },
+}
+
+export type WORK_FORM_TYPE = typeof WORK_FORM_CONSTANT.en
+
+/** Textos propios de cada página que usa el formulario: cabecera y botón de enviar */
+export const WORK_PAGES = {
+    create: {
+        es: { head: "Crear obra", submit: "Crear obra", },
+        en: { head: "Create work", submit: "Create work" },
+    },
+    edit: {
+        es: { head: "Editar ", submit: "Guardar cambios", delete: "Borrar Obra" },
+        en: { head: "Edit ", submit: "Save changes", delete: "Remove Work" },
+    },
+} as const

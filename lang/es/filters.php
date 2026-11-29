@@ -60,4 +60,16 @@ return [
             'error'   => 'No se encontraron publicaciones con (:filters)',
         ],
     ],
+
+    'tags' => [
+        // Etiqueta de cada filtro (?search=)
+        'messages' => [
+            'search' => 'Nombre',
+        ],
+        // Resultado del filtrado: success con resultados, error sin ellos
+        'applied' => [
+            'success' => 'Filtros aplicados (:filters) — :total etiqueta|Filtros aplicados (:filters) — :total etiquetas',
+            'error'   => 'No se encontraron etiquetas con (:filters)',
+        ],
+    ],
 ];

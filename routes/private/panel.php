@@ -25,7 +25,7 @@ Route::middleware(['auth', 'role:editor'])->prefix('panel')->name('panel.')->gro
     });
 
     // Editores
-     require __DIR__ . '/work.php';
+     require __DIR__ . '/entities.php';
 
 
     Route::middleware('role:admin')->group(function () {

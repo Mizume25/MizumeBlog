@@ -343,6 +343,18 @@ export type WorkRecord = Work & {
     authors: Author[]
 }
 
+/** Work para el formulario de edición: title y sinopsi llegan con todas sus traducciones. */
+export type WorkEditRecord = Omit<WorkRecord, 'title' | 'sinopsi'> & {
+    title: Translations
+    sinopsi: Translations
+}
+
+
+/** Tag para el fomrulario de edicion */
+export type TagEditRecord = Omit<Tag, 'name'> & {
+    name: Translations
+}
+
 export type Reply = Comment & {
     user: User;
 };

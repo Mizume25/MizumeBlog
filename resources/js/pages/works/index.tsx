@@ -10,15 +10,15 @@ import { DATA_WORK_INDEX } from "@/constants/work-index-constants"
 import { Paginated } from "@/types/definitions"
 import { Button } from '@/components/ui/button';
 import { Pagination } from "@/components/paginator"
-import { FilterIcon, PictureInPicture2, RotateCcw, Tag as CategoryIcon, Tags, Search, Calendar, Notebook } from "lucide-react"
+import { FilterIcon, PictureInPicture2, RotateCcw, Tag as CategoryIcon, Tags, Search, Calendar, Notebook, Edit2 } from "lucide-react"
 import RevertButton from "@/components/revert-buttono"
 import { useEffect } from "react"
 import { BlocContent, BlocLabel, BlocSection, BlocTopLeft, BlocTopRight } from "@/blocs/bloc-filter"
-import { Route } from "@/types"
+import { Route, SharedData } from "@/types"
 import { ROUTE } from "@/constants/routes"
 import { PaginatedText } from "@/lib/utils"
 import { SiNotebooklm } from "react-icons/si"
-import { Head, router } from "@inertiajs/react"
+import { Head, router, usePage } from "@inertiajs/react"
 import { div } from "motion/react-client"
 import { TurtleService } from "@/custom/services"
 
@@ -46,6 +46,10 @@ function WorksIndex({ paginated, tags, filters }: WorksIndexProps) {
 
   const lang = useLangStore((l) => l.lang)
 
+
+  const { auth } = usePage<SharedData>().props;
+
+  const isEditor = auth.user?.role === "editor"
 
   const DATA = DATA_WORK_INDEX[lang]
 
@@ -150,12 +154,21 @@ function WorksIndex({ paginated, tags, filters }: WorksIndexProps) {
           </Button>
 
 
-          {selectWork !== null ? (
+          {/* Ver: siempre que haya un work seleccionado */}
+          {selectWork !== null && (
             <Button className="col-span-full w-full bg-btn-info text-btn-info-foreground cursor-pointer text-md py-6" onClick={() => router.get(route("works.show", selectWork.slug))}>
               <Notebook />
               {lang === "es" ? `Ver ${selectWork.title}` : `Show ${selectWork.title}`}
             </Button>
-          ) : null}
+          )}
+
+          {/* Editar: work seleccionado y usuario con rol editor (auth.user es null si es invitado) */}
+          {selectWork !== null && isEditor && (
+            <Button className="col-span-full w-full bg-mizume-tertiary text-mizume-tertiary-foreground cursor-pointer text-md py-6" onClick={() => router.get(route("panel.works.edit", selectWork.slug))}>
+              <Edit2 />
+              {lang === "es" ? `Editar ${selectWork.title}` : `Edit ${selectWork.title}`}
+            </Button>
+          )}
 
 
 

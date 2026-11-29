@@ -1,5 +1,5 @@
 // components/ui/form-field.tsx
-import { Field, Input, Label, Select, Textarea, type InputProps, type SelectProps } from '@headlessui/react';
+import { Field, Input, Label, Select, Textarea, type InputProps, type SelectProps, type TextareaProps } from '@headlessui/react';
 import { type LucideIcon } from 'lucide-react';
 import InputError from './input-error';
 
@@ -15,22 +15,28 @@ type BaseFieldProps = {
 type SelectOption = { value: string; label: string };
 
 /** Constantes de Estilos */
-const fieldStyles = 'rounded-md border-white/20 bg-white/30 p-2 text-gray-50 placeholder:text-white/40 focus:bg-white/20';
+const fieldStyles = 'rounded-md border-mizume-primary/20 bg-mizume-secondary p-2 text-mizume-secondary-foreground placeholder:text-mizume-secondary-foreground/40';
 
 /** Cast de Varaiables */
 type FormFieldProps =
     | (BaseFieldProps & { type: 'input' } & InputProps)
     | (BaseFieldProps & { type: 'date' } & InputProps)
     | (BaseFieldProps & { type: 'select'; options: SelectOption[] } & Omit<SelectProps, 'children'>)
-    | (BaseFieldProps & { type: 'textarea' } & React.ComponentProps<typeof Textarea>);
+    | (BaseFieldProps & { type: 'textarea' } & TextareaProps);
 
 export default function FormField(props: FormFieldProps) {
-    const { label, icon: Icon, error, className , labelClass } = props;
+    /**
+     * Las props propias de FormField (label, icon, error, className, labelClass) se sacan una vez:
+     * en `control` solo quedan las del input/select/textarea, así no acaban como atributos del DOM.
+     */
+    const { label, icon: Icon, error, className, labelClass, ...control } = props;
 
     const renderControl = () => {
-        switch (props.type) {
+        switch (control.type) {
             case 'select': {
-                const { type, label, icon, error, options, ...selectProps } = props;
+                // `type` es el discriminante de FormField: se descarta para que no llegue al DOM
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { type, options, ...selectProps } = control;
                 return (
                     <Select {...selectProps} className={`${fieldStyles} capitalize`}>
                         {options.map((opt) => (
@@ -42,19 +48,17 @@ export default function FormField(props: FormFieldProps) {
                 );
             }
             case 'textarea': {
-                const { type, label, icon, error, ...textareaProps } = props;
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { type, ...textareaProps } = control;
                 return <Textarea {...textareaProps} className={fieldStyles} />;
             }
+            case 'date':
+                // color-scheme oscuro: el icono nativo del calendario se ve sobre el fondo oscuro
+                return <Input {...control} type="date" className={`${fieldStyles} scheme-dark`} />;
             case 'input':
-            default: {
-                const { type, label, icon, error, ...inputProps } = props;
-                return <Input {...inputProps} className={fieldStyles} />;
-            }
-
-            case 'date': {
-                const { type, label, icon, error, ...dateProps } = props;
-                return <Input type="date" {...dateProps} className={fieldStyles} />;
-            }
+            default:
+                // "input" es el discriminante de FormField, no un type HTML: se sustituye por "text"
+                return <Input {...control} type="text" className={fieldStyles} />;
         }
     };
 

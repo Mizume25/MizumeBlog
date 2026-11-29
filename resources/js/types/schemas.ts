@@ -1,12 +1,13 @@
 /** OBJETO Zod */
 import { z } from 'zod';
-import { IMAGE_TYPES, msg, zFiles, zList, zText, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
+import { IMAGE_TYPES, msg, zFile, zList, zOptionalString, zOptionalText, zOptionalTranslatable, zText, zTranslatableWithDefault } from '@/lib/schema-messages';
 
 /**
  * Schema de Categoria
  */
 export const CategorySchema = z.enum(['literatura', 'animemanga']);
 export const MediumSchema = z.enum(["libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula"]);
+
 
 /**
  * Valores de las imagenes
@@ -117,16 +118,30 @@ export const PostSchema = z.object({
 
 export const WorkSchema = z.object({
     title: zTranslatableWithDefault(2, 255),
-    abbreviation: z.string().max(50, msg('max_chars', { n: 50 })).optional(),
+    // Un solo valor, siempre la forma inglesa (AOT): no es traducible
+    abbreviation: zOptionalString(2, 15),
     category: CategorySchema,
-    publish_date: z.string().optional(),
-    sinopsi: zTranslatable(50),
+    publish_date: zOptionalText,
+    sinopsi: zOptionalTranslatable(50),
     medium: MediumSchema,
-    cover_url: zFiles({ maxMB: 5, types: IMAGE_TYPES }),
-    tags: zList(zText(2, 50), 1, 10),
+    // Ids de autores (uno o varios, sin repetir); el backend los enlaza con sync()
+    authors: zList(z.number().int().positive(), 1, 10)
+        .refine((ids) => new Set(ids).size === ids.length, msg('duplicate_items')),
+    // Archivo de portada: va a la colección de media "cover". `cover_url` es la URL ya guardada (solo lectura)
+    cover: zFile({ maxMB: 5, types: IMAGE_TYPES }),
+    // Ids de tags existentes (Tag::all()); el backend las enlaza con sync()
+    tags: zList(z.number().int().positive(), 1, 10),
 })
 
 
 export type CreateWorkOutput = z.output<typeof WorkSchema>
 export type CreateWorkInput = z.input<typeof WorkSchema>
+
+
+export const TagSchema = z.object({
+    name: zTranslatableWithDefault(2, 100)
+});
+
+export type CreateTagOutput = z.output<typeof TagSchema>
+export type CreateTagInput = z.input<typeof TagSchema>
 

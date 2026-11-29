@@ -27,6 +27,7 @@ const es = {
     max_chars: (p: Params) => `Máximo ${p.n} caracteres`,
     min_items: (p: Params) => `Selecciona al menos ${p.n}`,
     max_items: (p: Params) => `Máximo ${p.n} elementos`,
+    duplicate_items: 'No repitas elementos',
     max_size: (p: Params) => `Cada archivo debe pesar como máximo ${p.n}MB`,
     file_ext: (p: Params) => `El archivo debe tener extensión .${p.ext}`,
     file_type: 'Formato de archivo no válido',
@@ -40,6 +41,7 @@ const en: typeof es = {
     max_chars: (p) => `At most ${p.n} characters`,
     min_items: (p) => `Select at least ${p.n}`,
     max_items: (p) => `At most ${p.n} items`,
+    duplicate_items: 'Do not repeat items',
     max_size: (p) => `Each file must weigh ${p.n}MB at most`,
     file_ext: (p) => `The file must have a .${p.ext} extension`,
     file_type: 'Invalid file format',
@@ -109,6 +111,25 @@ export const zTranslatable = (min: number, max?: number) =>
         ) as { es?: string; en?: string })
 
 /**
+ * Campo traducible opcional { es, en }: ambos idiomas pueden quedar vacíos.
+ * Sin ningún idioma con texto se envía undefined (no se guarda un {} vacío).
+ */
+export const zOptionalTranslatable = (min: number, max?: number) =>
+    z.object({
+        es: zLangText(min, max),
+        en: zLangText(min, max),
+    })
+        .optional()
+        .transform((v) => {
+            const filled = Object.fromEntries(Object.entries(v ?? {}).filter(([, text]) => text))
+            return Object.keys(filled).length ? filled as { es?: string; en?: string } : undefined
+        })
+
+/** Texto opcional de un solo valor (no traducible): vacío → undefined; con contenido respeta min/max */
+export const zOptionalString = (min: number, max?: number) =>
+    zLangText(min, max).transform((v) => v || undefined)
+
+/**
  * Campo traducible con valor común { default, es, en }, para textos iguales en ambos
  * idiomas (p. ej. "Naruto"). "default" solo existe en el formulario: rellena los
  * idiomas vacíos y no se envía.
@@ -149,3 +170,13 @@ export const zFiles = ({ maxMB, types, ext }: FilesRule) =>
         .refine((files) => Array.from(files).every((f) => f.size <= maxMB * 1024 * 1024), msg('max_size', { n: maxMB }))
         .refine((files) => Array.from(files).every((f) => !types || types.includes(f.type)), msg('file_type'))
         .optional()
+
+/**
+ * Un solo archivo: valida el FileList con zFiles y lo entrega como File | undefined.
+ * Input (formulario) = FileList · Output (payload) = File, listo para enviarse sin `files[0]` a mano.
+ */
+export const zFile = (rule: FilesRule) =>
+    zFiles(rule).transform((files) => files?.[0])
+
+/** Texto opcional: '' (input vacío) sale como undefined para no enviarse como valor */
+export const zOptionalText = z.string().trim().optional().transform((v) => v || undefined)

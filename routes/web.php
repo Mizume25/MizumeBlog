@@ -146,9 +146,7 @@ Route::get('/authors/{author}', [AuthorController::class, 'show'])->name('author
 
 
 
-/** Rutas Works */
-require __DIR__ . '/private/work.php';
-
+/** Rutas Works (públicas; crear/editar están en el taller: routes/private/panel.php) */
 Route::get('/works', [WorkController::class, 'index'])->name('works.index');
 
 Route::get('/works/{work}', [WorkController::class, 'show'])->name('works.show');

@@ -1,22 +1,17 @@
-/**
- * @fileoverview Archivo para centralizar Request de Inertia
- */
-type name =
-    | 'comments.destroyByPost'
-    | 'post.panel'
-    | 'post.archivador'
-    | 'post.backup'
-    | 'post.create'
-    | 'post.edit'
-    | 'post.update'
-    | 'post.show'
-    | 'post.store'
-    | 'post.destroy'
-    | 'post.pdf';
-
-// resources/js/lib/inertia-requests.ts
 import type { VisitOptions } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
+
+/**
+ * @fileoverview Archivo para centralizar Request de Inertia
+ *
+ * Todas las peticiones van por POST; `update` y `destroy` añaden `_method`
+ * (PUT / DELETE) para que Laravel las enrute, también con FormData (archivos).
+ *
+ * Las URLs se generan con Ziggy. Las de escritura de entidades viven en el taller
+ * (routes/private/entities.php, cargado dentro del grupo `panel.`):
+ *   route('panel.works.store')          → POST /panel/works
+ *   route('panel.works.update', slug)   → PUT  /panel/works/{work}
+ */
 
 type Method = 'store' | 'update' | 'destroy' | 'get';
 

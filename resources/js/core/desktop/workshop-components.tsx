@@ -92,11 +92,15 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
                 },
                 {
                     label: "Obra +",
-                    url: route("works.create")
+                    url: route("panel.works.create")
                 },
                 {
                     label: "Autor +",
                     url: "#"
+                },
+                {
+                    label: "Gestion Etiquetas",
+                    url: route("panel.tags.manage")
                 }
             ]
         },
@@ -108,11 +112,15 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
                 },
                 {
                     label: "Work +",
-                    url: route("works.create")
+                    url: route("panel.works.create")
                 },
                 {
                     label: "Author +",
                     url: "#"
+                },
+                {
+                    label: "Manage Tags",
+                    url: route("panel.tags.manage")
                 }
             ]
         }

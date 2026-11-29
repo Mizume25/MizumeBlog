@@ -42,6 +42,16 @@ class Tag extends Model
         return $query->orderByTranslation('name');
     }
 
+    /** Búsqueda por name (cualquier idioma) o abreviatura; ignora mayúsculas y tildes. */
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        $like = '%' . addcslashes($term, '%_\\') . '%';
+
+        return $query->where(function (Builder $q) use ($term, $like) {
+            $q->whereTranslationLike('name', $term);
+        });
+    }
+
     /**
      * Busca el tag por nombre en cualquier idioma (ignora mayúsculas y tildes) y, si no existe,
      * lo crea en el idioma actual. Si estaba borrado, lo restaura en vez de duplicarlo.

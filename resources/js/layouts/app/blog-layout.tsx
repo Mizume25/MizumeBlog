@@ -5,6 +5,7 @@ import {
 import { Route } from '@/types';
 import { CookieBanner } from '@whotechs/react-gdpr-cookie-banner';
 import { useLangStore } from '@/store/lang-store';
+import { LangSwitchOverlay } from '@/components/lang-switch-overlay';
 
 /**
  * Textos del banner de cookies (la librería solo permite traducir título y descripción)
@@ -48,6 +49,7 @@ function BlogLayout({ children , routes }: LayoutProps) {
                 descriptionText={cookieTexts.description}
                 showDelay={1500}
             />
+            <LangSwitchOverlay />
             <BlogSidebar routes={routes}>
                 {children}
             </ BlogSidebar>

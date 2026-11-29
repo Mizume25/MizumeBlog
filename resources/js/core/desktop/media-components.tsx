@@ -19,6 +19,7 @@ import {
     SelectionIndicator,
     SelectValue,
 } from '@animate-ui/react/primitives/react-aria';
+import { ComponentPropsWithoutRef } from "react"
 
 interface MediaMainProps {
     children: React.ReactNode
@@ -34,7 +35,7 @@ export const MediaMain = ({ children }: MediaMainProps) => {
 
 
 interface MediaDataProps {
-    DATA: DATA_MEDIA_TYPE
+    DATA: DATA_MEDIA_TYPE,    
 }
 
 /** Mismo marco para buscadores y selects: todos los controles del bloque miden igual */
@@ -66,11 +67,15 @@ export const MediaFilterSearch = ({ name, label, placeholder }: MediaFilterSearc
 type MediaWorkOption = Pick<Work, "id" | "title">
 
 interface MediaFilterWorkProps extends MediaDataProps {
-    works: MediaWorkOption[]
+    works: MediaWorkOption[],
+    [key: string]: unknown;
 }
 
 /** Selector de obra: muestra el título y su valor es el id */
-export const MediaFilterWork = ({ DATA, works }: MediaFilterWorkProps) => {
+export const MediaFilterWork = ({ DATA, works, ...props}: MediaFilterWorkProps) => {
+
+
+
     return (
         <Select aria-label={DATA.filter.work.label} name="work" placeholder={DATA.filter.work.placeholder} className={FIELD_FRAME}>
             <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left`}>
