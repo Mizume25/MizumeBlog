@@ -350,6 +350,24 @@ export type WorkEditRecord = Omit<WorkRecord, 'title' | 'sinopsi'> & {
 }
 
 
+/** Obra para la galería del formulario de autores: solo lo que se pinta */
+export type WorkLocal = Pick<Work, 'id' | 'title' | 'medium' | 'cover_url'> & {
+    abbreviation: string | null
+}
+
+/** Author para el formulario de edición: description llega con todas sus traducciones. */
+export type AuthorEditRecord = Omit<Author, 'description'> & {
+    description: Translations
+    /** Ids de las obras asociadas */
+    works: number[]
+}
+
+/** Imagen para el formulario de edición: alt llega con todas sus traducciones ({} si no tiene) */
+export type MediaEditRecord = Pick<Media, 'name' | 'original_url' | 'credit'> & {
+    id: number
+    alt: { es?: string | null, en?: string | null }
+}
+
 /** Tag para el fomrulario de edicion */
 export type TagEditRecord = Omit<Tag, 'name'> & {
     name: Translations
@@ -389,6 +407,20 @@ export type PostBuild = {
     index: Nodo[],
     sections: number,
 }  
+
+/**
+ * Contenido editable de un post (prop `source`, solo para su autor).
+ * Las imágenes que faltan siguen como media:clave; en PostBuild son un aviso.
+ */
+export type PostSource = {
+    content: string,
+    /** Idioma en el que se guardará */
+    locale: 'es' | 'en',
+    /** Aún no existe en este idioma: el texto cargado es el de castellano */
+    is_fallback: boolean,
+    /** Huella del archivo; se envía al guardar para detectar conflictos */
+    version: string,
+}
 
 export type MediaItem = {
   id: number

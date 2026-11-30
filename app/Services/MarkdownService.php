@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Enums\ArticleType;
 use App\Enums\PostType;
+use App\Models\Media;
 use App\Models\Post;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -16,6 +18,17 @@ class MarkdownService
 
     /** Idioma base: sus archivos no llevan sufijo (content.md); el resto lleva _{locale} (content_en.md) */
     private const DEFAULT_LOCALE = 'es';
+
+    /** Versión de un archivo que aún no existe */
+    private const NEW_VERSION = 'new';
+
+    /**
+     * Partes de una imagen Markdown: ![alt](destino "título").
+     * El alt admite caracteres escapados (\]). Cuantificadores posesivos: un texto largo sin cerrar
+     * no agota el límite de PCRE.
+     */
+    private const IMAGE_ALT = '!\[((?:[^\]\\\\]++|\\\\.)*+)\]';
+    private const IMAGE_TITLE = '([ \t]+(?:"[^"]*"|\'[^\']*\'))?[ \t]*';
 
     /**
      * Maquetación de un post: markdown, índice (index.json) y número de secciones.
@@ -40,24 +53,216 @@ class MarkdownService
 
 
     /**
+     * Contenido editable de un artículo en el idioma activo.
+     *
+     * No sirve el de build(): ahí las imágenes que faltan son un aviso y, al guardar,
+     * se perdería su referencia. Aquí se dejan como media:clave.
+     *
+     * Si el idioma activo aún no tiene archivo, se parte del texto en castellano (is_fallback),
+     * pero se guardará en el archivo del idioma activo: el castellano no se toca.
+     *
+     * @return array{content: string, locale: string, is_fallback: bool, version: string}
+     */
+    public function source(Post $post): array
+    {
+        $disk = Storage::disk(self::DISK);
+        $base = $this->articleBase($post, $post->article_type);
+        $locale = app()->getLocale();
+
+        $path = $this->localePaths($base . 'content', $base . 'index', $locale)['content'];
+        $fallback = ! $disk->exists($path) && $locale !== self::DEFAULT_LOCALE;
+
+        $content = $fallback
+            ? $disk->get($this->localePaths($base . 'content', $base . 'index', self::DEFAULT_LOCALE)['content'])
+            : $disk->get($path);
+
+        return [
+            'content'     => $this->resolveMedia($content ?? '', $post, keepMissing: true),
+            'locale'      => $locale,
+            'is_fallback' => $fallback,
+            'version'     => $this->version($path),
+        ];
+    }
+
+    /**
+     * Guarda el contenido de un artículo en un idioma y regenera su índice.
+     *
+     * Las URLs de imágenes de la mediateca vuelven a ser media:clave (ver storeMedia).
+     *
+     * @param string $version La que devolvió source(): si el archivo ha cambiado desde entonces, no se guarda
+     * @return string|null Versión nueva, o null si hay conflicto
+     * @throws RuntimeException si no se puede escribir
+     */
+    public function save(Post $post, string $locale, string $content, string $version): ?string
+    {
+        $base = $this->articleBase($post, $post->article_type);
+        $paths = $this->localePaths($base . 'content', $base . 'index', $locale);
+
+        // Un guardado a la vez por post: comparar la versión y escribir deben ir juntos
+        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $content, $version) {
+            if ($this->version($paths['content']) !== $version) {
+                return null;
+            }
+
+            $content = $this->storeMedia(str_replace("\r\n", "\n", $content), $post);
+
+            $this->write([
+                $paths['content'] => $content,
+                $paths['index']   => json_encode(
+                    $this->extract($content),
+                    JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+                ),
+            ]);
+
+            return $this->version($paths['content']);
+        });
+    }
+
+    /** Huella del archivo tal como está en disco */
+    private function version(string $path): string
+    {
+        $content = Storage::disk(self::DISK)->get($path);
+
+        return $content === null ? self::NEW_VERSION : hash('sha256', $content);
+    }
+
+    /**
+     * Escribe todos los archivos en temporales y después los renombra: si falla una escritura
+     * (p. ej. disco lleno), los originales quedan intactos.
+     *
+     * @param array<string, string> $files ruta => contenido
+     */
+    private function write(array $files): void
+    {
+        $disk = Storage::disk(self::DISK);
+
+        foreach ($files as $path => $content) {
+            if (! $disk->put("{$path}.tmp", $content)) {
+                throw new RuntimeException("No se pudo escribir {$path}.tmp");
+            }
+        }
+
+        foreach (array_keys($files) as $path) {
+            if (! $disk->move("{$path}.tmp", $path)) {
+                throw new RuntimeException("No se pudo reemplazar {$path}");
+            }
+        }
+    }
+
+    /**
+     * Inverso de resolveMedia: cambia las URLs de imágenes de la mediateca por media:clave.
+     *
+     * Si la imagen no es de la galería del post, se copia en ella (con sus créditos): así el post
+     * no depende de la original. Las URLs externas no se tocan.
+     */
+    private function storeMedia(string $content, Post $post): string
+    {
+        $pattern = '/' . self::IMAGE_ALT . '\(<?([^\s<>()]+)>?' . self::IMAGE_TITLE . '\)/';
+
+        if (preg_match_all($pattern, $content, $found) === false) {
+            throw new RuntimeException('No se pudieron leer las imágenes: ' . preg_last_error_msg());
+        }
+
+        // url => id, solo las que tienen la forma .../{id}/{archivo} (rutas de Spatie)
+        $ids = collect($found[2])->unique()
+            ->mapWithKeys(fn(string $url) => [$url => $this->mediaIdFrom($url)])
+            ->filter();
+
+        $media = Media::findMany($ids->unique()->values())->keyBy('id');
+
+        // url => clave. Una URL con esa forma que no es de la mediateca se queda como está
+        $keys = $ids
+            ->map(fn(int $id, string $url) => ($item = $media->get($id)) && $this->isUrlOf($url, $item)
+                ? $this->galleryKey($item, $post)
+                : null)
+            ->filter();
+
+        return preg_replace_callback(
+            $pattern,
+            fn($m) => $keys->has($m[2]) ? "![{$m[1]}](media:{$keys[$m[2]]}" . ($m[3] ?? '') . ')' : $m[0],
+            $content
+        ) ?? throw new RuntimeException('No se pudieron guardar las imágenes: ' . preg_last_error_msg());
+    }
+
+    private function mediaIdFrom(string $url): ?int
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+
+        return is_string($path) && preg_match('#/(\d{1,18})/[^/]+$#', $path, $m) ? (int) $m[1] : null;
+    }
+
+    /** Compara ruta y, si la URL lo lleva, dominio. El editor puede codificar la ruta de otra forma */
+    private function isUrlOf(string $url, Media $media): bool
+    {
+        $own = $media->getUrl();
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return rawurldecode((string) parse_url($url, PHP_URL_PATH)) === rawurldecode((string) parse_url($own, PHP_URL_PATH))
+            && ($host === null || $host === parse_url($own, PHP_URL_HOST));
+    }
+
+    /** Clave de la imagen en la galería del post; la copia si hace falta. null si no se puede copiar */
+    private function galleryKey(Media $media, Post $post): ?string
+    {
+        $gallery = $post->getMedia('gallery');
+
+        // La propia imagen o una copia hecha en un guardado anterior
+        $own = $gallery->firstWhere('id', $media->id)
+            ?? $gallery->first(fn(Media $m) => $m->getCustomProperty(Media::SOURCE) === $media->id);
+
+        if (! $own) {
+            // Si falta el archivo original se conserva la URL: no debe impedir guardar el texto.
+            // Se comprueba antes: copy() no falla, crea una copia sin una imagen válida
+            if (! Storage::disk($media->disk)->exists($media->getPathRelativeToRoot())) {
+                return null;
+            }
+
+            $own = rescue(fn() => $media->copy($post, 'gallery', fileAdderCallback: fn($file) => $file
+                ->usingName($post->uniqueMediaKey($media->name))
+                ->withCustomProperties([...$media->custom_properties, Media::SOURCE => $media->id])));
+
+            if (! $own) {
+                return null;
+            }
+
+            $post->load('media');
+
+            return $own->name;
+        }
+
+        $key = Str::slug($own->name);
+
+        // resolveMedia usa la última imagen de cada clave: si la clave está vacía o es de otra, se cambia
+        if ($key === '' || $gallery->last(fn(Media $m) => Str::slug($m->name) === $key)->id !== $own->id) {
+            $key = $post->uniqueMediaKey($own->name);
+            $own->update(['name' => $key]);
+        }
+
+        return $key;
+    }
+
+    /**
      * Sustituye ![alt](media:clave) por la URL pública de la imagen de la galería del post.
      *
      * La resolución se hace en servidor: react-markdown vacía las URLs con protocolos
      * desconocidos (media:), así que el frontend no podría resolverlas.
      * La clave se compara con el slug del nombre (P-c-tatakau-shisho → p-c-tatakau-shisho).
-     * Una sola consulta para todo el markdown; si falta la imagen, deja un aviso visible.
+     * Una sola consulta para todo el markdown; si falta la imagen, deja un aviso visible
+     * o, con $keepMissing (editor), la referencia sin cambios.
      */
-    private function resolveMedia(string $content, Post $post): string
+    private function resolveMedia(string $content, Post $post, bool $keepMissing = false): string
     {
         $gallery = $post->getMedia('gallery')->keyBy(fn($m) => Str::slug($m->name));
 
         return preg_replace_callback(
-            '/!\[([^\]]*)\]\(media:([\w-]+)\)/',
-            fn($m) => ($media = $gallery->get($m[2]))
-                ? "![{$m[1]}]({$media->getUrl()})"
-                : "**[imagen no encontrada: {$m[2]}]**",
+            '/' . self::IMAGE_ALT . '\(media:([\w-]+)' . self::IMAGE_TITLE . '\)/',
+            fn($m) => match (true) {
+                $gallery->has($m[2]) => "![{$m[1]}]({$gallery->get($m[2])->getUrl()}" . ($m[3] ?? '') . ')',
+                $keepMissing         => $m[0],
+                default              => "**[imagen no encontrada: {$m[2]}]**",
+            },
             $content
-        );
+        ) ?? $content;
     }
 
     /**
@@ -159,24 +364,44 @@ class MarkdownService
         };
     }
 
-    /**
-     * Artículos: work → blog/{uuid}/{code}/ · author → authors/{code}/
-     */
     private function articlePaths(Post $post, ArticleType $article): array
     {
-        $post->loadMissing('user');
-
-        $base = match ($article) {
-            ArticleType::Work   => $post->user->path($post->code),
-            ArticleType::Author => "authors/{$post->code}/",
-        };
+        $base = $this->articleBase($post, $article);
 
         return $this->localized($base . 'content', $base . 'index', strict: false);
     }
 
     /**
-     * Rutas del idioma activo a partir de rutas sin extensión ni sufijo.
+     * Carpeta de un artículo: work → blog/{uuid}/{code}/ · author → authors/{code}/
+     */
+    private function articleBase(Post $post, ArticleType $article): string
+    {
+        $post->loadMissing('user');
+
+        return match ($article) {
+            ArticleType::Work   => $post->user->path($post->code),
+            ArticleType::Author => "authors/{$post->code}/",
+        };
+    }
+
+    /**
+     * Rutas en un idioma concreto, existan o no.
      * es → content.md / index.json · en → content_en.md / index_en.json
+     *
+     * @return array{content: string, index: string}
+     */
+    private function localePaths(string $content, string $index, string $locale): array
+    {
+        $suffix = $locale === self::DEFAULT_LOCALE ? '' : "_{$locale}";
+
+        return [
+            'content' => "{$content}{$suffix}.md",
+            'index'   => "{$index}{$suffix}.json",
+        ];
+    }
+
+    /**
+     * Rutas del idioma activo a partir de rutas sin extensión ni sufijo (ver localePaths).
      *
      * @param bool $strict true: falla si no existe en el idioma activo ·
      *                     false: recurre al castellano
@@ -185,12 +410,8 @@ class MarkdownService
     private function localized(string $content, string $index, bool $strict): array
     {
         $locale = app()->getLocale();
-        $suffix = $locale === self::DEFAULT_LOCALE ? '' : "_{$locale}";
 
-        $paths = [
-            'content' => "{$content}{$suffix}.md",
-            'index'   => "{$index}{$suffix}.json",
-        ];
+        $paths = $this->localePaths($content, $index, $locale);
 
         if (Storage::disk(self::DISK)->exists($paths['content'])) {
             return $paths;

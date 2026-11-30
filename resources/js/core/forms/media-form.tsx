@@ -1,0 +1,109 @@
+/**
+ * @fileoverview Formulario de imágenes, compartido por crear y editar
+ */
+
+import { Button } from "@/components/animate-ui/components/buttons/button";
+import { MEDIA_FORM_TYPE } from "@/constants/media-form-constants";
+import { MediaFields } from "@/core/desktop/forms/media-form-components";
+import useWorkForm from "@/hooks/custom/forms/use-works-form";
+import { applyServerErrors } from "@/lib/form-errors";
+import { useLangStore } from "@/store/lang-store";
+import { CreateMediaInput, CreateMediaOutput, MediaCreateSchema, MediaEditSchema } from "@/types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { forwardRef, useImperativeHandle } from "react";
+import { SubmitHandler, useForm } from "react-hook-form";
+
+/**
+ * @interface Propiedades comunes de create y edit
+ */
+interface MediaFormProps {
+    DATA: MEDIA_FORM_TYPE;
+    defaultValues?: Partial<CreateMediaInput>;
+    onSubmit: SubmitHandler<CreateMediaOutput>;
+    /** Cabecera y texto del botón: los pone cada página (MEDIA_PAGES) */
+    head: string;
+    submitLabel: string;
+    processing?: boolean;
+    /** Imagen ya guardada (edición). Si existe, elegir un archivo es opcional */
+    image_url?: string;
+}
+
+/**
+ * @interface Acciones que el formulario expone a la página (vía ref)
+ */
+export interface MediaFormHandler {
+    /** Vuelve a los valores iniciales (tras crear con éxito) */
+    resetForm: () => void;
+    /** Pinta en cada campo los errores del FormRequest de Laravel */
+    setServerErrors: (errors: Record<string, string>) => void;
+}
+
+const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, processing = false, image_url }, ref) => {
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, submitCount },
+        reset,
+        watch,
+        setError,
+    } = useForm<CreateMediaInput, unknown, CreateMediaOutput>({
+        // Al crear, la imagen es obligatoria; al editar, sin archivo se mantiene la actual
+        resolver: zodResolver(image_url ? MediaEditSchema : MediaCreateSchema),
+
+        defaultValues: {
+            name: '',
+            alt: { es: '', en: '' },
+            credit: { artist: '', social: '' },
+            ...defaultValues,
+        },
+    });
+
+    // La página controla el formulario solo a través de estas dos acciones
+    useImperativeHandle(ref, () => ({
+        resetForm: () => reset(),
+        setServerErrors: (serverErrors) => applyServerErrors(serverErrors, setError),
+    }), [reset, setError]);
+
+    // Preview: archivo recién elegido o, en edición, la imagen guardada
+    const { coverPreview: imagePreview } = useWorkForm(watch('image'), image_url);
+
+    const lang = useLangStore((l) => l.lang)
+
+    return (
+        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+            <form onSubmit={handleSubmit(onSubmit)}>
+                {/* break-words: al editar, la cabecera incluye el nombre del archivo, que puede no tener espacios */}
+                <h2 className="mb-10 w-fit max-w-full break-words font-bold text-xl italic border-b-2">
+                    {head}
+                </h2>
+
+                <MediaFields
+                    DATA={DATA}
+                    lang={lang}
+                    imagePreview={imagePreview}
+                    register={register}
+                    errors={errors}
+                    submitCount={submitCount}
+                />
+
+                {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
+                <div className="mt-8 flex flex-col gap-4 justify-center items-end p-3">
+                    <Button
+                        type="submit"
+                        disabled={processing}
+                        aria-busy={processing}
+                        className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary-foreground px-6 py-2 font-bold text-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                    >
+                        {processing ? DATA.submit.processing : submitLabel}
+                    </Button>
+                </div>
+            </form>
+        </div>
+    )
+
+})
+
+MediaForm.displayName = 'MediaForm'
+
+export default MediaForm

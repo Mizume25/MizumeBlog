@@ -34,7 +34,7 @@ interface StatusBadgeProps {
     lang: Lang
 }
 
-const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
+export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
 
     const TEXT = {
         es: {

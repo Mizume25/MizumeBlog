@@ -61,6 +61,27 @@ return [
         ],
     ],
 
+    'media' => [
+        // Etiqueta de cada filtro (?search_name=, ?search_artist=, ?work=, ?type=)
+        'messages' => [
+            'search_name'   => 'Nombre de imagen',
+            'search_artist' => 'Artista',
+            'work'          => 'Obra',
+            'type'          => 'Tipo',
+        ],
+        // Valores de App\Enums\MediaType
+        'types' => [
+            'cover'   => 'Portada',
+            'profile' => 'Autor',
+            'gallery' => 'Galería',
+        ],
+        // Resultado del filtrado: success con resultados, error sin ellos
+        'applied' => [
+            'success' => 'Filtros aplicados (:filters) — :total imagen|Filtros aplicados (:filters) — :total imágenes',
+            'error'   => 'No se encontraron imágenes con (:filters)',
+        ],
+    ],
+
     'tags' => [
         // Etiqueta de cada filtro (?search=)
         'messages' => [

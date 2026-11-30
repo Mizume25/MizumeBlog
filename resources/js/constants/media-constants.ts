@@ -28,6 +28,7 @@ export const DATA_MEDIA = {
             type: "Tipo",
             apply: "Aplicar",
             reset: "Resetear",
+            add: "Agregar imagen",
         },
         TYPE_LABELS: {
             all: "todos",
@@ -37,6 +38,7 @@ export const DATA_MEDIA = {
         } as Record<MediaTypeValue, string>,
         card: {
             credit: "Arte de",
+            edit: "Editar",
         },
         err: {
             withOutMedia: "No hay imágenes disponibles",
@@ -59,6 +61,7 @@ export const DATA_MEDIA = {
             type: "Type",
             apply: "Apply",
             reset: "Reset",
+            add: "Add image",
         },
         TYPE_LABELS: {
             all: "all",
@@ -68,6 +71,7 @@ export const DATA_MEDIA = {
         } as Record<MediaTypeValue, string>,
         card: {
             credit: "Art by",
+            edit: "Edit",
         },
         err: {
             withOutMedia: "No images available",

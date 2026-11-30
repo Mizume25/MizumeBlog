@@ -40,10 +40,28 @@ export const mathBlock: ICommand = {
     execute: (state, api) => wrap(state, api, '\n$$\n', '\n$$\n'),
 };
 
-/** Barra por defecto + separador + fórmulas */
-export const EDITOR_COMMANDS: ICommand[] = [
-    ...commands.getCommands(),
+/**
+ * Barra por defecto + separador + fórmulas.
+ * El botón de imagen no escribe ![image](url): llama a `onImage`, que abre el diálogo de imágenes.
+ */
+export const editorCommands = (imageLabel: string, onImage: (state: TextState) => void): ICommand[] => [
+    ...commands.getCommands().map((command): ICommand => command.keyCommand !== 'image' ? command : {
+        name: 'image',
+        keyCommand: 'image',
+        shortcuts: commands.image.shortcuts,
+        icon: commands.image.icon,
+        buttonProps: { 'aria-label': imageLabel, title: imageLabel },
+        execute: (state) => onImage(state),
+    }),
     commands.divider,
     mathInline,
     mathBlock,
 ];
+
+/** Imagen en Markdown. Se escapan los caracteres que romperían el texto alternativo o el enlace */
+export const imageMarkdown = ({ src, alt }: { src: string; alt: string }): string => {
+    const text = alt.replace(/\s+/g, ' ').replace(/[\\[\]]/g, '\\$&');
+    const url = src.replace(/\s/g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
+
+    return `![${text}](${url})`;
+};

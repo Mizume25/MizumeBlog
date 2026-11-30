@@ -32,6 +32,9 @@ const es = {
     file_ext: (p: Params) => `El archivo debe tener extensión .${p.ext}`,
     file_type: 'Formato de archivo no válido',
     one_language: 'Rellénalo al menos en un idioma',
+    one_identity: 'Rellena al menos el nombre, los apellidos o el seudónimo',
+    integer: 'Debe ser un número entero',
+    between: (p: Params) => `Debe estar entre ${p.min} y ${p.max}`,
 } satisfies Record<string, Message>
 
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
@@ -46,6 +49,9 @@ const en: typeof es = {
     file_ext: (p) => `The file must have a .${p.ext} extension`,
     file_type: 'Invalid file format',
     one_language: 'Fill it in at least one language',
+    one_identity: 'Fill in at least the first name, last name or pseudonym',
+    integer: 'It must be a whole number',
+    between: (p) => `It must be between ${p.min} and ${p.max}`,
 }
 
 export const SCHEMA_TEXT: Record<Lang, typeof es> = { es, en }
@@ -128,6 +134,20 @@ export const zOptionalTranslatable = (min: number, max?: number) =>
 /** Texto opcional de un solo valor (no traducible): vacío → undefined; con contenido respeta min/max */
 export const zOptionalString = (min: number, max?: number) =>
     zLangText(min, max).transform((v) => v || undefined)
+
+const INTEGER = /^-?\d+$/
+
+/**
+ * Entero opcional escrito en un input de texto (admite negativos): vacío → undefined.
+ * Input (formulario) = string · Output (payload) = number | undefined.
+ */
+export const zOptionalInteger = (min: number, max: number) =>
+    z.string().trim()
+        .refine((v) => v === '' || INTEGER.test(v), msg('integer'))
+        // Si no es un entero, ya lo avisa la regla anterior
+        .refine((v) => !INTEGER.test(v) || (Number(v) >= min && Number(v) <= max), msg('between', { min, max }))
+        .optional()
+        .transform((v) => (v ? Number(v) : undefined))
 
 /**
  * Campo traducible con valor común { default, es, en }, para textos iguales en ambos

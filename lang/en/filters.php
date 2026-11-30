@@ -59,6 +59,27 @@ return [
         ],
     ],
 
+    'media' => [
+        // Label for each filter (?search_name=, ?search_artist=, ?work=, ?type=)
+        'messages' => [
+            'search_name'   => 'Image name',
+            'search_artist' => 'Artist',
+            'work'          => 'Work',
+            'type'          => 'Type',
+        ],
+        // Values of App\Enums\MediaType
+        'types' => [
+            'cover'   => 'Cover',
+            'profile' => 'Author',
+            'gallery' => 'Gallery',
+        ],
+        // Filter result: success with results, error without them
+        'applied' => [
+            'success' => 'Filters applied (:filters) — :total image|Filters applied (:filters) — :total images',
+            'error'   => 'No images found with (:filters)',
+        ],
+    ],
+
     'tags' => [
         // Label for each filter (?search=)
         'messages' => [

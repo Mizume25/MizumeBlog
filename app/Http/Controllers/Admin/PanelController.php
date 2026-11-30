@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ArticleType;
 use App\Enums\PostType;
+use App\Filters\MediaFilter;
 use App\Filters\PostFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\MediaRequest;
@@ -14,6 +15,7 @@ use App\Models\Report;
 use App\Models\RequestPermission;
 use App\Models\Work;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,7 +25,8 @@ use Inertia\Response;
  *
  * Todas las pestañas comparten el layout persistente WorkShopLayout,
  * por eso todas reciben `counts`. Cada página añade solo los datos de SU vista:
- * manage → resumen de actividad · posts / reports / requests → (pendiente)
+ * manage → resumen de actividad · posts → publicaciones · media → mediateca
+ * reports / requests → (pendiente)
  */
 class PanelController extends Controller
 {
@@ -69,7 +72,7 @@ class PanelController extends Controller
 
         // now() en vez de flash() para que el mensaje no sobreviva a la siguiente petición
         if (!empty($active)) {
-            [$type, $text] = $this->message($active, $paginated->total());
+            [$type, $text] = $this->message('posts', $active, $paginated->total());
             session()->now($type, $text);
         }
 
@@ -97,24 +100,32 @@ class PanelController extends Controller
         return Inertia::render('panel/workshop/requests', $this->context());
     }
 
+    /**
+     * Pestaña de mediateca: imágenes paginadas, filtrables por nombre, artista, obra y tipo
+     *
+     * counts NO se filtra: muestra siempre el total.
+     */
     public function media(MediaRequest $request): Response
     {
-
         $filters = $request->validated();
 
-        $paginated = Media::query()
-            ->latest('id')
-            ->paginate(12)
-            ->withQueryString();
+        $query = Media::query()->latest('id');
 
-        // Solo lo que usa el select; sin modelos completos se evita la consulta de cover_url por obra
-        $works = Work::query()
-            ->get(['id', 'title'])
-            ->map(fn(Work $work) => ['id' => $work->id, 'title' => $work->title])
-            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+        (new MediaFilter($filters))->apply($query);
+
+        $paginated = $query->paginate(12)->withQueryString();
+
+        $works = Work::options();
+
+        $active = array_filter($filters, fn($v) => filled($v));
+
+        if (!empty($active)) {
+            [$type, $text] = $this->message('media', $active, $paginated->total(), $works);
+            session()->now($type, $text);
+        }
 
         return Inertia::render('panel/workshop/media', [
+            ...$this->context(),
             'paginated' => $paginated,
             'works'     => $works,
             'filters'   => (object) $filters,
@@ -151,6 +162,7 @@ class PanelController extends Controller
      *
      * manage   → pendientes totales (reportes + solicitudes)
      * posts    → artículos de works del usuario
+     * media    → todas las imágenes de la mediateca (no solo las del usuario)
      * reports  → reportes pendientes sobre sus posts
      * requests → solicitudes pendientes sobre sus posts
      */
@@ -168,6 +180,7 @@ class PanelController extends Controller
                 return [
                     'manage'   => $reports + $requests,
                     'posts'    => $this->content()->count(),
+                    'media'    => Media::count(),
                     'reports'  => $reports,
                     'requests' => $requests,
                 ];
@@ -178,25 +191,29 @@ class PanelController extends Controller
     /**
      * Mensaje de filtros aplicados: success si hay resultados, error si no.
      *
+     * @param 'posts'|'media' $section Sección de lang/{locale}/filters.php
+     * @param Collection|null $works   Obras {id, title}: muestra el título en vez del id (?work=)
      * @return array{0: 'success'|'error', 1: string}
      */
-    private function message(array $filters, int $total): array
+    private function message(string $section, array $filters, int $total, ?Collection $works = null): array
     {
         $parts = [];
 
         foreach ($filters as $k => $v) {
             $value = match ($k) {
-                'status' => __("filters.posts.statuses.{$v}"),
+                'status' => __("filters.{$section}.statuses.{$v}"),
+                'type'   => __("filters.{$section}.types.{$v}"),
+                'work'   => $works?->firstWhere('id', (int) $v)['title'] ?? $v,
                 default  => $v,
             };
 
-            $parts[] = __("filters.posts.messages.{$k}") . ": {$value}";
+            $parts[] = __("filters.{$section}.messages.{$k}") . ": {$value}";
         }
 
         $filters = implode(' · ', $parts);
 
         return $total > 0
-            ? ['success', trans_choice('filters.posts.applied.success', $total, ['filters' => $filters, 'total' => $total])]
-            : ['error',   __('filters.posts.applied.error', ['filters' => $filters])];
+            ? ['success', trans_choice("filters.{$section}.applied.success", $total, ['filters' => $filters, 'total' => $total])]
+            : ['error',   __("filters.{$section}.applied.error", ['filters' => $filters])];
     }
 }

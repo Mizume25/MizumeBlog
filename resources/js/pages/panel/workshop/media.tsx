@@ -1,37 +1,26 @@
-import { MediaFilter } from "@/constants/media-constants"
-import MediaLibrary from "@/core/library/media-library"
-import { BlogLayout } from "@/layouts/app"
-import { Route } from "@/types"
-import { Media, MediaItem, Paginated, Work } from "@/types/definitions"
+/**
+ * panel/workshop/media: mediateca con filtros por nombre, artista, obra y tipo
+ */
+
 import { Head } from "@inertiajs/react"
+import { DATA_WORKSHOP } from "@/constants/workshop-constants"
+import MediaLibrary from "@/core/library/media-library"
+import WorkShopLayout from "@/layouts/app/workshop-layout"
+import { useLangStore } from "@/store/lang-store"
+import { WorkShopMediaProps } from "@/types/custom/workshop-types"
 
-interface MediaIndexProps {
-  paginated: Paginated<Media>,
-  works: Work [],
-  filters: MediaFilter
+function WorkShopMedia({ paginated, works, filters }: WorkShopMediaProps) {
+
+    const lang = useLangStore((l) => l.lang)
+
+    return (
+        <>
+            <Head title={DATA_WORKSHOP[lang].heads.media} />
+            <MediaLibrary files={paginated.data} paginated={paginated} works={works} filters={filters} />
+        </>
+    )
 }
 
-const routes: Route[] = [
-    {
-        label: "Workshop",
-        url: route("panel.workshop")
-    },
-    {
-        label: "Media",
-        url: route("panel.workshop.media")
-    }
-]
+WorkShopMedia.layout = WorkShopLayout
 
-function MediaIndex({ paginated, works, filters } : MediaIndexProps) {
-
-
-  return (
-    <BlogLayout routes={routes}>
-        <Head title="Media" />
-        <MediaLibrary files={paginated.data} paginated={paginated} works={works} />
-        
-    </BlogLayout>
-  )
-}
-
-export default MediaIndex
+export default WorkShopMedia

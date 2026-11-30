@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -243,6 +244,26 @@ class Post extends Model implements HasMedia
     public function unfeature(): bool
     {
         return $this->forceFill(['featured_at' => null, 'featured_by' => null])->save();
+    }
+
+    // --- Galería ---
+
+    /**
+     * Nombre libre en la galería para una imagen nueva. Es la clave de ![alt](media:clave):
+     * debe ser un slug, no repetirse en el post y no quedar vacía ("日本の猫" → "imagen").
+     */
+    public function uniqueMediaKey(string $name): string
+    {
+        $base = Str::slug(Str::limit($name, 200, '')) ?: 'imagen';
+
+        // toBase(): colección normal de strings (la de media espera modelos en contains())
+        $used = $this->getMedia('gallery')->toBase()->map(fn($media) => Str::slug($media->name));
+
+        for ($key = $base, $i = 2; $used->contains($key); $i++) {
+            $key = "{$base}-{$i}";
+        }
+
+        return $key;
     }
 
     // --- Contenido ---

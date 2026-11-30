@@ -1,6 +1,8 @@
-import { AUTHOR_LABELS, BlogItems, DATA_ENTITIES } from "@/core/desktop/utils-components";
+import { DATA_AUTHOR_INDEX_TYPE } from "@/constants/authors-index-constants";
+import { AUTHOR_LABELS, BlogItems } from "@/core/desktop/utils-components";
 import { Author } from "@/types/definitions";
-import { router } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
+import { BookOpen, Pencil } from "lucide-react";
 
 /**
  * @fileoverview Archivo de el componente 
@@ -11,16 +13,26 @@ interface AuthorCardProps {
     author: Author
     avatarUrl?: string | null;
     labels: AUTHOR_LABELS
+    /** Textos de los botones en el idioma activo */
+    actions: DATA_AUTHOR_INDEX_TYPE['actions']
+    /** Muestra el botón Editar (editor o admin); el permiso real lo comprueba el servidor */
+    canEdit?: boolean
 }
+
+const ACTION = "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 
 
 export default function AuthorCard({
     author,
     avatarUrl,
-    labels
+    labels,
+    actions,
+    canEdit = false
 }: AuthorCardProps) {
 
+    // Mismo criterio que display_name en el backend
+    const name = author.pseudonym || [author.name, author.last_name].filter(Boolean).join(" ")
 
     const info: Record<string, unknown> = {
         name: author.name,
@@ -31,12 +43,13 @@ export default function AuthorCard({
     }
 
     return (
-        <div className="w-full h-auto bg-card text-card-foreground rounded-2xl flex flex-col items-center gap-4 p-6 transition-transform duration-300 ease-in-out hover:scale-105 hover:z-10 cursor-pointer" onClick={() => router.get(route("authors.show", author.slug))}>
+        // h-full + mt-auto en las acciones: los botones quedan alineados en cada fila del grid
+        <article className="w-full h-full bg-card text-card-foreground rounded-2xl border-2 border-transparent flex flex-col items-center gap-4 p-6 transition duration-300 ease-out motion-safe:hover:-translate-y-1 hover:border-mizume-tertiary hover:shadow-xl motion-safe:focus-within:-translate-y-1 focus-within:border-mizume-tertiary focus-within:shadow-xl motion-reduce:transition-none">
             <div className="shrink-0 w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-full overflow-hidden flex items-center justify-center">
                 {avatarUrl && (
                     <img
                         src={avatarUrl}
-                        alt={author.pseudonym || [author.name, author.last_name].filter(Boolean).join(" ")}
+                        alt={name}
                         className="w-full h-full object-cover"
                     />
                 )}
@@ -53,6 +66,28 @@ export default function AuthorCard({
                     labelClass="justify-self-start break-words rounded-lg px-2 py-1 text-sm capitalize lg:px-3 lg:text-md bg-card-muted rounded-lg p-1 text-card-muted-foreground"
                 />
             </div>
-        </div>
+
+            {/* Enlaces reales: se pueden abrir en otra pestaña. El aria-label distingue cada tarjeta */}
+            <div className="mt-auto w-full flex gap-2 border-t border-current/15 pt-4">
+                <Link
+                    href={route("authors.show", author.slug)}
+                    aria-label={`${actions.show} ${name}`}
+                    className={`${ACTION} bg-btn-info text-btn-info-foreground`}
+                >
+                    <BookOpen aria-hidden className="size-4 shrink-0" />
+                    {actions.show}
+                </Link>
+                {canEdit && (
+                    <Link
+                        href={route("panel.authors.edit", author.slug)}
+                        aria-label={`${actions.edit} ${name}`}
+                        className={`${ACTION} bg-mizume-tertiary text-mizume-tertiary-foreground`}
+                    >
+                        <Pencil aria-hidden className="size-4 shrink-0" />
+                        {actions.edit}
+                    </Link>
+                )}
+            </div>
+        </article>
     );
 }

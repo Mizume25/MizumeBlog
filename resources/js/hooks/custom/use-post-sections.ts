@@ -1,6 +1,6 @@
 import MarkdownService from "@/services/MarkdownService"
 import { PostBuild } from "@/types/definitions"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 /**
  * Lectura por secciones del post (página works/show/post).
@@ -11,14 +11,10 @@ export default function usePostSections(build: PostBuild) {
     /** Servicio de markdown: se crea una vez por build */
     const markdown = useMemo(() => new MarkdownService(build.content, build.index), [build])
 
-    /** Markdown completo editable. Flecha: llamar a getContent() suelto pierde `this` */
-    const [content, setContent] = useState(() => markdown.getContent())
+    const [selected, setSection] = useState(0)
 
-    // Inertia reutiliza la página entre posts: al cambiar el build, el editor toma el nuevo markdown
-    useEffect(() => setContent(markdown.getContent()), [markdown])
-
-    /** Sección actual (base 0) */
-    const [section, setSection] = useState(0)
+    /** Sección actual (base 0). Limitada: al guardar, el post puede quedarse con menos secciones */
+    const section = Math.min(selected, Math.max(markdown.total() - 1, 0))
 
     /** Dirección del último cambio: 1 = avanza (entra por la derecha), -1 = vuelve (entra por la izquierda) */
     const [direction, setDirection] = useState<1 | -1>(1)
@@ -42,7 +38,5 @@ export default function usePostSections(build: PostBuild) {
         totalSections: markdown.total(),
         /** Trozo de markdown a renderizar: la sección actual */
         body: markdown.section(section),
-        content,
-        setContent
     }
 }

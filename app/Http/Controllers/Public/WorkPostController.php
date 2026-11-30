@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\ArticleType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Posts\PostContentRequest;
+use App\Http\Requests\Posts\PostMediaRequest;
 use App\Models\Comment;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\Work;
 use App\Services\MarkdownService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -36,7 +40,31 @@ class WorkPostController extends Controller
         return Inertia::render('works/show/post', [
             ...$this->context($work, $post),
             'build' => fn() => $this->markdown->build($post, ArticleType::Work),
+            // Contenido para el editor: solo lo recibe el autor del post
+            'source' => fn() => Auth::check() && $post->isOwnedBy(Auth::user())
+                ? $this->markdown->source($post)
+                : null,
         ]);
+    }
+
+    /**
+     * Guarda el contenido del post (solo su autor: PostContentRequest).
+     *
+     * Responde JSON para poder seguir escribiendo mientras se guarda.
+     * 409 si el archivo ha cambiado desde que se cargó (p. ej. en otra pestaña).
+     */
+    public function updateContent(PostContentRequest $request, Work $work, Post $post): JsonResponse
+    {
+        $data = $request->validated();
+
+        $version = $this->markdown->save($post, $data['locale'], $data['content'], $data['version']);
+
+        abort_if($version === null, 409);
+
+        // "Última edición" del taller: el contenido está en disco, no en la fila del post
+        $post->touch();
+
+        return response()->json(['version' => $version]);
     }
 
     /**
@@ -57,6 +85,30 @@ class WorkPostController extends Controller
     public function reports(Work $work, Post $post): Response
     {
         return Inertia::render('works/show/reports', $this->context($work, $post));
+    }
+
+    /**
+     * Sube una imagen a la galería del post (solo su autor: PostMediaRequest).
+     *
+     * Responde JSON y no una visita de Inertia: recargar las props descartaría lo escrito en el editor.
+     */
+    public function storeMedia(PostMediaRequest $request, Work $work, Post $post): JsonResponse
+    {
+        $data = $request->validated();
+        $file = $request->file('image');
+
+        $name = $data['name'] ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+
+        $media = $post->addMedia($file)
+            ->usingName($post->uniqueMediaKey($name))
+            ->withCustomProperties([
+                ...Media::creditProperties($data['credit']['artist'] ?? null, $data['credit']['social'] ?? null),
+                ...Media::altProperties($data['alt'] ?? null),
+            ])
+            ->toMediaCollection('gallery');
+
+        // withoutRelations: Spatie deja cargado el post y saldría entero en el JSON
+        return response()->json(['media' => $media->withoutRelations()], 201);
     }
 
     /**
@@ -85,7 +137,9 @@ class WorkPostController extends Controller
 
         $files = $this->markdown->build($post);   // work o author: se deduce del post
 
-        $env = new Environment();
+        // El contenido lo escriben los usuarios y dompdf puede leer archivos del proyecto:
+        // se quita el HTML y se bloquean los enlaces e imágenes con file:, data:, javascript:...
+        $env = new Environment(['html_input' => 'strip', 'allow_unsafe_links' => false]);
 
         $env->addExtension(new CommonMarkCoreExtension());
 

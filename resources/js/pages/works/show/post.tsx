@@ -1,12 +1,12 @@
 import { BlocSectionPage } from "@/blocs/bloc-manage-info"
 import { PageProgress, PostSections, PostSidebar } from "@/core/desktop/work-show-components"
+import usePostEditor from "@/hooks/custom/use-post-editor"
 import usePostSections from "@/hooks/custom/use-post-sections"
 import WorkShowLayout, { useWorkShowSlots } from "@/layouts/app/work-show-layout"
 import { useLangStore } from "@/store/lang-store"
 import { DATA_WORK_SHOW } from "@/constants/work-show-constants"
 import { WorkShowPostProps } from "@/types/custom/work-show-types"
-import { Head, usePage } from "@inertiajs/react"
-import { SharedData } from "@/types"
+import { Head } from "@inertiajs/react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import Switch from "react-switch"
 import { Button } from "@/components/animate-ui/components/buttons/button"
@@ -19,20 +19,19 @@ const PostEditor = lazy(() => import("@/core/post/PostEditor"))
  * works/show/post: lectura del post por secciones.
  * Aporta al layout el índice (aside), la barra de progreso y el selector de secciones.
  */
-function WorkShowPost({ post, build }: WorkShowPostProps) {
+function WorkShowPost({ work, post, build, source }: WorkShowPostProps) {
 
   const lang = useLangStore((l) => l.lang)
 
   const DATA = DATA_WORK_SHOW[lang]
 
-  const { section, setSection, direction, onIndex, totalSections, body, content, setContent } = usePostSections(build)
+  const { section, setSection, direction, onIndex, totalSections, body } = usePostSections(build)
 
+  const { editorKey, content, setContent, dirty, saving, save } =
+    usePostEditor(source, post.id, route("works.posts.content.update", [work.slug, post.id]), DATA.editor)
 
-
-  const { auth } = usePage<SharedData>().props;
-
-  /** Solo el autor del post puede editar (se calcula, no es estado); invitados → false */
-  const isOwner = auth.user?.id === post.user.id;
+  /** Solo el autor recibe `source` del servidor: los demás no pueden editar */
+  const isOwner = source !== null;
 
   /** Modo edición: solo tiene efecto si isOwner */
   const [edit, setEdit] = useState(false);
@@ -56,25 +55,46 @@ function WorkShowPost({ post, build }: WorkShowPostProps) {
       />
     ),
     headerAction: isOwner && (
-      <label className="flex min-h-15 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-mizume-fourthary p-4">
+      <div className="flex min-h-15 w-full items-center justify-center gap-3 rounded-xl bg-mizume-fourthary p-4">
 
-        <span className="hidden @md:inline text-mizume-fourthary-foreground">Edit</span>
-        <Switch checked={edit} onChange={setEdit} onColor="#a79101" offColor="#454545" checkedIcon={false} uncheckedIcon={false} />
+        {/* El botón Guardar va fuera del label: un clic en él no debe activar el switch */}
+        <label className="flex cursor-pointer items-center gap-3">
+          <span className="hidden @md:inline text-mizume-fourthary-foreground">{DATA.editor.edit}</span>
+          <Switch checked={edit} onChange={setEdit} aria-label={DATA.editor.edit} onColor="#a79101" offColor="#454545" checkedIcon={false} uncheckedIcon={false} />
+        </label>
 
-
-        <Button variant={`default`} className="w-10 h-10 rounded-md bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground disabled:bg-btn-success/50 " disabled={!edit} >
+        {/* Sin depender de `edit`: al salir de la edición se puede guardar lo pendiente */}
+        <Button
+          type="button"
+          variant={`default`}
+          onClick={save}
+          disabled={!dirty || saving}
+          aria-busy={saving}
+          aria-label={saving ? DATA.editor.saving : DATA.editor.save}
+          title={dirty ? DATA.editor.unsaved : DATA.editor.save}
+          className="w-10 h-10 rounded-md bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground disabled:bg-btn-success/50 "
+        >
           <Save className="text-btn-success-foreground hover:text-btn-success" size={20} />
         </Button>
-      </label>
+      </div>
     ),
-  }, [build, section, lang, edit, isOwner])
+  }, [build, section, lang, edit, isOwner, dirty, saving, save])
 
   return (
     <>
       <Head title={post.title} />
-      {edit ? (
+      {edit && source?.is_fallback && (
+        <p role="status" className="mb-4 rounded-xl bg-btn-warning px-4 py-3 text-sm font-bold text-btn-warning-foreground">
+          {DATA.editor.fallback}
+        </p>
+      )}
+      {edit && isOwner ? (
         <Suspense fallback={<div className="min-h-96 animate-pulse rounded-xl bg-mizume-fourthary" />}>
-          <PostEditor key={post.id} value={content} onChange={setContent} lang={lang} />
+          {/* La key incluye el idioma del contenido: cada versión monta su propio editor */}
+          <PostEditor key={editorKey} value={content} onChange={setContent} lang={lang}
+            dirty={dirty} saving={saving} onSave={save}
+            uploadUrl={route("works.posts.media.store", [work.slug, post.id])}
+          />
         </Suspense>
       ) : (
         <PostSections postId={post.id} body={body} section={section} direction={direction} />

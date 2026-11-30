@@ -6,20 +6,37 @@
  */
 
 
-/** Cifrado Token */
-function getCsrfToken(): string {
-    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+/**
+ * Token CSRF. La cookie XSRF-TOKEN se renueva en cada respuesta; el <meta> es solo el de la primera
+ * carga y caduca al iniciar sesión sin recargar, así que solo se usa si no hay cookie.
+ */
+function getCsrfHeader(): Record<string, string> {
+    const cookie = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))?.slice('XSRF-TOKEN='.length);
+    if (cookie) return { 'X-XSRF-TOKEN': decodeURIComponent(cookie) };
+
+    return { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '' };
 }
+
+/** Error del servidor. En un 422, `errors` trae el primer mensaje de cada campo */
+export class ApiError extends Error {
+    constructor(message: string, public status: number, public errors?: Record<string, string>) {
+        super(message);
+    }
+}
+
+const firstErrors = (errors?: Record<string, string[]>) =>
+    errors && Object.fromEntries(Object.entries(errors).map(([field, messages]) => [field, messages[0]]));
 
 /** Fetch Api Principal */
 export async function apiFetch(url: string, options: RequestInit = {}) {
     const response = await fetch(url, {
         ...options,
         headers: {
-            'Content-Type': 'application/json',
+            // Con FormData el navegador pone su propio Content-Type (multipart con boundary)
+            ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
             // Laravel responde JSON (401/422...) en vez de redirigir con HTML
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': getCsrfToken(),
+            ...getCsrfHeader(),
             ...options.headers,
         },
     });
@@ -33,7 +50,7 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(data.message ?? 'Error en la petición');
+        throw new ApiError(data.message ?? 'Error en la petición', response.status, firstErrors(data.errors));
     }
 
     return data;

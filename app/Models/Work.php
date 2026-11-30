@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -134,6 +135,20 @@ class Work extends Model implements HasMedia
     public function scopeOnHome(Builder $query): Builder
     {
         return $query->whereNotNull('home_at')->orderBy('home_order')->orderBy('home_at');
+    }
+
+    /**
+     * Opciones de un select de obra: {id, title}, ordenadas por título.
+     * Sin modelos completos se evita la consulta de cover_url por obra.
+     */
+    public static function options(): Collection
+    {
+        return static::query()
+            ->get(['id', 'title'])
+            ->toBase()
+            ->map(fn(Work $work) => ['id' => $work->id, 'title' => $work->title])
+            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
     }
 
     // --- Home (curación del admin) ---

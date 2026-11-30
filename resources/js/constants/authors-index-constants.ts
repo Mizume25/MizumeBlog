@@ -26,6 +26,11 @@ export const DATA_AUTHOR_INDEX = {
                 types: orderOptions("es"),
             },
         },
+        /** Botones de cada tarjeta */
+        actions: {
+            show: "Ver",
+            edit: "Editar",
+        },
 
     },
     en: {
@@ -45,6 +50,10 @@ export const DATA_AUTHOR_INDEX = {
                 title: ORDER_TEXT.en.title,
                 types: orderOptions("en"),
             },
+        },
+        actions: {
+            show: "View",
+            edit: "Edit",
         },
 
     }

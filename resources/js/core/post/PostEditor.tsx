@@ -1,9 +1,10 @@
 /**
  * @fileoverview Editor de posts: modo visual (Milkdown Crepe) y modo Markdown (MDEditor).
- * Los dos trabajan sobre la misma cadena Markdown. Prototipo: no guarda en el servidor.
+ * Los dos trabajan sobre la misma cadena Markdown; el borrador y el guardado son de usePostEditor.
+ * Las imágenes que se suben desde PostMediaDialog se guardan al momento (galería del post).
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Crepe } from '@milkdown/crepe';
 import { commandsCtx } from '@milkdown/kit/core';
 import { addBlockTypeCommand, headingSchema, insertImageCommand } from '@milkdown/kit/preset/commonmark';
@@ -12,38 +13,55 @@ import { Code2, PenLine, Save } from 'lucide-react';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '../../../css/post-editor.css';
-import { EDITOR_COMMANDS } from '@/core/post/md-commands';
+import { editorCommands, imageMarkdown } from '@/core/post/md-commands';
 import MarkdownRenderer from '@/core/post/MarkdownRenderer';
+import PostMediaDialog, { type PostImage } from '@/core/post/PostMediaDialog';
 import MarkdownService from '@/services/MarkdownService';
 
 type Lang = 'es' | 'en';
 
-interface PostEditorProps {
+interface EditorProps {
     value: string;
     onChange: (value: string) => void;
     lang: Lang;
+}
+
+interface PostEditorProps extends EditorProps {
+    /** POST a la galería del post */
+    uploadUrl: string;
+    dirty: boolean;
+    saving: boolean;
+    onSave: () => void;
+}
+
+/** Inserta la imagen elegida donde estaba el cursor al abrir el diálogo */
+type InsertImage = (image: PostImage) => void;
+
+interface VisualEditorProps extends EditorProps {
+    /** Abre el diálogo de imágenes */
+    onPickImage: (insert: InsertImage) => void;
 }
 
 const LABELS = {
     es: {
         paragraph: 'Párrafo', section: 'Sección', subtitle: 'Subtítulo', heading: 'Apartado',
         placeholder: 'Empieza a escribir, o pulsa / para insertar un bloque…',
-        link: 'Pega un enlace…', imageUrl: 'Enlace de la imagen', imageAlt: 'Describe la imagen (texto alternativo)',
+        link: 'Pega un enlace…',
         bold: 'Negrita', italic: 'Cursiva', strike: 'Tachado', linkButton: 'Enlace', newSection: 'Nueva sección',
         text: 'Texto', lists: 'Listas', bullet: 'Lista', ordered: 'Lista numerada',
         insert: 'Insertar', quote: 'Cita', divider: 'Separador', image: 'Imagen', table: 'Tabla', math: 'Fórmula',
         visual: 'Visual', markdown: 'Markdown', sections: 'secciones', words: 'palabras',
-        unsaved: 'Cambios sin guardar', saveSoon: 'Guardar (aún no disponible)',
+        unsaved: 'Cambios sin guardar', save: 'Guardar', saving: 'Guardando…',
     },
     en: {
         paragraph: 'Paragraph', section: 'Section', subtitle: 'Subtitle', heading: 'Heading',
         placeholder: 'Start writing, or press / to insert a block…',
-        link: 'Paste a link…', imageUrl: 'Image link', imageAlt: 'Describe the image (alt text)',
+        link: 'Paste a link…',
         bold: 'Bold', italic: 'Italic', strike: 'Strikethrough', linkButton: 'Link', newSection: 'New section',
         text: 'Text', lists: 'Lists', bullet: 'List', ordered: 'Numbered list',
         insert: 'Insert', quote: 'Quote', divider: 'Divider', image: 'Image', table: 'Table', math: 'Formula',
         visual: 'Visual', markdown: 'Markdown', sections: 'sections', words: 'words',
-        unsaved: 'Unsaved changes', saveSoon: 'Save (not available yet)',
+        unsaved: 'Unsaved changes', save: 'Save', saving: 'Saving…',
     },
 } as const;
 
@@ -52,16 +70,18 @@ const IMAGE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const SECTION_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h8M4 18h8M18 13v6M15 16h6"/></svg>';
 
 /** Editor visual. Se monta con el valor inicial y después solo notifica cambios. */
-function VisualEditor({ value, onChange, lang }: PostEditorProps) {
+function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps) {
     const hostRef = useRef<HTMLDivElement>(null);
     const latestValue = useRef(value);
     const onChangeRef = useRef(onChange);
+    const onPickImageRef = useRef(onPickImage);
 
     // Antes del efecto de montaje: al cambiar de idioma se recrea con lo ya escrito
     useEffect(() => {
         latestValue.current = value;
         onChangeRef.current = onChange;
-    }, [value, onChange]);
+        onPickImageRef.current = onPickImage;
+    }, [value, onChange, onPickImage]);
 
     useEffect(() => {
         const host = hostRef.current;
@@ -108,10 +128,10 @@ function VisualEditor({ value, onChange, lang }: PostEditorProps) {
                             icon: IMAGE_ICON,
                             active: () => false,
                             onRun: (ctx) => {
-                                const src = window.prompt(t.imageUrl)?.trim();
-                                if (!src) return;
-                                const alt = window.prompt(t.imageAlt)?.trim() ?? '';
-                                ctx.get(commandsCtx).call(insertImageCommand.key, { src, alt });
+                                // El editor conserva la posición del cursor mientras el diálogo está abierto
+                                onPickImageRef.current((image) => {
+                                    ctx.get(commandsCtx).call(insertImageCommand.key, image);
+                                });
                             },
                         });
 
@@ -181,13 +201,23 @@ function VisualEditor({ value, onChange, lang }: PostEditorProps) {
     return <div ref={hostRef} />;
 }
 
-export default function PostEditor({ value, onChange, lang }: PostEditorProps) {
+export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave }: PostEditorProps) {
     const [mode, setMode] = useState<'visual' | 'markdown'>('visual');
     const t = LABELS[lang];
 
-    /** Contenido al abrir el editor: PostEditor se remonta con cada post (key) */
-    const [savedValue] = useState(value);
-    const dirty = value !== savedValue;
+    /** Diálogo de imágenes: cada modo indica cómo insertar la suya */
+    const [picking, setPicking] = useState(false);
+    const insertRef = useRef<InsertImage | null>(null);
+
+    const pickImage = useCallback((insert: InsertImage) => {
+        insertRef.current = insert;
+        setPicking(true);
+    }, []);
+
+    /** Modo Markdown: se inserta tras la selección (no la sustituye) */
+    const commands = useMemo(() => editorCommands(t.image, ({ text, selection }) => pickImage((image) => {
+        onChange(text.slice(0, selection.end) + imageMarkdown(image) + text.slice(selection.end));
+    })), [t, pickImage, onChange]);
 
     const stats = useMemo(() => ({
         sections: new MarkdownService(value, []).total(),
@@ -205,13 +235,14 @@ export default function PostEditor({ value, onChange, lang }: PostEditorProps) {
             {/* Altura 0: el botón flota sobre la barra de cualquiera de los dos modos */}
             <div className="sticky top-1 z-30 flex h-0 items-start justify-end">
                 <div className="flex h-11 items-center gap-2 pr-2">
-                    {dirty && <span role="status" className="hidden text-xs text-md-muted sm:inline">{t.unsaved}</span>}
-                    {/* Prototipo: se activará cuando exista el guardado en el servidor */}
+                    {(saving || dirty) && <span role="status" className="hidden text-xs text-md-muted sm:inline">{saving ? t.saving : t.unsaved}</span>}
                     <button
                         type="button"
-                        disabled
-                        title={t.saveSoon}
-                        aria-label={t.saveSoon}
+                        onClick={onSave}
+                        disabled={!dirty || saving}
+                        aria-busy={saving}
+                        title={t.save}
+                        aria-label={t.save}
                         className="flex h-8 w-8 items-center justify-center rounded-md bg-btn-success text-btn-success-foreground disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <Save size={16} />
@@ -220,7 +251,7 @@ export default function PostEditor({ value, onChange, lang }: PostEditorProps) {
             </div>
 
             {mode === 'visual'
-                ? <VisualEditor value={value} onChange={onChange} lang={lang} />
+                ? <VisualEditor value={value} onChange={onChange} lang={lang} onPickImage={pickImage} />
                 : (
                     <MDEditor
                         value={value}
@@ -229,7 +260,7 @@ export default function PostEditor({ value, onChange, lang }: PostEditorProps) {
                         height="auto"
                         preview="edit"
                         components={{ preview: (source) => <MarkdownRenderer content={source} /> }}
-                        commands={EDITOR_COMMANDS}
+                        commands={commands}
                     />
                 )}
 
@@ -249,6 +280,14 @@ export default function PostEditor({ value, onChange, lang }: PostEditorProps) {
                     ))}
                 </div>
             </footer>
+
+            <PostMediaDialog
+                lang={lang}
+                uploadUrl={uploadUrl}
+                isOpen={picking}
+                onClose={() => setPicking(false)}
+                onInsert={(image) => insertRef.current?.(image)}
+            />
         </div>
     );
 }

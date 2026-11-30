@@ -2,10 +2,11 @@
  * @fileoverview Types del taller (workshop) de editores y administradores
  */
 import { WORKSHOP_POST_TABS_TYPE } from "@/constants/workshop-constants"
-import { Paginated, PostRecord } from "../definitions"
+import { MediaFilter } from "@/constants/media-constants"
+import { Media, Paginated, PostRecord, Work } from "../definitions"
 
 /** Pestañas del taller: valores fijos, no se traducen (solo sus labels) */
-export type WorkShopTab = "manage" | "posts" | "reports" | "requests"
+export type WorkShopTab = "manage" | "posts" | "media" | "reports" | "requests"
 
 /* ───────────── Props de las páginas que comparten WorkShopLayout ───────────── */
 
@@ -39,6 +40,14 @@ export interface WorkShopPostsProps extends WorkShopContextProps {
     paginated: Paginated<PostRecord>,
     stats: StatsPosts,
     filter: WorkShopPostsFilter
+}
+
+/** panel/workshop/media */
+export interface WorkShopMediaProps extends WorkShopContextProps {
+    paginated: Paginated<Media>,
+    /** Opciones del select de obra */
+    works: Pick<Work, "id" | "title">[],
+    filters: MediaFilter
 }
 
 /** panel/workshop/reports */

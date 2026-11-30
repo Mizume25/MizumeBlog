@@ -99,3 +99,47 @@ work_titles
 - Cambios registrados como relación (`recordRelationChange`, igual que tags). En `RevisionGuard`, quitar o cambiar el `native` = **cambio estructural**.
 - Authors tienen el mismo caso (渡航 / Wataru Watari): valorar una tabla polimórfica `alternative_names` (`nameable_type/id`) para Work y Author.
 - En público: título en el idioma del lector como principal; nativo y romaji debajo, en pequeño.
+
+
+## Configuración de PHP
+
+Aplicada (2026-11-29). PHP 8.4 (FPM) corre en Docker, en el servicio `app`. El PHP de Windows es 8.3 y no sirve para el proyecto (Composer exige ≥ 8.4.1): ejecutar siempre `docker compose exec app php artisan …`.
+
+| Archivo | Qué define |
+|---|---|
+| `docker/php/php.ini` | Límites y errores de PHP (FPM y CLI). `docker-compose.yml` lo monta como `conf.d/zz-mizume.ini`, que se carga el último |
+| `docker/php/Dockerfile` | Versión y extensiones. GD incluye JPG, PNG y WebP |
+| `docker/nginx/default.conf` | `client_max_body_size` |
+
+### Límites de subida
+
+De menor a mayor, para que el error lo dé Laravel (mensaje en su campo) y no PHP o nginx:
+
+| Límite | Valor | Dónde |
+|---|---|---|
+| Imagen (formularios) | 5 MB | `maxMB` en `resources/js/types/schemas.ts` + `max:5120` en los FormRequest |
+| Archivo (Spatie) | 10 MB | `max_file_size` en `config/media-library.php` |
+| Archivo (PHP) | 10 MB | `upload_max_filesize` |
+| Petición completa (PHP) | 20 MB | `post_max_size` |
+| Petición completa (nginx) | 20 MB | `client_max_body_size` |
+
+- Si se sube el límite de imagen, revisar **toda la tabla** y el texto "hasta 5 MB" de `media-form-constants.ts`. Se debe cumplir: imagen < archivo < petición, y PHP = nginx en la petición completa.
+- Varias imágenes en un mismo envío suman para el límite de 20 MB.
+
+### Otros valores
+
+| Directiva | Valor | Motivo |
+|---|---|---|
+| `memory_limit` | 256M | GD descomprime las imágenes en memoria. Es por proceso: 5 de FPM = hasta 1,25 GB |
+| `max_execution_time` | 60 | Igual que el tiempo de espera por defecto de nginx (`fastcgi_read_timeout`). Sin límite en CLI |
+| `display_errors` / `display_startup_errors` | Off | Un aviso de PHP dentro de la respuesta rompe el JSON (y podía devolver un 200) |
+| `log_errors` | On | Los errores de PHP se ven con `docker compose logs app` |
+| `expose_php` | Off | No mostrar la versión de PHP |
+
+### Aplicar cambios
+
+- `php.ini` → `docker compose restart app`
+- `Dockerfile` → `docker compose build app`, después `docker compose up -d --no-deps app` y `docker compose restart nginx` (si no, nginx puede dar 502 por usar la IP del contenedor anterior)
+- `docker-compose.yml` (servicio `app`) → `docker compose up -d --no-deps app` y `docker compose restart nginx`
+- `default.conf` → `docker compose restart nginx`
+- Comprobar los valores con `docker compose exec app php-fpm -i`: `php -i` muestra los de CLI, que pueden ser distintos (p. ej. `max_execution_time`).

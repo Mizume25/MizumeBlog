@@ -7,6 +7,8 @@ use App\Http\Requests\Filters\TagFilterRequest;
 use App\Models\Tag;
 use Inertia\Inertia;
 use App\Filters\TagFilter;
+use App\Http\Requests\Store\StoreTag;
+use Illuminate\Support\Facades\DB;
 
 class TagController extends Controller
 {
@@ -46,6 +48,30 @@ class TagController extends Controller
     }
 
     /**
+     * Crear un Tag
+     */
+    public function store (StoreTag $request) {
+
+
+     return DB::transaction(function () use ($request) {
+
+            Tag::create($request->validated());
+
+
+
+            
+     },3);
+
+
+     return back()->with('success', '');
+
+    }
+
+
+
+
+
+    /**
      * Mensaje de la búsqueda por nombre (único filtro): success si hay resultados, error si no.
      *
      * @return array{0: 'success'|'error', 1: string}
@@ -58,4 +84,20 @@ class TagController extends Controller
             ? ['success', trans_choice('filters.tags.applied.success', $total, ['filters' => $filters, 'total' => $total])]
             : ['error',   __('filters.tags.applied.error', ['filters' => $filters])];
     }
+
+
+//use Illuminate\Support\Facades\DB;
+
+//public function store(Request $request)
+//{
+//    return DB::transaction(function () use ($request) {
+//        // Operaciones de base de datos atómicas
+//        $order = Order::create($request->validated());
+//        
+//       $order->items()->createMany($request->items);
+//        
+        // Si algo falla aquí, todo se revierte automáticamente
+//        return $order;
+//    }, 3); // Opcional: 3 intentos en caso de deadlock
+//}  
 }

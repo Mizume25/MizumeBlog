@@ -1,6 +1,6 @@
 /** OBJETO Zod */
 import { z } from 'zod';
-import { IMAGE_TYPES, msg, zFile, zList, zOptionalString, zOptionalText, zOptionalTranslatable, zText, zTranslatableWithDefault } from '@/lib/schema-messages';
+import { IMAGE_TYPES, msg, zFile, zList, zOptionalInteger, zOptionalString, zOptionalText, zOptionalTranslatable, zText, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
 
 /**
  * Schema de Categoria
@@ -145,3 +145,48 @@ export const TagSchema = z.object({
 export type CreateTagOutput = z.output<typeof TagSchema>
 export type CreateTagInput = z.input<typeof TagSchema>
 
+export const AuthorSchema = z.object({
+    // La identidad no se traduce
+    name: zOptionalString(2, 150),
+    last_name: zOptionalString(2, 150),
+    pseudonym: zOptionalString(2, 150),
+    // Negativo = a. C. Mismos límites que AuthorFilterRequest
+    birth_year: zOptionalInteger(-1000, new Date().getFullYear()),
+    // Obligatoria en al menos un idioma (columna JSON no nula)
+    description: zTranslatable(50),
+    // Archivo de la foto: va a la colección de media "profile". `profile_url` es la URL ya guardada (solo lectura)
+    profile: zFile({ maxMB: 5, types: IMAGE_TYPES }),
+    // Ids de obras, sin repetir. Puede ir vacía: Work exige un autor, así que el autor se crea antes
+    works: zList(z.number().int().positive(), 0, 100)
+        .refine((ids) => new Set(ids).size === ids.length, msg('duplicate_items')),
+})
+    // Misma regla que authors_identity_check en la BD
+    .refine((a) => Boolean(a.name || a.last_name || a.pseudonym), { path: ['name'], message: msg('one_identity') })
+
+export type CreateAuthorOutput = z.output<typeof AuthorSchema>
+export type CreateAuthorInput = z.input<typeof AuthorSchema>
+
+const MEDIA_IMAGE = { maxMB: 5, types: IMAGE_TYPES }
+
+/** Editar imagen: todo es opcional; sin archivo se mantiene la imagen actual */
+export const MediaEditSchema = z.object({
+    image: zFile(MEDIA_IMAGE),
+    // Ni el nombre ni los créditos se traducen. Un carácter es válido: hay nombres de artista de una letra
+    name: zOptionalString(1, 255),
+    // Texto alternativo { es, en }: cualquiera de los dos idiomas puede faltar
+    alt: zOptionalTranslatable(1, 255),
+    // Mismos límites que Media::creditRules(). Sin artista, el servidor ignora social
+    credit: z.object({
+        artist: zOptionalString(1, 120),
+        social: zOptionalString(1, 255),
+    }),
+})
+
+/** Crear imagen: igual que editar, pero con el archivo obligatorio */
+export const MediaCreateSchema = MediaEditSchema.extend({
+    image: zFile(MEDIA_IMAGE).refine((file) => file !== undefined, msg('required')),
+})
+
+// Ambos schemas comparten tipos: solo cambia si el archivo es obligatorio
+export type CreateMediaOutput = z.output<typeof MediaEditSchema>
+export type CreateMediaInput = z.input<typeof MediaEditSchema>

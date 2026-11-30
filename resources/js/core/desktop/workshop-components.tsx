@@ -96,7 +96,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
                 },
                 {
                     label: "Autor +",
-                    url: "#"
+                    url: route("panel.authors.create")
                 },
                 {
                     label: "Gestion Etiquetas",
@@ -116,7 +116,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
                 },
                 {
                     label: "Author +",
-                    url: "#"
+                    url:  route("panel.authors.create")
                 },
                 {
                     label: "Manage Tags",

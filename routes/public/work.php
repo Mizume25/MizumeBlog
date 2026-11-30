@@ -7,6 +7,10 @@
  * /works/{work}/posts/{post}/comments   → comentarios     (works/show/comments)
  * /works/{work}/posts/{post}/reports    → reportes        (works/show/reports)
  *
+ * Solo el autor del post (responden JSON):
+ * PUT  /works/{work}/posts/{post}/content → guardar el contenido
+ * POST /works/{work}/posts/{post}/media   → subir una imagen a la galería
+ *
  * Todas comparten el layout persistente WorkShowLayout en el frontend.
  */
 
@@ -21,5 +25,11 @@ Route::prefix('/works/{work}/posts/{post}')->controller(WorkPostController::clas
         Route::get('/comments', 'comments')->name('comments');
 
         Route::get('/reports', 'reports')->name('reports');
+
+        Route::middleware('auth')->group(function () {
+            Route::put('/content', 'updateContent')->name('content.update');
+
+            Route::post('/media', 'storeMedia')->name('media.store');
+        });
     }
 );

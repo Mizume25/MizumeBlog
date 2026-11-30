@@ -1,6 +1,6 @@
 /**
  * @fileoverview Componentes visuales de la mediateca.
- * Maqueta: el bloque de filtrado todavía no tiene estado ni acciones.
+ * El estado y las acciones del filtrado vienen de useMediaLibrary.
  * Usan container queries (@) porque también se mostrarán dentro de un dialog.
  */
 
@@ -8,8 +8,10 @@ import { BlocLabel } from "@/blocs/bloc-filter"
 import { Button } from "@/components/ui/button"
 import { DATA_MEDIA_TYPE, MEDIA_TYPE_VALUES, MediaTypeValue } from "@/constants/media-constants"
 import { TurtleService } from "@/custom/services"
+import type { useMediaLibrary } from "@/hooks/custom/user-medialibrary"
 import { Media, Work } from "@/types/definitions"
-import { BookOpen, ChevronDown, FilterIcon, Image as ImageIcon, Images, Palette, RotateCcw } from "lucide-react"
+import { Link } from "@inertiajs/react"
+import { BookOpen, Check, ChevronDown, FilterIcon, Image as ImageIcon, ImagePlus, Images, Palette, Pencil, RotateCcw } from "lucide-react"
 import {
     Button as AriaButton,
     ListBox,
@@ -42,18 +44,25 @@ interface MediaDataProps {
 const FIELD_FRAME = "bg-input-border rounded-md p-1"
 const FIELD_CONTROL = "h-10 w-full bg-input text-input-foreground px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
+/** Enlaces con aspecto de botón (agregar y editar). Son enlaces reales: se pueden abrir en otra pestaña */
+const ACTION_LINK = "flex items-center justify-center gap-2 bg-mizume-tertiary font-bold text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+
 interface MediaFilterSearchProps {
     name: "search_name" | "search_artist",
     label: string,
     placeholder: string,
+    value: string,
+    onChange: (value: string) => void,
 }
 
-export const MediaFilterSearch = ({ name, label, placeholder }: MediaFilterSearchProps) => {
+export const MediaFilterSearch = ({ name, label, placeholder, value, onChange }: MediaFilterSearchProps) => {
     return (
         <div className={FIELD_FRAME}>
             <input
                 type="search"
                 name={name}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
                 aria-label={label}
                 placeholder={placeholder}
                 autoComplete="off"
@@ -68,16 +77,21 @@ type MediaWorkOption = Pick<Work, "id" | "title">
 
 interface MediaFilterWorkProps extends MediaDataProps {
     works: MediaWorkOption[],
-    [key: string]: unknown;
+    value: number | null,
+    onChange: (value: number | null) => void,
 }
 
 /** Selector de obra: muestra el título y su valor es el id */
-export const MediaFilterWork = ({ DATA, works, ...props}: MediaFilterWorkProps) => {
-
-
-
+export const MediaFilterWork = ({ DATA, works, value, onChange }: MediaFilterWorkProps) => {
     return (
-        <Select aria-label={DATA.filter.work.label} name="work" placeholder={DATA.filter.work.placeholder} className={FIELD_FRAME}>
+        <Select
+            aria-label={DATA.filter.work.label}
+            name="work"
+            placeholder={DATA.filter.work.placeholder}
+            value={value}
+            onChange={(key) => onChange(key as number | null)}
+            className={FIELD_FRAME}
+        >
             <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left`}>
                 <SelectValue className="truncate data-placeholder:text-input-placeholder" />
                 <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
@@ -100,9 +114,20 @@ export const MediaFilterWork = ({ DATA, works, ...props}: MediaFilterWorkProps) 
 }
 
 
-export const MediaFilterType = ({ DATA }: MediaDataProps) => {
+interface MediaFilterTypeProps extends MediaDataProps {
+    value: MediaTypeValue,
+    onChange: (value: MediaTypeValue) => void,
+}
+
+export const MediaFilterType = ({ DATA, value, onChange }: MediaFilterTypeProps) => {
     return (
-        <Select aria-label={DATA.filter.type} name="type" defaultValue={"all" satisfies MediaTypeValue} className={FIELD_FRAME}>
+        <Select
+            aria-label={DATA.filter.type}
+            name="type"
+            value={value}
+            onChange={(key) => key && onChange(key as MediaTypeValue)}
+            className={FIELD_FRAME}
+        >
             <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left capitalize`}>
                 <SelectValue className="truncate" />
                 <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
@@ -122,40 +147,68 @@ export const MediaFilterType = ({ DATA }: MediaDataProps) => {
 }
 
 
+type MediaFiltersProps = MediaDataProps & ReturnType<typeof useMediaLibrary> & {
+    works: MediaWorkOption[],
+    /** false dentro del editor de posts: el enlace sacaría de la página y se perdería lo escrito */
+    showAdd?: boolean,
+}
+
 /**
- * Dos filas en ancho completo:
+ * Tres filas en ancho completo:
  *   1 → nombre de imagen · artista
  *   2 → obra · tipo · aplicar / resetear
+ *   3 → agregar imagen
  */
-export const MediaFilters = ({ DATA, works }: MediaFilterWorkProps) => {
+export const MediaFilters = ({
+    DATA,
+    works,
+    type,
+    setType,
+    search_name,
+    setSearchName,
+    search_artist,
+    setSearchArtist,
+    work,
+    setWork,
+    onFilter,
+    onReset,
+    showAdd = true,
+}: MediaFiltersProps) => {
     return (
         <div className="grid grid-cols-1 items-stretch gap-4 @2xl:grid-cols-2 @5xl:grid-cols-6 @5xl:grid-rows-2">
             <BlocLabel className="min-w-0 @5xl:col-span-3" icon={ImageIcon} title={DATA.filter.search_name.label} titleStyles="title ms-2">
-                <MediaFilterSearch name="search_name" label={DATA.filter.search_name.label} placeholder={DATA.filter.search_name.placeholder} />
+                <MediaFilterSearch name="search_name" label={DATA.filter.search_name.label} placeholder={DATA.filter.search_name.placeholder} value={search_name} onChange={setSearchName} />
             </BlocLabel>
 
             <BlocLabel className="min-w-0 @5xl:col-span-3" icon={Palette} title={DATA.filter.search_artist.label} titleStyles="title ms-2">
-                <MediaFilterSearch name="search_artist" label={DATA.filter.search_artist.label} placeholder={DATA.filter.search_artist.placeholder} />
+                <MediaFilterSearch name="search_artist" label={DATA.filter.search_artist.label} placeholder={DATA.filter.search_artist.placeholder} value={search_artist} onChange={setSearchArtist} />
             </BlocLabel>
 
             <BlocLabel className="min-w-0 @5xl:col-span-2" icon={BookOpen} title={DATA.filter.work.label} titleStyles="title ms-2">
-                <MediaFilterWork DATA={DATA} works={works} />
+                <MediaFilterWork DATA={DATA} works={works} value={work} onChange={setWork} />
             </BlocLabel>
 
             <BlocLabel className="min-w-0 @5xl:col-span-2" icon={Images} title={DATA.filter.type} titleStyles="title ms-2">
-                <MediaFilterType DATA={DATA} />
+                <MediaFilterType DATA={DATA} value={type} onChange={setType} />
             </BlocLabel>
 
             <div className="grid grid-cols-2 gap-4 @2xl:col-span-2 @5xl:col-span-2">
-                <Button type="button" className="h-full min-h-12 cursor-pointer bg-btn-success text-btn-success-foreground text-md">
+                <Button type="button" onClick={onFilter} className="h-full min-h-12 cursor-pointer bg-btn-success text-btn-success-foreground text-md">
                     <FilterIcon />
                     {DATA.filter.apply}
                 </Button>
-                <Button type="button" variant="ghost" className="h-full min-h-12 cursor-pointer bg-btn-danger text-btn-danger-foreground text-md">
+                <Button type="button" variant="ghost" onClick={onReset} className="h-full min-h-12 cursor-pointer bg-btn-danger text-btn-danger-foreground text-md">
                     <RotateCcw />
                     {DATA.filter.reset}
                 </Button>
             </div>
+
+            {showAdd && (
+                <Link href={route("panel.media.create")} className={`${ACTION_LINK} col-span-full min-h-12 rounded-2xl px-4`}>
+                    <ImagePlus aria-hidden className="size-5 shrink-0" />
+                    {DATA.filter.add}
+                </Link>
+            )}
         </div>
     )
 }
@@ -163,13 +216,31 @@ export const MediaFilters = ({ DATA, works }: MediaFilterWorkProps) => {
 
 interface MediaCardProps extends MediaDataProps {
     file: Media
+    /** Modo selección (editor de posts): la tarjeta entera elige la imagen y no se muestra Editar */
+    onSelect?: (file: Media) => void
+    selected?: boolean
 }
 
-export const MediaCard = ({ file, DATA }: MediaCardProps) => {
+export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardProps) => {
     const type = file.collection_name as MediaTypeValue
 
     return (
-        <figure className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-item-border/40 bg-mizume-fourthary text-mizume-fourthary-foreground">
+        <figure className={`group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-mizume-fourthary text-mizume-fourthary-foreground ${selected ? "border-mizume-tertiary ring-2 ring-mizume-tertiary" : "border-item-border/40"}`}>
+            {/* Botón sobre toda la tarjeta; el enlace del artista queda por encima (z-20) */}
+            {onSelect && (
+                <button
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={file.name}
+                    onClick={() => onSelect(file)}
+                    className="absolute inset-0 z-10 cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-input-focus"
+                />
+            )}
+            {selected && (
+                <span className="absolute right-2 top-2 z-10 rounded-full bg-mizume-tertiary p-1 text-mizume-tertiary-foreground shadow">
+                    <Check className="size-4" aria-hidden="true" />
+                </span>
+            )}
             <div className="relative aspect-[3/4] overflow-hidden bg-item">
                 <img
                     src={file.preview_url || file.original_url}
@@ -182,17 +253,31 @@ export const MediaCard = ({ file, DATA }: MediaCardProps) => {
                 </span>
             </div>
 
-            <figcaption className="flex min-w-0 flex-col gap-0.5 p-3">
+            <figcaption className="flex min-w-0 flex-1 flex-col gap-0.5 p-3">
                 <span className="truncate text-sm font-semibold" title={file.name}>{file.name}</span>
                 {file.credit && (
                     <span className="truncate text-xs text-md-muted">
                         {DATA.card.credit}{" "}
                         {file.credit.social_url ? (
-                            <a href={file.credit.social_url} target="_blank" rel="noopener noreferrer" className="text-item-foreground underline underline-offset-2">
+                            <a href={file.credit.social_url} target="_blank" rel="noopener noreferrer" className="relative z-20 text-item-foreground underline underline-offset-2">
                                 {file.credit.artist}
                             </a>
                         ) : file.credit.artist}
                     </span>
+                )}
+
+                {/* mt-auto: los botones quedan alineados aunque falte el artista. El aria-label distingue cada tarjeta */}
+                {!onSelect && (
+                    <div className="mt-auto pt-2">
+                        <Link
+                            href={route("panel.media.edit", file.id)}
+                            aria-label={`${DATA.card.edit} ${file.name}`}
+                            className={`${ACTION_LINK} rounded-lg px-3 py-2 text-sm`}
+                        >
+                            <Pencil aria-hidden className="size-4 shrink-0" />
+                            {DATA.card.edit}
+                        </Link>
+                    </div>
                 )}
             </figcaption>
         </figure>
@@ -200,11 +285,13 @@ export const MediaCard = ({ file, DATA }: MediaCardProps) => {
 }
 
 
-interface MediaGridProps extends MediaDataProps {
+interface MediaGridProps extends MediaDataProps, Pick<MediaCardProps, "onSelect"> {
     files: Media[]
+    /** Imagen elegida (solo con onSelect) */
+    selectedId?: number
 }
 
-export const MediaGrid = ({ files, DATA }: MediaGridProps) => {
+export const MediaGrid = ({ files, DATA, onSelect, selectedId }: MediaGridProps) => {
     if (files.length === 0) {
         return (
             <div className="flex flex-row items-center justify-center gap-5 py-10">
@@ -216,7 +303,7 @@ export const MediaGrid = ({ files, DATA }: MediaGridProps) => {
 
     return (
         <div className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @3xl:grid-cols-4 @6xl:grid-cols-6">
-            {files.map((file) => <MediaCard key={file.id} file={file} DATA={DATA} />)}
+            {files.map((file) => <MediaCard key={file.id} file={file} DATA={DATA} onSelect={onSelect} selected={file.id === selectedId} />)}
         </div>
     )
 }

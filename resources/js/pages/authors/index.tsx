@@ -12,9 +12,10 @@ import { useAuthorsIndex } from "@/hooks/custom/use-authorsindex-hook"
 import { BlogLayout } from "@/layouts/app"
 import { PaginatedText } from "@/lib/utils"
 import { useLangStore } from "@/store/lang-store"
-import { Route } from "@/types"
+import { Route, SharedData } from "@/types"
 import { AuthorFilter } from "@/types/custom/work-index-types"
 import { Author, Paginated } from "@/types/definitions"
+import { usePage } from "@inertiajs/react"
 import { Calendar, FilterIcon, RotateCcw, Search } from "lucide-react"
 
 const routes: Route[] = [
@@ -38,6 +39,10 @@ function AuthorsIndex({ paginated, filters }: AuthorsIndexProps) {
   const lang = useLangStore((l) => l.lang)
   const AUTHOR = DATA_ENTITIES[lang].author
   const DATA = DATA_AUTHOR_INDEX[lang]
+
+  // Igual que role:editor en las rutas: editor o superior (auth.user es null si es invitado)
+  const { auth } = usePage<SharedData>().props
+  const canEdit = ["editor", "admin"].includes(auth.user?.role)
 
   const { year, setYear, search, setSearch, orderBy, setOrderBy, setOrderRevert, onFilter, onReset, Authors } = useAuthorsIndex(paginated.data, DATA, filters);
 
@@ -110,6 +115,8 @@ function AuthorsIndex({ paginated, filters }: AuthorsIndexProps) {
             author={a}
             avatarUrl={a.profile_url}
             labels={AUTHOR}
+            actions={DATA.actions}
+            canEdit={canEdit}
           />
         ))
 
