@@ -10,119 +10,11 @@ use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\WorkController;
 use Inertia\Inertia;
 
-/**
- * Rutas Restringidas par ausuarios verificados
- */
-Route::middleware(['auth', 'verified' , 'throttle:comments'])->group(function () {
-
-    //Funciones de contenido - Crear Comentario 
-    //Route::post('/comentarios', [ComentController::class, 'store'])->name('comments.store');
-
-    //Funciones de contenido - Eliminar Comentario 
-    //Route::delete('/comentarios/{id}', [ComentController::class, 'destroy'])->name('comments.destroy');
-
-
-    // Eliminar comentarios de un post realtivos  a un usuario
-    //Route::delete('/comentarios/post/{post_id}', [ComentController::class, 'destroyByPost'])->name('comments.destroyByPost');
-
-
-    //Eliminar todos los comentarios de un usuario
-    //Route::delete('/comentarios', [ComentController::class, 'deleteAll'])->name('comments.deleteAll');
-
-    /** Exportacion PDF */
-    //Route::get('/post/{id}/pdf', [HomeController::class, 'pdf'])->name('post.pdf');
-
-});
-
-/**
- * Rutas Restringidas para Admin
- */
-Route::middleware(['auth', 'admin'])->group(function () {
-
-    /** Views */
-
-    /** Panel Princiap */
-    //Route::get('post/MizumeAdmin', [AdminController::class, 'panel'])->name('post.panel');
-
-    /** Vista de edición */
-    //Route::get('post/edit/{id}', [AdminController::class, 'edit'])->name('post.edit');
-
-
-    //Route::get('post/create', [AdminController::class, 'create'])->name('post.create');
-
-
-    /** Funciones */
-
-
-    /** Function de Borrado */
-    //Route::delete('post/{id}', [AdminController::class, 'destroy'])->name('post.destroy');
-
-
-    /** Funcion de borrador */
-    //Route::match('put', 'post/edit/{id}', [AdminController::class, 'update'])->name('post.update');
-
-
-    /** Crear un post */
-    //Route::post('post/store', [AdminController::class, 'store'])->name('post.store');
-
-
-    /** Crear Backup */
-    //Route::get('post/backup', [AdminController::class, 'backup'])->name('post.backup');
-
-    
-    /** Rutas Artworks */
-
-    /*** Crear Artwork */
-    //Route::get('artwork/create', [ArtworkController::class, 'create'])->name('artwork.create');
-    
-    /** Listar Artworks */
-    //Route::get('artwork/index', [ArtworkController::class, 'index'])->name('artwork.index');
-
-    /** Editar Artworks */
-    //Route::get('artwork/edit/{id}', [ArtworkController::class, 'edit'])->name('artwork.edit');
-
-    
-
-    /** Actualizar Artwork*/
-    //Route::put('artwork/update/{id}', [ArtworkController::class, 'update'])->name('artwork.update');
-
-    /** Crear un Artwork */
-    //Route::post('artwork/store', [ArtworkController::class, 'store'])->name('artwork.store');
-
-
-    /** Borrar un Artwork Completo */
-    //Route::delete('artwork/{id}', [ArtworkController::class, 'destroy'])->name('artwork.destroy');
-
-    /** Borrar una imagen especifica de Artwork */
-    //Route::delete('artwork/{artworkId}/img/{imageId}', [ArtworkController::class , 'remove'])->name('artwork.remove');
-
-    /** Actualizar una imagen especifica de Artwork */
-    //Route::put('artwork/{artworkId}/img/{ImageId}', [ArtworkController::class, 'updateAlt'])->name('artwork.updateAlt');
-    
-
-});
-
-
-
-// GUEST - ADMIN - USER - RUTAS ANTIGUAS
-
-//Renderizamos dashboard - Redirreccion inicial
-//Route::get('/', [HomeController::class, 'index'])->name('home');
-
-//Renderizamos ruta dashboard - Redireccion general 
-//Route::get('dashboard', [HomeController::class, 'index'])->name('dashboard');
-
-//Renderizamos post - Renderizacion general
-//Route::get('post/show/{id}', [HomeController::class, 'show'])->name('post.show');
-
-
 //Api de google - Login de Google
 Route::get('/auth/google', [GoogleController::class, 'redirect']);
 
 Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
 
-//Ruta para ir al archivador
-//Route::get('post/archivador', [HomeController::class, 'archivador'])->name('post.archivador');
 
 
 

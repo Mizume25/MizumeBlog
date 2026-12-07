@@ -1,0 +1,42 @@
+# Diccionario del glosario: nombre → referencia.
+# Referencia = glossary/<archivo sin .yml>/<clave.anidada.dentro.del.yml>
+# Lo lee el MCP "mizume-glossary" (.claude/mcp/glossary). Tildes y mayúsculas dan igual al buscar.
+# Se pueden añadir sinónimos: varios nombres apuntando a la misma referencia.
+
+# Entidades
+"Entidades Neutras": glossary/entities/entities.neutral
+"Entidades Escondidas": glossary/entities/entities.hidden
+"Entidades Propias": glossary/entities/entities.own
+
+# Permisos
+"Permiso Basico": glossary/permissions/permissions.basic
+"Permiso Comun": glossary/permissions/permissions.special
+"Permiso Especial": glossary/permissions/permissions.moderate
+"Permiso Administrador": glossary/permissions/permissions.administrator
+"Permiso Peculiar": glossary/permissions/permissions.queer
+"Permiso Raro": glossary/permissions/permissions.queer
+
+# Roles
+"Usuario Invitado": glossary/roles/permissions.guest
+"Guest": glossary/roles/permissions.guest
+"Usuario Comun": glossary/roles/permissions.user
+"Usuario Editor": glossary/roles/permissions.editor
+"Administrador": glossary/roles/permissions.admin
+
+# MOC de agentes: "name" del frontmatter → archivo en .claude/.agents/
+# Va anidado bajo `agents:` para que el MCP del glosario lo ignore (solo lee valores de texto en la raíz).
+agents:
+  # Principales
+  "Orquestrador": .agents/orchestrator.md   
+  "Agente Codigo": .agents/coder.md
+  "Test": .agents/test.md
+
+  # Utils
+  "revisor-accesibilidad": .agents/utils/accesibility.md
+  "Limpiar Codigo": .agents/utils/clean-code.md
+  "Consultor": .agents/utils/consultant.md
+  "disenador": .agents/utils/designer.md
+  "Arreglar Codigo": .agents/utils/fix-code.md
+  "Generador": .agents/utils/generator.md
+  "Codigo Ligero": .agents/utils/light-code.md
+  "maquetador": .agents/utils/maquetador.md

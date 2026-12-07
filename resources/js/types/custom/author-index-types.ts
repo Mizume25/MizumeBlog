@@ -1,1 +1,0 @@
-/** Orden de autores: ValueOrder (@/lib/order) */
