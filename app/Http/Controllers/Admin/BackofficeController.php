@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\PostType;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Filters\UserFilterRequest;
+use App\Models\BannedUser;
+use App\Models\Claim;
+use App\Models\ConsentTerm;
+use App\Models\Post;
+use App\Models\Report;
+use App\Models\User;
+use App\Models\Work;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Backoffice: moderación y gestión global. Solo administradores (role:admin en las rutas).
+ *
+ * Misma estructura que el taller (PanelController): todas las pestañas comparten el layout
+ * persistente BackofficeLayout y por eso todas reciben `counts`. Cada página añadirá solo
+ * los datos de SU vista.
+ *
+ * admin → resumen · tickets → (pendiente) · reports → reportes · claims → reclamaciones
+ * accessibility → accesibilidad web (pendiente) · policies → políticas (pendiente)
+ */
+class BackofficeController extends Controller
+{
+    /**
+     * Pestaña de administración: resumen general (pendiente de implementar)
+     */
+    public function admin(UserFilterRequest $request): Response
+    {
+        $filters = $request->validated();
+
+        return Inertia::render('panel/backoffice/admin', [
+            'works'      => fn() => $this->homeWorks(),
+            'users'      => fn() => $this->users($filters),
+            'userFilter' => (object) $filters,
+            ...$this->context(),
+        ]);
+    }
+
+    /**
+     * Tabla de usuarios: paginada en servidor, filtrable por nombre / email (?search=) y rol (?role=).
+     * Solo lo que pinta la tabla; banned se calcula con una subconsulta (el baneo va por email).
+     */
+    private function users(array $filters): LengthAwarePaginator
+    {
+        $search = $filters['search'] ?? null;
+        $role   = $filters['role'] ?? null;
+
+        return User::query()
+            ->select(['id', 'uuid', 'name', 'email', 'role', 'avatar', 'email_verified_at', 'created_at'])
+            ->withCount('posts')
+            ->selectSub(
+                BannedUser::query()->selectRaw('count(*) > 0')->whereColumn('banned_users.email', 'users.email'),
+                'banned'
+            )
+            ->when(filled($search), function (Builder $query) use ($search) {
+                $like = '%' . addcslashes($search, '%_\\') . '%';
+                $query->where(fn(Builder $q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
+            })
+            ->when(filled($role), fn(Builder $query) => $query->where('role', $role))
+            ->latest()
+            ->paginate(8)
+            ->withQueryString()
+            ->through(fn(User $user) => [
+                'id'                => $user->id,
+                'uuid'              => $user->uuid,
+                'name'              => $user->name,
+                'email'             => $user->email,
+                'role'              => $user->role,
+                'avatar'            => $user->avatar,
+                'email_verified_at' => $user->email_verified_at?->format('Y-m-d'),
+                'created_at'        => $user->created_at?->format('Y-m-d'),
+                'posts_count'       => $user->posts_count,
+                'banned'            => (bool) $user->banned,
+            ]);
+    }
+
+    /**
+     * Obras para curar la home: solo lo que pinta la fila (portada, título, autores),
+     * ordenadas por título. Sin paginar: la paginación se hace en el cliente.
+     * with('media') evita una consulta de cover_url por obra.
+     */
+    private function homeWorks(): Collection
+    {
+        return Work::query()
+            ->with(['media', 'authors:authors.id,authors.name,authors.last_name,authors.pseudonym'])
+            ->get(['id', 'title', 'home_at', 'home_order'])
+            ->map(fn(Work $work) => [
+                'id'         => $work->id,
+                'title'      => $work->title,
+                'cover_url'  => $work->cover_url,
+                'home_at'    => $work->home_at,
+                'home_order' => $work->home_order,
+                'authors'    => $work->authors->map->only(['id', 'name', 'last_name', 'pseudonym'])->values(),
+            ])
+            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->toBase();
+    }
+
+    /**
+     * Pestaña de tickets (pendiente de implementar)
+     */
+    public function tickets(): Response
+    {
+        return Inertia::render('panel/backoffice/tickets', $this->context());
+    }
+
+    /**
+     * Pestaña de reportes: todos los reportes, no solo los de los posts del usuario (pendiente de implementar)
+     */
+    public function reports(): Response
+    {
+        return Inertia::render('panel/backoffice/reports', $this->context());
+    }
+
+    /**
+     * Pestaña de claims: autores que reclaman su ficha (pendiente de implementar)
+     */
+    public function claims(): Response
+    {
+        return Inertia::render('panel/backoffice/claims', $this->context());
+    }
+
+    /**
+     * Pestaña de accesibilidad web (pendiente de implementar)
+     */
+    public function accessibility(): Response
+    {
+        return Inertia::render('panel/backoffice/accessibility', [
+            'legalities' => fn() => $this->legalities(),
+            // No se llama consentTerms: ese nombre lo lee useConsentTerms como checkbox de formulario
+            'termsList'  => fn() => $this->consentTerms(),
+            ...$this->context(),
+        ]);
+    }
+
+    /**
+     * Términos y condiciones de uso (consent_terms), activos e inactivos,
+     * por contexto y en el orden del formulario. body ya en el idioma activo.
+     */
+    private function consentTerms(): Collection
+    {
+        return ConsentTerm::query()
+            ->orderBy('context')
+            ->orderBy('position')
+            ->get(['id', 'context', 'body', 'position', 'active', 'updated_at'])
+            ->map(fn(ConsentTerm $term) => [
+                'id'         => $term->id,
+                'context'    => $term->context,
+                'body'       => $term->body,
+                'position'   => $term->position,
+                'active'     => $term->active,
+                'updated_at' => $term->updated_at?->format('Y-m-d'),
+            ])
+            ->toBase();
+    }
+
+    /**
+     * Posts legality (contenido legal de la web): solo lo que pinta la lista.
+     * title / description llegan ya en el idioma activo.
+     */
+    private function legalities(): Collection
+    {
+        return Post::query()
+            ->ofType(PostType::Legality)
+            ->latest('updated_at')
+            ->get(['id', 'title', 'description', 'updated_at'])
+            ->map(fn(Post $post) => [
+                'id'          => $post->id,
+                'title'       => $post->title,
+                'description' => $post->description,
+                'updated_at'  => $post->updated_at?->format('Y-m-d'),
+            ])
+            ->toBase();
+    }
+
+    /**
+     * Pestaña de políticas (pendiente de implementar)
+     */
+    public function policies(): Response
+    {
+        return Inertia::render('panel/backoffice/policies', $this->context());
+    }
+
+    /**
+     * Props que necesita el layout: número de pendientes por pestaña (insignias).
+     * Closure: en las visitas parciales que no lo piden no se consulta.
+     *
+     * admin   → total pendiente (reportes + claims)
+     * tickets → sin modelo todavía: no se envía y la pestaña no muestra insignia
+     * reports → reportes pendientes de toda la web
+     * claims  → claims verificados que esperan revisión
+     */
+    private function context(): array
+    {
+        return [
+            'counts' => function () {
+                $reports = Report::pending()->count();
+                $claims  = Claim::awaitingReview()->count();
+
+                return [
+                    'admin'   => $reports + $claims,
+                    'reports' => $reports,
+                    'claims'  => $claims,
+                ];
+            },
+        ];
+    }
+}

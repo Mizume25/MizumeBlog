@@ -3,6 +3,7 @@
  */
 
 import { forwardRef, useImperativeHandle, useState } from "react";
+import { createPortal } from "react-dom";
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
 import { Button } from "@/components/animate-ui/components/buttons/button"
 import { Pagination } from "@/components/paginator";
@@ -13,12 +14,14 @@ import { MANAGE_TABS, MANAGE_TYPE, ManageTab } from "@/constants/manage-constant
 import { Paginated, Tag, TagEditRecord } from '@/types/definitions';
 import { CreateTagInput, CreateTagOutput, TagSchema } from "@/types";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { applyServerErrors } from "@/lib/form-errors";
+import ConsentTerms from "@/components/consent-terms";
+import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import LangFields from "@/components/lang-fields";
 import HelpForms from "@/components/help-forms";
 import { WorkGuide } from "@/core/desktop/forms/work-form-components";
 import { TagIcon } from "lucide-react";
+import type useTagManage from "@/hooks/custom/forms/use-tag-manage";
 
 interface ManageProps {
     paginated: Paginated<Tag>,
@@ -36,23 +39,34 @@ interface ManageProps {
     onFilter: () => void,
     /** Vacía el buscador y quita el filtro */
     onReset: () => void,
+    /** Envío de los formularios (useTagManage) */
+    forms: ReturnType<typeof useTagManage>,
+    /** Hueco bajo los acordeones donde el formulario activo pinta sus condiciones (portal). Lo pone ManageMain */
+    consentSlot?: HTMLElement | null,
 }
 
 
 export const ManageMain = ({ paginated, lang, ...props }: ManageProps) => {
 
+    // Los acordeones están fuera del formulario: las condiciones se pintan aquí con un portal
+    // y siguen dentro del árbol de React del formulario (mismo control de react-hook-form)
+    const [consentSlot, setConsentSlot] = useState<HTMLElement | null>(null)
 
     return (
         <div className="bg-mizume-secondary flex-1 flex flex-col w-full lg:p-8 rounded-2xl">
             <div className="flex-1 w-full bg-mizume-primary rounded-2xl grid grid-cols-1 lg:grid-cols-4 lg:grid-rows-[1fr_auto] gap-4 p-4 *:min-w-0">
                 {/* Fila 1: index + create / edit. Fila 2: guía y ayuda a todo el ancho */}
-                <ManageIndex paginated={paginated} lang={lang} {...props} />
+                <ManageIndex paginated={paginated} lang={lang} {...props} consentSlot={consentSlot} />
 
                 {/* Guía de tags + ayuda general: un solo bloque, separados por una línea (igual que en works) */}
                 <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-secondary text-mizume-secondary-foreground rounded-2xl">
                     <WorkGuide guide={props.DATA.guide} />
                     <HelpForms className="border-t border-white/15 pt-2" lang={lang} helpText={props.DATA.help} />
                 </div>
+
+                {/* Condiciones del formulario activo (crear / editar); empty:hidden evita el hueco si ya las aceptó */}
+                <div ref={setConsentSlot} className="w-full col-span-full empty:hidden" />
+
             </div>
         </div>
     )
@@ -110,9 +124,11 @@ const ManageIndex = ({ ...props }: ManageProps) => {
  * Panel lateral: pestañas Create | Edit.
  * BlocTabs en escritorio, BlocSelectTabs en móvil (mismo valor).
  */
-const ManagePanel = ({ raw, DATA }: ManageProps) => {
+const ManagePanel = ({ raw, DATA, forms, consentSlot }: ManageProps) => {
 
     const [tab, setTab] = useState<ManageTab>('create')
+
+    const { createRef, editRef, processing, handleCreate, handleUpdate, handleDelete } = forms
 
     return (
         <div className="lg:col-span-2 bg-mizume-secondary rounded-2xl p-4 flex flex-col gap-4">
@@ -141,19 +157,26 @@ const ManagePanel = ({ raw, DATA }: ManageProps) => {
                 {tab === "create" ? (
                     <TagForm
                         key="create"
+                        ref={createRef}
                         DATA={DATA.form}
-                        onSubmit={() => console.log()}
+                        onSubmit={handleCreate}
                         submitLabel={DATA.create.submit}
                         processingLabel={DATA.create.processing}
+                        processing={processing}
+                        consentSlot={consentSlot}
                     />
                 ) : raw !== null ? (
                     <TagForm
                         key={`edit-${raw.id}`}
+                        ref={editRef}
                         DATA={DATA.form}
-                        onSubmit={() => console.log()}
+                        onSubmit={handleUpdate}
                         submitLabel={DATA.edit.submit}
                         processingLabel={DATA.edit.processing}
+                        processing={processing}
+                        consentSlot={consentSlot}
                         deleteLabel={DATA.edit.delete}
+                        onDelete={() => handleDelete(DATA.edit.confirm.title, DATA.edit.confirm.text)}
                         defaultValues={{
                             name: {
                                 default: "",
@@ -237,8 +260,12 @@ interface TagFormProps {
     submitLabel: string;
     /** Texto del botón mientras la petición está en curso */
     processingLabel: string;
+    /** Solo en edición: texto y acción del botón de borrar */
     deleteLabel?: string,
+    onDelete?: () => void,
     processing?: boolean;
+    /** Hueco bajo los acordeones (ManageMain) donde se pintan las condiciones */
+    consentSlot?: HTMLElement | null;
 }
 
 /**
@@ -251,16 +278,21 @@ export interface TagFormHandler {
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues, onSubmit, submitLabel, processingLabel, deleteLabel, processing = false }, ref) => {
+const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues, onSubmit, submitLabel, processingLabel, deleteLabel, onDelete, processing = false, consentSlot }, ref) => {
+
+    // Condiciones de la comunidad (crear y editar): tras aceptarlas en un envío, back() trae
+    // needsCommunityTerms = false y desaparecen de ambas pestañas
+    const { terms, resolver } = useConsentTerms(TagSchema)
 
     const {
         register,
+        control,
         handleSubmit,
         formState: { errors, submitCount },
         reset,
         setError,
     } = useForm<CreateTagInput, unknown, CreateTagOutput>({
-        resolver: zodResolver(TagSchema),
+        resolver,
 
         defaultValues: {
             name: { default: "", es: "", en: "" },
@@ -284,7 +316,7 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
                 {/* Header del formulario */}
                 {/* Sin alto fijo: título y badge se centran entre sí; en móvil el badge baja de línea */}
                 <div className="w-full flex flex-row flex-wrap justify-between items-center gap-4 mb-10">
-                    <h2 className="font-bold text-xl italic border-b-2">
+                    <h2 className="form_title">
                         {submitLabel}
                     </h2>
                 </div>
@@ -296,7 +328,18 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
                         { name: 'name', label: DATA.name.label, icon: TagIcon, placeholder: DATA.name.placeholder, hint: DATA.name.hint, autoFocus: true },
                     ]}
                 />
-               
+
+                {/* Debajo de los acordeones, como en el resto de formularios. El portal mueve solo el DOM:
+                    los checkbox siguen siendo de este formulario y su error sale al enviar */}
+                {consentSlot && createPortal(
+                    <ConsentTerms
+                        terms={terms}
+                        control={control}
+                        className="mt-0 bg-mizume-secondary text-mizume-secondary-foreground rounded-2xl"
+                    />,
+                    consentSlot,
+                )}
+
                 {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
                 <div className="mt-8 flex flex-row gap-4 justify-end items-end p-3">
                     <Button
@@ -310,6 +353,9 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
                     {deleteLabel !== undefined ? (
                         <Button
                             type="button"
+                            onClick={onDelete}
+                            disabled={processing}
+                            aria-busy={processing}
                             className="rounded-md bg-btn-danger hover:bg-btn-danger-foreground px-6 py-2 font-bold text-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}

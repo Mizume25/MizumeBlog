@@ -1,4 +1,4 @@
-import { CommentRecord, Paginated, PostBuild, PostRecord, PostSource, User, WorkRecord } from "../definitions"
+import { CommentRecord, Paginated, PostBuild, PostLocales, PostRecord, PostSource, User, WorkRecord } from "../definitions"
 
 
 /** Pestañas de gestión del post: valores fijos, no se traducen (solo sus labels) */
@@ -40,6 +40,8 @@ export interface WorkShowIndexProps extends WorkShowContextProps {
 export interface WorkShowPostProps extends WorkShowContextProps {
   post: PostRecord,
   build: PostBuild
+  /** Idiomas con contenido: etiquetas ES / EN de la cabecera */
+  locales: PostLocales
   /** Contenido para el editor; null si el usuario no es el autor */
   source: PostSource | null
 }

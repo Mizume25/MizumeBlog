@@ -33,8 +33,10 @@ const es = {
     file_type: 'Formato de archivo no válido',
     one_language: 'Rellénalo al menos en un idioma',
     one_identity: 'Rellena al menos el nombre, los apellidos o el seudónimo',
+    one_article: 'Elige una obra o un autor',
     integer: 'Debe ser un número entero',
     between: (p: Params) => `Debe estar entre ${p.min} y ${p.max}`,
+    accept_terms: 'Debes aceptar todas las condiciones para continuar',
 } satisfies Record<string, Message>
 
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
@@ -50,8 +52,10 @@ const en: typeof es = {
     file_type: 'Invalid file format',
     one_language: 'Fill it in at least one language',
     one_identity: 'Fill in at least the first name, last name or pseudonym',
+    one_article: 'Choose a work or an author',
     integer: 'It must be a whole number',
     between: (p) => `It must be between ${p.min} and ${p.max}`,
+    accept_terms: 'You must accept all the terms to continue',
 }
 
 export const SCHEMA_TEXT: Record<Lang, typeof es> = { es, en }
@@ -197,6 +201,23 @@ export const zFiles = ({ maxMB, types, ext }: FilesRule) =>
  */
 export const zFile = (rule: FilesRule) =>
     zFiles(rule).transform((files) => files?.[0])
+
+/**
+ * Checkbox de condiciones (componente ConsentTerms): ids de los términos marcados.
+ * En los schemas base va sin exigir nada (`zConsent()`); cada formulario lo hace obligatorio
+ * con `withConsent` según los términos que le pasa el servidor. Debe coincidir con ValidatesConsentTerms.
+ */
+export const zConsent = (required: readonly number[] = []) =>
+    z.array(z.number().int())
+        .optional()
+        .refine((ids) => required.every((id) => ids?.includes(id)), msg('accept_terms'))
+
+/**
+ * Exige que estén marcados todos los términos `required` (vacío = no se pide nada).
+ * safeExtend admite schemas con refine (AuthorSchema, PostSchema) y el campo conserva su tipo.
+ */
+export const withConsent = <S extends z.ZodObject<{ accept_terms: ReturnType<typeof zConsent> }>>(schema: S, required: readonly number[]): S =>
+    schema.safeExtend({ accept_terms: zConsent(required) }) as unknown as S
 
 /** Texto opcional: '' (input vacío) sale como undefined para no enviarse como valor */
 export const zOptionalText = z.string().trim().optional().transform((v) => v || undefined)

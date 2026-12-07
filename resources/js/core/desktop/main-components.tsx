@@ -131,6 +131,8 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
     medium: work.medium,
     publish_date: work.publish_date,
     authors: work.authors ?? [],
+    // Fecha de verificación de la ficha; sin ella, "Sin verificar"
+    verified_at: work.verified_at,
   }
 
   return (
@@ -169,6 +171,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
             formatKey={(key) => (LABELS as Record<string, string>)[key] ?? key}
             formatValue={(value, key) => {
               if (key === 'publish_date' && typeof value === 'string') return formatDate(value)
+              if (key === 'verified_at') return typeof value === 'string' ? formatDate(value) : LABELS.unverified
               if (key === 'authors' && Array.isArray(value)) {
                 return (value as Author[]).map(authorName).filter(Boolean).join(', ') || '—'
               }

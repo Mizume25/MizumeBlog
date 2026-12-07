@@ -11,6 +11,8 @@ use App\Http\Requests\Filters\MediaRequest;
 use App\Http\Requests\Filters\PostFilterRequest;
 use App\Models\Comment;
 use App\Models\Media;
+use App\Models\Post;
+use App\Services\MarkdownService;
 use App\Models\Report;
 use App\Models\RequestPermission;
 use App\Models\Work;
@@ -51,21 +53,24 @@ class PanelController extends Controller
      * Aquí no se busca por usuario: todos los posts son del autenticado.
      * stats y counts NO se filtran: muestran siempre los totales.
      */
-    public function posts(PostFilterRequest $request): Response
+    public function posts(PostFilterRequest $request, MarkdownService $markdown): Response
     {
         $filters = $request->validated();
 
         /** Posts del usuario filtrados por título (?search=) y estado (?status=) */
         $filter = new PostFilter($filters);
 
+        // user: la carpeta del contenido lleva su uuid (sin cargarlo, una consulta por post al mirar los idiomas)
         $query = $this->content()
-            ->with(['work.tags', 'media', 'comments'])
+            ->with(['work.tags', 'media', 'comments', 'user:id,uuid,name'])
             ->latest();
 
         $filter->applyTitle($query);
         $filter->applyPostStatus($query);
 
-        $paginated = $query->paginate(8)->withQueryString();
+        $paginated = $query->paginate(8)->withQueryString()
+            // Etiquetas ES / EN: idiomas con contenido (solo los posts de esta página)
+            ->through(fn(Post $post) => $post->setAttribute('locales', $markdown->locales($post)));
 
 
         $active = array_filter($filters, fn($v) => filled($v));

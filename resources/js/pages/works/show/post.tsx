@@ -1,16 +1,18 @@
 import { BlocSectionPage } from "@/blocs/bloc-manage-info"
-import { PageProgress, PostSections, PostSidebar } from "@/core/desktop/work-show-components"
+import { EditorVersions, PageProgress, PostSections, PostSidebar } from "@/core/desktop/work-show-components"
 import usePostEditor from "@/hooks/custom/use-post-editor"
 import usePostSections from "@/hooks/custom/use-post-sections"
 import WorkShowLayout, { useWorkShowSlots } from "@/layouts/app/work-show-layout"
 import { useLangStore } from "@/store/lang-store"
 import { DATA_WORK_SHOW } from "@/constants/work-show-constants"
 import { WorkShowPostProps } from "@/types/custom/work-show-types"
-import { Head } from "@inertiajs/react"
+import { Head, router } from "@inertiajs/react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import Switch from "react-switch"
-import { Button } from "@/components/animate-ui/components/buttons/button"
-import { Save } from "lucide-react"
+import LocaleBadges from "@/components/locale-badges"
+import { PostLocales } from "@/types/definitions"
+
+
 
 /** Carga diferida: quien solo lee el post no descarga el editor */
 const PostEditor = lazy(() => import("@/core/post/PostEditor"))
@@ -19,7 +21,7 @@ const PostEditor = lazy(() => import("@/core/post/PostEditor"))
  * works/show/post: lectura del post por secciones.
  * Aporta al layout el índice (aside), la barra de progreso y el selector de secciones.
  */
-function WorkShowPost({ work, post, build, source }: WorkShowPostProps) {
+function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps) {
 
   const lang = useLangStore((l) => l.lang)
 
@@ -39,6 +41,20 @@ function WorkShowPost({ work, post, build, source }: WorkShowPostProps) {
   // Inertia reutiliza la página al pasar de un post a otro: se sale del modo edición
   useEffect(() => setEdit(false), [post.id]);
 
+  /**
+   * Cambia la versión que se edita (ES / EN) sin cambiar el idioma de la web.
+   * ?edit_locale queda en la URL: las recargas tras guardar siguen en la misma versión.
+   * Los borradores van por versión (usePostEditor): lo escrito en la otra no se pierde.
+   */
+  const [switching, setSwitching] = useState(false);
+
+  const onVersion = (locale: keyof PostLocales) => router.reload({
+    only: ["source"],
+    data: { edit_locale: locale },
+    onStart: () => setSwitching(true),
+    onFinish: () => setSwitching(false),
+  })
+
   useWorkShowSlots({
     aside: <PostSidebar DATA={DATA} index={edit ? undefined : build.index} onIndex={onIndex} />,
     top: totalSections > 0 && <PageProgress section={section} total={totalSections} />,
@@ -54,38 +70,37 @@ function WorkShowPost({ work, post, build, source }: WorkShowPostProps) {
         edit={edit}
       />
     ),
-    headerAction: isOwner && (
-      <div className="flex min-h-15 w-full items-center justify-center gap-3 rounded-xl bg-mizume-fourthary p-4">
+    // Idiomas con contenido: para todos. El switch de edición, solo para el autor
+    headerAction: (
+      <div className="flex min-h-15 w-full flex-wrap items-center justify-center gap-3 rounded-xl bg-mizume-fourthary p-4 text-mizume-fourthary-foreground">
 
-        {/* El botón Guardar va fuera del label: un clic en él no debe activar el switch */}
-        <label className="flex cursor-pointer items-center gap-3">
-          <span className="hidden @md:inline text-mizume-fourthary-foreground">{DATA.editor.edit}</span>
-          <Switch checked={edit} onChange={setEdit} aria-label={DATA.editor.edit} onColor="#a79101" offColor="#454545" checkedIcon={false} uncheckedIcon={false} />
-        </label>
+        <LocaleBadges locales={locales} lang={lang} />
 
-        {/* Sin depender de `edit`: al salir de la edición se puede guardar lo pendiente */}
-        <Button
-          type="button"
-          variant={`default`}
-          onClick={save}
-          disabled={!dirty || saving}
-          aria-busy={saving}
-          aria-label={saving ? DATA.editor.saving : DATA.editor.save}
-          title={dirty ? DATA.editor.unsaved : DATA.editor.save}
-          className="w-10 h-10 rounded-md bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground disabled:bg-btn-success/50 "
-        >
-          <Save className="text-btn-success-foreground hover:text-btn-success" size={20} />
-        </Button>
+        {isOwner && (
+          <label className="flex cursor-pointer items-center gap-3">
+            <span className="hidden @md:inline">{DATA.editor.edit}</span>
+            <Switch checked={edit} onChange={setEdit} aria-label={DATA.editor.edit} onColor="#a79101" offColor="#454545" checkedIcon={false} uncheckedIcon={false} />
+          </label>
+        )}
+
+        {/* Guardar está solo en la barra del editor. Fuera de la edición, avisa de lo pendiente (el borrador se conserva) */}
+        {isOwner && !edit && dirty && (
+          <span role="status" className="text-xs font-bold text-btn-warning">{DATA.editor.unsaved}</span>
+        )}
       </div>
     ),
-  }, [build, section, lang, edit, isOwner, dirty, saving, save])
+  }, [build, section, lang, edit, isOwner, dirty, locales])
 
   return (
     <>
       <Head title={post.title} />
-      {edit && source?.is_fallback && (
+      {/* Versión que se edita: la que falta se crea desde aquí (+ ES / + EN) */}
+      {edit && source && (
+        <EditorVersions locales={locales} current={source.locale} onSelect={onVersion} loading={switching || saving} T={DATA.editor.versions} />
+      )}
+      {edit && source?.is_fallback && source.fallback_locale && (
         <p role="status" className="mb-4 rounded-xl bg-btn-warning px-4 py-3 text-sm font-bold text-btn-warning-foreground">
-          {DATA.editor.fallback}
+          {DATA.editor.fallback(source.fallback_locale, source.locale)}
         </p>
       )}
       {edit && isOwner ? (

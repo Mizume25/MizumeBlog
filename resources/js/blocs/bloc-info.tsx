@@ -1,9 +1,10 @@
-/**
+﻿/**
  * @fileoverview Bloque de metricas he informacion
  */
 import { Lang } from "@/store/lang-store";
 import { PostRecord } from "@/types/definitions";
 import { Link, router } from '@inertiajs/react';
+import LocaleBadges from '@/components/locale-badges';
 import { confirmDelete, SECTION, Section, Section_Content } from '@/types';
 import Switch from "react-switch";
 import { useState } from 'react';
@@ -573,19 +574,30 @@ const FeaturedMark = ({ post }: { post: PostRecord }) => (
 const actionBtn = "size-9 md:size-8 p-0 shrink-0 flex items-center justify-center border border-border rounded transition-colors cursor-pointer"
 
 /** Acciones de cada post: ver, editar, borrar */
-const PostActions = () => (
-    <div className="flex shrink-0 gap-2">
-        <Button className={`${actionBtn} bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info hover:border-muted-foreground`}>
-            <Eye size={16} />
-        </Button>
-        <Button className={`${actionBtn} bg-mizume-tertiary text-mizume-tertiary-foreground hover:bg-mizume-tertiary-foreground hover:text-mizume-tertiary hover:border-muted-foreground`}>
-            <Edit2 size={16} />
-        </Button>
-        <Button className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger`}>
-            <Trash2 size={16} />
-        </Button>
-    </div>
-)
+const PostActions = ({ post }: { post: PostRecord }) => {
+    // works.posts.show solo abre posts publicados (allí se edita el contenido): borrador o programado daría 404
+    const href = post.work && isPublished(post) ? route('works.posts.show', [post.work.slug, post.id]) : null
+
+    return (
+        <div className="flex shrink-0 gap-2">
+            {href ? (
+                <Link href={href} className={`${actionBtn} bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info hover:border-muted-foreground`}>
+                    <Eye size={16} />
+                </Link>
+            ) : (
+                <span aria-disabled="true" className={`${actionBtn} bg-btn-info text-btn-info-foreground opacity-50 cursor-not-allowed`}>
+                    <Eye size={16} />
+                </span>
+            )}
+            <Link href={route('panel.posts.edit', post.id)} className={`${actionBtn} bg-mizume-tertiary text-mizume-tertiary-foreground hover:bg-mizume-tertiary-foreground hover:text-mizume-tertiary hover:border-muted-foreground`}>
+                <Edit2 size={16} />
+            </Link>
+            <Button className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger`}>
+                <Trash2 size={16} />
+            </Button>
+        </div>
+    )
+}
 
 export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, postTab, setPostTab, onReset, order, setOrder }: InfoTableProps) {
 
@@ -722,6 +734,8 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                                             {post.publish_date && (
                                                 <p className="xl:hidden text-[11px] font-light text-mizume-primary-foreground">{post.publish_date}</p>
                                             )}
+                                            {/* Idiomas con contenido: qué versión le falta al post */}
+                                            {post.locales && <LocaleBadges locales={post.locales} lang={lang} className="mt-1.5 text-mizume-primary-foreground" />}
                                         </div>
                                     </div>
                                 </td>
@@ -742,7 +756,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
 
                                 {/* Acciones */}
                                 <td className="px-4 xl:px-5 py-4">
-                                    <PostActions />
+                                    <PostActions post={post} />
                                 </td>
 
                             </tr>
@@ -768,12 +782,13 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                                 {post.publish_date && (
                                     <p className="text-[11px] font-light text-mizume-primary-foreground">{post.publish_date}</p>
                                 )}
+                                {post.locales && <LocaleBadges locales={post.locales} lang={lang} className="text-mizume-primary-foreground" />}
                             </div>
                         </div>
 
                         {/* Acciones: en pantallas muy estrechas bajan en columna */}
                         <div className="shrink-0 [&>div]:flex-col min-[400px]:[&>div]:flex-row">
-                            <PostActions />
+                            <PostActions post={post} />
                         </div>
                     </div>
                 ))}

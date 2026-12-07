@@ -43,6 +43,33 @@ export type UserType = "admin" | "editor" | "user" | "guest"
 export type PostType = "article" | "legality" | "community" | "policies"
 
 /**
+ * @enum ConsentContext
+ * Formularios donde se pide un término (consent_terms.context)
+ */
+export type ConsentContext = "post_create" | "entity_contribution"
+
+/**
+ * @type ConsentTerm
+ * Término de las condiciones de uso (checkbox de los formularios)
+ * body: traducible, llega ya resuelto al idioma actual
+ */
+export type ConsentTermRecord = {
+    id: number,
+    context: ConsentContext,
+    body: string,
+    /** Orden dentro de su contexto */
+    position: number,
+    active: boolean,
+    /** "Y-m-d" */
+    updated_at: string | null,
+}
+
+/** ConsentTerm para el formulario de edición: body llega con todas sus traducciones */
+export type ConsentTermEditRecord = Omit<ConsentTermRecord, 'body' | 'updated_at'> & {
+    body: { es?: string | null, en?: string | null }
+}
+
+/**
  * @enum ArticleType
  * Destino de un article: se deduce de posts.work_id / posts.author_id (no es columna)
  */
@@ -170,6 +197,8 @@ export type Work = Field & SoftDeletes & {
     medium: Medium,
     cover_url: string | null,
     status: EntityStatus,
+    /** Cuándo pasó a verified (ISO); null = sin verificar */
+    verified_at: string | null,
     /** Atribución: NO da permisos sobre la ficha */
     created_by: number | null,
     /** Curación de la home (admin): null = no sale en la home */
@@ -191,6 +220,7 @@ export type Author = Field & SoftDeletes & {
     profile_url: string | null,
     slug: string,
     status: EntityStatus,
+    verified_at: string | null,
     created_by: number | null,
 }
 
@@ -325,6 +355,8 @@ export type EntityRevision = Field & {
  */
 export type PostRecord = Post & {
     user: User,
+    /** Idiomas con contenido (MarkdownService::locales). Solo en las listas que lo calculan */
+    locales?: PostLocales
     work?: WorkRecord | null
     author?: Author | null
     comments: CommentRecord[]
@@ -416,8 +448,10 @@ export type PostSource = {
     content: string,
     /** Idioma en el que se guardará */
     locale: 'es' | 'en',
-    /** Aún no existe en este idioma: el texto cargado es el de castellano */
+    /** Aún no existe en este idioma: el texto cargado es el de otro (fallback_locale) */
     is_fallback: boolean,
+    /** Idioma del texto cargado cuando is_fallback */
+    fallback_locale: 'es' | 'en' | null,
     /** Huella del archivo; se envía al guardar para detectar conflictos */
     version: string,
 }
@@ -429,3 +463,6 @@ export type MediaItem = {
   credit: { artist: string; social_url: string | null } | null
   source: { type: 'work' | 'author' | 'post'; title: string }
 }
+
+/** Idiomas en los que un post tiene contenido: { es: true, en: false } */
+export type PostLocales = Record<'es' | 'en', boolean>

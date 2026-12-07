@@ -10,6 +10,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use App\Enums\UserRole;
+use App\Enums\ConsentContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Override;
@@ -22,6 +23,9 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, MustVerifyEmailTrait;
+
+    /** Caché de needsCommunityTerms() durante la petición (controlador y FormRequest la consultan) */
+    private ?bool $needsCommunityTermsCache = null;
 
     /**
      * The attributes that are mass assignable.
@@ -59,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'role' => UserRole::class,
             'featured_quota' => 'integer',
+            'community_terms_accepted_at' => 'datetime',
         ];
     }
 
@@ -149,6 +154,31 @@ class User extends Authenticatable implements MustVerifyEmail
     public function createdAuthors(): HasMany
     {
         return $this->hasMany(Author::class, 'created_by');
+    }
+
+    // --- Condiciones de contribución (ver terminos_de_aceptacion en CLAUDE.md) ---
+
+    /**
+     * true si tiene que aceptar las condiciones de la comunidad (work, author, tag, imagen):
+     * nunca las ha aceptado o han cambiado después de aceptarlas. Sin términos activos no se pide nada.
+     */
+    public function needsCommunityTerms(): bool
+    {
+        if ($this->needsCommunityTermsCache !== null) {
+            return $this->needsCommunityTermsCache;
+        }
+
+        $last = ConsentTerm::lastUpdate(ConsentContext::EntityContribution);
+
+        return $this->needsCommunityTermsCache = $last !== null
+            && ($this->community_terms_accepted_at === null || $this->community_terms_accepted_at->lt($last));
+    }
+
+    /** Registra que ha aceptado la versión vigente de las condiciones de la comunidad. */
+    public function acceptCommunityTerms(): void
+    {
+        $this->forceFill(['community_terms_accepted_at' => now()])->save();
+        $this->needsCommunityTermsCache = false;
     }
 
     // --- Destacados ---

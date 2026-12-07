@@ -1,6 +1,7 @@
 import { MANAGE_CONSTANTS } from "@/constants/manage-constants"
 import { ManageMain } from "@/core/desktop/manage-components"
 import useManage from "@/hooks/custom/useManage"
+import useTagManage from "@/hooks/custom/forms/use-tag-manage"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
@@ -25,6 +26,9 @@ function Manage({ paginated, raws, filter }: ManageProps) {
 
   const { tag, setTag, raw, search, setSearch, onFilter, onReset } = useManage(paginated.data, raws, filter)
 
+  // Envío: refs de los formularios, estado de carga y handlers de crear / editar / borrar
+  const forms = useTagManage(raw?.id ?? null)
+
   const routes: Route[] = [
     {
       label: DATA.routes.workshop,
@@ -45,6 +49,7 @@ function Manage({ paginated, raws, filter }: ManageProps) {
       <Head title={DATA.head} />
       <ManageMain paginated={paginated} lang={lang} DATA={DATA} tag={tag} setTag={setTag} raw={raw}
         search={search} setSearch={setSearch} onFilter={onFilter} onReset={onReset}
+        forms={forms}
       />
     </BlogLayout>
   )

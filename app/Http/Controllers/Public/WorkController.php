@@ -16,6 +16,7 @@ use App\Filters\WorkFilters;
 use App\Filters\PostFilter;
 use App\Http\Requests\Filters\PostFilterRequest;
 use App\Models\User;
+use App\Services\MarkdownService;
 use Storage;
 
 use function PHPUnit\Framework\isEmpty;
@@ -57,7 +58,7 @@ class WorkController extends Controller
     /**
      * Vista de Work
      */
-    public function show(PostFilterRequest $request, Work $work)
+    public function show(PostFilterRequest $request, Work $work, MarkdownService $markdown)
     {
         
         $work->load('authors');
@@ -76,7 +77,9 @@ class WorkController extends Controller
                     ->getQuery()
             )
             ->paginate(6)
-            ->withQueryString();
+            ->withQueryString()
+            // Etiquetas ES / EN: idiomas con contenido (solo los posts de esta página)
+            ->through(fn(Post $post) => $post->setAttribute('locales', $markdown->locales($post)));
 
 
         $users = User::query()

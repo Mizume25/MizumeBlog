@@ -136,6 +136,11 @@ Route::get('/legal/{code}', [AboutController::class, 'legality'])
     ->whereIn('code', ['aviso-legal', 'cookies', 'politica-privacidad', 'terminos-condiciones'])
     ->name('legality.show');
 
+/** Políticas de la app: el code es el título como slug (Gestión Post → gestion-post). Cualquier slug: 404 si no existe */
+Route::get('/politicas/{code}', [AboutController::class, 'policy'])
+    ->where('code', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('policies.show');
+
 
 /** Rutas Publicas Entidades */
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');

@@ -101,6 +101,43 @@ work_titles
 - En público: título en el idioma del lector como principal; nativo y romaji debajo, en pequeño.
 
 
+## terminos_de_aceptacion
+
+Diseño acordado (2026-12-03). **Estado: pendiente de implementar.**
+
+Checkbox de condiciones en los formularios: el usuario acepta su responsabilidad (post) o entiende que la ficha es de la comunidad (work, author, tag). **No** son los posts `Legality` (contenido legal de la página) y **no** se usa ninguna librería.
+
+### Textos
+
+```
+consent_terms
+├── context    enum: post_create | entity_contribution
+├── body       JSON translatable {es, en}   (se edita con un textarea)
+├── position   orden en el formulario
+├── active     bool
+└── timestamps
+```
+
+- Varios términos activos por contexto: el formulario los recorre y pinta un checkbox por cada uno.
+
+### Qué se guarda (mínimo, sin tabla de aceptaciones)
+
+| Contexto | Cuándo se pide | Campo |
+|---|---|---|
+| `post_create` | En **cada** post | `posts.terms_accepted_at` |
+| `entity_contribution` | Mientras no haya aceptado la versión vigente | `users.community_terms_accepted_at` (nullable) |
+
+- Se vuelve a pedir si `community_terms_accepted_at` es `null` o anterior al último `updated_at` de los términos activos del contexto. Fecha y no booleano: cambiar los términos no obliga a resetear a todos los usuarios.
+- Sin IP ni user agent (minimización RGPD). No son consentimientos RGPD; si alguno llega a serlo, ese sí necesita registro propio.
+
+### En la aplicación
+
+- En el propio formulario, debajo del bloque de acordeones (`WorkGuide` + `HelpForms`) y encima de los botones. **No** en el registro ni en un modal al entrar al taller.
+- El controlador pasa `consentTerms` del contexto y, en work / author / tag, `needsCommunityTerms`. Si es `false`, no se pinta y el FormRequest no lo exige.
+- Validación: `z.literal(true)` en el schema (botón activo, el error sale en el checkbox, mensaje en `schema-messages`) y `accepted` en el FormRequest.
+- Componente reutilizable `ConsentTerms` para post, work, author, tag y la futura propuesta de cambio (`entity_revisions`).
+
+
 ## Configuración de PHP
 
 Aplicada (2026-11-29). PHP 8.4 (FPM) corre en Docker, en el servicio `app`. El PHP de Windows es 8.3 y no sirve para el proyecto (Composer exige ≥ 8.4.1): ejecutar siempre `docker compose exec app php artisan …`.

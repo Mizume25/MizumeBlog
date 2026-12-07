@@ -11,7 +11,8 @@ import { applyServerErrors } from "@/lib/form-errors";
 import { useLangStore } from "@/store/lang-store";
 import { AuthorSchema, CreateAuthorInput, CreateAuthorOutput } from "@/types";
 import { EntityStatus, WorkLocal } from "@/types/definitions";
-import { zodResolver } from "@hookform/resolvers/zod";
+import ConsentTerms from "@/components/consent-terms";
+import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import { forwardRef, useImperativeHandle } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 
@@ -46,6 +47,9 @@ export interface AuthorFormHandler {
 
 const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works, defaultValues, onSubmit, head, submitLabel, deleteLabel, processing = false, profile_url, status }, ref) => {
 
+    // Condiciones de la comunidad: solo si aún no ha aceptado la versión vigente
+    const { terms, resolver } = useConsentTerms(AuthorSchema)
+
     const {
         register,
         control,
@@ -55,7 +59,7 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
         watch,
         setError,
     } = useForm<CreateAuthorInput, unknown, CreateAuthorOutput>({
-        resolver: zodResolver(AuthorSchema),
+        resolver,
 
         defaultValues: {
             name: '',
@@ -84,7 +88,7 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
             <form onSubmit={handleSubmit(onSubmit)}>
                 {/* Sin alto fijo: título y badge se centran entre sí; en móvil el badge baja de línea */}
                 <div className="w-full flex flex-row flex-wrap justify-between items-center gap-4 mb-10">
-                    <h2 className="font-bold text-xl italic border-b-2">
+                    <h2 className="form_title">
                         {head}
                     </h2>
                     {status !== undefined && <StatusBadge lang={lang} status={status} />}
@@ -100,6 +104,8 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
                     errors={errors}
                     submitCount={submitCount}
                 />
+
+                <ConsentTerms terms={terms} control={control} />
 
                 {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
                 <div className="mt-8 flex flex-col gap-4 justify-center items-end p-3">

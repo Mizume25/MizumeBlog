@@ -51,4 +51,24 @@ class AboutController extends Controller
             'title' => str_replace('-', ' ', $code)
         ]);
     }
+
+    /**
+     * Política de la app (posts policies). Se accede por su code, que es el título como slug.
+     * Mismo lector que legality: el contenido vive en storage/app/private/policies/{code}/.
+     */
+    public function policy(string $code)
+    {
+        $post = Post::with('user')
+            ->ofType(PostType::Policy)
+            ->where('code', $code)
+            ->firstOrFail();
+
+        return Inertia::render('policies/show', [
+            'post'  => $post,
+            'build' => fn() => $this->service->build($post),
+            'code'  => $code,
+            // Título real (idioma activo) para la miga de pan
+            'title' => $post->title,
+        ]);
+    }
 }

@@ -11,7 +11,7 @@ import { TurtleService } from '@/custom/services';
 
 
 /** Types */
-import { Paginated, PostRecord, User, WorkRecord } from '@/types/definitions';
+import { Paginated, PostLocales, PostRecord, User, WorkRecord } from '@/types/definitions';
 import { ValueOrder } from '@/lib/order';
 import { ArticleProps, PageProgressProps, PostManageTab } from '@/types/custom/work-show-types';
 import { Nodo } from '@/services/MarkdownService';
@@ -31,6 +31,7 @@ import { Button as UIButton } from '@/components/ui/button';
 import RevertButton from '@/components/revert-buttono';
 import { Button } from '@/components/animate-ui/components/buttons/button';
 import { FlipWork } from '@/components/flip-work';
+import LocaleBadges from '@/components/locale-badges';
 import {
     ListBox,
     ListBoxItem,
@@ -46,7 +47,7 @@ import { cn, PaginatedText } from '@/lib/utils';
 import { Button as AriaButton, Select } from 'react-aria-components';
 
 /** Iconos */
-import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, FileTextIcon, Download } from 'lucide-react';
+import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, FileTextIcon, Download, Plus } from 'lucide-react';
 import { SharedData } from '@/types';
 
 
@@ -144,7 +145,7 @@ export const PostsList = ({ paginated, lang, DATA, work }: PostsListProps) => {
 
             {paginated.data.length !== 0 ? (
                 paginated.data.map((p) => (
-                    <PostItem record={p} work={work} key={p.id} />
+                    <PostItem record={p} work={work} lang={lang} key={p.id} />
                 ))
             ) : (
                 <div className="col-span-full flex items-center justify-center flex-row gap-5">
@@ -171,9 +172,10 @@ export const PostsList = ({ paginated, lang, DATA, work }: PostsListProps) => {
 interface PostItemProps {
     record: PostRecord,
     work: WorkRecord,
+    lang: Lang,
 }
 
-const PostItem = ({ record, work }: PostItemProps) => {
+const PostItem = ({ record, work, lang }: PostItemProps) => {
     return (
         <Link
             href={route('works.posts.show', [work.slug, record.id])}
@@ -191,8 +193,10 @@ const PostItem = ({ record, work }: PostItemProps) => {
             </div>
 
 
-            <div>
+            {/* Título + idiomas con contenido (ES / EN) */}
+            <div className='flex items-start justify-between gap-3'>
                 <h2 className='text-xl font-semibold tracking-tight'>{record.title}</h2>
+                {record.locales && <LocaleBadges locales={record.locales} lang={lang} className='pt-1.5' />}
             </div>
         </Link>
     )
@@ -662,3 +666,57 @@ export const WorkShowMain = ({ children, mainRef }: WorkShowMainProps) => {
         </div>
     );
 };
+
+
+interface EditorVersionsProps {
+    /** Versiones con contenido (prop locales) */
+    locales: PostLocales,
+    /** Versión que se está editando (source.locale) */
+    current: keyof PostLocales,
+    /** Cambia de versión; las que no existen se crean al guardar */
+    onSelect: (locale: keyof PostLocales) => void,
+    loading: boolean,
+    T: DATA_WORK_SHOW_TYPE['editor']['versions'],
+}
+
+/**
+ * Selector de la versión que se edita (ES / EN), encima del editor.
+ * - Versión existente: botón con su código; la activa, resaltada.
+ * - Versión que falta: botón "+ EN" que la crea (el editor parte del texto del otro idioma).
+ * No depende del idioma de la interfaz: se puede escribir en inglés con la web en castellano.
+ */
+export const EditorVersions = ({ locales, current, onSelect, loading, T }: EditorVersionsProps) => (
+    <div role="group" aria-label={T.label} className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-mizume-fourthary px-4 py-3 text-mizume-fourthary-foreground">
+        <span className="text-sm font-bold">{T.label}:</span>
+
+        {(Object.keys(locales) as (keyof PostLocales)[]).map((code) => {
+            const exists = locales[code]
+            const active = code === current
+            const label = exists ? T.open(T.names[code]) : T.create(T.names[code])
+
+            return (
+                <button
+                    key={code}
+                    type="button"
+                    onClick={() => !active && onSelect(code)}
+                    disabled={loading}
+                    aria-pressed={active}
+                    title={label}
+                    className={cn(
+                        "flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-bold uppercase transition-colors cursor-pointer",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60",
+                        active
+                            ? "border-mizume-tertiary bg-mizume-tertiary text-mizume-tertiary-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                            : exists
+                                ? "border-current/40 hover:bg-mizume-tertiary/30"
+                                : "border-dashed border-btn-success text-btn-success hover:bg-btn-success hover:text-btn-success-foreground",
+                    )}
+                >
+                    {!exists && <Plus size={12} strokeWidth={3} aria-hidden="true" />}
+                    {code}
+                    <span className="sr-only">: {label}</span>
+                </button>
+            )
+        })}
+    </div>
+)

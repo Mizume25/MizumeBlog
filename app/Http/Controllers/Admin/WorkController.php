@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
 use App\Models\Author;
 use App\Models\Tag;
@@ -11,6 +12,8 @@ use Inertia\Inertia;
 
 class WorkController extends Controller
 {
+    use SharesConsentTerms;
+
     /**
      * Vsita de Formulario para crear un Work
      */
@@ -21,7 +24,8 @@ class WorkController extends Controller
 
         return Inertia::render('panel/workshop/entities/work/create', [
             'tags' => $v['tags'],
-            'authors' => $v['authors']
+            'authors' => $v['authors'],
+            ...$this->communityTermsProps(),
         ]);
     }
 
@@ -52,6 +56,7 @@ class WorkController extends Controller
             ],
             'displayTitle' => $work->title,
             'publish_date' => $work->publish_date?->format('Y-m-d'),
+            ...$this->communityTermsProps(),
         ]);
     }
 

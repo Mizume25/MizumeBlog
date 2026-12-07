@@ -88,7 +88,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
             actions: [
                 {
                     label: "Publicacion +",
-                    url: "#"
+                    url: route("panel.posts.create")
                 },
                 {
                     label: "Obra +",
@@ -108,7 +108,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
             actions: [
                 {
                     label: "Posts +",
-                    url: "#"
+                    url: route("panel.posts.create")
                 },
                 {
                     label: "Work +",

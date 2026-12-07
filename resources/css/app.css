@@ -492,3 +492,9 @@ div.mizume-cookie-banner {
     background: var(--mizume-secondary);
     filter: brightness(1.15);
 }
+
+
+/* Estilos Formularios */ 
+.form_title {
+    @apply font-bold text-xl italic border-b-2;
+}

@@ -1,6 +1,6 @@
 /** OBJETO Zod */
 import { z } from 'zod';
-import { IMAGE_TYPES, msg, zFile, zList, zOptionalInteger, zOptionalString, zOptionalText, zOptionalTranslatable, zText, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
+import { IMAGE_TYPES, msg, zConsent, zFile, zList, zOptionalInteger, zOptionalString, zOptionalText, zOptionalTranslatable, zText, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
 
 /**
  * Schema de Categoria
@@ -131,6 +131,8 @@ export const WorkSchema = z.object({
     cover: zFile({ maxMB: 5, types: IMAGE_TYPES }),
     // Ids de tags existentes (Tag::all()); el backend las enlaza con sync()
     tags: zList(z.number().int().positive(), 1, 10),
+    // Checkbox de condiciones: lo hace obligatorio cada formulario (withConsent)
+    accept_terms: zConsent(),
 })
 
 
@@ -139,11 +141,31 @@ export type CreateWorkInput = z.input<typeof WorkSchema>
 
 
 export const TagSchema = z.object({
-    name: zTranslatableWithDefault(2, 100)
+    name: zTranslatableWithDefault(2, 100),
+    accept_terms: zConsent(),
 });
 
 export type CreateTagOutput = z.output<typeof TagSchema>
 export type CreateTagInput = z.input<typeof TagSchema>
+
+/** Contextos de consent_terms (enum ConsentContext del backend) */
+export const ConsentContextSchema = z.enum(['post_create', 'entity_contribution']);
+
+/**
+ * Término de las condiciones de uso. Solo administradores: no lleva accept_terms.
+ * Límites iguales que StoreConsentTerm.
+ */
+export const ConsentTermSchema = z.object({
+    context: ConsentContextSchema,
+    // Obligatorio en al menos un idioma (columna JSON no nula)
+    body: zTranslatable(10, 2000),
+    // Orden dentro de su contexto; vacío → 0 en el servidor
+    position: zOptionalInteger(0, 65535),
+    active: z.boolean(),
+})
+
+export type CreateConsentTermOutput = z.output<typeof ConsentTermSchema>
+export type CreateConsentTermInput = z.input<typeof ConsentTermSchema>
 
 export const AuthorSchema = z.object({
     // La identidad no se traduce
@@ -159,6 +181,7 @@ export const AuthorSchema = z.object({
     // Ids de obras, sin repetir. Puede ir vacía: Work exige un autor, así que el autor se crea antes
     works: zList(z.number().int().positive(), 0, 100)
         .refine((ids) => new Set(ids).size === ids.length, msg('duplicate_items')),
+    accept_terms: zConsent(),
 })
     // Misma regla que authors_identity_check en la BD
     .refine((a) => Boolean(a.name || a.last_name || a.pseudonym), { path: ['name'], message: msg('one_identity') })
@@ -180,6 +203,7 @@ export const MediaEditSchema = z.object({
         artist: zOptionalString(1, 120),
         social: zOptionalString(1, 255),
     }),
+    accept_terms: zConsent(),
 })
 
 /** Crear imagen: igual que editar, pero con el archivo obligatorio */

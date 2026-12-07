@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CategorySelect, MEDIUM_VALUES_TYPE, WorkFilters } from "@/types/custom/work-index-types"
 import { DATA_WORK_INDEX_TYPE } from "@/constants/work-index-constants";
 import { router } from "@inertiajs/react";
+import type { RequestPayload } from "@inertiajs/core";
 import { dateTime, ORDER_DEFAULT, sortByOrder, ValueOrder } from "@/lib/order";
 import { useLangStore } from "@/store/lang-store";
 
@@ -10,9 +11,30 @@ import { useLangStore } from "@/store/lang-store";
 
 
 /**
+ * Opciones para reutilizar el filtrado fuera de works.index (p. ej. el selector de obra de Crear Post)
+ */
+export interface WorkIndexOptions {
+    /** Ruta a la que se envían los filtros. Por defecto works.index */
+    url?: string
+    /** Props que se recargan (partial reload). Sin valor: se recarga toda la página */
+    only?: string[]
+    /** Obra seleccionada al montar. Sin valor: la primera de la lista y se reajusta al filtrar */
+    initialSelect?: WorkRecord | null
+}
+
+/**
  * Hook de funcio Principal del hook
  */
-export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, filters: WorkFilters) {
+export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, filters: WorkFilters, options: WorkIndexOptions = {}) {
+
+    const url = options.url ?? route('works.index');
+
+    const visit = (query: RequestPayload) => router.get(url, query, {
+        only: options.only,
+        preserveState: true,
+        preserveScroll: true,
+        replace: true
+    });
 
 
     const [category, setCategory] = useState<CategorySelect>((filters.category ?? DATA.values.category) as CategorySelect)
@@ -48,14 +70,7 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
             tags: selectTags,
         }
 
-        router.get(
-            route('works.index'), query,
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true
-            }
-        );
+        visit(query);
     }
 
     const onTag = (id: number, checked: boolean) => {
@@ -79,12 +94,18 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
     }, lang, orderRevert), [orderBy, orderRevert, works, lang])
 
 
-    const [selectWork, setSelectWork] = useState<WorkRecord | null>(Works[0] ?? null);
+    // Con initialSelect (selector) no se elige ninguna sola y la elegida se conserva aunque se filtre o pagine
+    const autoSelect = options.initialSelect === undefined;
+
+    const [selectWork, setSelectWork] = useState<WorkRecord | null>(
+        autoSelect ? Works[0] ?? null : options.initialSelect ?? null
+    );
 
     // Al filtrar o paginar: mantiene la obra si sigue en la lista, si no pasa a la primera (o null sin resultados)
     useEffect(() => {
+        if (!autoSelect) return;
         setSelectWork((prev) => Works.find((w) => w.id === prev?.id) ?? Works[0] ?? null);
-    }, [Works]);
+    }, [Works, autoSelect]);
 
     const onWork = (id: number) => {
         const work = Works.find((w) => w.id === id);
@@ -104,14 +125,7 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
         setOrderRevert(false);
 
 
-        router.get(
-            route('works.index'), {},
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true
-            }
-        );
+        visit({});
 
     }
 

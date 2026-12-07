@@ -58,30 +58,55 @@ class MarkdownService
      * No sirve el de build(): ahí las imágenes que faltan son un aviso y, al guardar,
      * se perdería su referencia. Aquí se dejan como media:clave.
      *
-     * Si el idioma activo aún no tiene archivo, se parte del texto en castellano (is_fallback),
-     * pero se guardará en el archivo del idioma activo: el castellano no se toca.
+     * Si ese idioma aún no tiene archivo, se parte del texto de otro idioma que sí lo tenga
+     * (en cualquier sentido: así se crea la versión que falta, traduciendo sobre la existente).
+     * Se guardará en el archivo de $locale: el otro no se toca.
      *
-     * @return array{content: string, locale: string, is_fallback: bool, version: string}
+     * @param string|null $locale Versión a editar (botones ES / EN del editor); null = idioma de la interfaz
+     * @return array{content: string, locale: string, is_fallback: bool, fallback_locale: ?string, version: string}
      */
-    public function source(Post $post): array
+    public function source(Post $post, ?string $locale = null): array
     {
         $disk = Storage::disk(self::DISK);
         $base = $this->articleBase($post, $post->article_type);
-        $locale = app()->getLocale();
+        $locale ??= app()->getLocale();
 
         $path = $this->localePaths($base . 'content', $base . 'index', $locale)['content'];
-        $fallback = ! $disk->exists($path) && $locale !== self::DEFAULT_LOCALE;
 
-        $content = $fallback
-            ? $disk->get($this->localePaths($base . 'content', $base . 'index', self::DEFAULT_LOCALE)['content'])
-            : $disk->get($path);
+        // Idioma del que se parte: el pedido si existe; si no, el primero que tenga archivo
+        $from = $this->existingLocale($base . 'content', $base . 'index', $locale);
+        $fallback = $from !== null && $from !== $locale;
+
+        $content = $from === null
+            ? ''
+            : $disk->get($this->localePaths($base . 'content', $base . 'index', $from)['content']);
 
         return [
-            'content'     => $this->resolveMedia($content ?? '', $post, keepMissing: true),
-            'locale'      => $locale,
-            'is_fallback' => $fallback,
-            'version'     => $this->version($path),
+            'content'         => $this->resolveMedia($content ?? '', $post, keepMissing: true),
+            'locale'          => $locale,
+            'is_fallback'     => $fallback,
+            'fallback_locale' => $fallback ? $from : null,
+            'version'         => $this->version($path),
         ];
+    }
+
+    /**
+     * Idiomas en los que el post tiene contenido: ['es' => true, 'en' => false].
+     * Lo usan las etiquetas ES / EN de las listas y de la cabecera del post.
+     *
+     * @return array<string, bool>
+     */
+    public function locales(Post $post): array
+    {
+        [$content, $index] = $this->basePaths($post, $post->article_type);
+        $disk = Storage::disk(self::DISK);
+
+        $locales = [];
+        foreach (config('app.available_locales') as $locale) {
+            $locales[$locale] = $disk->exists($this->localePaths($content, $index, $locale)['content']);
+        }
+
+        return $locales;
     }
 
     /**
@@ -351,24 +376,38 @@ class MarkdownService
      *
      * @return array{content: string, index: string}
      */
+    /**
+     * Los article recurren a otro idioma si falta el activo; el contenido del sitio
+     * (community, legality, policies) debe existir en todos (strict).
+     */
     private function resolvePaths(Post $post, ?ArticleType $article): array
     {
-        return match ($post->type) {
-            PostType::Article   => $this->articlePaths(
-                $post,
-                $article ?? throw new InvalidArgumentException('Un post de tipo article requiere ArticleType')
-            ),
-            PostType::Community => $this->localized("{$post->code}/Mizumeblog", "{$post->code}/Mizumeblog", strict: true),
-            PostType::Legality  => $this->localized("legality/{$post->code}/content", "legality/{$post->code}/index", strict: true),
-            PostType::Policy    => $this->localized("policies/{$post->code}/content", "policies/{$post->code}/index", strict: true),
-        };
+        [$content, $index] = $this->basePaths($post, $article);
+
+        return $this->localized($content, $index, strict: $post->type !== PostType::Article);
     }
 
-    private function articlePaths(Post $post, ArticleType $article): array
+    /**
+     * Rutas sin extensión ni sufijo de idioma: [content, index]
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function basePaths(Post $post, ?ArticleType $article): array
     {
-        $base = $this->articleBase($post, $article);
+        if ($post->type === PostType::Article) {
+            $base = $this->articleBase(
+                $post,
+                $article ?? throw new InvalidArgumentException('Un post de tipo article requiere ArticleType')
+            );
 
-        return $this->localized($base . 'content', $base . 'index', strict: false);
+            return [$base . 'content', $base . 'index'];
+        }
+
+        return match ($post->type) {
+            PostType::Community => ["{$post->code}/Mizumeblog", "{$post->code}/Mizumeblog"],
+            PostType::Legality  => ["legality/{$post->code}/content", "legality/{$post->code}/index"],
+            PostType::Policy    => ["policies/{$post->code}/content", "policies/{$post->code}/index"],
+        };
     }
 
     /**
@@ -404,7 +443,7 @@ class MarkdownService
      * Rutas del idioma activo a partir de rutas sin extensión ni sufijo (ver localePaths).
      *
      * @param bool $strict true: falla si no existe en el idioma activo ·
-     *                     false: recurre al castellano
+     *                     false: recurre al primer otro idioma que exista (en cualquier sentido)
      * @throws RuntimeException si $strict y falta el archivo del idioma activo
      */
     private function localized(string $content, string $index, bool $strict): array
@@ -421,10 +460,27 @@ class MarkdownService
             throw new RuntimeException("Falta el contenido del sitio en '{$locale}': {$paths['content']}");
         }
 
-        return [
-            'content' => "{$content}.md",
-            'index'   => "{$index}.json",
-        ];
+        // Sin ningún archivo: rutas del idioma base (read() devuelve vacío)
+        return $this->localePaths($content, $index, $this->existingLocale($content, $index) ?? self::DEFAULT_LOCALE);
+    }
+
+    /**
+     * Primer idioma con archivo: $first (por defecto el activo) y, después, el resto en el orden
+     * de app.available_locales. null si no hay contenido en ningún idioma.
+     */
+    private function existingLocale(string $content, string $index, ?string $first = null): ?string
+    {
+        $disk = Storage::disk(self::DISK);
+
+        $candidates = array_unique([$first ?? app()->getLocale(), ...config('app.available_locales')]);
+
+        foreach ($candidates as $locale) {
+            if ($disk->exists($this->localePaths($content, $index, $locale)['content'])) {
+                return $locale;
+            }
+        }
+
+        return null;
     }
 
     /**

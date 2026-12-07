@@ -2,7 +2,8 @@ import { CreateWorkInput, CreateWorkOutput, WorkSchema } from "@/types";
 import { EntityStatus, Tag } from "@/types/definitions";
 import { forwardRef, useCallback, useImperativeHandle, useMemo } from "react";
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import ConsentTerms from "@/components/consent-terms";
+import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import { MEDIUM_BY_CATEGORY, WORK_FORM_TYPE } from "@/constants/work-form-constants";
 import { WorkLangFields } from "@/core/desktop/forms/work-form-components";
 import useWorkForm from "@/hooks/custom/forms/use-works-form";
@@ -74,6 +75,9 @@ export interface WorkFormHandler {
 
 const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, defaultValues, onSubmit, DATA, submitLabel, deleteLabel, processing = false, cover_url, head, status }, ref) => {
 
+    // Condiciones de la comunidad: solo si aún no ha aceptado la versión vigente
+    const { terms, resolver } = useConsentTerms(WorkSchema)
+
     const {
         register,
         handleSubmit,
@@ -85,7 +89,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
         getValues,
         setError,
     } = useForm<CreateWorkInput, unknown, CreateWorkOutput>({
-        resolver: zodResolver(WorkSchema),
+        resolver,
 
         defaultValues: {
             title: { default: '', es: '', en: '' },
@@ -139,7 +143,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
                 {/* Header del formulario */}
                 {/* Sin alto fijo: título y badge se centran entre sí; en móvil el badge baja de línea */}
                 <div className="w-full flex flex-row flex-wrap justify-between items-center gap-4 mb-10">
-                    <h2 className="font-bold text-xl italic border-b-2">
+                    <h2 className="form_title">
                         {head}
                     </h2>
                     {status !== undefined && (
@@ -152,6 +156,8 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
 
                 {/* Campos traducibles: título en default | es | en; sinopsis solo en es | en */}
                 <WorkLangFields DATA={DATA} register={register} errors={errors} submitCount={submitCount} control={control} coverPreview={coverPreview} tags={tags} authors={authors} selectedTagIds={selectedTagIds} refreshTags={refreshTags} lang={lang} />
+
+                <ConsentTerms terms={terms} control={control} />
 
                 {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
                 <div className="mt-8 flex flex-col gap-4 justify-center items-end p-3">

@@ -16,13 +16,22 @@ trait HasEntityStatus
 {
     public function initializeHasEntityStatus(): void
     {
-        $this->mergeCasts(['status' => EntityStatus::class]);
+        $this->mergeCasts(['status' => EntityStatus::class, 'verified_at' => 'datetime']);
     }
 
     public static function bootHasEntityStatus(): void
     {
         static::creating(function (self $model) {
             $model->created_by ??= auth()->id();
+        });
+
+        // verified_at acompaña siempre a status, se cambie como se cambie (markAsVerified, factories, seeders…)
+        static::saving(function (self $model) {
+            if ($model->isVerified()) {
+                $model->verified_at ??= now();
+            } else {
+                $model->verified_at = null;
+            }
         });
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
 use App\Models\Author;
 use App\Models\Work;
@@ -10,6 +11,8 @@ use Inertia\Inertia;
 
 class AuthorController extends Controller
 {
+    use SharesConsentTerms;
+
     /**
      * Vista de Formulario para crear un Author
      */
@@ -17,6 +20,7 @@ class AuthorController extends Controller
     {
         return Inertia::render('panel/workshop/entities/author/create', [
             'works' => $this->works(),
+            ...$this->communityTermsProps(),
         ]);
     }
 
@@ -46,6 +50,7 @@ class AuthorController extends Controller
             ],
             'works' => $this->works(),
             'displayName' => $author->display_name,
+            ...$this->communityTermsProps(),
         ]);
     }
 

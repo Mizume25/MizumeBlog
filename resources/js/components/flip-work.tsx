@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { easeOut, motion } from 'motion/react'
 import { formatDate } from '@/lib/utils'
+import { BadgeCheck, ShieldAlert } from 'lucide-react'
 import type { WorkRecord } from '@/types/definitions'
 import { BlogItems } from '@/core/desktop/utils-components'
 import { type WORK_LABELS } from '@/core/desktop/utils-components'
@@ -25,17 +26,40 @@ const FACE_STYLE: React.CSSProperties = {
 const DESKTOP_ONLY = 'hidden lg:flex'
 const MOBILE_ONLY  = 'flex lg:hidden'
 
+/**
+ * Verificación de la ficha: fecha si está verificada; si no, "Sin verificar".
+ * En la cabecera (no en el bloque de datos, que tiene scroll y en móvil solo está detrás): se ve siempre.
+ */
+const VerifiedBadge = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS }) => {
+    const date = work.verified_at
+    const verified = date !== null
+    const text = verified ? formatDate(date) : labels.unverified
+
+    return (
+        <span
+            title={verified ? `${labels.verified_at}: ${text}` : labels.unverified}
+            className={verified
+                ? "flex items-center gap-1 rounded-full bg-btn-success px-2 py-1 text-[0.6rem] font-bold text-btn-success-foreground"
+                : "flex items-center gap-1 rounded-full border border-btn-warning/50 bg-btn-warning/15 px-2 py-1 text-[0.6rem] font-bold italic text-btn-warning"}
+        >
+            {verified ? <BadgeCheck size={12} aria-hidden="true" /> : <ShieldAlert size={12} aria-hidden="true" />}
+            {verified && <span className="sr-only">{labels.verified_at}: </span>}
+            {text}
+        </span>
+    )
+}
+
 /** Cabecera compartida por las dos caras */
-const CardHeader = ({ work }: { work: WorkRecord }) => (
-    <header className="flex h-11.5 shrink-0 items-center justify-between border-b-2 border-card-border px-4 bg-header text-header-foreground ">
-        <h2 className="truncate pr-2 text-sm font-bold tracking-tight uppercase">
+const CardHeader = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS }) => (
+    <header className="flex h-11.5 shrink-0 items-center justify-between gap-2 border-b-2 border-card-border px-4 bg-header text-header-foreground ">
+        <h2 className="min-w-0 truncate text-sm font-bold tracking-tight uppercase">
             {work.title.replaceAll('-', ' ')}
         </h2>
-        <div className="flex shrink-0 gap-1 bg-tag rounded-xl">
+        <div className="flex shrink-0 items-center gap-1">
+            <VerifiedBadge work={work} labels={labels} />
             <span className="rounded-full bg-badge text-badge-foreground px-3 py-1 text-[0.6rem] font-bold uppercase">
                 {work.medium.replaceAll('_', ' ')}
             </span>
-
         </div>
     </header>
 )
@@ -87,7 +111,7 @@ export const FlipWork = ({ work, labels , keyClass , labelsClass, selectWork , o
             >
                 {/* FRONT: cover izquierda + información derecha */}
                 <div className={`${FACE}  ${work.id === selectWork?.id ? "border-4 border-mizume-tertiary rounded-lg" : "" }`} style={FACE_STYLE}>
-                    <CardHeader work={work} />
+                    <CardHeader work={work} labels={labels} />
 
                     <CardMain>
                         <CardSectionLeft work={work} />
@@ -97,7 +121,7 @@ export const FlipWork = ({ work, labels , keyClass , labelsClass, selectWork , o
 
                 {/* BACK: extracto de la sinopsis */}
                 <div className={`${FACE} ${work.id === selectWork?.id ? "border-4 border-mizume-tertiary rounded-lg" : "" }`} style={{ ...FACE_STYLE, transform: 'rotateY(180deg)' }}>
-                    <CardHeader work={work} />
+                    <CardHeader work={work} labels={labels} />
                     <CardSectionSinopsi className={DESKTOP_ONLY}  labels={labels} work={work} />
                     <CardSectionInfo className={MOBILE_ONLY} info={info} labels={labels} work={work} />
                 </div>

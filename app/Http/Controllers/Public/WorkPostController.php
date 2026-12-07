@@ -12,6 +12,7 @@ use App\Models\Post;
 use App\Models\Work;
 use App\Services\MarkdownService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,14 +36,21 @@ class WorkPostController extends Controller
     /**
      * Pestaña de publicación: contenido maquetado del post
      */
-    public function show(Work $work, Post $post): Response
+    public function show(Request $request, Work $work, Post $post): Response
     {
+        // Versión que edita el autor (botones ES / EN del editor). Sin ella, o si no es válida: la de la interfaz
+        $editLocale = in_array($request->query('edit_locale'), config('app.available_locales'), true)
+            ? $request->query('edit_locale')
+            : null;
+
         return Inertia::render('works/show/post', [
             ...$this->context($work, $post),
             'build' => fn() => $this->markdown->build($post, ArticleType::Work),
+            // Etiquetas ES / EN de la cabecera (se recarga al guardar: puede nacer una versión nueva)
+            'locales' => fn() => $this->markdown->locales($post),
             // Contenido para el editor: solo lo recibe el autor del post
             'source' => fn() => Auth::check() && $post->isOwnedBy(Auth::user())
-                ? $this->markdown->source($post)
+                ? $this->markdown->source($post, $editLocale)
                 : null,
         ]);
     }
@@ -64,7 +72,14 @@ class WorkPostController extends Controller
         // "Última edición" del taller: el contenido está en disco, no en la fila del post
         $post->touch();
 
-        return response()->json(['version' => $version]);
+        // Mensaje en el idioma de la interfaz (cookie lang); la versión guardada puede ser otra
+        return response()->json([
+            'version' => $version,
+            'message' => __('entities.posts.content', [
+                'title'    => $post->title,
+                'language' => __("entities.posts.languages.{$data['locale']}"),
+            ]),
+        ]);
     }
 
     /**

@@ -65,6 +65,8 @@ class Post extends Model implements HasMedia
             'work_id'     => 'integer',
             'author_id'   => 'integer',
             'featured_at' => 'datetime',
+            // Cuándo aceptó su autor las condiciones de post_create (se piden en cada post)
+            'terms_accepted_at' => 'datetime',
         ];
     }
 
@@ -208,6 +210,27 @@ class Post extends Model implements HasMedia
     public function isPublished(): bool
     {
         return $this->publish_date !== null && $this->publish_date <= now()->toDateString();
+    }
+
+    /**
+     * URL pública del post ("Ver" en el taller y en su formulario), o null si aún no se puede ver.
+     * - article de obra: works.posts.show, donde su autor edita el contenido. Solo publicados (si no, 404).
+     * - article de autor: la página del autor. Solo publicados.
+     * - legality / policies / community: su página fija, por su code.
+     */
+    public function showUrl(): ?string
+    {
+        return match ($this->type) {
+            PostType::Legality  => $this->code ? route('legality.show', $this->code) : null,
+            PostType::Policy    => $this->code ? route('policies.show', $this->code) : null,
+            PostType::Community => route('community'),
+            PostType::Article   => match (true) {
+                ! $this->isPublished()      => null,
+                $this->work_id !== null     => route('works.posts.show', [$this->work, $this->id]),
+                $this->author_id !== null   => route('authors.show', $this->author),
+                default                     => null,
+            },
+        };
     }
 
     public function isFeatured(): bool

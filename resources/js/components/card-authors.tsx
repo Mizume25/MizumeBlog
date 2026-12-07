@@ -17,6 +17,10 @@ interface AuthorCardProps {
     actions: DATA_AUTHOR_INDEX_TYPE['actions']
     /** Muestra el botón Editar (editor o admin); el permiso real lo comprueba el servidor */
     canEdit?: boolean
+    /** Sustituye a los botones Ver / Editar (p. ej. "Elegir" en el selector de Crear Post) */
+    children?: React.ReactNode
+    /** Resalta la tarjeta (autor elegido en el selector) */
+    selected?: boolean
 }
 
 const ACTION = "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
@@ -28,7 +32,9 @@ export default function AuthorCard({
     avatarUrl,
     labels,
     actions,
-    canEdit = false
+    canEdit = false,
+    children,
+    selected = false,
 }: AuthorCardProps) {
 
     // Mismo criterio que display_name en el backend
@@ -44,7 +50,7 @@ export default function AuthorCard({
 
     return (
         // h-full + mt-auto en las acciones: los botones quedan alineados en cada fila del grid
-        <article className="w-full h-full bg-card text-card-foreground rounded-2xl border-2 border-transparent flex flex-col items-center gap-4 p-6 transition duration-300 ease-out motion-safe:hover:-translate-y-1 hover:border-mizume-tertiary hover:shadow-xl motion-safe:focus-within:-translate-y-1 focus-within:border-mizume-tertiary focus-within:shadow-xl motion-reduce:transition-none">
+        <article className={`w-full h-full bg-card text-card-foreground rounded-2xl border-2 ${selected ? "border-mizume-tertiary shadow-xl" : "border-transparent"} flex flex-col items-center gap-4 p-6 transition duration-300 ease-out motion-safe:hover:-translate-y-1 hover:border-mizume-tertiary hover:shadow-xl motion-safe:focus-within:-translate-y-1 focus-within:border-mizume-tertiary focus-within:shadow-xl motion-reduce:transition-none`}>
             <div className="shrink-0 w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-full overflow-hidden flex items-center justify-center">
                 {avatarUrl && (
                     <img
@@ -69,6 +75,7 @@ export default function AuthorCard({
 
             {/* Enlaces reales: se pueden abrir en otra pestaña. El aria-label distingue cada tarjeta */}
             <div className="mt-auto w-full flex gap-2 border-t border-current/15 pt-4">
+                {children ?? <>
                 <Link
                     href={route("authors.show", author.slug)}
                     aria-label={`${actions.show} ${name}`}
@@ -87,6 +94,7 @@ export default function AuthorCard({
                         {actions.edit}
                     </Link>
                 )}
+                </>}
             </div>
         </article>
     );

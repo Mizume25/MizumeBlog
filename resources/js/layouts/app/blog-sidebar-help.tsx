@@ -151,6 +151,15 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                                 </Link>
 
                             </DropdownMenuItem>
+                            {/* Solo administradores: la ruta lo exige igualmente (role:admin) */}
+                            {role === "admin" && (
+                                <DropdownMenuItem>
+                                    <GavelIcon className='text-sidebar-accent' />
+                                    <Link href={route("panel.backoffice")} method="get" as="button">
+                                        {content.sidebar.profile.backoffice}
+                                    </Link>
+                                </DropdownMenuItem>
+                            )}
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem>

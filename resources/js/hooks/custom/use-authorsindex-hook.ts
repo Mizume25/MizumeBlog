@@ -8,11 +8,31 @@ import { useLangStore } from "@/store/lang-store";
 import { AuthorFilter } from "@/types/custom/work-index-types";
 import { Author } from "@/types/definitions";
 import { router } from "@inertiajs/react";
+import type { RequestPayload } from "@inertiajs/core";
 import { useMemo, useState } from "react"
 
 
 
-export function useAuthorsIndex(authors: Author[], DATA: DATA_AUTHOR_INDEX_TYPE, filters: AuthorFilter) {
+/**
+ * Opciones para reutilizar el filtrado fuera de authors.index (p. ej. el selector de autor de Crear Post)
+ */
+export interface AuthorsIndexOptions {
+    /** Ruta a la que se envían los filtros. Por defecto authors.index */
+    url?: string
+    /** Props que se recargan (partial reload). Sin valor: se recarga toda la página */
+    only?: string[]
+}
+
+export function useAuthorsIndex(authors: Author[], DATA: DATA_AUTHOR_INDEX_TYPE, filters: AuthorFilter, options: AuthorsIndexOptions = {}) {
+
+    const url = options.url ?? route('authors.index');
+
+    const visit = (query: RequestPayload) => router.get(url, query, {
+        only: options.only,
+        preserveState: true,
+        preserveScroll: true,
+        replace: true
+    });
 
 
     const [year, setYear] = useState<number>(filters.year != null ? Number(filters.year) : AUTHOR_YEAR_MIN);
@@ -39,14 +59,7 @@ export function useAuthorsIndex(authors: Author[], DATA: DATA_AUTHOR_INDEX_TYPE,
             year: year === AUTHOR_YEAR_MIN ? undefined : year,
         }
 
-        router.get(
-            route('authors.index'), query,
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true
-            }
-        );
+        visit(query);
     }
 
 
@@ -56,14 +69,7 @@ export function useAuthorsIndex(authors: Author[], DATA: DATA_AUTHOR_INDEX_TYPE,
         setOrderBy(ORDER_DEFAULT);
         setOrderRevert(false);
 
-        router.get(
-            route('authors.index'), {},
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true
-            }
-        );
+        visit({});
     }
 
     return {

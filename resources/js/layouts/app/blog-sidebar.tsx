@@ -131,6 +131,7 @@ export const DATA = {
           content: "Taller",
           icon: Toolbox
         },
+        backoffice: "Backoffice",
         sessionOut: {
           content: "Cerrar Session",
           icon: LogOutIcon
@@ -199,6 +200,7 @@ export const DATA = {
           content: "WorkShop",
           icon: Toolbox
         },
+        backoffice: "Backoffice",
         sessionOut: {
           content: "Log out",
           icon: LogOutIcon

@@ -50,7 +50,20 @@ export const DATA_WORK_SHOW = {
             saved: "Publicación guardada",
             unsaved: "Cambios sin guardar",
             leave: "Tienes cambios sin guardar. Si sales, se perderán. ¿Quieres salir?",
-            fallback: "Esta publicación aún no tiene versión en este idioma, así que se ha cargado el texto en castellano. Al guardar se creará la nueva versión; la de castellano no cambiará.",
+            /**
+             * from: idioma del texto cargado (source.fallback_locale) · to: versión que se edita (source.locale)
+             */
+            fallback: (from: "es" | "en", to: "es" | "en") => {
+                const names = { es: "castellano", en: "inglés" }
+                return `Aún no existe la versión en ${names[to]}: se ha cargado el texto en ${names[from]} como base para traducirlo. Al guardar se creará la versión en ${names[to]}; la de ${names[from]} no cambiará.`
+            },
+            /** Botones ES / EN: qué versión del contenido se edita */
+            versions: {
+                label: "Versión que editas",
+                names: { es: "castellano", en: "inglés" },
+                open: (name: string) => `Editar la versión en ${name}`,
+                create: (name: string) => `Crear la versión en ${name}`,
+            },
             errors: {
                 conflict: "La publicación ha cambiado en otra pestaña o dispositivo. Copia tus cambios y recarga la página antes de guardar.",
                 session: "Tu sesión ha caducado. Copia tus cambios, recarga la página e inicia sesión.",
@@ -94,7 +107,20 @@ export const DATA_WORK_SHOW = {
             saved: "Post saved",
             unsaved: "Unsaved changes",
             leave: "You have unsaved changes. If you leave, they will be lost. Do you want to leave?",
-            fallback: "This post doesn't have a version in this language yet, so the Spanish text has been loaded. Saving will create the new version; the Spanish one won't change.",
+            /**
+             * from: language of the loaded text (source.fallback_locale) · to: version being edited (source.locale)
+             */
+            fallback: (from: "es" | "en", to: "es" | "en") => {
+                const names = { es: "Spanish", en: "English" }
+                return `The ${names[to]} version doesn't exist yet: the ${names[from]} text has been loaded as a base to translate it. Saving will create the ${names[to]} version; the ${names[from]} one won't change.`
+            },
+            /** ES / EN buttons: which content version is edited */
+            versions: {
+                label: "Version you're editing",
+                names: { es: "Spanish", en: "English" },
+                open: (name: string) => `Edit the ${name} version`,
+                create: (name: string) => `Create the ${name} version`,
+            },
             errors: {
                 conflict: "The post has changed in another tab or device. Copy your changes and reload the page before saving.",
                 session: "Your session has expired. Copy your changes, reload the page and log in.",

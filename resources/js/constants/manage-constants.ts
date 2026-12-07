@@ -48,6 +48,10 @@ const es = {
         submit: "Editar etiqueta",
         processing: "Guardando...",
         delete: "Borrar etiqueta",
+        confirm: {
+            title: "¿Borrar etiqueta?",
+            text: "La etiqueta se moverá a la papelera.",
+        },
         empty: "No hay ninguna etiqueta seleccionada",
     },
     /** Guía propia de la página: misma estructura que la de works (la pinta WorkGuide) */
@@ -110,6 +114,10 @@ const en: typeof es = {
         submit: "Edit tag",
         processing: "Saving...",
         delete: "Delete tag",
+        confirm: {
+            title: "Delete tag?",
+            text: "The tag will be moved to the trash.",
+        },
         empty: "No tag selected",
     },
     guide: {

@@ -9,7 +9,8 @@ import useWorkForm from "@/hooks/custom/forms/use-works-form";
 import { applyServerErrors } from "@/lib/form-errors";
 import { useLangStore } from "@/store/lang-store";
 import { CreateMediaInput, CreateMediaOutput, MediaCreateSchema, MediaEditSchema } from "@/types";
-import { zodResolver } from "@hookform/resolvers/zod";
+import ConsentTerms from "@/components/consent-terms";
+import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import { forwardRef, useImperativeHandle } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 
@@ -40,16 +41,20 @@ export interface MediaFormHandler {
 
 const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, processing = false, image_url }, ref) => {
 
+    // Al crear, la imagen es obligatoria; al editar, sin archivo se mantiene la actual.
+    // La mediateca es de la comunidad: condiciones de entity_contribution
+    const { terms, resolver } = useConsentTerms(image_url ? MediaEditSchema : MediaCreateSchema)
+
     const {
         register,
+        control,
         handleSubmit,
         formState: { errors, submitCount },
         reset,
         watch,
         setError,
     } = useForm<CreateMediaInput, unknown, CreateMediaOutput>({
-        // Al crear, la imagen es obligatoria; al editar, sin archivo se mantiene la actual
-        resolver: zodResolver(image_url ? MediaEditSchema : MediaCreateSchema),
+        resolver,
 
         defaultValues: {
             name: '',
@@ -86,6 +91,8 @@ const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultV
                     errors={errors}
                     submitCount={submitCount}
                 />
+
+                <ConsentTerms terms={terms} control={control} />
 
                 {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
                 <div className="mt-8 flex flex-col gap-4 justify-center items-end p-3">

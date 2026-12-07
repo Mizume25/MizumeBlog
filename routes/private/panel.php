@@ -28,8 +28,8 @@ Route::middleware(['auth', 'role:editor'])->prefix('panel')->name('panel.')->gro
     // Editores
      require __DIR__ . '/entities.php';
 
-    /** Funciones exclusivas */
+    /** Funciones exclusivas de administradores: /panel/backoffice */
     Route::middleware('role:admin')->group(function () {
-       
+        require __DIR__ . '/backoffice.php';
     });
 });

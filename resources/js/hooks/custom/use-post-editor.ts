@@ -82,19 +82,20 @@ export default function usePostEditor(source: PostSource | null, postId: number,
         setSaving(true)
 
         try {
-            const { version }: { version: string } = await apiFetch(url, {
+            // message: lang/{es,en}/entities.php › posts.content (T.saved solo si no llega)
+            const { version, message }: { version: string, message?: string } = await apiFetch(url, {
                 method: "PUT",
                 body: JSON.stringify({ content: draft.content, locale, version: draft.version }),
             })
 
             // Solo cambia lo guardado: si se ha seguido escribiendo, esos cambios quedan pendientes
             setDrafts((all) => ({ ...all, [key]: { ...(all[key] ?? draft), saved: draft.content, version } }))
-            toast.success(T.saved)
+            toast.success(message ?? T.saved)
 
             // Las páginas precargadas tienen el contenido anterior
             router.flushAll()
             // Actualiza la lectura, el índice y la página del historial; el borrador no se toca
-            if (mounted.current) router.reload({ only: ["build", "source", "flash"] })
+            if (mounted.current) router.reload({ only: ["build", "source", "locales", "flash"] })
         } catch (error) {
             toast.error(errorMessage(error, T))
         } finally {

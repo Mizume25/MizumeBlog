@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Filters\MediaFilter;
+use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\MediaRequest;
 use App\Models\Media;
@@ -12,6 +13,8 @@ use Inertia\Inertia;
 
 class MediaLibraryController extends Controller
 {
+    use SharesConsentTerms;
+
     /**
      * Mediateca en JSON, para elegir una imagen sin salir de la página (editor de posts).
      * Mismos filtros y paginación que la pestaña del taller.
@@ -31,7 +34,8 @@ class MediaLibraryController extends Controller
      */
     public function create()
     {
-        return Inertia::render('panel/workshop/entities/media/create');
+        // La mediateca es de la comunidad: mismas condiciones que las fichas
+        return Inertia::render('panel/workshop/entities/media/create', $this->communityTermsProps());
     }
 
     /**
@@ -58,6 +62,7 @@ class MediaLibraryController extends Controller
                 // (object): sin textos debe llegar {} y no []
                 'alt' => (object) $media->getCustomProperty(Media::ALT, []),
             ],
+            ...$this->communityTermsProps(),
         ]);
     }
 

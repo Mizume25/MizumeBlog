@@ -13,6 +13,8 @@ interface PaginationProps {
     spanClass: string,
     /** Props que se recargan al cambiar de página */
     only?: string[],
+    /** Conserva el estado de la página (p. ej. un formulario abierto detrás de un diálogo) */
+    preserveState?: boolean,
 }
 
 const BTN = 'rounded-full border-2 border-black bg-mizume-secondary text-mizume-secondary-foreground px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
@@ -22,11 +24,12 @@ interface PageButtonProps {
     children: React.ReactNode,
     classBTN?: string,
     only: string[],
+    preserveState?: boolean,
 }
 
-const PageButton = ({ url, children, classBTN, only }: PageButtonProps) =>
+const PageButton = ({ url, children, classBTN, only, preserveState }: PageButtonProps) =>
     url ? (
-        <Link href={url} only={only} preserveScroll className={`${classBTN === undefined ? BTN : classBTN} transition-transform hover:-translate-y-0.5`}>
+        <Link href={url} only={only} preserveScroll preserveState={preserveState} className={`${classBTN === undefined ? BTN : classBTN} transition-transform hover:-translate-y-0.5`}>
             {children}
         </Link>
     ) : (
@@ -37,17 +40,17 @@ const PageButton = ({ url, children, classBTN, only }: PageButtonProps) =>
 
 
 
-export const Pagination = ({ prevUrl, nextUrl, current, last, labels, classBTN, spanClass, only = ['paginated'] }: PaginationProps) => {
+export const Pagination = ({ prevUrl, nextUrl, current, last, labels, classBTN, spanClass, only = ['paginated'], preserveState }: PaginationProps) => {
     const t = useT().pagination
     if (last <= 1) return null
 
     return (
         <nav aria-label="Paginación" className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
-            <PageButton url={prevUrl} classBTN={classBTN} only={only}>← {labels.prev}</PageButton>
+            <PageButton url={prevUrl} classBTN={classBTN} only={only} preserveState={preserveState}>← {labels.prev}</PageButton>
             <span aria-current="page" className={`${spanClass}`}>
                 {labels.page} {current} / {last}
             </span>
-            <PageButton url={nextUrl} classBTN={classBTN} only={only}>{labels.next} →</PageButton>
+            <PageButton url={nextUrl} classBTN={classBTN} only={only} preserveState={preserveState}>{labels.next} →</PageButton>
         </nav>
     )
 }
