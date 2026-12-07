@@ -3,7 +3,7 @@
  */
 
 import { MEDIUM_VALUES_TYPE, NAV_VALUES_TYPE } from "@/types/custom/work-index-types"
-import { Tag } from "@/types/definitions"
+
 import { ORDER_TEXT, orderOptions } from "@/lib/order"
 
 /**
@@ -14,7 +14,6 @@ const NAV_VALUES: NAV_VALUES_TYPE[] = ['todos', 'literatura', 'animemanga']
 const SELECT_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula"]
 const LITERATURA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela"]
 const ANIMEMANGA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "novela_ligera", "anime", "manga", "pelicula"]
-
 
 /**
  * Meta Objeto aglomerado

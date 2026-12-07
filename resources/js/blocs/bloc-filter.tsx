@@ -1,8 +1,7 @@
 /**
  * @fileoverview Bloque de diltro para cualquier vista indexada
  */
-import { ReactNode } from "react"
-import { Highlight } from '@/components/animate-ui/primitives/effects/highlight'
+
 import { LucideIcon } from "lucide-react"
 
 interface BlocContentProps {
@@ -29,7 +28,6 @@ export const BlocMain = ({ children }: { children: React.ReactNode }) => {
     )
 }
 
-
 export const BlocTopLeft = ({ children }: { children: React.ReactNode }) => {
     return (
         <div className={`lg:col-span-5 flex flex-col gap-4 rounded-xl p-4 *:min-w-0`}>
@@ -38,7 +36,6 @@ export const BlocTopLeft = ({ children }: { children: React.ReactNode }) => {
     )
 }
 
-
 export const BlocTopRight = ({ children }: { children: React.ReactNode }) => {
     return (
         <div className={`lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 content-start gap-4 rounded-xl p-4 *:min-w-0`}>
@@ -46,7 +43,6 @@ export const BlocTopRight = ({ children }: { children: React.ReactNode }) => {
         </div>
     )
 }
-
 
 interface BlocSectionProps {
     title: string,
@@ -68,7 +64,6 @@ export const BlocSection = ({ title, titleStyles, children, icon: Icon }: BlocSe
             </div>
         </div>
 
-
     );
 }
 
@@ -83,8 +78,6 @@ interface BlocLabelProps {
 
 export const BlocLabel = ({ children, icon: Icon, title, titleStyles, className, sideTitle }: BlocLabelProps) => {
 
-
-
     return (
         <div className={`bg-mizume-fourthary flex flex-col gap-2 rounded-lg p-3 ${className}`}>
             <div className="flex flex-row items-center justify-start">
@@ -96,9 +89,4 @@ export const BlocLabel = ({ children, icon: Icon, title, titleStyles, className,
         </div>
     )
 }
-
-
-
-
-
 

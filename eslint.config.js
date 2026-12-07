@@ -38,6 +38,15 @@ export default [
         },
     },
     {
+        // Scripts de Node (craft, uncraft, MCP del glosario...)
+        files: ['**/*.mjs', '**/*.cjs'],
+        languageOptions: {
+            globals: {
+                ...globals.node,
+            },
+        },
+    },
+    {
         ignores: ['vendor', 'node_modules', 'public', 'bootstrap/ssr', 'tailwind.config.js'],
     },
     prettier, // Turn off all rules that might conflict with Prettier

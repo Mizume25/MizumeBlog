@@ -5,11 +5,11 @@ import { Lang } from "@/store/lang-store";
 import { PostRecord } from "@/types/definitions";
 import { Link, router } from '@inertiajs/react';
 import LocaleBadges from '@/components/locale-badges';
-import { confirmDelete, SECTION, Section, Section_Content } from '@/types';
-import Switch from "react-switch";
+import { confirmDelete } from '@/types';
+
 import { useState } from 'react';
 import { Edit2, Eye, Filter, Pin, RotateCcwIcon, Trash2 } from 'lucide-react';
-import { DATA } from '@/constants/main-constants';
+
 import { Button } from '@/components/animate-ui/components/buttons/button';
 import { now } from "@/lib/utils";
 import { StatsPosts } from "@/types/custom/workshop-types";
@@ -71,8 +71,6 @@ export function InfoCurrentActivity({ posts, lang }: InfoCurrentActivityProps) {
         </div>
     );
 }
-
-
 
 interface InfoProgresBarProps {
     posts: PostRecord[],
@@ -214,9 +212,6 @@ export function InfoTagsContent({ posts, lang, limit = 8 }: InfoTagsContentProps
         </div>
     )
 }
-
-
-
 
 interface InfoWritingRhythmProps {
     posts: PostRecord[],
@@ -362,7 +357,6 @@ interface InfoLastPostProps {
     lang: Lang
 }
 
-
 const InfoLastPosttext = {
     es: {
         title: "Ultima Publicacion Editada"
@@ -402,16 +396,12 @@ export const InfoLastPost = ({ posts, lang }: InfoLastPostProps) => {
     )
 }
 
-
 interface InfoPanelProps {
     stats: StatsPosts,
     lang: Lang
 }
 
 export function InfoPanel({ stats, lang }: InfoPanelProps) {
-
-
-
 
     const InfoPanelNav = {
         es: [
@@ -468,7 +458,6 @@ export function InfoPanel({ stats, lang }: InfoPanelProps) {
     )
 }
 
-
 interface InfoTableProps {
     posts: PostRecord[];
     lang: Lang,
@@ -502,7 +491,6 @@ const InfoTableText = {
         }
     }
 }
-
 
 /* ─────────── Piezas compartidas por la vista desktop y la mobile ─────────── */
 
@@ -555,8 +543,6 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
     } else {
         result = BadgeStatus.draft
     }
-
-
 
     return (
         <span className={`text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap ${result.css}`}>
@@ -614,7 +600,6 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
     const DATA = InfoTableText[lang]
 
     /** Misma regla de filtrado para las dos vistas */
-
 
     return (
         <div className="@container lg:col-span-2 bg-mizume-primary border border-border rounded-xl overflow-hidden shadow-sm h-full">
@@ -796,6 +781,4 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
         </div>
     )
 }
-
-
 

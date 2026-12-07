@@ -3,14 +3,10 @@ import WorkForm from "@/core/forms/work-form"
 import useWorkEdit from "@/hooks/custom/forms/use-work-edit"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
-import { CreateWorkInput, Route } from "@/types"
+import { Route } from "@/types";
 import { Tag, WorkEditRecord } from "@/types/definitions"
 import { Head } from "@inertiajs/react"
 import { AuthorLocal } from "./create"
-
-
-
-
 
 interface WorkEditProps {
   tags: Tag[],
@@ -19,7 +15,6 @@ interface WorkEditProps {
   displayTitle: string,
   publish_date: string,
 }
-
 
 function WorkEdit({ ...props }: WorkEditProps) {
 
@@ -38,9 +33,6 @@ function WorkEdit({ ...props }: WorkEditProps) {
       url: route("panel.works.edit", work.slug)
     }
   ]
-
-
-
 
   // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
   const { formRef, processing, handleUpdate } = useWorkEdit(work.slug);

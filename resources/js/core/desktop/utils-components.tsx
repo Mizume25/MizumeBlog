@@ -414,15 +414,9 @@ export const BlogCardWork = ({ work, WORK }: BlogCardWorkProps) => {
 
 /** Helpers */
 export function ChangeKey(key: string, ENTITIES: DATA_ENTITIES_TYPE, ENTITY: BlogContentType): string {
-    let label = ""
-    if (ENTITY === "authors") {
-
-    } else if (ENTITY === "posts") {
-
-    } else if (ENTITY === "works") {
-        label = ChangeKeyWork(key, ENTITIES.work)
-    }
-    return label
+    // authors y posts aún no tienen etiquetas propias: devuelven ""
+    if (ENTITY === "works") return ChangeKeyWork(key, ENTITIES.work)
+    return ""
 
 }
 

@@ -1,7 +1,7 @@
 import InputError from '@/components/input-error';
-import AppLayout from '@/layouts/app-layout';
+
 import SettingsLayout from '@/layouts/settings/layout';
-import { Route, SharedData, type BreadcrumbItem } from '@/types';
+import { Route, SharedData } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
@@ -13,9 +13,6 @@ import { Label } from '@/components/ui/label';
 import { BlogLayout } from '@/layouts/app';
 import { useLangStore } from '@/store/lang-store';
 import { PROFILE_DATA } from '@/constants/profile-constants';
-
-
-
 
 export default function Password() {
     const passwordInput = useRef<HTMLInputElement>(null);

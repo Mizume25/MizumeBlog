@@ -8,12 +8,9 @@ import {
     ListBoxItem,
     Popover,
     SelectionIndicator,
-    SelectValue,
 } from '@animate-ui/react/primitives/react-aria';
 // Select y Button no los exporta animate-ui: vienen de react-aria-components
 import { Button as AriaButton, Select } from 'react-aria-components';
-
-
 
 export type SectionsTypes = {
     max: number,
@@ -21,7 +18,6 @@ export type SectionsTypes = {
 }
 
 export type BlocSectionTypes = "numbers" | "names"
-
 
 interface BlocSectionBaseProps {
   className: string;
@@ -98,7 +94,6 @@ export const BlocSectionPage = <T,>(props: BlocSectionPageProps<T>) => {
         ? `${title} ${props.sections.min + index} / ${props.sections.max}`
         : props.sections[index] !== undefined ? props.getLabel(props.sections[index]) : "";
 
-
     return (
         <div className={`${className}`}>
             <div className="w-full h-full bg-mizume-primary flex flex-row justify-between items-center rounded-xl text-sm">
@@ -120,7 +115,6 @@ export const BlocSectionPage = <T,>(props: BlocSectionPageProps<T>) => {
                     )}
                 </div>
 
-
                 <div className="p-2">
                     <Button variant={"default"} className="bg-mizume-fourthary hover:bg-mizume-secondary hover:text-mizume-secondary-foreground " onClick={() => goTo(index + 1)} disabled={next || edit}>
                         <ArrowRight />
@@ -131,11 +125,6 @@ export const BlocSectionPage = <T,>(props: BlocSectionPageProps<T>) => {
         </div>
     )
 }
-
-
-
-
-
 
 interface BlocTabsProps<T extends string> {
     /** Valores fijos (no traducidos) */
@@ -204,8 +193,6 @@ export const BlocTabs = <T extends string>({ tabs, labels, value, onChange, clas
         </div>
     );
 };
-
-
 
 interface BlocSelectTabsProps<T extends string> {
     /** Valores fijos (no traducidos) */
@@ -276,8 +263,6 @@ export const BlocSelectTabs = <T extends string>({ tabs, labels, value, onChange
         </div>
     );
 };
-
-
 
 function BlocManageInfo() {
     return (

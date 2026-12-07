@@ -21,7 +21,6 @@ import {
     SelectionIndicator,
     SelectValue,
 } from '@animate-ui/react/primitives/react-aria';
-import { ComponentPropsWithoutRef } from "react"
 
 interface MediaMainProps {
     children: React.ReactNode
@@ -34,7 +33,6 @@ export const MediaMain = ({ children }: MediaMainProps) => {
         </section>
     )
 }
-
 
 interface MediaDataProps {
     DATA: DATA_MEDIA_TYPE,    
@@ -71,7 +69,6 @@ export const MediaFilterSearch = ({ name, label, placeholder, value, onChange }:
         </div>
     )
 }
-
 
 type MediaWorkOption = Pick<Work, "id" | "title">
 
@@ -113,7 +110,6 @@ export const MediaFilterWork = ({ DATA, works, value, onChange }: MediaFilterWor
     )
 }
 
-
 interface MediaFilterTypeProps extends MediaDataProps {
     value: MediaTypeValue,
     onChange: (value: MediaTypeValue) => void,
@@ -145,7 +141,6 @@ export const MediaFilterType = ({ DATA, value, onChange }: MediaFilterTypeProps)
         </Select>
     )
 }
-
 
 type MediaFiltersProps = MediaDataProps & ReturnType<typeof useMediaLibrary> & {
     works: MediaWorkOption[],
@@ -212,7 +207,6 @@ export const MediaFilters = ({
         </div>
     )
 }
-
 
 interface MediaCardProps extends MediaDataProps {
     file: Media
@@ -283,7 +277,6 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
         </figure>
     )
 }
-
 
 interface MediaGridProps extends MediaDataProps, Pick<MediaCardProps, "onSelect"> {
     files: Media[]

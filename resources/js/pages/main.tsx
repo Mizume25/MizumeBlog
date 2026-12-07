@@ -24,7 +24,7 @@ const routes: Route[] = []
  * Home: obras destacadas por el admin.
  * El carrusel elige una obra; la ficha enlaza a su índice (works/{slug}) con sus posts destacados.
  */
-function main({ works }: MainProps) {
+function Main({ works }: MainProps) {
 
   /** Variable de estado de lenguaje */
   const lang = useLangStore((l) => l.lang)
@@ -54,4 +54,4 @@ function main({ works }: MainProps) {
   )
 }
 
-export default main
+export default Main

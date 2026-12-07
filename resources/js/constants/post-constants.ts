@@ -2,11 +2,6 @@
  * @fileoverview Constantes de post
  */
 
-import { Lang } from "@/store/lang-store";
-
-
-
-
 export const POST_CONSTANTS_DATA = {
     es: {
         head: "Crear Publicacion",

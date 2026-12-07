@@ -1,13 +1,12 @@
 /** OBJETO Zod */
 import { z } from 'zod';
-import { IMAGE_TYPES, msg, zConsent, zFile, zList, zOptionalInteger, zOptionalString, zOptionalText, zOptionalTranslatable, zText, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
+import { IMAGE_TYPES, msg, zConsent, zFile, zList, zOptionalInteger, zOptionalString, zOptionalText, zOptionalTranslatable, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
 
 /**
  * Schema de Categoria
  */
 export const CategorySchema = z.enum(['literatura', 'animemanga']);
 export const MediumSchema = z.enum(["libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula"]);
-
 
 /**
  * Valores de las imagenes
@@ -24,7 +23,6 @@ const artworkSchema = z.object({
     title: z.string().min(2, 'Mínimo debe haber un nombre'),
     code: z.string().optional(),
 });
-
 
 export const PostSchema = z.object({
     works: z.array(artworkSchema).optional(),
@@ -68,7 +66,6 @@ export const PostSchema = z.object({
 export type CreatePostSchemaOutput = z.output<typeof PostSchema>;
 export type CreatePostSchemaInput = z.input<typeof PostSchema>;
 
-
 export const PhotoSchema = z.object({
     num: z.number().optional(),
     name: z.string().min(1, 'Debe tener un nombre'),
@@ -88,9 +85,7 @@ export const ArtworkSchema = z.object({
 export type CreateArtworkSchemaOutput = z.output<typeof ArtworkSchema>;
 export type CreateArtworktSchemaInput = z.input<typeof ArtworkSchema>;
 
-
 */
-
 
 /**
  * Post. Límites = StorePostRequest. Los mensajes son genéricos (lib/schema-messages):
@@ -114,8 +109,6 @@ export const PostSchema = z.object({
 
 */
 
-
-
 export const WorkSchema = z.object({
     title: zTranslatableWithDefault(2, 255),
     // Un solo valor, siempre la forma inglesa (AOT): no es traducible
@@ -135,10 +128,8 @@ export const WorkSchema = z.object({
     accept_terms: zConsent(),
 })
 
-
 export type CreateWorkOutput = z.output<typeof WorkSchema>
 export type CreateWorkInput = z.input<typeof WorkSchema>
-
 
 export const TagSchema = z.object({
     name: zTranslatableWithDefault(2, 100),

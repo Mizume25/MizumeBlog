@@ -1,7 +1,6 @@
 import { type DATA_MAIN } from '@/constants/main-constants'
 import { router } from '@inertiajs/react'
-import { BookBookmark, NotebookTextIcon, UserCircle2, TurtleIcon } from 'lucide-react'
-
+import { BookBookmark, UserCircle2, TurtleIcon } from 'lucide-react';
 
 type WidgetType = "author" | "work" | "post"
 
@@ -9,8 +8,6 @@ interface BlogWidgetProps {
   variant: WidgetType,
   content: DATA_MAIN,
 }
-
-
 
 const FALLBACK = { Icon: TurtleIcon, label: "Not Found" }
 

@@ -1,16 +1,13 @@
-
-
 /**
  * @fileoverview Componentes de Authors
  */
-import { AUTHOR_YEAR_MIN, DATA_AUTHOR_INDEX_TYPE } from '@/constants/authors-index-constants';
+import { AUTHOR_YEAR_MIN } from '@/constants/authors-index-constants';
 import { CURRENT_YEAR } from '@/lib/utils';
 import { Slider } from '@animate-ui/react/primitives/base-ui/slider';
 
 interface AuthorsIndexProps {
     children: React.ReactNode
 }
-
 
 export const AuthorsMain = ({ children }: AuthorsIndexProps) => {
     return (
@@ -20,13 +17,11 @@ export const AuthorsMain = ({ children }: AuthorsIndexProps) => {
     )
 }
 
-
 interface SliderYearAuthorProps {
     title: string,
     value: number,
     onValueChange: (v: number) => void,
 }
-
 
 export function SliderYearAuthor( { title , value, onValueChange } : SliderYearAuthorProps) {
   return (

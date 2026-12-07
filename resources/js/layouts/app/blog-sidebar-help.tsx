@@ -16,10 +16,9 @@ import {
     ChevronsUpDown,
     LogOut,
     Settings2,
-    MegaphoneIcon,
     GavelIcon,
     Toolbox,
-    X
+    X,
 } from 'lucide-react';
 import { Button } from '@/components/animate-ui/components/buttons/button';
 
@@ -30,10 +29,7 @@ import { DATA_TYPE } from './blog-sidebar';
 import { Route } from '@/types';
 import React from 'react';
 import {
-    Breadcrumb,
     BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
@@ -46,10 +42,7 @@ interface RenderProfileProps {
     content: DATA_TYPE
 }
 
-
-
 export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfileProps) => {
-
 
     const RenderAdminSettings = () => {
         return (
@@ -82,8 +75,6 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
 
     
 
-
-
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -95,7 +86,6 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                         >
 
                             <BlogProfile name={user?.name} className='w-4 h-4 rounded-xl p-4 flex flex-col justify-center items-center bg-input-border' />
-
 
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-semibold">
@@ -187,7 +177,7 @@ export const RenderProfileGuest = ({ content, open }: RenderProfileGuestProps) =
 
     const Login = content.sidebar.profile.sessionIn.icon
     const Register = content.sidebar.profile.register.icon
-    let style = open ? "block" : "hidden"
+    const style = open ? "block" : "hidden"
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -201,12 +191,10 @@ export const RenderProfileGuest = ({ content, open }: RenderProfileGuestProps) =
                     <p className={`${style}`}> {content.sidebar.profile.register.content}</p>
                 </Button>
 
-
             </SidebarMenuItem>
         </SidebarMenu>
     )
 }
-
 
 function BlogSidebarHelp() {
     return (
@@ -272,9 +260,5 @@ export const BlogNavigation = ({ routes, isMobile }: BlogNavigationProps) => {
         </React.Fragment>
     ));
 };
-
-
-
-
 
 export default BlogSidebarHelp

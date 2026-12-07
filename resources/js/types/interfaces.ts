@@ -2,7 +2,7 @@
  * @fileoverview Archivos de exportacion de interfaces web
  */
 import { LucideIcon } from 'lucide-react';
-import { Post, User } from './definitions';
+import { User } from './definitions';
 /**
  * @interface Auth
  * Sesion Autentificada
@@ -40,7 +40,6 @@ export interface NavItem {
     isActive?: boolean;
 }
 
-
 export interface FlashMessage {
     success?: string | null;
     error?: string | null;
@@ -66,20 +65,9 @@ export interface SharedData {
     terms: Terms[],
 }
 
-
-
-
-
-
-
-
-
-
-
 export type Reply = Comment & {
     user: User;
 };
-
 
 /** Opcionalidades de backgrounds  */
 export type BackgroundPositionKeyword = 'top' | 'center' | 'bottom';
@@ -110,5 +98,4 @@ export const BackgroundOptionsCard = [
     'bottom center',
     'bottom right',
 ];
-
 

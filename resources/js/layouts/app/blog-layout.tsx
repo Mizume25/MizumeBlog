@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useState } from 'react';
+import { ReactNode } from 'react';
 import {
     BlogSidebar
 } from '@/layouts/app'
@@ -21,8 +21,6 @@ const COOKIE_TEXTS = {
     },
 };
 
-
-
 /**
  * Props de Layout
  */
@@ -30,8 +28,6 @@ export interface LayoutProps {
     children?: ReactNode,
     routes: Route[],
 }
-
-
 
 function BlogLayout({ children , routes }: LayoutProps) {
     const lang = useLangStore((l) => l.lang)

@@ -1,7 +1,7 @@
 import { BlocPostReader } from '@/blocs/bloc-post-reader'
 import { BlogLayout } from '@/layouts/app'
 import { Route } from '@/types'
-import { Author, PostBuild, PostRecord } from '@/types/definitions'
+import { PostBuild, PostRecord } from '@/types/definitions';
 
 
 interface LegalityShowProps {

@@ -1,10 +1,3 @@
-import { LucideIcon } from "lucide-react"
-
-
-
-
-
-
 export type NAV_VALUES_TYPE = 'todos' | 'literatura' | 'animemanga'
 
 export type MEDIUM_VALUES_TYPE =
@@ -13,9 +6,6 @@ export type MEDIUM_VALUES_TYPE =
 export type LITERATURA = Exclude<MEDIUM_VALUES_TYPE, "novela_ligera" | "anime" | "manga" | "pelicula">
 
 export type ANIMEMANGA = Exclude<MEDIUM_VALUES_TYPE, "libro" | "poema" | "novela">
-
-
-
 
 /** Valores de Filtrado */
 export type CategorySelect = "todos" | "all" | "literatura" | "literature" | "animemanga"
@@ -28,10 +18,8 @@ export interface WorkFilters {
     medium?: Exclude<MEDIUM_VALUES_TYPE, 'todos'>
 }
 
-
 export interface AuthorFilter {
     search?: string,
     year?: number,
 }
-
 

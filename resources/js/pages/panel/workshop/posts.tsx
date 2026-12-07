@@ -17,7 +17,6 @@ import WorkShopPostHok from "@/hooks/custom/use-workshoppost"
 
 
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function WorkShopPosts({ paginated , stats, filter }: WorkShopPostsProps) {
 
     const lang = useLangStore((l) => l.lang)

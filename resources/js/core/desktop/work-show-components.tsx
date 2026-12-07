@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 /** Stores */
 import { Lang } from '@/store/lang-store';
@@ -8,7 +8,6 @@ import { Lang } from '@/store/lang-store';
 import { useEffect, useState } from 'react';
 
 import { TurtleService } from '@/custom/services';
-
 
 /** Types */
 import { Paginated, PostLocales, PostRecord, User, WorkRecord } from '@/types/definitions';
@@ -47,9 +46,8 @@ import { cn, PaginatedText } from '@/lib/utils';
 import { Button as AriaButton, Select } from 'react-aria-components';
 
 /** Iconos */
-import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, FileTextIcon, Download, Plus } from 'lucide-react';
+import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus } from 'lucide-react';
 import { SharedData } from '@/types';
-
 
 /**
  * Barra de progreso de lectura del post por secciones.
@@ -192,7 +190,6 @@ const PostItem = ({ record, work, lang }: PostItemProps) => {
                 <span className='text-sm opacity-80'>{record.publish_date}</span>
             </div>
 
-
             {/* Título + idiomas con contenido (ES / EN) */}
             <div className='flex items-start justify-between gap-3'>
                 <h2 className='text-xl font-semibold tracking-tight'>{record.title}</h2>
@@ -201,7 +198,6 @@ const PostItem = ({ record, work, lang }: PostItemProps) => {
         </Link>
     )
 }
-
 
 interface PostsFilterHeaderProps {
     search: string,
@@ -398,7 +394,6 @@ export const WorkShowAsideBack = ({ text, href }: Omit<BlocBackProps, 'compact' 
     return <BlocBack text={text} href={href} compact={!openDesktop} />
 }
 
-
 interface PostTabsBarProps {
     /** Pestaña activa: la decide la página actual, no un estado */
     active: PostManageTab,
@@ -459,7 +454,6 @@ const PostTabsBar = ({ active, onTab, DATA, post }: PostTabsBarProps) => {
     )
 }
 
-
 /**
  * Subheader del show (solo ancho de la columna main): la barra de pestañas
  * aparece cuando hay un post abierto, a la vez que se pliega la card del work.
@@ -512,8 +506,6 @@ export const WorkShowHeader = ({ work, WORK, collapsed }: WorkShowHeaderProps) =
                 <div className="overflow-hidden">
                     <div className={`grid min-h-45 w-full grid-cols-1 gap-4 rounded-xl bg-mizume-secondary/80 p-4 lg:grid-cols-4 lg:grid-rows-2 transition-all duration-700 ease-in-out ${collapsed ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"}`}>
 
-
-
                         <div className="lg:col-span-2 lg:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4">
                             <FlipWork work={work} labels={WORK} />
                         </div>
@@ -523,7 +515,6 @@ export const WorkShowHeader = ({ work, WORK, collapsed }: WorkShowHeaderProps) =
             </div>
         </>
     );
-
 
 };
 
@@ -593,7 +584,6 @@ export const BlocSelectUser = ({ user, users, onUser, className }: BlocSelectUse
     )
 }
 
-
 interface BlocTabsSelectProps {
     tab: PostManageTab,
     onTab: (v: PostManageTab) => void,
@@ -653,7 +643,6 @@ const PostWidget = ({ text, heading = false, className }: PostTitleProps) => {
     )
 }
 
-
 interface WorkShowMainProps {
     children: React.ReactNode;
     mainRef?: React.Ref<HTMLDivElement>;
@@ -666,7 +655,6 @@ export const WorkShowMain = ({ children, mainRef }: WorkShowMainProps) => {
         </div>
     );
 };
-
 
 interface EditorVersionsProps {
     /** Versiones con contenido (prop locales) */

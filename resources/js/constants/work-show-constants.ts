@@ -4,14 +4,12 @@
 
 import { PostManageTab } from "@/types/custom/work-show-types";
 import { ORDER_TEXT, orderOptions } from "@/lib/order";
-import { DATA_WORK_INDEX } from "./work-index-constants";
 
 /**
  * Valores de las pestañas: compartidos entre idiomas para que el estado
  * no entre en conflicto al cambiar de idioma. Solo se traducen las etiquetas.
  */
 const POST_TABS: PostManageTab[] = ["posts", "comments", "reports"]
-
 
 export const DATA_WORK_SHOW = {
     es: {
@@ -129,7 +127,6 @@ export const DATA_WORK_SHOW = {
         }
     },
 }
-
 
 export type DATA_WORK_SHOW_TYPE = typeof DATA_WORK_SHOW.es
 

@@ -1,14 +1,12 @@
 import * as React from 'react';
 import { RenderProfileGuest, RenderProfileAuth, BlogNavigation } from './blog-sidebar-help';
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
 } from '@/components/ui/breadcrumb';
-import { Post, User, UserType } from '@/types/definitions';
+import { User, UserType } from '@/types/definitions';
 import { useSidebar } from '@/components/animate-ui/components/radix/sidebar';
 import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiLinkerd, SiGithub } from 'react-icons/si'
 import {
@@ -39,17 +37,13 @@ import {
   TurtleIcon,
   Toolbox
 
-
 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Route, SharedData, Terms } from '@/types';
 import BlogToggler from '@/components/ui/blog-toggler-';
 import { useLangStore } from '@/store/lang-store';
 import { ROUTE } from '@/constants/routes';
-
-
-
 
 const NETWORKS = [
   {
@@ -233,9 +227,6 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
 
   const { auth, quote, terms } = usePage<SharedData>().props;
 
-
-
-
   const lang = useLangStore((l) => l.lang)
   const setLang = useLangStore((l) => l.setLang)
 
@@ -243,9 +234,6 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
   const content: DATA_TYPE = DATA[lang];
 
   const role: UserType = (auth?.user?.role as UserType | undefined) ?? "guest"
-
-
-
 
   // El item activo se deriva de la URL actual: no depende del idioma ni se pierde al recargar
   const isActive = (itemUrl: string) => {
@@ -276,7 +264,6 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
           </div>
         </div>
 
-
         <ul className="list-none mt-4  pt-4 border-t border-current/40 grid grid-cols-2 sm:grid-cols-3 lg:flex lg:justify-center gap-x-6 py-4">
           {terms.map((p, i) => (
             <li key={i} className="text-xs opacity-80">
@@ -293,7 +280,6 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
     role: UserType,
     user: User | null
   }
-
 
   const RenderProfileType = ({ isMobile, role, user }: ProfileFooterProps) => {
     const { open } = useSidebar();
@@ -372,7 +358,6 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
                     <BreadcrumbLink href="#">
                     </BreadcrumbLink>
                   </BreadcrumbItem>
-
 
                   <BlogNavigation isMobile={isMobile} routes={routes} />
 
