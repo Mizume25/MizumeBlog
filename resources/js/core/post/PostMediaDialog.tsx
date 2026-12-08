@@ -14,10 +14,11 @@ import { usePostMediaLibrary, usePostMediaUpload } from "@/hooks/custom/use-post
 import { PaginatedText } from "@/lib/utils"
 import { Lang } from "@/store/lang-store"
 import { Media } from "@/types/definitions"
-import { Modal, ModalOverlay } from "@animate-ui/react/primitives/react-aria"
 import { Images, Upload, X } from "lucide-react"
 import { useState } from "react"
-import { Dialog, Heading } from "react-aria-components"
+// Modal de react-aria-components y no el de animate-ui: al cerrar, el de animate-ui mantiene el contenido
+// en una animación de salida y los selects de la mediateca lanzan "Duplicate key" (pantalla en blanco)
+import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components"
 
 /** Imagen lista para insertar en el post */
 export interface PostImage {

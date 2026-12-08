@@ -21,6 +21,7 @@ use App\Services\PostGalleryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -45,8 +46,10 @@ class PostController extends Controller
     {
         $user = $workRequest->user();
 
+
+
+
         return Inertia::render('panel/workshop/entities/post/create', [
-            // unique(user_id, work_id): se ocultan las obras sobre las que el usuario ya escribió
             'works' => Inertia::optional(fn() => (new WorkFilters($workRequest->validated()))
                 ->apply(
                     Work::query()
@@ -55,18 +58,13 @@ class PostController extends Controller
                 )
                 ->paginate(6)
                 ->withQueryString()),
-
             'workTags' => Inertia::optional(fn() => Tag::whereHas('works')->alphabetical()->get()),
-
-            // unique(author_id): un author solo admite un artículo
             'authors' => Inertia::optional(fn() => (new AuthorFilter($authorRequest->validated()))
                 ->apply(Author::query()->whereDoesntHave('article', fn($q) => $q->withTrashed()))
                 ->paginate(6)
                 ->withQueryString()),
 
             'minPublishLength' => Post::MIN_PUBLISH_LENGTH,
-
-            // Prop normal (no optional): los partial reloads de los diálogos no la vuelven a pedir
             ...$this->postTermsProps(),
         ]);
     }
@@ -90,10 +88,10 @@ class PostController extends Controller
                 'type'         => PostType::Article,
                 'work_id'      => $data['work_id'] ?? null,
                 'author_id'    => $data['author_id'] ?? null,
-                'user_id'      => $request->user()->id,
+                'user_id'      => Auth::user()->id(),
             ]);
 
-            // Carpeta del contenido en disco. Condiciones de post_create aceptadas (StorePost)
+
             $post->forceFill([
                 'code'              => $this->code($post->title),
                 'terms_accepted_at' => now(),
@@ -101,7 +99,12 @@ class PostController extends Controller
 
             $this->gallery->sync($post, $data['images'] ?? []);
 
-            return [$post, $this->content($post, $request->contentLocale(), $request->file('content'))];
+            $removed = $this->content($post, $request->contentLocale(), $request->file('content'));
+
+            
+            $this->markdown->arrangeImages($post);
+
+            return [$post, $removed];
         });
 
         return to_route('panel.posts.edit', $post)->with(...$this->message('create', $post, $removed));
@@ -172,11 +175,20 @@ class PostController extends Controller
 
             $post->save();
 
-            if ($request->boolean('sync_gallery')) {
+            $sync = $request->boolean('sync_gallery');
+
+            if ($sync) {
                 $this->gallery->sync($post, $data['images'] ?? [], $data['gallery_known'] ?? []);
             }
 
-            return $this->content($post, $request->contentLocale(), $request->file('content'));
+            $removed = $this->content($post, $request->contentLocale(), $request->file('content'));
+
+            // Con el gestor enviado, el orden de las imágenes del .md es el de la galería
+            if ($sync) {
+                $this->markdown->arrangeImages($post);
+            }
+
+            return $removed;
         });
 
         return back()->with(...$this->message('edit', $post, $removed));

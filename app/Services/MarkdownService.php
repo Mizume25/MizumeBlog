@@ -214,6 +214,86 @@ class MarkdownService
     }
 
     /**
+     * Pone las imágenes del .md (todos los idiomas) en el orden de la galería (order_column),
+     * que es el que muestra y edita el gestor de imágenes. El texto no se toca.
+     *
+     * Cada imagen ![alt](media:clave) ocupa el hueco de otra: solo cuenta el primer uso de cada clave
+     * (los usos repetidos y las imágenes que el .md no cita se quedan como están).
+     * Llamar con la galería ya sincronizada y el .md ya importado.
+     */
+    public function arrangeImages(Post $post): void
+    {
+        $order = $post->getMedia('gallery')->toBase()->map(fn($media) => Str::slug($media->name))->all();
+
+        if (count($order) < 2) {
+            return;
+        }
+
+        Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $order) {
+            $disk = Storage::disk(self::DISK);
+
+            foreach (config('app.available_locales') as $locale) {
+                $paths = $this->contentPaths($post, $locale);
+                $content = $disk->get($paths['content']);
+
+                if ($content === null) {
+                    continue;
+                }
+
+                $arranged = $this->arrange($content, $order);
+
+                if ($arranged !== $content) {
+                    $this->writeContent($paths, $arranged);
+                }
+            }
+        });
+    }
+
+    /**
+     * @param string[] $order Claves de la galería en su orden
+     */
+    private function arrange(string $content, array $order): string
+    {
+        $pattern = self::IMAGE_ANY;
+        $isKey = fn(array $m) => str_starts_with($destination = ($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? ''), 'media:')
+            ? substr($destination, 6)
+            : null;
+
+        // Primer uso de cada clave: clave => imagen completa, en el orden del .md
+        $tokens = [];
+        preg_replace_callback($pattern, function (array $m) use ($isKey, $order, &$tokens) {
+            $key = $isKey($m);
+
+            if ($key !== null && in_array($key, $order, true) && ! isset($tokens[$key])) {
+                $tokens[$key] = $m[0];
+            }
+
+            return $m[0];
+        }, $content);
+
+        if (count($tokens) < 2) {
+            return $content;
+        }
+
+        // Claves citadas, en el orden del gestor: la i-ésima ocupa el i-ésimo hueco
+        $wanted = array_values(array_filter($order, fn($key) => isset($tokens[$key])));
+        $seen = [];
+        $slot = 0;
+
+        return preg_replace_callback($pattern, function (array $m) use ($isKey, $tokens, $wanted, &$seen, &$slot) {
+            $key = $isKey($m);
+
+            if ($key === null || ! isset($tokens[$key]) || isset($seen[$key])) {
+                return $m[0];
+            }
+
+            $seen[$key] = true;
+
+            return $tokens[$wanted[$slot++]];
+        }, $content) ?? throw new RuntimeException('No se pudieron ordenar las imágenes: ' . preg_last_error_msg());
+    }
+
+    /**
      * Longitud del texto de un markdown: sin imágenes y con los espacios seguidos contados como uno.
      * Es lo que se compara con Post::MIN_PUBLISH_LENGTH.
      */

@@ -19,11 +19,12 @@ import { altOfMedia, fromFile, fromMedia, initialOrder, isChanged } from "@/serv
 import { Lang } from "@/store/lang-store"
 import { GALLERY_MAX_IMAGES, GALLERY_MAX_MB, GALLERY_TYPES, GalleryItem } from "@/types/custom/post-gallery-types"
 import { Media } from "@/types/definitions"
-import { Modal, ModalOverlay } from "@animate-ui/react/primitives/react-aria"
 import { ArrowDown, ArrowUp, FolderOpen, GripVertical, ImagePlus, Images, ListRestart, RotateCcw, Trash2, Undo2, Upload, X } from "lucide-react"
 import { Reorder, useDragControls } from "motion/react"
 import { useId, useState } from "react"
-import { Dialog, Heading } from "react-aria-components"
+// Modal de react-aria-components y no el de animate-ui: al cerrar, el de animate-ui mantiene el contenido
+// en una animación de salida y los selects de la mediateca lanzan "Duplicate key" (pantalla en blanco)
+import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components"
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const BUTTON = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
@@ -359,15 +360,15 @@ const GalleryLibraryDialog = ({ lang, T, target, onClose, onPick }: GalleryLibra
                         <X className="size-5" aria-hidden="true" />
                     </button>
                 </div>
-                {/* Se monta al abrir: siempre empieza sin selección */}
-                {target && (
-                    <LibraryPanel
-                        T={POST_MEDIA_CONSTANTS[lang]}
-                        lang={lang}
-                        onPick={onPick}
-                        actionLabel={target.mode === "add" ? T.library.add : T.library.replace}
-                    />
-                )}
+                {/* Sin condicional: ModalOverlay ya solo monta su contenido al abrir (siempre empieza sin selección).
+                    Un `target && ...` aquí desmonta el panel mientras el overlay aún se anima al cerrar y los
+                    selects de React Aria lanzan "Duplicate key" (pantalla en blanco) */}
+                <LibraryPanel
+                    T={POST_MEDIA_CONSTANTS[lang]}
+                    lang={lang}
+                    onPick={onPick}
+                    actionLabel={target?.mode === "replace" ? T.library.replace : T.library.add}
+                />
             </Dialog>
         </Modal>
     </ModalOverlay>

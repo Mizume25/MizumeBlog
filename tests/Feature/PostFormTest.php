@@ -117,7 +117,8 @@ class PostFormTest extends TestCase
         $this->assertNull($gallery[1]->getCustomProperty('alt'));
 
         // Las rutas del ordenador pasan a media:clave (por nombre de archivo, ignorando carpeta y mayúsculas)
-        $this->assertSame("## A\n\n![Uno](media:uno)\n\n![Dos](media:dos \"Título\")", $this->content(Post::sole()));
+        // El .md sigue el orden del gestor (dos, uno): el texto no se mueve, las imágenes sí
+        $this->assertSame("## A\n\n![Dos](media:dos \"Título\")\n\n![Uno](media:uno)", $this->content(Post::sole()));
     }
 
     public function test_un_reemplazo_conserva_el_nombre_original_del_md(): void
@@ -254,7 +255,120 @@ class PostFormTest extends TestCase
         $this->assertNull($b->fresh());
 
         // La referencia de la borrada desaparece; la reemplazada sigue funcionando
-        $this->assertSame(' ![B](media:b) ![C](media:c)', $this->content($post));
+        // (el orden de las imágenes en el .md sigue al del gestor: c, b)
+        $this->assertSame(' ![C](media:c) ![B](media:b)', $this->content($post));
+    }
+
+    /** Tres imágenes a, b, c en la galería y citadas en el .md en ese orden, con texto entre ellas */
+    private function postWithThreeImages(string $markdown = "Inicio\n\n![A](media:a)\n\nMedio\n\n![B](media:b \"tb\")\n\nFin ![C](media:c)\n"): array
+    {
+        $post = $this->ownPost();
+        $add = fn($name) => $post->addMedia(UploadedFile::fake()->image("{$name}.png"))->usingName($name)->toMediaCollection('gallery');
+        $media = [$add('a'), $add('b'), $add('c')];
+
+        app(MarkdownService::class)->import($post->fresh(), 'es', $markdown);
+
+        return [$post, ...$media];
+    }
+
+    public function test_reordenar_en_el_gestor_reordena_las_imagenes_del_md_sin_tocar_el_texto(): void
+    {
+        [$post, $a, $b, $c] = $this->postWithThreeImages();
+
+        $this->update($post->fresh(), [
+            'sync_gallery'  => '1',
+            'gallery_known' => [$a->id, $b->id, $c->id],
+            'images'        => [['id' => $c->id], ['id' => $a->id], ['id' => $b->id]],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame([$c->id, $a->id, $b->id], $post->fresh()->getMedia('gallery')->pluck('id')->all());
+
+        // El texto queda donde estaba; cada imagen (con su alt y título) cambia de hueco
+        $this->assertSame(
+            "Inicio\n\n![C](media:c)\n\nMedio\n\n![A](media:a)\n\nFin ![B](media:b \"tb\")\n",
+            $this->content($post)
+        );
+    }
+
+    public function test_reordenar_tambien_reordena_el_otro_idioma(): void
+    {
+        [$post, $a, $b, $c] = $this->postWithThreeImages();
+        app(MarkdownService::class)->import($post->fresh(), 'en', "![A](media:a) ![B](media:b)");
+
+        $this->update($post->fresh(), [
+            'sync_gallery'  => '1',
+            'gallery_known' => [$a->id, $b->id, $c->id],
+            'images'        => [['id' => $b->id], ['id' => $a->id], ['id' => $c->id]],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('![B](media:b) ![A](media:a)', $this->content($post, 'en'));
+    }
+
+    public function test_el_orden_del_gestor_manda_aunque_el_md_llegue_en_la_misma_peticion(): void
+    {
+        [$post, $a, $b, $c] = $this->postWithThreeImages();
+
+        $this->update($post->fresh(), [
+            'sync_gallery'  => '1',
+            'gallery_known' => [$a->id, $b->id, $c->id],
+            'content'       => $this->md('![A](a.png) ![B](b.png) ![C](c.png)'),
+            'images'        => [['id' => $b->id], ['id' => $c->id], ['id' => $a->id]],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('![B](media:b) ![C](media:c) ![A](media:a)', $this->content($post));
+    }
+
+    public function test_al_crear_las_imagenes_del_md_siguen_el_orden_del_gestor(): void
+    {
+        $this->store([
+            'content' => $this->md('![Uno](uno.png) ![Dos](dos.png)'),
+            'images'  => [
+                ['file' => UploadedFile::fake()->image('dos.png'), 'ref' => 'dos.png'],
+                ['file' => UploadedFile::fake()->image('uno.png'), 'ref' => 'uno.png'],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('![Dos](media:dos) ![Uno](media:uno)', $this->content(Post::sole()));
+    }
+
+    public function test_las_imagenes_nuevas_van_al_final_y_las_no_citadas_no_se_tocan(): void
+    {
+        [$post, $a, $b, $c] = $this->postWithThreeImages('![A](media:a) ![C](media:c) ![A otra vez](media:a)');
+
+        $this->update($post->fresh(), [
+            'sync_gallery'  => '1',
+            'gallery_known' => [$a->id, $b->id, $c->id],
+            // b (no citada) en medio; la nueva al final
+            'images'        => [['id' => $c->id], ['id' => $b->id], ['id' => $a->id],
+                                ['file' => UploadedFile::fake()->image('d.png'), 'ref' => 'd.png']],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(['c', 'b', 'a', 'd'], $post->fresh()->getMedia('gallery')->pluck('name')->all());
+        // Solo cuenta el primer uso de cada imagen; la repetición queda donde estaba
+        $this->assertSame('![C](media:c) ![A](media:a) ![A otra vez](media:a)', $this->content($post));
+    }
+
+    public function test_un_reemplazo_conserva_su_posicion_y_su_hueco_en_el_md(): void
+    {
+        [$post, $a, $b, $c] = $this->postWithThreeImages('![A](media:a) ![B](media:b) ![C](media:c)');
+
+        $this->update($post->fresh(), [
+            'sync_gallery'  => '1',
+            'gallery_known' => [$a->id, $b->id, $c->id],
+            'images'        => [['id' => $a->id], ['id' => $b->id, 'file' => UploadedFile::fake()->image('x.png')], ['id' => $c->id]],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(['a', 'b', 'c'], $post->fresh()->getMedia('gallery')->pluck('name')->all());
+        $this->assertSame('![A](media:a) ![B](media:b) ![C](media:c)', $this->content($post));
+    }
+
+    public function test_sin_sync_gallery_el_md_no_se_reordena(): void
+    {
+        [$post, $a, $b, $c] = $this->postWithThreeImages('![C](media:c) ![A](media:a)');
+
+        $this->update($post->fresh(), [])->assertSessionHasNoErrors();
+
+        $this->assertSame('![C](media:c) ![A](media:a)', $this->content($post));
     }
 
     public function test_una_imagen_subida_desde_el_editor_mientras_tanto_no_se_borra(): void
