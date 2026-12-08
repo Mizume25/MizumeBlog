@@ -4,19 +4,7 @@ use App\Http\Controllers\Admin\PanelController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:editor'])->prefix('panel')->name('panel.')->group(function () {
-    /**
-     * Linea de Trabajo de los usuarios editores y administradores
-     *
-     * /panel/workshop            → administrador  (panel/workshop/manage)
-     * /panel/workshop/posts      → publicaciones  (panel/workshop/posts)
-     * /panel/workshop/media      → mediateca      (panel/workshop/media)
-     * /panel/workshop/reports    → reportes       (panel/workshop/reports)
-     * /panel/workshop/requests   → solicitudes    (panel/workshop/requests)
-     *
-     * Todas comparten el layout persistente WorkShopLayout en el frontend.
-     */
-
-    /** Pestañas  */
+   
     Route::prefix('workshop')->controller(PanelController::class)->name('workshop')->group(function () {
         Route::get('/', 'workshop');
         Route::get('/posts', 'posts')->name('.posts');

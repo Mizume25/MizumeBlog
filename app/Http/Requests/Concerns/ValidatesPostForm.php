@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Http\Requests\Concerns;
+
+use App\Enums\PostType;
+use App\Models\Post;
+use App\Services\MarkdownService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+
+/**
+ * Reglas comunes de StorePost y UpdatePost (formulario PostForm). Límites = PostSchema (post-types.ts).
+ *
+ * - content: .md opcional en el idioma content_locale. En crear, sin él se empieza de cero.
+ * - images: gestor de imágenes (PostGalleryService). La lista es la galería final, en orden.
+ *   En editar solo se aplica con sync_gallery = 1 (sin gestor, la galería no se toca).
+ * - Publicar (publish_date de hoy o pasada) exige Post::MIN_PUBLISH_LENGTH caracteres de texto.
+ *   Con menos solo puede quedar como borrador (sin fecha) o programado (fecha futura).
+ *
+ * Las condiciones (accept_terms) solo se piden al crear: StorePost añade postTermsRules().
+ */
+trait ValidatesPostForm
+{
+    /** Imágenes por envío: cada una puede llegar a 5 MB */
+    public const MAX_IMAGES = 30;
+
+    /** El post que se edita; null al crear */
+    abstract protected function editingPost(): ?Post;
+
+    protected function postRules(): array
+    {
+        $post = $this->editingPost();
+        $article = $post === null || $post->type === PostType::Article;
+        // unique(user_id, work_id): el del autor del post (un admin puede editar el de otro)
+        $owner = $post?->user_id ?? $this->user()->id;
+
+        return [
+            // Traducibles { es, en }: el título en al menos un idioma (zTranslatable)
+            'title'          => ['required', 'array:es,en'],
+            'title.es'       => ['nullable', 'required_without:title.en', 'string', 'min:2', 'max:255'],
+            'title.en'       => ['nullable', 'required_without:title.es', 'string', 'min:2', 'max:255'],
+            'description'    => ['nullable', 'array:es,en'],
+            'description.es' => ['nullable', 'string', 'min:10', 'max:500'],
+            'description.en' => ['nullable', 'string', 'min:10', 'max:500'],
+
+            // Vacía = borrador; futura = programado
+            'publish_date'   => ['nullable', 'date_format:Y-m-d'],
+
+            // El navegador no da tipo MIME al .md en Windows: lo decide el contenido (texto) y la extensión
+            'content'        => ['nullable', 'file', 'extensions:md', 'mimetypes:text/plain,text/markdown,text/x-markdown', 'max:5120'],
+            'content_locale' => ['nullable', Rule::in(config('app.available_locales'))],
+
+            // Artículo: exactamente uno de work_id / author_id (CHECK de la tabla). El resto de tipos, ninguno
+            'work_id'   => $article
+                ? ['nullable', 'integer', 'required_without:author_id', 'prohibits:author_id', 'exists:works,id',
+                   Rule::unique('posts', 'work_id')->where('user_id', $owner)->ignore($post?->id)]
+                : ['prohibited'],
+            'author_id' => $article
+                ? ['nullable', 'integer', 'required_without:work_id', 'exists:authors,id',
+                   Rule::unique('posts', 'author_id')->ignore($post?->id)]
+                : ['prohibited'],
+
+            'sync_gallery'      => ['nullable', 'boolean'],
+            // Ids de la galería al abrir el formulario: solo esas se pueden desvincular (PostGalleryService)
+            'gallery_known'     => ['nullable', 'array'],
+            'gallery_known.*'   => ['integer'],
+            'images'            => ['nullable', 'array', 'max:' . self::MAX_IMAGES],
+            'images.*'          => ['array:id,media_id,file,ref,alt'],
+            // id: solo imágenes de la galería de ESTE post
+            'images.*.id'       => ['nullable', 'integer', 'distinct', Rule::in($post?->getMedia('gallery')->modelKeys() ?? [])],
+            // De la mediateca: solo imágenes (la mediateca es compartida entre editores, ver MediaLibraryController::library)
+            'images.*.media_id' => ['nullable', 'integer',
+                Rule::exists('media', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
+            'images.*.file'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*.ref'      => ['nullable', 'string', 'max:255'],
+            'images.*.alt'      => ['nullable', 'array:es,en'],
+            'images.*.alt.es'   => ['nullable', 'string', 'max:255'],
+            'images.*.alt.en'   => ['nullable', 'string', 'max:255'],
+
+        ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $this->validateImages($validator);
+            $this->validateContent($validator);
+        });
+    }
+
+    /** Cada imagen: una que ya estaba, un archivo o una de la mediateca (y no archivo + mediateca a la vez) */
+    private function validateImages(Validator $validator): void
+    {
+        foreach ((array) $this->input('images', []) as $i => $image) {
+            $file = $this->file("images.{$i}.file");
+            $media = $image['media_id'] ?? null;
+
+            $error = match (true) {
+                empty($image['id']) && ! $file && empty($media) => 'empty',
+                $file && ! empty($media)                         => 'both',
+                default                                          => null,
+            };
+
+            if ($error) {
+                $validator->errors()->add("images.{$i}", __("entities.posts.gallery.{$error}", ['position' => (int) $i + 1]));
+            }
+        }
+    }
+
+    /** UTF-8 y longitud mínima para publicar */
+    private function validateContent(Validator $validator): void
+    {
+        if ($validator->errors()->hasAny(['content', 'publish_date'])) {
+            return;
+        }
+
+        $file = $this->file('content');
+        $text = $file instanceof UploadedFile ? $file->get() : null;
+
+        if ($text !== null && ! mb_check_encoding($text, 'UTF-8')) {
+            $validator->errors()->add('content', __('entities.posts.content_encoding'));
+            return;
+        }
+
+        $date = $this->input('publish_date');
+
+        if (blank($date) || $date > now()->toDateString()) {
+            return;
+        }
+
+        $length = $this->contentLength($text);
+
+        if ($length < Post::MIN_PUBLISH_LENGTH) {
+            $validator->errors()->add('publish_date', __('entities.posts.publish_short', [
+                'length' => $length,
+                'min'    => Post::MIN_PUBLISH_LENGTH,
+            ]));
+        }
+    }
+
+    /** El idioma más completo tras el envío: el .md nuevo sustituye solo al de su idioma */
+    private function contentLength(?string $text): int
+    {
+        $markdown = app(MarkdownService::class);
+        $post = $this->editingPost();
+
+        $current = $post ? $markdown->contentLength($post, except: $text !== null ? $this->contentLocale() : null) : 0;
+
+        return max($current, $text !== null ? $markdown->textLength($text) : 0);
+    }
+
+    /** Idioma del .md: el elegido o, si no llega, el de la interfaz */
+    public function contentLocale(): string
+    {
+        return $this->input('content_locale') ?: app()->getLocale();
+    }
+
+    public function attributes(): array
+    {
+        return [
+            // :position = número de la imagen en el gestor (1, 2…)
+            'images.*'          => __('entities.posts.gallery.attribute'),
+            'images.*.id'       => __('entities.posts.gallery.attribute'),
+            'images.*.media_id' => __('entities.posts.gallery.attribute'),
+            'images.*.file'     => __('entities.posts.gallery.attribute'),
+            'images.*.alt.es'   => __('entities.posts.gallery.alt'),
+            'images.*.alt.en'   => __('entities.posts.gallery.alt'),
+        ];
+    }
+}

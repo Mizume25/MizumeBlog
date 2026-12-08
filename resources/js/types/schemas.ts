@@ -9,12 +9,6 @@ export const CategorySchema = z.enum(['literatura', 'animemanga']);
 export const MediumSchema = z.enum(["libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula"]);
 
 /**
- * Valores de las imagenes
- */
-const MAX_SIZE = 5 * 1024 * 1024;
-const VALID_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-
-/**
  * Schema de artwork
  */
 /*

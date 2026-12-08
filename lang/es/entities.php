@@ -21,5 +21,19 @@ return [
             'es' => 'castellano',
             'en' => 'inglés',
         ],
+        // Formulario del taller (PostController)
+        'create' => 'La publicación «:title» se ha creado correctamente.',
+        'edit'   => 'La publicación «:title» se ha guardado correctamente.',
+        'images_removed' => '{1} Se ha quitado del contenido 1 imagen que no se ha subido.|[2,*] Se han quitado del contenido :count imágenes que no se han subido.',
+        'publish_short' => 'El contenido tiene :length caracteres y necesita al menos :min para publicarse. Déjalo sin fecha (borrador) o con una fecha futura (programado).',
+        'content_encoding' => 'El archivo .md debe estar en UTF-8.',
+        // Gestor de imágenes (PostGalleryService)
+        'gallery' => [
+            'attribute' => 'imagen :position',
+            'alt' => 'texto alternativo de la imagen :position',
+            'empty' => 'La imagen :position debe tener un archivo o una imagen de la mediateca.',
+            'both' => 'Imagen :position: elige un archivo o una imagen de la mediateca, no las dos.',
+            'missing' => 'La imagen de la mediateca ya no existe: elige otra.',
+        ],
     ],
 ];

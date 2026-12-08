@@ -1,4 +1,4 @@
-import { Route, type BreadcrumbItem, type SharedData } from '@/types';
+import { Route, type SharedData } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -15,12 +15,6 @@ import { useLangStore } from '@/store/lang-store';
 import { PROFILE_DATA } from '@/constants/profile-constants';
 
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Configuracion de Perfil',
-        href: '/settings/profile',
-    },
-];
 
 
 

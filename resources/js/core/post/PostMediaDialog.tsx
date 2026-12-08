@@ -31,7 +31,7 @@ const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition
 const TAB_ICONS = { library: Images, upload: Upload } as const
 
 /** Texto alternativo en el idioma activo; si falta, el del otro idioma */
-const altOf = (media: Media, lang: Lang): string => {
+export const altOf = (media: Media, lang: Lang): string => {
     const alt = media.custom_properties?.alt as Partial<Record<Lang, string | null>> | undefined
     return alt?.[lang] || alt?.[lang === "es" ? "en" : "es"] || ""
 }
@@ -117,7 +117,7 @@ const DialogPanels = ({ T, lang, uploadUrl, processing, onProcessing, onInsert }
             </div>
 
             <div className={tab === "library" ? "flex min-h-0 flex-1 flex-col gap-4" : "hidden"}>
-                <LibraryPanel T={T} lang={lang} onInsert={onInsert} />
+                <LibraryPanel T={T} lang={lang} onPick={(media, alt) => onInsert({ src: media.original_url, alt })} />
             </div>
 
             <div className={tab === "upload" ? "min-h-0 flex-1 overflow-y-auto" : "hidden"}>
@@ -127,10 +127,18 @@ const DialogPanels = ({ T, lang, uploadUrl, processing, onProcessing, onInsert }
     )
 }
 
-type LibraryPanelProps = Pick<DialogPanelsProps, "T" | "lang" | "onInsert">
+interface LibraryPanelProps extends Pick<DialogPanelsProps, "T" | "lang"> {
+    /** Imagen elegida y su texto alternativo (en el idioma activo) */
+    onPick: (media: Media, alt: string) => void
+    /** Texto del botón; por defecto "Insertar" */
+    actionLabel?: string
+}
 
-/** Filtros + galería (con scroll) y, fijos abajo, el texto alternativo y el botón Insertar */
-const LibraryPanel = ({ T, lang, onInsert }: LibraryPanelProps) => {
+/**
+ * Filtros + galería (con scroll) y, fijos abajo, el texto alternativo y el botón de acción.
+ * Lo usan este diálogo (insertar en el editor) y el gestor de imágenes del post (añadir / reemplazar).
+ */
+export const LibraryPanel = ({ T, lang, onPick, actionLabel }: LibraryPanelProps) => {
     const { filters, library, loading, failed, setPage, retry } = usePostMediaLibrary()
 
     const [selected, setSelected] = useState<Media | null>(null)
@@ -195,10 +203,10 @@ const LibraryPanel = ({ T, lang, onInsert }: LibraryPanelProps) => {
                 <button
                     type="button"
                     disabled={!selected}
-                    onClick={() => selected && onInsert({ src: selected.original_url, alt: alt.trim() })}
+                    onClick={() => selected && onPick(selected, alt.trim())}
                     className={`${BUTTON} h-10 bg-btn-success text-btn-success-foreground`}
                 >
-                    {T.library.insert}
+                    {actionLabel ?? T.library.insert}
                 </button>
             </div>
         </>

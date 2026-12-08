@@ -4,25 +4,7 @@ import { Separator } from '@/components/ui/separator';
 import { PROFILE_DATA } from '@/constants/profile-constants';
 import { cn } from '@/lib/utils';
 import { useLangStore } from '@/store/lang-store';
-import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        url: '/settings/profile',
-        
-    },
-    {
-        title: 'Password',
-        url: '/settings/password',
-        
-    },
-    {
-        title:'History',
-        url:'/settings/history'
-    }
-];
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
     const currentPath = window.location.pathname;

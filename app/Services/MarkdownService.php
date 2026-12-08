@@ -31,6 +31,12 @@ class MarkdownService
     private const IMAGE_TITLE = '([ \t]+(?:"[^"]*"|\'[^\']*\'))?[ \t]*';
 
     /**
+     * Imagen con cualquier destino: <con espacios> o sin espacios.
+     * Grupos: 1 alt · 2 destino entre <> · 3 destino sin <> · 4 título
+     */
+    private const IMAGE_ANY = '/' . self::IMAGE_ALT . '\((?:<([^<>\n]+)>|([^\s<>()]+))' . self::IMAGE_TITLE . '\)/';
+
+    /**
      * Maquetación de un post: markdown, índice (index.json) y número de secciones.
      *
      * El tipo se toma de $post->type. En los article, si no se indica $article,
@@ -131,16 +137,220 @@ class MarkdownService
 
             $content = $this->storeMedia(str_replace("\r\n", "\n", $content), $post);
 
-            $this->write([
-                $paths['content'] => $content,
-                $paths['index']   => json_encode(
-                    $this->extract($content),
-                    JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
-                ),
-            ]);
+            // Rutas del ordenador (![x](foto.png)): a media:clave si la galería la tiene; si no, fuera.
+            // Las media:clave que falten se conservan: el editor las muestra y el autor decide
+            $content = $this->linkImages($content, $post, dropMissingKeys: false);
+
+            $this->writeContent($paths, $content);
 
             return $this->version($paths['content']);
         });
+    }
+
+    /**
+     * Importa un .md subido desde el formulario del post (crear / editar) en un idioma.
+     * Sobrescribe ese idioma sin comparar versiones: el archivo subido ES la versión nueva
+     * (un editor abierto con la anterior recibirá 409 al guardar, en vez de pisarla).
+     *
+     * Imágenes (llamar DESPUÉS de sincronizar la galería, para que estén las subidas en la misma petición):
+     * - http(s) y rutas del sitio (/…): se conservan; las de la mediateca pasan a media:clave (storeMedia).
+     * - media:clave: se conserva si está en la galería; si no, se quita.
+     * - Del ordenador (foto.png, ./img/foto.png, C:\…, file:, data:…): se busca en la galería por
+     *   nombre de archivo; si está, pasa a media:clave; si no, se quita (técnicamente no existe).
+     *
+     * @return int Imágenes quitadas por no existir
+     */
+    public function import(Post $post, string $locale, string $content): int
+    {
+        $paths = $this->contentPaths($post, $locale);
+
+        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $content) {
+            $removed = 0;
+
+            $content = $this->storeMedia(str_replace("\r\n", "\n", $content), $post);
+            $content = $this->linkImages($content, $post, dropMissingKeys: true, removed: $removed);
+
+            $this->writeContent($paths, $content);
+
+            return $removed;
+        });
+    }
+
+    /**
+     * Quita de todos los idiomas las imágenes ![alt](media:clave) de estas claves
+     * (imágenes que el autor ha borrado de la galería): así no queda el aviso de "imagen no encontrada".
+     *
+     * @param string[] $keys Claves (slug del nombre) de las imágenes borradas
+     */
+    public function forgetImages(Post $post, array $keys): void
+    {
+        $keys = array_values(array_unique(array_filter($keys)));
+
+        if ($keys === []) {
+            return;
+        }
+
+        $alternatives = implode('|', array_map(fn($key) => preg_quote($key, '/'), $keys));
+        $pattern = '/' . self::IMAGE_ALT . '\(media:(?:' . $alternatives . ')' . self::IMAGE_TITLE . '\)/';
+        $disk = Storage::disk(self::DISK);
+
+        Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $pattern, $disk) {
+            foreach (config('app.available_locales') as $locale) {
+                $paths = $this->contentPaths($post, $locale);
+                $content = $disk->get($paths['content']);
+
+                if ($content === null) {
+                    continue;
+                }
+
+                $clean = preg_replace($pattern, '', $content)
+                    ?? throw new RuntimeException('No se pudieron quitar las imágenes: ' . preg_last_error_msg());
+
+                if ($clean !== $content) {
+                    $this->writeContent($paths, $clean);
+                }
+            }
+        });
+    }
+
+    /**
+     * Longitud del texto de un markdown: sin imágenes y con los espacios seguidos contados como uno.
+     * Es lo que se compara con Post::MIN_PUBLISH_LENGTH.
+     */
+    public function textLength(string $content): int
+    {
+        $text = preg_replace(self::IMAGE_ANY, '', $content) ?? $content;
+
+        return mb_strlen(trim(preg_replace('/\s+/u', ' ', $text) ?? $text));
+    }
+
+    /**
+     * Longitud del texto (textLength) del idioma más completo del post; 0 si no tiene contenido.
+     *
+     * @param string|null $except Idioma que no se cuenta (se va a sustituir por un .md nuevo)
+     */
+    public function contentLength(Post $post, ?string $except = null): int
+    {
+        $disk = Storage::disk(self::DISK);
+        $length = 0;
+
+        foreach (config('app.available_locales') as $locale) {
+            if ($locale === $except) {
+                continue;
+            }
+
+            $content = $disk->get($this->contentPaths($post, $locale)['content']);
+
+            if ($content !== null) {
+                $length = max($length, $this->textLength($content));
+            }
+        }
+
+        return $length;
+    }
+
+    /** true si el post aún no tiene contenido en ningún idioma */
+    public function isEmpty(Post $post): bool
+    {
+        return ! in_array(true, $this->locales($post), true);
+    }
+
+    /** Contenido + índice regenerado (escritura atómica, ver write) */
+    private function writeContent(array $paths, string $content): void
+    {
+        $this->write([
+            $paths['content'] => $content,
+            $paths['index']   => json_encode(
+                $this->extract($content),
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+            ),
+        ]);
+    }
+
+    /**
+     * Resuelve las imágenes que no son de la web contra la galería del post (ver import).
+     *
+     * Una ruta del ordenador se compara por su nombre de archivo, ignorando la carpeta:
+     * primero el nombre exacto (sin mayúsculas) y después la clave (slug del nombre sin extensión).
+     * Así ![](img/Foto 1.png) encuentra la imagen subida como "Foto 1.png" (clave foto-1).
+     *
+     * @param bool $dropMissingKeys true: también se quitan las media:clave que no están en la galería
+     * @param int  $removed         Suma las imágenes quitadas
+     */
+    private function linkImages(string $content, Post $post, bool $dropMissingKeys, int &$removed = 0): string
+    {
+        $gallery = $post->getMedia('gallery');
+
+        // nombre de archivo (minúsculas) o clave → clave. La última gana, igual que en resolveMedia
+        $names = [];
+        foreach ($gallery as $media) {
+            $key = Str::slug($media->name);
+            $names[mb_strtolower($media->file_name)] = $key;
+            $names[$key] = $key;
+        }
+
+        $keys = $gallery->toBase()->map(fn($media) => Str::slug($media->name))->flip();
+
+        return preg_replace_callback(self::IMAGE_ANY, function (array $m) use ($names, $keys, $dropMissingKeys, &$removed) {
+            $destination = ($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? '');
+            $title = $m[4] ?? '';
+
+            if ($this->isWebImage($destination)) {
+                return $m[0];
+            }
+
+            if (str_starts_with($destination, 'media:')) {
+                if (! $dropMissingKeys || $keys->has(substr($destination, 6))) {
+                    return $m[0];
+                }
+
+                $removed++;
+                return '';
+            }
+
+            $key = $this->localImageKey($destination, $names);
+
+            if ($key === null) {
+                $removed++;
+                return '';
+            }
+
+            return "![{$m[1]}](media:{$key}{$title})";
+        }, $content) ?? throw new RuntimeException('No se pudieron leer las imágenes: ' . preg_last_error_msg());
+    }
+
+    /** http(s)://, //host o ruta del propio sitio (/IMG/…). Todo lo demás no se puede servir desde la web */
+    private function isWebImage(string $destination): bool
+    {
+        return (bool) preg_match('#^(?:https?:)?//|^/(?!/)#i', $destination);
+    }
+
+    /**
+     * Clave de la galería para una ruta del ordenador, o null.
+     *
+     * @param array<string, string> $names Ver linkImages
+     */
+    private function localImageKey(string $destination, array $names): ?string
+    {
+        // Sin ?query ni #fragmento; la carpeta puede venir con / o con \ (Windows)
+        $path = preg_replace('/[?#].*$/', '', $destination) ?? $destination;
+        $file = rawurldecode(Str::afterLast(str_replace('\\', '/', $path), '/'));
+
+        if ($file === '') {
+            return null;
+        }
+
+        return $names[mb_strtolower($file)]
+            ?? $names[Str::slug(pathinfo($file, PATHINFO_FILENAME))]
+            ?? null;
+    }
+
+    /** Rutas (content + index) de un idioma, existan o no, para cualquier tipo de post */
+    private function contentPaths(Post $post, string $locale): array
+    {
+        [$content, $index] = $this->basePaths($post, $post->article_type);
+
+        return $this->localePaths($content, $index, $locale);
     }
 
     /** Huella del archivo tal como está en disco */

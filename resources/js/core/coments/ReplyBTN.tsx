@@ -1,7 +1,6 @@
-import React from 'react'
 function ReplyBTN({ openAnswer } : { openAnswer: () => void }) {
 
-    const handleButton = (e:React.MouseEvent<HTMLButtonElement>) => openAnswer();
+    const handleButton = () => openAnswer();
     
     return (
         <button

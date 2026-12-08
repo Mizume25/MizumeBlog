@@ -352,12 +352,8 @@ interface BlogCardWorkProps {
     WORK: DATA_ENTITIES_TYPE
 }
 
-export const BlogCardWork = ({ work, WORK }: BlogCardWorkProps) => {
+export const BlogCardWork = ({ work }: BlogCardWorkProps) => {
 
-    const WORK_EXCLUDE = [
-        "id", "created_at", "updated_at", "title", "sinopsi",
-        "abbreviation", "tags", "media", "pivot", "cover_url",
-    ] as const
 
 
     return (
@@ -418,40 +414,6 @@ export function ChangeKey(key: string, ENTITIES: DATA_ENTITIES_TYPE, ENTITY: Blo
     if (ENTITY === "works") return ChangeKeyWork(key, ENTITIES.work)
     return ""
 
-}
-
-function ChangeKeyPost(key: string, ENTITIES: DATA_ENTITIES_TYPE) {
-    switch (key) {
-        case "title":
-            return ENTITIES.post.title
-        case "description":
-            return ENTITIES.post.description
-        case "featured":
-            return ENTITIES.post.featured
-        case "publish_date":
-            return ENTITIES.post.publish_date
-        case "type":
-            return ENTITIES.post.type
-        default:
-            return "NOT FOUND"
-    }
-}
-
-function ChangeKeyAuthor(key: string, ENTITIES: DATA_ENTITIES_TYPE) {
-    switch (key) {
-        case "name":
-            return ENTITIES.author.name
-        case "last_name":
-            return ENTITIES.author.last_name
-        case "pseudony":
-            return ENTITIES.author.pseudonym
-        case "description":
-            return ENTITIES.author.description
-        case "birth_year":
-            return ENTITIES.author.birth_year
-        default:
-            return "NOT FOUND"
-    }
 }
 
 function ChangeKeyWork(key: string, ENTITIES: WORK_LABELS) {

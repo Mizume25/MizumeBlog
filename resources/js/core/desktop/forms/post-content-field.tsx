@@ -4,7 +4,8 @@
 
 import InputError from "@/components/input-error";
 import { POST_DATA_TYPE } from "@/constants/post-constants";
-import { FileText, Upload } from "lucide-react";
+import { FileText, Languages, Upload } from "lucide-react";
+import { ReactNode } from "react";
 import { UseFormRegisterReturn } from "react-hook-form";
 
 interface PostContentFieldProps {
@@ -16,6 +17,13 @@ interface PostContentFieldProps {
     /** Edición: sin archivo nuevo se conserva el contenido actual */
     editing?: boolean;
     error?: string;
+    /** register('content_locale'): idioma en el que se guarda el .md */
+    locale: UseFormRegisterReturn;
+    localeLabel: string;
+    /** Etiquetas del selector (ES / EN) */
+    locales: Record<"es" | "en", string>;
+    /** Aviso de las imágenes del .md (PostContentImages) */
+    children?: ReactNode;
 }
 
 /** Tamaño legible: 2048 → "2 KB" */
@@ -28,7 +36,7 @@ const size = (bytes: number) => bytes < 1024 * 1024
  * El input es `sr-only` (no `hidden`) para que siga siendo accesible con teclado.
  * accept limita el selector a .md; el schema (ext: 'md') lo vuelve a comprobar.
  */
-export function PostContentField({ T, registration, files, editing = false, error }: PostContentFieldProps) {
+export function PostContentField({ T, registration, files, editing = false, error, locale, localeLabel, locales, children }: PostContentFieldProps) {
     const file = files?.[0]
 
     return (
@@ -54,8 +62,20 @@ export function PostContentField({ T, registration, files, editing = false, erro
                 <input type="file" accept=".md,text/markdown" className="sr-only" {...registration} />
             </label>
 
+            {/* El .md es de un idioma: se guarda en content.md (es) o content_en.md (en). El otro no se toca */}
+            <label className="flex flex-row flex-wrap items-center gap-2 text-sm">
+                <Languages size={16} aria-hidden="true" />
+                <span className="font-bold">{localeLabel}</span>
+                <select {...locale} className="h-9 rounded-md bg-input px-3 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                    {(Object.keys(locales) as Array<keyof typeof locales>).map((code) => (
+                        <option key={code} value={code}>{locales[code]}</option>
+                    ))}
+                </select>
+            </label>
+
             <p className="text-xs opacity-70">{T.hints.content}{editing && ` ${T.hints.contentEdit}`}</p>
             <InputError message={error} />
+            {children}
         </div>
     )
 }

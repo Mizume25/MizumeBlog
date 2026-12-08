@@ -189,35 +189,11 @@ const components: Components = {
 
 export default function MarkdownRenderer({ content, className = '', selectedId }: MarkdownRendererProps) {
 
-  const [activeSection, setActiveSection] = React.useState("");
-
   React.useEffect(() => {
     if (!selectedId) return;
     document.getElementById(selectedId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [selectedId]);
 
-  React.useEffect(() => {
-
-    const timer = setTimeout(() => {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setActiveSection(entry.target.id);
-            }
-          });
-        },
-        { rootMargin: "-10% 0px -70% 0px" }
-      );
-
-      const headings = document.querySelectorAll("h1[id], h2[id], h3[id]");
-      headings.forEach((h) => observer.observe(h));
-
-      return () => observer.disconnect();
-    }, 100); 
-
-    return () => clearTimeout(timer);
-  }, [content]); 
 
 
 

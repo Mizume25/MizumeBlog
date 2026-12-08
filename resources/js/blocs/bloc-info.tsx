@@ -3,11 +3,9 @@
  */
 import { Lang } from "@/store/lang-store";
 import { PostRecord } from "@/types/definitions";
-import { Link, router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import LocaleBadges from '@/components/locale-badges';
-import { confirmDelete } from '@/types';
 
-import { useState } from 'react';
 import { Edit2, Eye, Filter, Pin, RotateCcwIcon, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/animate-ui/components/buttons/button';
@@ -494,8 +492,6 @@ const InfoTableText = {
 
 /* ─────────── Piezas compartidas por la vista desktop y la mobile ─────────── */
 
-type InfoTableData = (typeof InfoTableText)[Lang]
-
 interface StatusBadgeProps {
     lang: Lang,
     post: PostRecord,
@@ -586,16 +582,6 @@ const PostActions = ({ post }: { post: PostRecord }) => {
 }
 
 export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, postTab, setPostTab, onReset, order, setOrder }: InfoTableProps) {
-
-    const [publish, setPublish] = useState(false);
-
-    const handleDelete = (id: number, title: string) => {
-        confirmDelete(
-            '¿Eliminar Post?',
-            `Esta acción borrará "${title}" permanentemente.`,
-            () => router.delete(route('post.destroy', id))
-        );
-    };
 
     const DATA = InfoTableText[lang]
 

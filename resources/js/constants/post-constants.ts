@@ -28,7 +28,7 @@ export const POST_CONSTANTS_DATA = {
             show: {
                 label: "Ver post",
                 hint: "Abre el post para ver cómo queda y editar su contenido.",
-                unpublished: "Aún no está publicado: publícalo para poder verlo y editar su contenido.",
+                unpublished: "Aún no está publicado: solo su autor puede verlo y editar su contenido.",
             },
             submit: {
                 create: "Crear",
@@ -134,7 +134,7 @@ export const POST_CONSTANTS_DATA = {
             show: {
                 label: "View post",
                 hint: "Opens the post to see how it looks and edit its content.",
-                unpublished: "Not published yet: publish it to be able to view it and edit its content.",
+                unpublished: "Not published yet: only its author can view it and edit its content.",
             },
             submit: {
                 create: "Create",

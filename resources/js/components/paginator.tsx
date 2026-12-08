@@ -1,4 +1,3 @@
-import { useT } from '@/hooks/use-paginator'
 import { Link } from '@inertiajs/react'
 
 
@@ -41,7 +40,6 @@ const PageButton = ({ url, children, classBTN, only, preserveState }: PageButton
 
 
 export const Pagination = ({ prevUrl, nextUrl, current, last, labels, classBTN, spanClass, only = ['paginated'], preserveState }: PaginationProps) => {
-    const t = useT().pagination
     if (last <= 1) return null
 
     return (

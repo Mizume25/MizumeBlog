@@ -24,7 +24,7 @@ export default class MarkdownService {
         this.content = content;
         this.index = index;
         this.chunks = this.split(content);
-        this.edit = false
+        this.edit = edit ?? false
     }
 
     public setContent(content: string): void {
@@ -37,7 +37,7 @@ export default class MarkdownService {
     }
 
     public setEdit (edit : boolean) {
-        
+        this.edit = edit
     } 
 
 

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -17,8 +17,13 @@ interface SwitchProps {
 
 export const Switch = ({ children, name = "default", size = "medium", style , onValueChange}: SwitchProps) => {
   const [value, setValue] = useState<string | null>(null);
+  // Ref al callback: avisa solo cuando cambia el valor, aunque el padre pase una función nueva en cada render
+  const onValueChangeRef = useRef(onValueChange);
   useEffect(() => {
-    if (value !== null) onValueChange?.(value);
+    onValueChangeRef.current = onValueChange;
+  }, [onValueChange]);
+  useEffect(() => {
+    if (value !== null) onValueChangeRef.current?.(value);
   }, [value]);
   
   return (
@@ -60,10 +65,12 @@ const SwitchControl = ({
   const context = useContext(SwitchContext);
   const checked = value === context?.value;
 
+  // Solo al montar: marca la opción por defecto una vez, sin pisar lo que elija el usuario
   useEffect(() => {
     if (defaultChecked) {
       context?.setValue(value);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

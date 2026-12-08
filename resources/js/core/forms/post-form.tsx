@@ -16,12 +16,19 @@ import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import LangFields from "@/components/lang-fields";
 import { PostContentField } from "@/core/desktop/forms/post-content-field";
+import { PostContentImages } from "@/core/desktop/forms/post-content-images";
+import PostGalleryManager from "@/core/post/PostGalleryManager";
+import { POST_GALLERY_CONSTANTS } from "@/constants/post-gallery-constants";
+import { GalleryItem } from "@/types/custom/post-gallery-types";
 import { AlignLeft, CalendarDays, Eye, Pencil } from "lucide-react";
 import { Link } from "@inertiajs/react";
 import { forwardRef, useImperativeHandle } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { Controller, SubmitHandler, useForm } from "react-hook-form";
 
 const FIELD_CLASS = "flex flex-col gap-2"
+
+/** Referencia estable: el gestor compara con ella para "Restablecer" */
+const NO_IMAGES: GalleryItem[] = []
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
 
 /** Botón azul "Ver": mismo color que el ojo de la tabla de posts (btn-info) */
@@ -56,6 +63,12 @@ interface PostFormProps {
      * (botón desactivado); undefined = sin botón (crear).
      */
     showUrl?: string | null;
+    /** Gestor de imágenes: vacío al crear, la galería del post al editar */
+    initialImages?: GalleryItem[];
+    /** Post::MIN_PUBLISH_LENGTH (aviso junto a la fecha) */
+    minPublishLength?: number;
+    /** Editar: caracteres de texto que ya tiene el contenido */
+    contentLength?: number;
 }
 
 /**
@@ -68,7 +81,10 @@ export interface PostFormHandler {
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, deleteLabel, onDelete, processing = false, initialWork, initialAuthor, article = true, editing = false, showUrl }, ref) => {
+const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, deleteLabel, onDelete, processing = false, initialWork, initialAuthor, article = true, editing = false, showUrl, initialImages = NO_IMAGES, minPublishLength, contentLength }, ref) => {
+
+    const lang = useLangStore((l) => l.lang)
+    const G = POST_GALLERY_CONSTANTS[lang]
 
     // Condiciones de post_create: en cada post. En edición el controlador no las envía y no se pintan
     const { terms, resolver } = useConsentTerms(article ? PostSchema : StandalonePostSchema)
@@ -90,11 +106,11 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
             publish_date: '',
             work_id: null,
             author_id: null,
+            content_locale: lang,
+            images: initialImages,
             ...defaultValues,
         },
     });
-
-    const lang = useLangStore((l) => l.lang)
 
     // La página controla el formulario solo a través de estas dos acciones
     useImperativeHandle(ref, () => ({
@@ -151,6 +167,13 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                             error={errors.publish_date?.message}
                         />
                         <p className="text-xs opacity-70">{DATA.hints.publish_date}</p>
+                        {/* Regla de publicación: con poco texto solo borrador o programado (lo comprueba el servidor) */}
+                        {minPublishLength !== undefined && (
+                            <p className="text-xs font-bold">
+                                {G.publish(minPublishLength)}
+                                {contentLength !== undefined && ` ${G.publishCurrent(contentLength, minPublishLength)}`}
+                            </p>
+                        )}
                     </div>
 
                     <PostContentField
@@ -159,6 +182,29 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         files={watch('content')}
                         editing={editing}
                         error={errors.content?.message}
+                        locale={register('content_locale')}
+                        localeLabel={G.contentLocale}
+                        locales={{ es: "Español (ES)", en: "English (EN)" }}
+                    >
+                        {/* Imágenes del .md que no están en el gestor: se quitarán al guardar */}
+                        <PostContentImages T={G} file={watch('content')?.[0]} items={watch('images')} />
+                    </PostContentField>
+                </div>
+
+                {/* Gestor de imágenes: se envía con el formulario, en el orden de la lista */}
+                <div className="mt-6">
+                    <Controller
+                        name="images"
+                        control={control}
+                        render={({ field }) => (
+                            <PostGalleryManager
+                                lang={lang}
+                                value={field.value}
+                                onChange={field.onChange}
+                                initial={initialImages}
+                                error={errors.images?.message}
+                            />
+                        )}
                     />
                 </div>
 

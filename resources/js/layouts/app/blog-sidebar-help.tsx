@@ -44,34 +44,6 @@ interface RenderProfileProps {
 
 export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfileProps) => {
 
-    const RenderAdminSettings = () => {
-        return (
-            <DropdownMenuItem>
-                <GavelIcon />
-                <a href="#">Panel</a>
-            </DropdownMenuItem>
-        )
-    }
-
-    const RenderEditorSettings = () => {
-        return (
-            <DropdownMenuItem>
-                <GavelIcon />
-                <a href="#">Panel</a>
-            </DropdownMenuItem>
-        )
-    }
-
-    const RenderSettingsExtra = () => {
-        switch (role) {
-            case "admin":
-                return <RenderAdminSettings />
-            case "editor":
-                return <RenderEditorSettings />
-            default:
-                return null
-        }
-    }
 
     
 

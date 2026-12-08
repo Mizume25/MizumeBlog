@@ -128,11 +128,12 @@ class WorkPostController extends Controller
 
     /**
      * Props que necesita el layout: el work y el post abierto.
-     * El post debe pertenecer al work y estar publicado.
+     * El post debe pertenecer al work y estar publicado. Su autor lo ve también sin publicar:
+     * un post creado sin .md (o con poco contenido) solo puede escribirse aquí, en el editor.
      */
     private function context(Work $work, Post $post): array
     {
-        abort_unless($post->work_id === $work->id && $post->isPublished(), 404);
+        abort_unless($post->work_id === $work->id && $post->isVisibleTo(Auth::user()), 404);
 
         $work->load('authors');
         $post->load('user:id,uuid,name');

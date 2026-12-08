@@ -47,6 +47,9 @@ export const DATA_WORK_SHOW = {
             saving: "Guardando…",
             saved: "Publicación guardada",
             unsaved: "Cambios sin guardar",
+            images: "Gestionar imágenes",
+            imagesHint: "Ordenar, reemplazar o quitar las imágenes del post (formulario del post)",
+            draft: "Aún no está publicado: solo tú puedes verlo. Escribe el contenido aquí y publícalo desde el formulario del post.",
             leave: "Tienes cambios sin guardar. Si sales, se perderán. ¿Quieres salir?",
             /**
              * from: idioma del texto cargado (source.fallback_locale) · to: versión que se edita (source.locale)
@@ -104,6 +107,9 @@ export const DATA_WORK_SHOW = {
             saving: "Saving…",
             saved: "Post saved",
             unsaved: "Unsaved changes",
+            images: "Manage images",
+            imagesHint: "Reorder, replace or remove the post images (post form)",
+            draft: "Not published yet: only you can see it. Write the content here and publish it from the post form.",
             leave: "You have unsaved changes. If you leave, they will be lost. Do you want to leave?",
             /**
              * from: language of the loaded text (source.fallback_locale) · to: version being edited (source.locale)

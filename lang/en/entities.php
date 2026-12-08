@@ -21,5 +21,19 @@ return [
             'es' => 'Spanish',
             'en' => 'English',
         ],
+        // Workshop form (PostController)
+        'create' => 'The post ":title" has been created.',
+        'edit'   => 'The post ":title" has been saved.',
+        'images_removed' => '{1} 1 image that was not uploaded has been removed from the content.|[2,*] :count images that were not uploaded have been removed from the content.',
+        'publish_short' => 'The content has :length characters and needs at least :min to be published. Leave it without a date (draft) or with a future date (scheduled).',
+        'content_encoding' => 'The .md file must be UTF-8.',
+        // Image manager (PostGalleryService)
+        'gallery' => [
+            'attribute' => 'image :position',
+            'alt' => 'alternative text of image :position',
+            'empty' => 'Image :position needs a file or an image from the media library.',
+            'both' => 'Image :position: choose a file or a media library image, not both.',
+            'missing' => 'The media library image no longer exists: choose another one.',
+        ],
     ],
 ];

@@ -9,16 +9,30 @@ use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\AuthorFilterRequest;
 use App\Http\Requests\Filters\WorkFilterRequest;
+use App\Http\Requests\Store\StorePost;
+use App\Http\Requests\Update\UpdatePost;
 use App\Models\Author;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\Work;
+use App\Services\MarkdownService;
+use App\Services\PostGalleryService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class PostController extends Controller
 {
     use SharesConsentTerms;
+
+    public function __construct(
+        private MarkdownService $markdown,
+        private PostGalleryService $gallery,
+    ) {}
 
     /**
      * Crear post. Los selectores de obra y de autor (diálogos) reutilizan los filtros
@@ -50,25 +64,59 @@ class PostController extends Controller
                 ->paginate(6)
                 ->withQueryString()),
 
+            'minPublishLength' => Post::MIN_PUBLISH_LENGTH,
+
             // Prop normal (no optional): los partial reloads de los diálogos no la vuelven a pedir
             ...$this->postTermsProps(),
         ]);
     }
 
     /**
+     * Crea un artículo con su galería y su contenido.
+     *
+     * Orden: primero la galería (gestor de imágenes, en el orden recibido) y después el .md,
+     * para que sus imágenes del ordenador (![x](foto.png)) encuentren las subidas en esta petición.
+     * Sin .md se empieza de cero: se crea el archivo del idioma elegido con el título como sección.
+     */
+    public function store(StorePost $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        [$post, $removed] = DB::transaction(function () use ($request, $data) {
+            $post = new Post([
+                'title'        => array_filter($data['title']),
+                'description'  => array_filter($data['description'] ?? []),
+                'publish_date' => $data['publish_date'] ?? null,
+                'type'         => PostType::Article,
+                'work_id'      => $data['work_id'] ?? null,
+                'author_id'    => $data['author_id'] ?? null,
+                'user_id'      => $request->user()->id,
+            ]);
+
+            // Carpeta del contenido en disco. Condiciones de post_create aceptadas (StorePost)
+            $post->forceFill([
+                'code'              => $this->code($post->title),
+                'terms_accepted_at' => now(),
+            ])->save();
+
+            $this->gallery->sync($post, $data['images'] ?? []);
+
+            return [$post, $this->content($post, $request->contentLocale(), $request->file('content'))];
+        });
+
+        return to_route('panel.posts.edit', $post)->with(...$this->message('create', $post, $removed));
+    }
+
+    /**
      * Editar post: carga sus datos en PostForm.
      * - legality (contenido legal de la web): solo administradores.
      * - El resto: su autor o un administrador.
-     * Guardar aún no existe (falta panel.posts.update en el controlador).
      */
     public function edit(Request $request, Post $post)
     {
         $user = $request->user();
 
-        abort_unless(
-            $user->isAdmin() || ($post->type !== PostType::Legality && $post->user_id === $user->id),
-            403
-        );
+        abort_unless($user->can('update', $post), 403);
 
         $post->load(['work.media', 'work.tags', 'work.authors', 'author']);
 
@@ -80,14 +128,102 @@ class PostController extends Controller
                 'description'  => $post->getTranslations('description'),
                 'publish_date' => $post->publish_date,
                 'type'         => $post->type,
-                // Botón azul "Ver": null si aún no se puede abrir (artículo sin publicar)
-                'show_url'     => $post->showUrl(),
+                // Botón azul "Ver": su autor lo abre también sin publicar (allí escribe el contenido)
+                'show_url'     => $post->showUrl($user),
                 'work_id'   => $post->work_id,
                 'author_id' => $post->author_id,
                 // Para pintar el tema actual sin abrir el diálogo (solo artículos)
                 'work'      => $post->work,
                 'author'    => $post->author,
+                // Gestor de imágenes: la galería en su orden (order_column)
+                'gallery'   => $post->getMedia('gallery')->map(fn(Media $media) => [
+                    'id'           => $media->id,
+                    'name'         => $media->name,
+                    'file_name'    => $media->file_name,
+                    'original_url' => $media->original_url,
+                    'alt'          => (object) $media->getCustomProperty(Media::ALT, []),
+                ])->values(),
+                // Idiomas con contenido y longitud del más completo (aviso para publicar)
+                'locales'        => $this->markdown->locales($post),
+                'content_length' => $this->markdown->contentLength($post),
             ],
+            'minPublishLength' => Post::MIN_PUBLISH_LENGTH,
         ]);
+    }
+
+    /**
+     * Guarda los datos del post y, si llegan, su galería (sync_gallery) y su .md.
+     * El .md sustituye solo al idioma content_locale: el otro idioma no se toca.
+     */
+    public function update(UpdatePost $request, Post $post): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $removed = DB::transaction(function () use ($request, $data, $post) {
+            // replace: un idioma que se vacía en el formulario deja de existir (setTranslations lo conservaría)
+            $post->replaceTranslations('title', array_filter($data['title']));
+            $post->replaceTranslations('description', array_filter($data['description'] ?? []));
+            $post->publish_date = $data['publish_date'] ?? null;
+
+            if ($post->type === PostType::Article) {
+                $post->work_id = $data['work_id'] ?? null;
+                $post->author_id = $data['author_id'] ?? null;
+            }
+
+            $post->save();
+
+            if ($request->boolean('sync_gallery')) {
+                $this->gallery->sync($post, $data['images'] ?? [], $data['gallery_known'] ?? []);
+            }
+
+            return $this->content($post, $request->contentLocale(), $request->file('content'));
+        });
+
+        return back()->with(...$this->message('edit', $post, $removed));
+    }
+
+    /**
+     * Escribe el .md subido o, si el post aún no tiene contenido, el de partida.
+     *
+     * @return int Imágenes del .md quitadas por no existir (ver MarkdownService::import)
+     */
+    private function content(Post $post, string $locale, ?UploadedFile $file): int
+    {
+        if ($file) {
+            // Sin BOM: el primer ## no se reconocería como sección
+            return $this->markdown->import($post, $locale, preg_replace('/^\xEF\xBB\xBF/', '', $file->get()));
+        }
+
+        if ($this->markdown->isEmpty($post)) {
+            $this->markdown->import($post, $locale, '## ' . $post->getTranslation('title', $locale) . "\n\n");
+        }
+
+        return 0;
+    }
+
+    /** Carpeta del contenido: AB-x7Kq (2 letras del título + aleatorio), única en posts.code */
+    private function code(string $title): string
+    {
+        $prefix = strtoupper(Str::substr(Str::slug($title, ''), 0, 2)) ?: 'PO';
+
+        do {
+            $code = $prefix . '-' . Str::random(6);
+        } while (Post::withTrashed()->where('code', $code)->exists());
+
+        return $code;
+    }
+
+    /**
+     * Flash del resultado: success, o warning si se quitaron imágenes del .md.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function message(string $action, Post $post, int $removed): array
+    {
+        $text = __("entities.posts.{$action}", ['title' => $post->title]);
+
+        return $removed > 0
+            ? ['warning', $text . ' ' . trans_choice('entities.posts.images_removed', $removed, ['count' => $removed])]
+            : ['success', $text];
     }
 }

@@ -40,6 +40,13 @@ class Post extends Model implements HasMedia
     private const DEFAULT_LOCALE = 'es';
     private const SUPPORTED_LOCALES = ['es', 'en'];
 
+    /**
+     * Caracteres de texto (sin imágenes ni espacios repetidos) que necesita el contenido para publicarse
+     * (publish_date de hoy o pasada). Por debajo solo puede quedar como borrador o programado.
+     * Ver MarkdownService::textLength y PostFormRules (StorePost / UpdatePost).
+     */
+    public const MIN_PUBLISH_LENGTH = 500;
+
     /** Traducibles: {"es": ..., "en": ...}. El contenido va en .md por idioma (contentPath). */
     public array $translatable = ['title', 'description'];
 
@@ -214,23 +221,31 @@ class Post extends Model implements HasMedia
 
     /**
      * URL pública del post ("Ver" en el taller y en su formulario), o null si aún no se puede ver.
-     * - article de obra: works.posts.show, donde su autor edita el contenido. Solo publicados (si no, 404).
+     * - article de obra: works.posts.show, donde su autor edita el contenido. Publicados o, si quien
+     *   mira ($viewer) es su autor, también sin publicar: un post nuevo se escribe antes de publicarse.
      * - article de autor: la página del autor. Solo publicados.
      * - legality / policies / community: su página fija, por su code.
      */
-    public function showUrl(): ?string
+    public function showUrl(?User $viewer = null): ?string
     {
         return match ($this->type) {
             PostType::Legality  => $this->code ? route('legality.show', $this->code) : null,
             PostType::Policy    => $this->code ? route('policies.show', $this->code) : null,
             PostType::Community => route('community'),
             PostType::Article   => match (true) {
+                $this->work_id !== null && $this->isVisibleTo($viewer)
+                                            => route('works.posts.show', [$this->work, $this->id]),
                 ! $this->isPublished()      => null,
-                $this->work_id !== null     => route('works.posts.show', [$this->work, $this->id]),
                 $this->author_id !== null   => route('authors.show', $this->author),
                 default                     => null,
             },
         };
+    }
+
+    /** Publicado, o su autor: el único que ve (y escribe) su post antes de publicarlo */
+    public function isVisibleTo(?User $viewer): bool
+    {
+        return $this->isPublished() || ($viewer !== null && $this->isOwnedBy($viewer));
     }
 
     public function isFeatured(): bool

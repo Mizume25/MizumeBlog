@@ -6,7 +6,8 @@ import WorkShowLayout, { useWorkShowSlots } from "@/layouts/app/work-show-layout
 import { useLangStore } from "@/store/lang-store"
 import { DATA_WORK_SHOW } from "@/constants/work-show-constants"
 import { WorkShowPostProps } from "@/types/custom/work-show-types"
-import { Head, router } from "@inertiajs/react"
+import { Head, Link, router } from "@inertiajs/react"
+import { Images } from "lucide-react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import Switch from "react-switch"
 import LocaleBadges from "@/components/locale-badges"
@@ -40,6 +41,9 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
 
   // Inertia reutiliza la página al pasar de un post a otro: se sale del modo edición
   useEffect(() => setEdit(false), [post.id]);
+
+  /** Sin publicar (borrador o programado): solo llega aquí su autor (WorkPostController::context) */
+  const unpublished = !post.publish_date || post.publish_date.slice(0, 10) > new Date().toISOString().slice(0, 10);
 
   /**
    * Cambia la versión que se edita (ES / EN) sin cambiar el idioma de la web.
@@ -94,6 +98,21 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
   return (
     <>
       <Head title={post.title} />
+      {isOwner && unpublished && (
+        <p role="status" className="mb-4 rounded-xl bg-btn-info px-4 py-3 text-sm font-bold text-btn-info-foreground">{DATA.editor.draft}</p>
+      )}
+      {/* Gestor de imágenes del post: está en su formulario (ordenar, alt, reemplazar, quitar) */}
+      {edit && isOwner && (
+        <div className="mb-4 flex justify-end">
+          <Link
+            href={`${route("panel.posts.edit", post.id)}#post-images`}
+            title={DATA.editor.imagesHint}
+            className="flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+          >
+            <Images size={16} aria-hidden="true" /> {DATA.editor.images}
+          </Link>
+        </div>
+      )}
       {/* Versión que se edita: la que falta se crea desde aquí (+ ES / + EN) */}
       {edit && source && (
         <EditorVersions locales={locales} current={source.locale} onSelect={onVersion} loading={switching || saving} T={DATA.editor.versions} />

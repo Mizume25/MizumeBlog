@@ -2,24 +2,42 @@
  * panel/workshop/entities/post/edit: edita un post con el mismo PostForm que crear.
  * - article: con selector de obra / autor (tema actual precargado).
  * - legality y demás tipos sin tema: sin selector. Se llega desde Backoffice › Accesibilidad web.
+ * - Gestor de imágenes: parte de la galería del post; "Restablecer" vuelve a ella.
  */
 
 import { POST_CONSTANTS_DATA } from "@/constants/post-constants"
 import PostForm from "@/core/forms/post-form"
+import usePostForm from "@/hooks/custom/forms/use-post-form"
 import { BlogLayout } from "@/layouts/app"
+import { fromGallery } from "@/services/PostImagesService"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
-import { PostEditProps, PostOutput } from "@/types/custom/post-types"
+import { PostEditProps } from "@/types/custom/post-types"
 import { Head } from "@inertiajs/react"
+import { useMemo, useState } from "react"
 
 
-function PostEdit({ post }: PostEditProps) {
+function PostEdit({ post, minPublishLength }: PostEditProps) {
 
     const lang = useLangStore((l) => l.lang)
 
     const DATA = POST_CONSTANTS_DATA[lang]
 
     const article = post.type === "article"
+
+    /** Galería guardada: punto de partida del gestor (cambia al guardar) */
+    const initialImages = useMemo(() => fromGallery(post.gallery), [post.gallery])
+
+    /**
+     * Tras guardar se vuelve a montar el formulario con las props nuevas: las imágenes subidas ya
+     * son de la galería (con su id) y el .md elegido se ha guardado; reenviarlos los duplicaría.
+     */
+    const [saved, setSaved] = useState(0)
+
+    const { formRef, processing, handleSubmit } = usePostForm({
+        post: { id: post.id, initialImages },
+        onSaved: () => setSaved((n) => n + 1),
+    })
 
     // Miga de pan: los legality viven en el backoffice; el resto, en el taller
     const parents: Route[] = post.type === "legality"
@@ -37,22 +55,23 @@ function PostEdit({ post }: PostEditProps) {
         { label: DATA.editHead, url: route("panel.posts.edit", post.id) },
     ]
 
-    // TODO: falta la ruta panel.posts.update en el controlador; cuando exista, enviar aquí
-    const handleEdit = (values: PostOutput) => {
-        console.info('post:edit', post.id, values)
-    }
-
     return (
         <BlogLayout routes={routes}>
             <Head title={DATA.editHead} />
             <PostForm
+                key={saved}
+                ref={formRef}
                 DATA={DATA.form}
-                onSubmit={handleEdit}
+                onSubmit={handleSubmit}
+                processing={processing}
                 head={DATA.editHead}
                 submitLabel={DATA.form.submit.edit}
                 article={article}
                 editing
                 showUrl={post.show_url}
+                initialImages={initialImages}
+                minPublishLength={minPublishLength}
+                contentLength={post.content_length}
                 defaultValues={{
                     title: {
                         es: post.title.es ?? '',

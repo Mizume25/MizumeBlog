@@ -33,7 +33,7 @@ import {
 import { COMMENTS_CACHE_TAG } from '@/hooks/custom/use-comments';
 import { useLangStore } from '@/store/lang-store';
 
-import { Route, SharedData } from '@/types';
+import { Route } from '@/types';
 import { PostManageTab, WorkShowContextProps } from '@/types/custom/work-show-types';
 
 /* ───────────────────────────── Slots ───────────────────────────── */
@@ -88,8 +88,6 @@ const TAB_ROUTE: Record<PostManageTab, string> = {
 export default function WorkShowLayout({ children, work, post }: PropsWithChildren<WorkShowContextProps>) {
 
     const lang = useLangStore((l) => l.lang);
-
-    const { auth } = usePage<SharedData>().props
 
     const { component } = usePage();
 

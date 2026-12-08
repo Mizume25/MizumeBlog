@@ -11,13 +11,12 @@ import AuthLayout from '@/layouts/auth-layout';
 import { Route } from '@/types';
 import { BlogLayout } from '@/layouts/app';
 
-interface RegisterForm {
+type RegisterForm = {
     name: string;
     email: string;
     password: string;
     password_confirmation: string;
-    [key: string]: any;
-}
+};
 
 const routes: Route[] = [
     {

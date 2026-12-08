@@ -9,7 +9,7 @@ interface RevertButtonProps {
     onToggle?: () => void
 }
 
-function RevertButton({ className, size , onToggle }: RevertButtonProps) {
+function RevertButton({ className, onToggle }: RevertButtonProps) {
 
     const [revert, setRevert] = useState(false);
 

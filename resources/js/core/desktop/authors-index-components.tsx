@@ -57,7 +57,7 @@ export const AuthorFilterSearch = ({ search, setSearch, onFilter }: AuthorFilter
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter"}
+                onKeyDown={(e) => { if (e.key === "Enter") onFilter?.() }}
                 placeholder="Buscar obras..."
                 className="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />

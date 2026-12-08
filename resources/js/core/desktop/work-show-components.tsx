@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 
 /** Stores */
 import { Lang } from '@/store/lang-store';
@@ -47,7 +47,6 @@ import { Button as AriaButton, Select } from 'react-aria-components';
 
 /** Iconos */
 import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus } from 'lucide-react';
-import { SharedData } from '@/types';
 
 /**
  * Barra de progreso de lectura del post por secciones.
@@ -276,7 +275,6 @@ interface PostHeaderProps {
  */
 export const PostHeader = ({ post, children, action }: PostHeaderProps) => {
 
-    const { auth } = usePage<SharedData>().props;
     return (
         <div className='w-full rounded-2xl bg-mizume-primary mb-5'>
             <div className='@container w-full p-4'>
@@ -518,25 +516,6 @@ export const WorkShowHeader = ({ work, WORK, collapsed }: WorkShowHeaderProps) =
 
 };
 
-interface BlocCurrentUser {
-    className: string,
-    user: User
-}
-
-const BlocCurrentUser = ({ className, user }: BlocCurrentUser) => {
-    return (
-        <div className={`${className}`}>
-            <h3 className='title'>Post Actual de {user.name}</h3>
-            <input
-                className='flex flex-row items-center justify-center p-4 w-full bg-mizume-primary/60 text-mizume-primary-foreground rounded-xl mt-2'
-                value={user.name}
-                disabled
-            />
-
-        </div>
-    )
-}
-
 interface BlocSelectUserProps {
     className: string,
     user: User,
@@ -620,25 +599,6 @@ export const BlocTabsSelect = ({ tab, onTab, DATA, className }: BlocTabsSelectPr
                     </ListBox>
                 </Popover>
             </Select>
-        </div>
-    )
-}
-
-interface PostTitleProps {
-    text: string,
-    /** true = título del post (h1); false = dato secundario (fecha, etc.) */
-    heading?: boolean,
-    className?: string
-}
-
-const PostWidget = ({ text, heading = false, className }: PostTitleProps) => {
-    const Tag = heading ? 'h1' : 'span';
-    return (
-        <div className={cn('flex h-20 items-center justify-center rounded-2xl bg-mizume-secondary p-4', className)}>
-            <div className="w-full h-full min-w-0 bg-mizume-fourthary flex flex-row items-center justify-center rounded-xl text-sm px-4">
-                {/* truncate + title: los títulos largos no rompen el layout y se leen al pasar el ratón */}
-                <Tag className='title truncate whitespace-nowrap' title={text}>{text}</Tag>
-            </div>
         </div>
     )
 }

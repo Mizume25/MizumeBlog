@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Media;
+use App\Models\Post;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Gestor de imágenes de un post (colección 'gallery'): lo que envía PostGalleryManager
+ * desde el formulario del post (crear y editar).
+ *
+ * La lista que llega ES la galería final, en su orden:
+ * - { id }                → imagen que ya estaba: solo cambia su texto alternativo y su posición.
+ * - { id, file | media_id } → reemplazo: imagen nueva con la MISMA clave, así las referencias
+ *                           ![alt](media:clave) del markdown siguen funcionando.
+ * - { file, ref }         → subida del ordenador. ref = nombre del archivo original (el del .md).
+ * - { media_id }          → de la mediateca: se copia en la galería (igual que MarkdownService::galleryKey),
+ *                           así borrarla del post nunca afecta a la original ni a otro contenido.
+ * - Las que estaban y no llegan → se borran de la galería (solo de este post) y se quitan sus
+ *   referencias del markdown en todos los idiomas. Solo las que el formulario conocía ($known):
+ *   una imagen subida desde el editor mientras el formulario estaba abierto se conserva (al final).
+ */
+class PostGalleryService
+{
+    public function __construct(private MarkdownService $markdown) {}
+
+    /**
+     * @param array<int, array{id?: ?int, media_id?: ?int, file?: ?UploadedFile, ref?: ?string, alt?: ?array}> $images
+     * @param int[]|null $known Ids de la galería que tenía el formulario al abrirse; null = todas
+     * @return int Imágenes borradas
+     */
+    public function sync(Post $post, array $images, ?array $known = null): int
+    {
+        $gallery = $post->getMedia('gallery')->keyBy('id');
+        $order = [];
+        $replaced = [];
+
+        foreach (array_values($images) as $i => $image) {
+            $current = isset($image['id']) ? $gallery->get($image['id']) : null;
+            $alt = Media::altProperties($image['alt'] ?? null);
+
+            $file = $image['file'] ?? null;
+            $source = isset($image['media_id']) ? Media::find($image['media_id']) : null;
+
+            // Sin archivo nuevo: la misma imagen, con su texto alternativo
+            if ($current && ! $file && ! $source) {
+                $this->setAlt($current, $alt);
+                $order[] = $current->id;
+                continue;
+            }
+
+            // Reemplazo: conserva la clave. Nueva: clave libre a partir del nombre original
+            $key = $current?->name ?? $post->uniqueMediaKey(
+                pathinfo($image['ref'] ?? $file?->getClientOriginalName() ?? $source?->name ?? '', PATHINFO_FILENAME)
+            );
+
+            $new = $file
+                ? $this->upload($post, $file, $key, $alt)
+                : $this->copy($post, $source, $key, $alt, "images.{$i}.media_id");
+
+            if ($current) {
+                $replaced[] = $current->id;
+            }
+
+            $order[] = $new->id;
+
+            // uniqueMediaKey mira la galería cargada: la siguiente imagen debe ver esta
+            $post->load('media');
+        }
+
+        // Reemplazadas: fuera sin tocar el markdown (su clave la lleva la imagen nueva)
+        $gallery->only($replaced)->each->delete();
+
+        // Borradas: fuera de la galería y del markdown. Las que el formulario no conocía se quedan, al final
+        $missing = $gallery->except([...$order, ...$replaced]);
+        $deleted = $known === null ? $missing : $missing->only($known);
+        $order = [...$order, ...$missing->except($deleted->modelKeys())->modelKeys()];
+        $deleted->each->delete();
+        $this->markdown->forgetImages($post, $deleted->map(fn(Media $media) => Str::slug($media->name))->all());
+
+        if ($order !== []) {
+            Media::setNewOrder($order);
+        }
+
+        $post->load('media');
+
+        return $deleted->count();
+    }
+
+    /** Imagen subida desde el ordenador del autor */
+    private function upload(Post $post, UploadedFile $file, string $key, array $alt): Media
+    {
+        return $post->addMedia($file)
+            ->usingName($key)
+            ->withCustomProperties($alt)
+            ->toMediaCollection('gallery');
+    }
+
+    /** Copia de una imagen de la mediateca, con sus créditos y el texto alternativo del gestor */
+    private function copy(Post $post, ?Media $source, string $key, array $alt, string $field): Media
+    {
+        // Se comprueba antes: copy() no falla con el archivo perdido, crea una copia sin imagen válida
+        if (! $source || ! Storage::disk($source->disk)->exists($source->getPathRelativeToRoot())) {
+            throw ValidationException::withMessages([$field => __('entities.posts.gallery.missing')]);
+        }
+
+        return $source->copy($post, 'gallery', fileAdderCallback: fn($adder) => $adder
+            ->usingName($key)
+            ->withCustomProperties([
+                ...Arr::except($source->custom_properties, [Media::ALT, Media::SOURCE]),
+                ...$alt,
+                Media::SOURCE => $source->id,
+            ]));
+    }
+
+    /** Sin texto en ningún idioma, el alt se borra (no queda { es: null }) */
+    private function setAlt(Media $media, array $alt): void
+    {
+        $alt === []
+            ? $media->forgetCustomProperty(Media::ALT)
+            : $media->setCustomProperty(Media::ALT, $alt[Media::ALT]);
+
+        if ($media->isDirty()) {
+            $media->save();
+        }
+    }
+}

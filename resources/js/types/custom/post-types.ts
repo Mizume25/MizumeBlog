@@ -6,7 +6,8 @@ import { msg, zConsent, zFile, zOptionalText, zOptionalTranslatable, zTranslatab
 
 /** Tipos MIME aceptados para el .md ('' = el navegador no lo detecta, p. ej. en Windows) */
 export const MARKDOWN_TYPES = ['text/markdown', 'text/x-markdown', 'text/plain', '']
-import { Author, Paginated, PostType, Tag, WorkRecord } from "@/types/definitions";
+import { Author, Paginated, PostLocales, PostType, Tag, WorkRecord } from "@/types/definitions";
+import { PostGalleryMedia, zGalleryItems } from "@/types/custom/post-gallery-types";
 import { z } from "zod";
 
 /**
@@ -17,6 +18,8 @@ export interface PostProps {
     works?: Paginated<WorkRecord>
     workTags?: Tag[]
     authors?: Paginated<Author>
+    /** Post::MIN_PUBLISH_LENGTH: caracteres de texto para poder publicar */
+    minPublishLength: number
 }
 
 /**
@@ -35,6 +38,10 @@ export const StandalonePostSchema = z.object({
     publish_date: zOptionalText,
     // Contenido: estrictamente .md (Windows no da tipo MIME al .md: se admite ''). Sin archivo se conserva el actual
     content: zFile({ maxMB: 5, ext: 'md', types: MARKDOWN_TYPES }),
+    // Idioma en el que se guarda el .md (content.md / content_en.md); sin .md, el del contenido de partida
+    content_locale: z.enum(['es', 'en']),
+    // Gestor de imágenes (PostGalleryManager): la galería final, en orden
+    images: zGalleryItems,
     work_id: z.number().int().nullable(),
     author_id: z.number().int().nullable(),
     // Condiciones de post_create: se piden en cada post (withConsent en post-form)
@@ -60,10 +67,17 @@ export interface PostEditRecord {
     author_id: number | null
     work: WorkRecord | null
     author: Author | null
+    /** Galería en su orden: punto de partida del gestor de imágenes */
+    gallery: PostGalleryMedia[]
+    /** Idiomas con contenido */
+    locales: PostLocales
+    /** Caracteres de texto del idioma más completo (MarkdownService::contentLength) */
+    content_length: number
 }
 
 export interface PostEditProps {
     post: PostEditRecord
+    minPublishLength: number
 }
 
 export type PostOutput = z.output<typeof PostSchema>

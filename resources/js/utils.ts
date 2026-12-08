@@ -49,6 +49,9 @@ export interface Rutas {
 
 
 
+/** Entrada de /backups/posts.json (solo los campos que se leen) */
+type PostBackup = { id: number; titulo: string; publicado: boolean };
+
 //Nombres aleatorios
 export const getName = async (max: number, omitId: number): Promise<Rutas[]> => {
   try {
@@ -58,10 +61,10 @@ export const getName = async (max: number, omitId: number): Promise<Rutas[]> => 
     const datos = await response.json();
 
     const titulosAleatorios: Rutas[] = datos
-      .filter((p: any) => p.id !== omitId && p.publicado == true)
+      .filter((p: PostBackup) => p.id !== omitId && p.publicado == true)
       .sort(() => Math.random() - 0.5)
       .slice(0, max)
-      .map((p: any) => ({
+      .map((p: PostBackup) => ({
           id: p.id,
           titulo:p.titulo
       }));

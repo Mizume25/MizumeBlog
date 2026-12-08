@@ -64,7 +64,7 @@ const CardHeader = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS })
     </header>
 )
 
-export const FlipWork = ({ work, labels , keyClass , labelsClass, selectWork , onWork }: BlogCardWorkProps) => {
+export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps) => {
     const [isFlipped, setIsFlipped] = React.useState(false)
 
     // Se evalúa al ocurrir el evento (no en el render), así no rompe SSR ni portátiles táctiles

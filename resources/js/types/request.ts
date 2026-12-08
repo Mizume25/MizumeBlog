@@ -1,4 +1,4 @@
-import type { VisitOptions } from '@inertiajs/core';
+import type { FormDataConvertible, VisitOptions } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 
 /**
@@ -22,7 +22,7 @@ const methodMap: Record<Method, string | null> = {
     get: 'get',
 };
 
-export const handleRequest = (action: Method, url: string, data: Record<string, any> | FormData = {}, options?: Partial<VisitOptions>) => {
+export const handleRequest = (action: Method, url: string, data: Record<string, FormDataConvertible> | FormData = {}, options?: Partial<VisitOptions>) => {
     const spoof = methodMap[action];
 
     if (data instanceof FormData) {

@@ -1,0 +1,137 @@
+/**
+ * @fileoverview Textos del gestor de imágenes del post (PostGalleryManager) y del aviso
+ * de imágenes del .md (PostContentImages). Formulario de crear y de editar.
+ */
+
+import { Lang } from "@/store/lang-store";
+
+const es = {
+    title: "Imágenes del post",
+    hint: "Arrastra cada imagen por su asa para ordenarlas (o usa las flechas). El orden y los textos se guardan al enviar el formulario.",
+    count: (n: number, max: number) => `${n} / ${max} imágenes`,
+    add: {
+        files: "Subir del ordenador",
+        library: "Elegir de la mediateca",
+        drop: "Suelta aquí tus imágenes o pulsa para elegirlas (JPG, PNG o WEBP, hasta 5 MB cada una).",
+    },
+    empty: "Todavía no hay imágenes.",
+    reset: {
+        order: "Restablecer orden",
+        all: "Descartar cambios",
+    },
+    item: {
+        drag: (name: string) => `Arrastrar ${name} para cambiar su posición`,
+        up: "Subir",
+        down: "Bajar",
+        position: (i: number, total: number) => `Posición ${i} de ${total}`,
+        ref: "En el .md",
+        alt: "Texto alternativo (opcional)",
+        alt_es: "Castellano",
+        alt_en: "Inglés",
+        replaceFile: "Reemplazar con archivo",
+        replaceLibrary: "Reemplazar desde la mediateca",
+        remove: "Quitar",
+        undo: "Deshacer reemplazo",
+        badges: {
+            new: "Nueva",
+            replaced: "Reemplazada",
+            library: "Mediateca",
+        },
+    },
+    library: {
+        title: "Elegir de la mediateca",
+        add: "Añadir al post",
+        replace: "Usar esta imagen",
+        close: "Cerrar",
+    },
+    errors: {
+        type: (name: string) => `«${name}» no es una imagen JPG, PNG o WEBP.`,
+        size: (name: string) => `«${name}» pesa más de 5 MB.`,
+        max: (max: number) => `Como máximo ${max} imágenes por post.`,
+    },
+    /** Borrar solo desvincula: la imagen deja de ser del post (la original de la mediateca no se toca) */
+    removeNote: "Quitar una imagen la desvincula de este post y borra sus ![…](media:…) del contenido. Las imágenes de la mediateca no se tocan.",
+    /** Aviso del .md */
+    md: {
+        reading: "Leyendo las imágenes del .md…",
+        missing: (n: number) => n === 1
+            ? "Tu .md cita 1 imagen que no has subido. Si no la subes, se quitará automáticamente del contenido al guardar: técnicamente no existe en la web."
+            : `Tu .md cita ${n} imágenes que no has subido. Si no las subes, se quitarán automáticamente del contenido al guardar: técnicamente no existen en la web.`,
+        missingHint: "Súbelas con el mismo nombre de archivo (la carpeta da igual) en el gestor de imágenes.",
+        linked: (n: number) => n === 1
+            ? "La imagen que cita tu .md está en el gestor."
+            : `Las ${n} imágenes que cita tu .md están en el gestor.`,
+        linkedList: "Encontradas",
+        missingList: "Sin subir",
+    },
+    /** Regla de publicación (Post::MIN_PUBLISH_LENGTH) */
+    publish: (min: number) => `Para publicar (fecha de hoy o pasada), el contenido necesita al menos ${min} caracteres de texto. Con menos, déjalo como borrador o prográmalo.`,
+    publishCurrent: (length: number, min: number) => `Ahora tiene ${length} de ${min}.`,
+    contentLocale: "Idioma del .md",
+}
+
+// Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
+const en: typeof es = {
+    title: "Post images",
+    hint: "Drag each image by its handle to reorder them (or use the arrows). The order and texts are saved when the form is submitted.",
+    count: (n, max) => `${n} / ${max} images`,
+    add: {
+        files: "Upload from computer",
+        library: "Choose from media library",
+        drop: "Drop your images here or click to choose them (JPG, PNG or WEBP, up to 5 MB each).",
+    },
+    empty: "There are no images yet.",
+    reset: {
+        order: "Reset order",
+        all: "Discard changes",
+    },
+    item: {
+        drag: (name) => `Drag ${name} to change its position`,
+        up: "Move up",
+        down: "Move down",
+        position: (i, total) => `Position ${i} of ${total}`,
+        ref: "In the .md",
+        alt: "Alternative text (optional)",
+        alt_es: "Spanish",
+        alt_en: "English",
+        replaceFile: "Replace with file",
+        replaceLibrary: "Replace from media library",
+        remove: "Remove",
+        undo: "Undo replacement",
+        badges: {
+            new: "New",
+            replaced: "Replaced",
+            library: "Library",
+        },
+    },
+    library: {
+        title: "Choose from media library",
+        add: "Add to post",
+        replace: "Use this image",
+        close: "Close",
+    },
+    errors: {
+        type: (name) => `"${name}" is not a JPG, PNG or WEBP image.`,
+        size: (name) => `"${name}" is larger than 5 MB.`,
+        max: (max) => `At most ${max} images per post.`,
+    },
+    removeNote: "Removing an image unlinks it from this post and deletes its ![…](media:…) from the content. Media library images are not touched.",
+    md: {
+        reading: "Reading the images in the .md…",
+        missing: (n) => n === 1
+            ? "Your .md references 1 image you haven't uploaded. If you don't upload it, it will be removed from the content automatically when saving: technically it doesn't exist on the site."
+            : `Your .md references ${n} images you haven't uploaded. If you don't upload them, they will be removed from the content automatically when saving: technically they don't exist on the site.`,
+        missingHint: "Upload them with the same file name (the folder doesn't matter) in the image manager.",
+        linked: (n) => n === 1
+            ? "The image your .md references is in the manager."
+            : `The ${n} images your .md references are in the manager.`,
+        linkedList: "Found",
+        missingList: "Not uploaded",
+    },
+    publish: (min) => `To publish (today's or a past date), the content needs at least ${min} characters of text. With fewer, leave it as a draft or schedule it.`,
+    publishCurrent: (length, min) => `It currently has ${length} of ${min}.`,
+    contentLocale: ".md language",
+}
+
+export const POST_GALLERY_CONSTANTS: Record<Lang, typeof es> = { es, en }
+export type POST_GALLERY_TYPE = typeof es

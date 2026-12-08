@@ -13,12 +13,11 @@ import { BlogLayout } from '@/layouts/app';
 import { Route } from '@/types';
 import { useLangStore } from '@/store/lang-store';
 
-interface LoginForm {
+type LoginForm = {
     email: string;
     password: string;
     remember: boolean;
-    [key: string]: any;
-}
+};
 
 interface LoginProps {
     status?: string;

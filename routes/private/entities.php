@@ -33,6 +33,7 @@ Route::prefix('tags')->controller(TagController::class)->name('tags.')->group(fu
  */
 Route::prefix('posts')->controller(PostController::class)->name('posts.')->group(function () {
     Route::get('/create', 'create')->name('create');
+    Route::post('/', 'store')->name('store');
     Route::get('/edit/{post}', 'edit')->name('edit');
     Route::put('/update/{post}', 'update')->name('update');
     Route::delete('/delete/{post}', 'destroy')->name('destroy');
