@@ -1,10 +1,13 @@
 /**
  * policies/show: política de la app (post policies), por su code (/politicas/{code}).
- * Mismo lector que legality/show.
+ * Mismo lector que legality/show; la miga enlaza al índice de políticas.
  */
 
 import { BlocPostReader } from '@/blocs/bloc-post-reader'
+import { DATA_POLICIES_INDEX } from '@/constants/policies-index-constants'
+import { ROUTE } from '@/constants/routes'
 import { BlogLayout } from '@/layouts/app'
+import { useLangStore } from '@/store/lang-store'
 import { Route } from '@/types'
 import { PostBuild, PostRecord } from '@/types/definitions'
 
@@ -20,10 +23,17 @@ interface PolicyShowProps {
 
 function PolicyShow({ post, build, code, title }: PolicyShowProps) {
 
+    const lang = useLangStore((l) => l.lang)
+    const DATA = DATA_POLICIES_INDEX[lang]
+
     const routes: Route[] = [
         {
+            label: DATA.breadcrumb,
+            url: ROUTE.policies.index,
+        },
+        {
             label: title,
-            url: route("policies.show", code)
+            url: route("policies.show", code),
         },
     ]
 

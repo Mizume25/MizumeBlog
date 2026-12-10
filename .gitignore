@@ -30,3 +30,4 @@ public/build/
 
 # Log de sesiones de Claude
 .claude/*
+graphify-out

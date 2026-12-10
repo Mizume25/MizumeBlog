@@ -8,12 +8,12 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Páginas fijas del sitio: community, las 4 legales (footer, prop compartida `terms`) y las políticas.
+ * Páginas fijas del sitio: community y las 4 legales (footer, prop compartida `terms`).
+ * Las políticas las crea PolicySeeder desde database/recipes/default.json.
  *
  * El contenido NO se genera: ya vive en disco y MarkdownService lo lee por `code`.
  *   community → storage/app/private/community/Mizumeblog{,_en}.md
  *   legality  → storage/app/private/legality/{code}/content{,_en}.md
- *   policies  → storage/app/private/policies/{code}/content{,_en}.md  (ruta policies.show: /politicas/{code})
  *
  * Idempotente (firstOrNew por code): se puede relanzar sin duplicar.
  * Los code de legality deben coincidir con el whereIn de la ruta legality.show.
@@ -50,25 +50,6 @@ class SitePagesSeeder extends Seeder
             'code' => 'terminos-condiciones',
             'title' => ['es' => 'Términos y condiciones de uso', 'en' => 'Terms and Conditions of Use'],
         ],
-        // Políticas de la app: el code es el título en castellano como slug (Str::slug)
-        [
-            'type' => PostType::Policy,
-            'code' => 'gestion-post',
-            'title' => ['es' => 'Gestión Post', 'en' => 'Post Management'],
-            'description' => [
-                'es' => 'Cómo se crean, editan, destacan y retiran las publicaciones',
-                'en' => 'How posts are created, edited, featured and removed',
-            ],
-        ],
-        [
-            'type' => PostType::Policy,
-            'code' => 'gestion-fichas',
-            'title' => ['es' => 'Gestión Fichas', 'en' => 'Entry Management'],
-            'description' => [
-                'es' => 'Cómo se proponen y revisan los cambios en las fichas de obras y autores',
-                'en' => 'How changes to work and author entries are proposed and reviewed',
-            ],
-        ],
     ];
 
     public function run(): void
@@ -97,6 +78,6 @@ class SitePagesSeeder extends Seeder
 
         Post::forgetLegalityCache();
 
-        $this->command?->info('Páginas del sitio creadas (community + legality + policies)');
+        $this->command?->info('Páginas del sitio creadas (community + legality)');
     }
 }

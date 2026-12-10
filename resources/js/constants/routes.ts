@@ -12,5 +12,8 @@ export const ROUTE = {
     },
     authors:{
         index: route('authors.index')
+    },
+    policies:{
+        index: route('policies.index')
     }
 }

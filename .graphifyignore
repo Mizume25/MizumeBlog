@@ -1,0 +1,17 @@
+node_modules/
+dist/
+public/build/
+.next/
+.env*
+*.png
+*.jpg
+*.jpeg
+*.webp
+docs/
+*.gif
+*.svg
+vendor/
+storage/
+bootstrap/cache/
+docs/*
+_ide_helper*.php

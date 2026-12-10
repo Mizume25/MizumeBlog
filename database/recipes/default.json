@@ -1,0 +1,96 @@
+{
+    "policies": [
+        {
+            "title": "{\"es\":\"Gestion Publicacion\",\"en\":\"Manage Posts\"}",
+            "description": "{\"es\":\"Polticas de una publicacion\",\"en\":\"Policies to create posts\"}",
+            "code": "create-post",
+            "type": "policies",
+            "publish_date": "2026-11-19",
+            "user_id": "14",
+            "work_id": null,
+            "author_id": null,
+            "featured_at": null,
+            "featured_by": null,
+            "deleted_at": null,
+            "terms_accepted_at": null
+        },
+        {
+            "title": "{\"es\":\"Gestion Etiqueta\",\"en\":\"Manage Tag\"}",
+            "description": "{\"es\":\"Polticas de una etiqueta\",\"en\":\"Policies to create tag\"}",
+            "code": "create-tag",
+            "type": "policies",
+            "publish_date": "2026-11-19",
+            "user_id": "14",
+            "work_id": null,
+            "author_id": null,
+            "featured_at": null,
+            "featured_by": null,
+            "deleted_at": null,
+            "terms_accepted_at": null
+        },
+        {
+            "title": "{\"es\":\"Gestion Imagenes\",\"en\":\"Manage Media\"}",
+            "description": "{\"es\":\"Polticas de una imagen\",\"en\":\"Policies to create picture\"}",
+            "code": "create-imagen",
+            "type": "policies",
+            "publish_date": "2026-11-19",
+            "user_id": "14",
+            "work_id": null,
+            "author_id": null,
+            "featured_at": null,
+            "featured_by": null,
+            "deleted_at": null,
+            "terms_accepted_at": null
+        },
+        {
+            "title": "{\"es\":\"Gestion Obra\",\"en\":\"Manage Work\"}",
+            "description": "{\"es\":\"Polticas de una obras\",\"en\":\"Policies to create work\"}",
+            "code": "create-work",
+            "type": "policies",
+            "publish_date": "2026-11-19",
+            "user_id": "14",
+            "work_id": null,
+            "author_id": null,
+            "featured_at": null,
+            "featured_by": null,
+            "deleted_at": null,
+            "terms_accepted_at": null
+        },
+        {
+            "title": "{\"es\":\"Gestion Autor\",\"en\":\"Manage Author\"}",
+            "description": "{\"es\":\"Polticas de una autor\",\"en\":\"Policies to create author\"}",
+            "code": "create-author",
+            "type": "policies",
+            "publish_date": "2026-11-19",
+            "user_id": "14",
+            "work_id": null,
+            "author_id": null,
+            "featured_at": null,
+            "featured_by": null,
+            "deleted_at": null,
+            "terms_accepted_at": null
+        }
+    ],
+    "content": [
+        {
+            "post": "create-post",
+            "content": "database/recipes/content/crear-post"
+        },
+        {
+            "post": "create-tag",
+            "content": "database/recipes/content/crear-tag"
+        },
+        {
+            "post": "create-imagen",
+            "content": "database/recipes/content/crear-imagen"
+        },
+        {
+            "post": "create-work",
+            "content": "database/recipes/content/crear-work"
+        },
+        {
+            "post": "create-author",
+            "content": "database/recipes/content/crear-author"
+        }
+    ]
+}

@@ -1,0 +1,79 @@
+/**
+ * @fileoverview Componentes de policies/index: rejilla y tarjeta de política
+ */
+
+import { DATA_POLICIES_INDEX_TYPE } from "@/constants/policies-index-constants";
+import { formatDate } from "@/lib/utils";
+import { PolicyListItem } from "@/types/custom/policies-index-types";
+import { Link } from "@inertiajs/react";
+import { BookOpen, CalendarDays, ScrollText, UserRound } from "lucide-react";
+import { ReactNode } from "react";
+
+/** Mismo contenedor que AuthorsMain */
+export const PoliciesMain = ({ children }: { children: ReactNode }) => {
+    return (
+        <div className="mx-auto grid w-full max-w-8xl grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-5 sm:p-6 md:grid-cols-2 xl:grid-cols-3">
+            {children}
+        </div>
+    )
+}
+
+interface PolicyCardProps {
+    policy: PolicyListItem
+    labels: DATA_POLICIES_INDEX_TYPE["card"]
+}
+
+const ACTION = "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+
+/** Tarjeta de política: mismo estilo que AuthorCard. Solo se listan políticas con code */
+export const PolicyCard = ({ policy, labels }: PolicyCardProps) => {
+    return (
+        <article className="w-full h-full bg-card text-card-foreground rounded-2xl border-2 border-transparent flex flex-col gap-4 p-6 transition duration-300 ease-out motion-safe:hover:-translate-y-1 hover:border-mizume-tertiary hover:shadow-xl motion-safe:focus-within:-translate-y-1 focus-within:border-mizume-tertiary focus-within:shadow-xl motion-reduce:transition-none">
+            <header className="flex items-start gap-3">
+                <span className="shrink-0 rounded-full bg-card-muted p-3 text-card-muted-foreground">
+                    <ScrollText aria-hidden className="size-6" />
+                </span>
+                <h3 className="min-w-0 break-words text-lg font-extrabold leading-tight">{policy.title}</h3>
+            </header>
+
+            <p className="text-sm leading-relaxed bg-card-muted text-card-muted-foreground rounded-lg p-3">
+                {policy.description || labels.noDescription}
+            </p>
+
+            <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm">
+                {policy.publish_date && (
+                    <>
+                        <dt className="flex items-center gap-1 font-semibold">
+                            <CalendarDays aria-hidden className="size-4 shrink-0" />
+                            {labels.published}
+                        </dt>
+                        <dd>{formatDate(policy.publish_date)}</dd>
+                    </>
+                )}
+                {policy.user && (
+                    <>
+                        <dt className="flex items-center gap-1 font-semibold">
+                            <UserRound aria-hidden className="size-4 shrink-0" />
+                            {labels.by}
+                        </dt>
+                        <dd className="break-words">{policy.user.name}</dd>
+                    </>
+                )}
+            </dl>
+
+            {/* Enlace real: se puede abrir en otra pestaña. El aria-label distingue cada tarjeta */}
+            <div className="mt-auto w-full flex gap-2 border-t border-current/15 pt-4">
+                {policy.code && (
+                    <Link
+                        href={route("policies.show", policy.code)}
+                        aria-label={`${labels.read} ${policy.title}`}
+                        className={`${ACTION} bg-btn-info text-btn-info-foreground`}
+                    >
+                        <BookOpen aria-hidden className="size-4 shrink-0" />
+                        {labels.read}
+                    </Link>
+                )}
+            </div>
+        </article>
+    )
+}

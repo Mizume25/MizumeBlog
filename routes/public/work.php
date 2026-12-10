@@ -3,8 +3,7 @@
 use App\Http\Controllers\Public\WorkPostController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('/works/{work}/posts/{post}')->controller(WorkPostController::class)
-    ->name('works.posts.')->group(function () {
+Route::prefix('/works/{work}/posts/{post}')->controller(WorkPostController::class)->name('works.posts.')->group(function () {
 
         Route::get('/', 'show')->name('show');
 

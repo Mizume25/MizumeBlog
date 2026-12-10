@@ -115,7 +115,7 @@ export const DATA = {
         },
         {
           name: 'Politicas',
-          url: '#',
+          url: ROUTE.policies.index,
           icon: MegaphoneIcon,
         },
       ],
@@ -183,7 +183,7 @@ export const DATA = {
         },
         {
           name: 'Policy',
-          url: '#',
+          url: ROUTE.policies.index,
           icon: MegaphoneIcon,
 
         },
