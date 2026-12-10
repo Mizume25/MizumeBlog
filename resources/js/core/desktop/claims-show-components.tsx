@@ -1,0 +1,210 @@
+/**
+ * @fileoverview Ficha de una claim del backoffice (panel/backoffice/claims/show): solo lectura + resolución
+ */
+
+import { DATA_CLAIMS_TYPE } from "@/constants/claims-constants"
+import { ClaimStatusBadge } from "@/core/desktop/claims-index-components"
+import useClaimResolve from "@/hooks/custom/forms/use-claim-resolve"
+import { ClaimMedia, ClaimPost, ClaimRecord } from "@/types/custom/claims-types"
+import { Check, ExternalLink, Hourglass, Link2, X } from "lucide-react"
+import { ReactNode } from "react"
+
+const CARD = "w-full flex flex-col gap-3 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground"
+const TITLE = "text-lg font-bold"
+const MUTED = "text-sm italic opacity-80"
+
+interface SectionProps {
+    title: string,
+    children: ReactNode,
+    className?: string,
+}
+
+const Section = ({ title, children, className = "" }: SectionProps) => (
+    <section className={`${CARD} ${className}`} aria-label={title}>
+        <h2 className={TITLE}>{title}</h2>
+        {children}
+    </section>
+)
+
+/** Quién reclama, cuándo y su estado */
+export const ClaimantCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DATA_CLAIMS_TYPE }) => {
+    const TEXT = DATA.show
+
+    return (
+        <Section title={TEXT.claimant}>
+            <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xl font-bold break-all">{claim.name}</p>
+                <ClaimStatusBadge status={claim.status} expired={claim.expired} DATA={DATA} />
+            </div>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                <dt className="font-semibold">Email</dt>
+                <dd className="break-all"><a href={`mailto:${claim.email}`} className="underline underline-offset-2">{claim.email}</a></dd>
+                <dt className="font-semibold">{TEXT.account}</dt>
+                <dd>{claim.user ? claim.user.name : TEXT.noAccount}</dd>
+                <dt className="font-semibold">{TEXT.emailVerified}</dt>
+                <dd>{claim.email_verified_at ?? "—"}</dd>
+                <dt className="font-semibold">{TEXT.received}</dt>
+                <dd>{claim.created_at}</dd>
+            </dl>
+        </Section>
+    )
+}
+
+/** Mensaje y enlaces de prueba (solo http/https, filtrados en el servidor) */
+export const ClaimMessageCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DATA_CLAIMS_TYPE }) => {
+    const TEXT = DATA.show
+
+    return (
+        <Section title={TEXT.message}>
+            <p className="whitespace-pre-line break-words">{claim.message}</p>
+            <h3 className="mt-2 font-bold">{TEXT.proofs}</h3>
+            {claim.proofs.length === 0 ? <p className={MUTED}>{TEXT.noProofs}</p> : (
+                <ul className="flex flex-col gap-1">
+                    {claim.proofs.map((url) => (
+                        <li key={url}>
+                            <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 break-all underline underline-offset-2">
+                                <Link2 aria-hidden className="size-4 shrink-0" />{url}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </Section>
+    )
+}
+
+const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: DATA_CLAIMS_TYPE }) => {
+    const TEXT = DATA.show
+
+    return (
+        <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-mizume-primary p-3 text-mizume-primary-foreground">
+            <div className="min-w-0">
+                <p className="truncate font-semibold" title={post.title}>{post.title}</p>
+                <p className="text-xs opacity-80">
+                    {post.article_type && `${TEXT.ARTICLE_LABELS[post.article_type]}: `}{post.subject ?? "—"}
+                    {post.owner && ` · ${TEXT.by} ${post.owner.name}`}
+                    {!post.published && ` · ${TEXT.unpublished}`}
+                </p>
+            </div>
+            {post.url ? (
+                <a href={post.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                    <ExternalLink aria-hidden className="size-4" />{TEXT.open}
+                </a>
+            ) : <span className={MUTED}>{TEXT.noUrl}</span>}
+        </li>
+    )
+}
+
+export const ClaimPostsCard = ({ posts, DATA }: { posts: ClaimPost[], DATA: DATA_CLAIMS_TYPE }) => (
+    <Section title={`${DATA.show.posts} (${posts.length})`}>
+        {posts.length === 0 ? <p className={MUTED}>{DATA.show.noPosts}</p> : (
+            <ul className="flex flex-col gap-2">{posts.map((post) => <PostRow key={post.id} post={post} DATA={DATA} />)}</ul>
+        )}
+    </Section>
+)
+
+const MediaTile = ({ media, DATA }: { media: ClaimMedia, DATA: DATA_CLAIMS_TYPE }) => (
+    <figure className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-item-border/40 bg-mizume-fourthary text-mizume-fourthary-foreground">
+        <a href={media.original_url} target="_blank" rel="noopener noreferrer" className="block aspect-[3/4] overflow-hidden bg-item">
+            <img src={media.preview_url || media.original_url} alt={media.name} loading="lazy" className="h-full w-full object-cover" />
+        </a>
+        <figcaption className="flex flex-col gap-0.5 p-2 text-xs">
+            <span className="truncate font-semibold" title={media.name}>{media.name}</span>
+            <span className="capitalize opacity-80">{media.collection_name}</span>
+            {media.credit && <span className="truncate opacity-80">{DATA.show.credit} {media.credit.artist}</span>}
+        </figcaption>
+    </figure>
+)
+
+export const ClaimMediaCard = ({ media, DATA }: { media: ClaimMedia[], DATA: DATA_CLAIMS_TYPE }) => (
+    <Section title={`${DATA.show.media} (${media.length})`}>
+        {media.length === 0 ? <p className={MUTED}>{DATA.show.noMedia}</p> : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {media.map((m) => <MediaTile key={m.id} media={m} DATA={DATA} />)}
+            </div>
+        )}
+    </Section>
+)
+
+interface ResolutionCardProps {
+    claim: ClaimRecord,
+    notesMax: number,
+    DATA: DATA_CLAIMS_TYPE,
+}
+
+/**
+ * Resolución según el estado:
+ * - en revisión → notas + Aceptar / Rechazar (con confirmación)
+ * - sin verificar → aviso (y si el enlace caducó)
+ * - resuelta → quién, cuándo y sus notas (solo lectura: no se reabre)
+ */
+export const ClaimResolutionCard = ({ claim, notesMax, DATA }: ResolutionCardProps) => {
+    const TEXT = DATA.show.resolution
+    const { notes, setNotes, error, processing, resolve } = useClaimResolve(claim.id)
+
+    if (claim.status === "pending_verification") {
+        return (
+            <Section title={TEXT.title} className="md:col-span-2">
+                <p className="inline-flex items-start gap-2">
+                    <Hourglass aria-hidden className="mt-0.5 size-5 shrink-0" />
+                    {claim.expired ? TEXT.pendingExpired : TEXT.pending}
+                </p>
+                {claim.verification_expires && <p className={MUTED}>{TEXT.expires}: {claim.verification_expires}</p>}
+            </Section>
+        )
+    }
+
+    if (!claim.reviewable) {
+        return (
+            <Section title={TEXT.title} className="md:col-span-2">
+                <ClaimStatusBadge status={claim.status} DATA={DATA} />
+                <p className="text-sm">{TEXT.reviewedBy} <strong>{claim.reviewer?.name ?? "—"}</strong> {TEXT.reviewedAt} {claim.reviewed_at ?? "—"}</p>
+                <p className="whitespace-pre-line break-words">{claim.resolution_notes || <span className={MUTED}>{TEXT.noNotes}</span>}</p>
+            </Section>
+        )
+    }
+
+    const confirm = (c: { title: string, text: string }, ok: string) => ({ ...c, ok, cancel: TEXT.cancel })
+
+    return (
+        <Section title={TEXT.title} className="md:col-span-2">
+            <p className={MUTED}>{TEXT.hint}</p>
+            <label htmlFor="claim-notes" className="font-semibold">
+                {TEXT.notes} <span className="text-xs font-normal opacity-80">({TEXT.notesHint})</span>
+            </label>
+            <textarea
+                id="claim-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                maxLength={notesMax}
+                rows={4}
+                placeholder={TEXT.placeholder}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "claim-notes-error" : undefined}
+                className="w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            />
+            <div className="flex justify-between gap-2 text-xs">
+                <span id="claim-notes-error" role="alert" className="font-semibold text-btn-danger">{error}</span>
+                <span className="opacity-80">{notes.length}/{notesMax}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+                <button
+                    type="button"
+                    disabled={processing}
+                    onClick={() => resolve("approve", confirm(TEXT.confirmApprove, TEXT.approve))}
+                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success font-bold text-btn-success-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    <Check aria-hidden className="size-5" />{TEXT.approve}
+                </button>
+                <button
+                    type="button"
+                    disabled={processing}
+                    onClick={() => resolve("reject", confirm(TEXT.confirmReject, TEXT.reject))}
+                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-danger font-bold text-btn-danger-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    <X aria-hidden className="size-5" />{TEXT.reject}
+                </button>
+            </div>
+        </Section>
+    )
+}

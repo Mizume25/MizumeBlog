@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'claims' => [
+        'notes'          => 'notas de resolución',
+        'approved'       => 'La reclamación de «:name» se ha aceptado.',
+        'rejected'       => 'La reclamación de «:name» se ha rechazado.',
+        'not_reviewable' => 'Esta reclamación ya no está en revisión: no se ha cambiado nada.',
+    ],
+    'media' => [
+        'delete' => 'La imagen «:name» se ha borrado correctamente.',
+    ],
     'tags' => [
         'create' => 'La etiqueta «:name» se ha creado correctamente.',
         'edit'   => 'La etiqueta «:old_name» ahora se llama «:new_name».',

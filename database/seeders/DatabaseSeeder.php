@@ -126,6 +126,7 @@ class DatabaseSeeder extends Seeder
             PolicySeeder::class,    // policies desde database/recipes/default.json (rehace storage policies/)
             ContentSeeder::class,   // .md + index.json en disco (antes que MediaSeeder)
             MediaSeeder::class,     // portadas de works, perfiles de authors y galería de posts
+            ClaimSeeder::class,     // reclamaciones de posts e imágenes (necesita MediaSeeder)
         ]);
     }
 }

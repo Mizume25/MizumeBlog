@@ -53,6 +53,24 @@ export interface Rutas {
 type PostBackup = { id: number; titulo: string; publicado: boolean };
 
 //Nombres aleatorios
+/**
+ * Confirmación genérica (misma ventana que confirmDelete) con los textos de sus botones,
+ * para acciones que no son borrar (p. ej. aceptar o rechazar una reclamación)
+ */
+export const confirmAction = (title: string, text: string, labels: { confirm: string, cancel: string }, onConfirm: () => void) => {
+    MySwal.fire({
+        title,
+        text,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: labels.confirm,
+        cancelButtonText: labels.cancel,
+        reverseButtons: true
+    }).then((result) => {
+        if (result.isConfirmed) onConfirm();
+    });
+};
+
 export const getName = async (max: number, omitId: number): Promise<Rutas[]> => {
   try {
     const response = await fetch('/backups/posts.json');

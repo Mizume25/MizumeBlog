@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MediaType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
 
 /**
@@ -166,5 +167,11 @@ class Media extends BaseMedia
                 ? $q->whereKey($workId)
                 : $q->where('work_id', $workId)
         );
+    }
+
+    /** Reclamaciones que incluyen esta imagen (claims_media, restrictOnDelete: mientras exista una, no se borra) */
+    public function claims(): BelongsToMany
+    {
+        return $this->belongsToMany(Claim::class, 'claims_media', 'media_id', 'claims_id')->withTimestamps();
     }
 }

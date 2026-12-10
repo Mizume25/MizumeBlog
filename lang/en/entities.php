@@ -1,6 +1,15 @@
 <?php
 
 return [
+    'claims' => [
+        'notes'          => 'resolution notes',
+        'approved'       => 'The claim from ":name" has been accepted.',
+        'rejected'       => 'The claim from ":name" has been rejected.',
+        'not_reviewable' => 'This claim is no longer under review: nothing has changed.',
+    ],
+    'media' => [
+        'delete' => 'The image ":name" has been deleted successfully.',
+    ],
     'tags' => [
         'create' => 'The tag ":name" has been created successfully.',
         'edit'   => 'The tag ":old_name" has been renamed to ":new_name".',

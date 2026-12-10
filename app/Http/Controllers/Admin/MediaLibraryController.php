@@ -6,9 +6,14 @@ use App\Filters\MediaFilter;
 use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\MediaRequest;
+use App\Enums\MediaType;
 use App\Models\Media;
+use App\Models\Post;
 use App\Models\Work;
+use App\Services\MarkdownService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class MediaLibraryController extends Controller
@@ -77,5 +82,32 @@ class MediaLibraryController extends Controller
     public function update(Media $media)
     {
         abort(501);
+    }
+
+    /**
+     * Borrar una imagen: el registro y sus archivos (original y conversiones). No hay papelera.
+     *
+     * - Portada / foto de autor: la ficha se queda sin imagen.
+     * - Galería de un post: además se quitan sus ![alt](media:clave) del markdown en todos los idiomas,
+     *   igual que al quitarla desde el gestor de imágenes del post (PostGalleryService::sync).
+     *
+     * Las copias de esta imagen en galerías de posts son archivos propios: no se tocan.
+     */
+    public function destroy(Media $media, MarkdownService $markdown): RedirectResponse
+    {
+        $this->authorize('delete', $media);
+
+        $name = $media->name;
+        $post = $media->collection_name === MediaType::Gallery->value && $media->model instanceof Post
+            ? $media->model
+            : null;
+
+        $media->delete();
+
+        if ($post) {
+            $markdown->forgetImages($post, [Str::slug($name)]);
+        }
+
+        return back()->with('success', __('entities.media.delete', ['name' => $name]));
     }
 }

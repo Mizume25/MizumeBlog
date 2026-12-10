@@ -39,6 +39,11 @@ export const DATA_MEDIA = {
         card: {
             credit: "Arte de",
             edit: "Editar",
+            delete: "Borrar",
+            confirm: {
+                title: "¿Borrar esta imagen?",
+                text: "Se borra el archivo para siempre. Si es de la galería de un post, también se quita de su texto.",
+            },
         },
         err: {
             withOutMedia: "No hay imágenes disponibles",
@@ -72,6 +77,11 @@ export const DATA_MEDIA = {
         card: {
             credit: "Art by",
             edit: "Edit",
+            delete: "Delete",
+            confirm: {
+                title: "Delete this image?",
+                text: "The file is deleted for good. If it belongs to a post gallery, it is also removed from its text.",
+            },
         },
         err: {
             withOutMedia: "No images available",

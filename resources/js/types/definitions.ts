@@ -161,6 +161,8 @@ export type Media = Field & {
     preview_url?: string
     /** Créditos del artista (custom_properties.credit); null si la imagen no tiene artista */
     credit: MediaCredit | null
+    /** Solo en la mediateca del taller: el usuario puede borrarla (MediaPolicy::delete) */
+    can_delete?: boolean
 }
 
 /**

@@ -28,6 +28,7 @@ const COMPONENT_TAB: Record<string, BackofficeTab> = {
     'panel/backoffice/tickets': 'tickets',
     'panel/backoffice/reports': 'reports',
     'panel/backoffice/claims': 'claims',
+    'panel/backoffice/claims/show': 'claims',
     'panel/backoffice/accessibility': 'accessibility',
     'panel/backoffice/policies': 'policies',
 };

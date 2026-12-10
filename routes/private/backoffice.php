@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BackofficeController;
+use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsentTermController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,4 +22,13 @@ Route::prefix('backoffice/consent-terms')->controller(ConsentTermController::cla
     Route::get('/{consentTerm}/edit', 'edit')->name('edit');
     Route::put('/{consentTerm}', 'update')->name('update');
     Route::delete('/{consentTerm}', 'destroy')->name('destroy');
+});
+
+/**
+ * Claims: la lista es la pestaña backoffice.claims; aquí su ficha y su resolución (no se editan ni se reabren)
+ */
+Route::prefix('backoffice/claims')->controller(ClaimController::class)->name('backoffice.claims.')->group(function () {
+    Route::get('/{claim}', 'show')->name('show');
+    Route::put('/{claim}/approve', 'approve')->name('approve');
+    Route::put('/{claim}/reject', 'reject')->name('reject');
 });

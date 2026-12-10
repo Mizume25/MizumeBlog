@@ -58,4 +58,5 @@ Route::prefix('media')->controller(MediaLibraryController::class)->name('media.'
     Route::post('/', 'store')->name('store');
     Route::get('/edit/{media}', 'edit')->name('edit');
     Route::put('/{media}', 'update')->name('update');
+    Route::delete('/{media}', 'destroy')->name('destroy');
 });

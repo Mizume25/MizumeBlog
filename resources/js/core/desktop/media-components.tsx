@@ -8,10 +8,11 @@ import { BlocLabel } from "@/blocs/bloc-filter"
 import { Button } from "@/components/ui/button"
 import { DATA_MEDIA_TYPE, MEDIA_TYPE_VALUES, MediaTypeValue } from "@/constants/media-constants"
 import { TurtleService } from "@/custom/services"
+import useMediaDelete from "@/hooks/custom/forms/use-media-delete"
 import type { useMediaLibrary } from "@/hooks/custom/user-medialibrary"
 import { Media, Work } from "@/types/definitions"
 import { Link } from "@inertiajs/react"
-import { BookOpen, Check, ChevronDown, FilterIcon, Image as ImageIcon, ImagePlus, Images, Palette, Pencil, RotateCcw } from "lucide-react"
+import { BookOpen, Check, ChevronDown, FilterIcon, Image as ImageIcon, ImagePlus, Images, Palette, Pencil, RotateCcw, Trash2 } from "lucide-react"
 import {
     Button as AriaButton,
     ListBox,
@@ -217,6 +218,7 @@ interface MediaCardProps extends MediaDataProps {
 
 export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardProps) => {
     const type = file.collection_name as MediaTypeValue
+    const { processing, handleDelete } = useMediaDelete()
 
     return (
         <figure className={`group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-mizume-fourthary text-mizume-fourthary-foreground ${selected ? "border-mizume-tertiary ring-2 ring-mizume-tertiary" : "border-item-border/40"}`}>
@@ -262,7 +264,7 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
 
                 {/* mt-auto: los botones quedan alineados aunque falte el artista. El aria-label distingue cada tarjeta */}
                 {!onSelect && (
-                    <div className="mt-auto pt-2">
+                    <div className={`mt-auto grid gap-2 pt-2 ${file.can_delete ? "grid-cols-2" : "grid-cols-1"}`}>
                         <Link
                             href={route("panel.media.edit", file.id)}
                             aria-label={`${DATA.card.edit} ${file.name}`}
@@ -271,6 +273,18 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
                             <Pencil aria-hidden className="size-4 shrink-0" />
                             {DATA.card.edit}
                         </Link>
+                        {file.can_delete && (
+                            <button
+                                type="button"
+                                disabled={processing}
+                                onClick={() => handleDelete(file.id, DATA.card.confirm.title, DATA.card.confirm.text)}
+                                aria-label={`${DATA.card.delete} ${file.name}`}
+                                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-btn-danger px-3 py-2 text-sm font-bold text-btn-danger-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <Trash2 aria-hidden className="size-4 shrink-0" />
+                                {DATA.card.delete}
+                            </button>
+                        )}
                     </div>
                 )}
             </figcaption>

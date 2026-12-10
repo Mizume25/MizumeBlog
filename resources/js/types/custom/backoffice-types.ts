@@ -50,8 +50,7 @@ export type BackofficeTicketsProps = BackofficeContextProps
 /** panel/backoffice/reports */
 export type BackofficeReportsProps = BackofficeContextProps
 
-/** panel/backoffice/claims */
-export type BackofficeClaimsProps = BackofficeContextProps
+/* panel/backoffice/claims y claims/show: ver claims-types.ts */
 
 /** Post legality en la lista de accesibilidad (BackofficeController::legalities) */
 export interface BackofficeLegality {

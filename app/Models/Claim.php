@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
+use LogicException;
 
 /**
  * @property int $id
@@ -109,34 +110,56 @@ class Claim extends Model
             return false;
         }
 
-        $this->update([
+        $this->forceFill([
             'email_verified_at' => now(),
             'status' => ClaimStatus::UnderReview,
             'verification_token' => null,
-        ]);
+        ])->save();
 
         return true;
     }
 
     // --- Resolución ---
+    //
+    // Una claim solo comunica al reclamante con el administrador: resolverla NO actúa sobre
+    // los posts ni las imágenes reclamados (el admin lo hace a mano desde el taller si procede).
+    // Solo se resuelve desde under_review, y una vez resuelta no se reabre (auditoría).
+
+    /** Se puede aceptar o rechazar: email verificado y aún sin resolver */
+    public function isReviewable(): bool
+    {
+        return $this->status === ClaimStatus::UnderReview;
+    }
+
+    /** Sigue sin verificar y el enlace del email ya caducó */
+    public function isExpired(): bool
+    {
+        return $this->status === ClaimStatus::PendingVerification
+            && (bool) $this->verification_token_expires_at?->isPast();
+    }
 
     public function approve(User $admin, ?string $notes = null): void
     {
-        $this->update([
-            'status' => ClaimStatus::Approved,
-            'reviewed_by' => $admin->id,
-            'reviewed_at' => now(),
-            'resolution_notes' => $notes,
-        ]);
+        $this->resolve(ClaimStatus::Approved, $admin, $notes);
     }
 
     public function reject(User $admin, ?string $notes = null): void
     {
-        $this->update([
-            'status' => ClaimStatus::Rejected,
+        $this->resolve(ClaimStatus::Rejected, $admin, $notes);
+    }
+
+    /** @throws LogicException si no está en revisión (sin verificar o ya resuelta) */
+    private function resolve(ClaimStatus $status, User $admin, ?string $notes): void
+    {
+        if (! $this->isReviewable()) {
+            throw new LogicException("La claim {$this->id} no está en revisión ({$this->status->value})");
+        }
+
+        $this->forceFill([
+            'status' => $status,
             'reviewed_by' => $admin->id,
             'reviewed_at' => now(),
             'resolution_notes' => $notes,
-        ]);
+        ])->save();
     }
 }

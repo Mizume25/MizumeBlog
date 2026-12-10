@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ClaimStatus;
 use App\Enums\PostType;
+use App\Filters\ClaimFilter;
+use App\Http\Controllers\Concerns\SharesBackofficeContext;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Filters\ClaimFilterRequest;
 use App\Http\Requests\Filters\UserFilterRequest;
 use App\Models\BannedUser;
 use App\Models\Claim;
 use App\Models\ConsentTerm;
 use App\Models\Post;
-use App\Models\Report;
 use App\Models\User;
 use App\Models\Work;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -30,6 +33,8 @@ use Inertia\Response;
  */
 class BackofficeController extends Controller
 {
+    use SharesBackofficeContext;
+
     /**
      * Pestaña de administración: resumen general (pendiente de implementar)
      */
@@ -123,11 +128,37 @@ class BackofficeController extends Controller
     }
 
     /**
-     * Pestaña de claims: autores que reclaman su ficha (pendiente de implementar)
+     * Pestaña de claims: reclamaciones de posts e imágenes, a modo de lista (solo lectura).
+     * Se resuelven desde su ficha (ClaimController::show). Las que esperan revisión, primero.
      */
-    public function claims(): Response
+    public function claims(ClaimFilterRequest $request): Response
     {
-        return Inertia::render('panel/backoffice/claims', $this->context());
+        $filters = $request->validated();
+
+        $paginated = (new ClaimFilter($filters))
+            ->apply(Claim::query())
+            ->withCount(['posts', 'media'])
+            ->orderByRaw('status = ? desc', [ClaimStatus::UnderReview->value])
+            ->latest()
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn(Claim $claim) => [
+                'id'          => $claim->id,
+                'name'        => $claim->name,
+                'email'       => $claim->email,
+                'status'      => $claim->status,
+                'expired'     => $claim->isExpired(),
+                'posts_count' => $claim->posts_count,
+                'media_count' => $claim->media_count,
+                'created_at'  => $claim->created_at?->format('Y-m-d'),
+                'reviewed_at' => $claim->reviewed_at?->format('Y-m-d'),
+            ]);
+
+        return Inertia::render('panel/backoffice/claims', [
+            'paginated' => $paginated,
+            'filters'   => (object) $filters,
+            ...$this->context(),
+        ]);
     }
 
     /**
@@ -189,30 +220,5 @@ class BackofficeController extends Controller
     public function policies(): Response
     {
         return Inertia::render('panel/backoffice/policies', $this->context());
-    }
-
-    /**
-     * Props que necesita el layout: número de pendientes por pestaña (insignias).
-     * Closure: en las visitas parciales que no lo piden no se consulta.
-     *
-     * admin   → total pendiente (reportes + claims)
-     * tickets → sin modelo todavía: no se envía y la pestaña no muestra insignia
-     * reports → reportes pendientes de toda la web
-     * claims  → claims verificados que esperan revisión
-     */
-    private function context(): array
-    {
-        return [
-            'counts' => function () {
-                $reports = Report::pending()->count();
-                $claims  = Claim::awaitingReview()->count();
-
-                return [
-                    'admin'   => $reports + $claims,
-                    'reports' => $reports,
-                    'claims'  => $claims,
-                ];
-            },
-        ];
     }
 }

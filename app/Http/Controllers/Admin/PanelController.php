@@ -118,7 +118,11 @@ class PanelController extends Controller
 
         (new MediaFilter($filters))->apply($query);
 
-        $paginated = $query->paginate(12)->withQueryString();
+        $user = $request->user();
+
+        // can_delete: el botón Borrar de cada tarjeta (MediaPolicy::delete)
+        $paginated = $query->paginate(12)->withQueryString()
+            ->through(fn(Media $media) => tap($media)->setAttribute('can_delete', $user->can('delete', $media)));
 
         $works = Work::options();
 
