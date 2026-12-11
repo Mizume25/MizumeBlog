@@ -37,6 +37,8 @@ const es = {
     integer: 'Debe ser un número entero',
     between: (p: Params) => `Debe estar entre ${p.min} y ${p.max}`,
     accept_terms: 'Debes aceptar todas las condiciones para continuar',
+    email: 'Escribe un email válido',
+    url: 'Escribe un enlace completo que empiece por http:// o https://',
 } satisfies Record<string, Message>
 
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
@@ -56,6 +58,8 @@ const en: typeof es = {
     integer: 'It must be a whole number',
     between: (p) => `It must be between ${p.min} and ${p.max}`,
     accept_terms: 'You must accept all the terms to continue',
+    email: 'Enter a valid email',
+    url: 'Enter a full link starting with http:// or https://',
 }
 
 export const SCHEMA_TEXT: Record<Lang, typeof es> = { es, en }
@@ -169,6 +173,15 @@ export const zTranslatableWithDefault = (min: number, max?: number) =>
         .transform(({ default: fallback, es, en }) => Object.fromEntries(
             Object.entries({ es: es || fallback, en: en || fallback }).filter(([, text]) => text)
         ) as { es?: string; en?: string })
+
+/** Enlace absoluto http(s): ni rutas relativas ni otros esquemas (javascript:, data:...) */
+export const isHttpUrl = (value: string): boolean => {
+    try {
+        return ['http:', 'https:'].includes(new URL(value).protocol)
+    } catch {
+        return false
+    }
+}
 
 /** Lista con número mínimo y máximo de elementos */
 export const zList = <T extends z.ZodType>(item: T, min: number, max: number) =>

@@ -33,7 +33,7 @@ function BackofficeClaimShow({ claim, notesMax }: BackofficeClaimShowProps) {
                 <ClaimantCard claim={claim} DATA={DATA} />
                 <ClaimMessageCard claim={claim} DATA={DATA} />
                 <ClaimPostsCard posts={claim.posts} DATA={DATA} />
-                <ClaimMediaCard media={claim.media} DATA={DATA} />
+                <ClaimMediaCard media={claim.media} removed={claim.removed_media} DATA={DATA} />
                 <ClaimResolutionCard claim={claim} notesMax={notesMax} DATA={DATA} />
             </WorkShopMain>
         </>

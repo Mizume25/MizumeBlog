@@ -1,3 +1,4 @@
+import type { ReportFormProps } from "./reports-types"
 import { CommentRecord, Paginated, PostBuild, PostLocales, PostRecord, PostSource, User, WorkRecord } from "../definitions"
 
 
@@ -22,15 +23,28 @@ export interface PageProgressProps {
 
 /* ───────────── Props de las páginas que comparten WorkShowLayout ───────────── */
 
+/** La obra en la comunidad (WorkController::community): columna derecha de la cabecera */
+export interface WorkCommunity {
+  posts: number,
+  readers: number,
+  /** Publicación más reciente; null si no hay ninguna */
+  last: { date: string, user: string | null, url: string } | null,
+  /** Post de quien mira sobre esta obra (un editor solo escribe uno por obra) */
+  ownPost: string | null,
+}
+
 /** Props comunes: las recibe también el layout (Inertia le pasa las props de la página) */
 export interface WorkShowContextProps {
   work: WorkRecord,
   /** Solo existe en las páginas de un post (posts / comments / reports) */
   post?: PostRecord,
+  /** Solo en el listado (works/show/index): en las páginas de un post la cabecera está plegada */
+  community?: WorkCommunity,
 }
 
 /** works/show/index: listado de posts del work */
 export interface WorkShowIndexProps extends WorkShowContextProps {
+  community: WorkCommunity,
   paginated: Paginated<PostRecord>,
   users: User[],
   filters: PostUserFilter
@@ -52,7 +66,8 @@ export interface WorkShowCommentsProps extends WorkShowContextProps {
   comments: CommentRecord[]
 }
 
-/** works/show/reports */
+/** works/show/reports: formulario de reportes (moderación) */
 export interface WorkShowReportsProps extends WorkShowContextProps {
-  post: PostRecord
+  post: PostRecord,
+  reportForm: ReportFormProps
 }

@@ -92,6 +92,17 @@ class Claim extends Model
         return $query->where('status', ClaimStatus::UnderReview);
     }
 
+    /**
+     * Abierta: en revisión, o sin verificar con el enlace aún vigente (una caducada ya no cuenta).
+     * Mientras lo está, lo reclamado es la prueba: no se puede borrar (MediaPolicy).
+     */
+    public function scopeOpen(Builder $query): Builder
+    {
+        return $query->where(fn(Builder $q) => $q->where('status', ClaimStatus::UnderReview)
+            ->orWhere(fn(Builder $q) => $q->where('status', ClaimStatus::PendingVerification)
+                ->where('verification_token_expires_at', '>', now())));
+    }
+
     public function scopePendingVerification(Builder $query): Builder
     {
         return $query->where('status', ClaimStatus::PendingVerification);

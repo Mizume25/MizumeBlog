@@ -110,7 +110,7 @@ export const DATA = {
         },
         {
           name: 'Reclamaciones',
-          url: '#',
+          url: ROUTE.claims.create,
           icon: FileWarning,
         },
         {
@@ -177,7 +177,7 @@ export const DATA = {
         },
         {
           name: 'Claims',
-          url: '#',
+          url: ROUTE.claims.create,
           icon: FileWarning,
 
         },

@@ -6,6 +6,7 @@ use App\Enums\MediaType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
 
 /**
@@ -169,9 +170,64 @@ class Media extends BaseMedia
         );
     }
 
-    /** Reclamaciones que incluyen esta imagen (claims_media, restrictOnDelete: mientras exista una, no se borra) */
+    /**
+     * Reclamaciones que incluyen esta imagen. Mientras haya una abierta no se puede borrar (MediaPolicy);
+     * resuelta, sí: la fila de claims_media se queda con media_id = null y su `snapshot`.
+     */
     public function claims(): BelongsToMany
     {
         return $this->belongsToMany(Claim::class, 'claims_media', 'media_id', 'claims_id')->withTimestamps();
+    }
+
+    /** Reportes que incluyen esta imagen (reports_media, mismo funcionamiento que claims_media) */
+    public function reports(): BelongsToMany
+    {
+        return $this->belongsToMany(Report::class, 'reports_media')->withTimestamps();
+    }
+
+    // --- Copia para la auditoría ---
+
+    /** Tablas que conservan la fila al borrar la imagen (FK nullOnDelete) */
+    private const AUDIT_PIVOTS = ['claims_media', 'reports_media'];
+
+    /** Lo que se conserva de una imagen borrada: suficiente para saber cuál era y de quién */
+    public function snapshot(): array
+    {
+        return [
+            'name'            => $this->name,
+            'collection_name' => $this->collection_name,
+            'credit'          => $this->credit,
+            'deleted_at'      => now()->format('Y-m-d H:i'),
+        ];
+    }
+
+    /**
+     * Imágenes ya borradas de una claim o un reporte: sus snapshots.
+     *
+     * @param  'claims_media'|'reports_media'  $pivot
+     * @return array<int, array<string, mixed>>
+     */
+    public static function removedFrom(string $pivot, string $ownerKey, int $ownerId): array
+    {
+        return DB::table($pivot)
+            ->where($ownerKey, $ownerId)
+            ->whereNull('media_id')
+            ->orderBy('id')
+            ->pluck('snapshot')
+            ->map(fn(?string $json) => json_decode($json ?? '{}', true) ?: ['name' => null])
+            ->values()
+            ->all();
+    }
+
+    protected static function booted(): void
+    {
+        // Antes de que la FK ponga media_id a null: se guarda la copia en cada claim / reporte que la incluye
+        static::deleting(function (Media $media) {
+            $snapshot = json_encode($media->snapshot(), JSON_UNESCAPED_UNICODE);
+
+            foreach (self::AUDIT_PIVOTS as $pivot) {
+                DB::table($pivot)->where('media_id', $media->id)->update(['snapshot' => $snapshot]);
+            }
+        });
     }
 }

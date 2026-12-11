@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Filters;
 
 use App\Enums\PostFilterType;
+use App\Filters\PostFilter;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,8 @@ class PostFilterRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::enum(PostFilterType::class)],
+            // Solo lo usa el taller (PanelController::posts); el listado público ordena en cliente
+            'order'  => ['nullable', Rule::in(PostFilter::ORDERS)],
         ];
     }
 }

@@ -35,7 +35,8 @@ class ClaimController extends Controller
             'user:id,uuid,name',
             'reviewer:id,uuid,name',
             // Solo artículos (de obra o de autor): legality, policies y community son páginas del sitio
-            'posts' => fn(BelongsToMany $q) => $q->where('posts.type', PostType::Article)
+            // withTrashed: un post borrado después de reclamarlo sigue siendo parte de la auditoría
+            'posts' => fn(BelongsToMany $q) => $q->withTrashed()->where('posts.type', PostType::Article)
                 ->with(['user:id,uuid,name', 'work', 'author']),
             'media',
         ]);
@@ -64,7 +65,8 @@ class ClaimController extends Controller
                     'subject'      => $post->work?->title ?? $post->author?->display_name,
                     'owner'        => $post->user?->only(['id', 'uuid', 'name']),
                     'published'    => $post->isPublished(),
-                    'url'          => $post->showUrl($admin),
+                    'deleted'      => $post->trashed(),
+                    'url'          => $post->trashed() ? null : $post->showUrl($admin),
                 ])->values(),
                 'media'                 => $claim->media->map(fn(Media $media) => [
                     'id'              => $media->id,
@@ -74,6 +76,8 @@ class ClaimController extends Controller
                     'preview_url'     => $media->preview_url,
                     'credit'          => $media->credit,
                 ])->values(),
+                // Imágenes borradas después de reclamarlas: solo queda su copia
+                'removed_media'         => Media::removedFrom('claims_media', 'claims_id', $claim->id),
             ],
             'notesMax' => ResolveClaim::NOTES_MAX,
             ...$this->context(),

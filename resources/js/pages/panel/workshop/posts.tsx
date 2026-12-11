@@ -1,6 +1,6 @@
 /**
- * panel/workshop/posts: pendiente de implementar.
- * Cuando exista, el controlador añadirá su prop igual que manage añade `posts`.
+ * panel/workshop/posts: posts del usuario (PanelController::posts).
+ * Búsqueda, estado y orden se eligen y se aplican con el botón Aplicar; cambiar el orden quita el filtrado.
  */
 
 import { Head } from "@inertiajs/react"
@@ -23,7 +23,7 @@ function WorkShopPosts({ paginated , stats, filter }: WorkShopPostsProps) {
 
     const DATA = DATA_WORKSHOP[lang]
 
-    const { search , setSearch, onFilter, postTab , setPostTab , onReset} = WorkShopPostHok(filter)
+    const { search , setSearch, onFilter, postTab , setPostTab , order, setOrder, onReset} = WorkShopPostHok(filter)
 
     return (
         <>
@@ -42,7 +42,7 @@ function WorkShopPosts({ paginated , stats, filter }: WorkShopPostsProps) {
                 </div>
 
                 <div className="w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
-                    <InfoTable lang={lang} posts={paginated.data} TEXT={DATA}  onFilter={onFilter} search={search} setSearch={setSearch} postTab={postTab} setPostTab={setPostTab} onReset={onReset}  />
+                    <InfoTable lang={lang} posts={paginated.data} TEXT={DATA}  onFilter={onFilter} search={search} setSearch={setSearch} postTab={postTab} setPostTab={setPostTab} order={order} setOrder={setOrder} onReset={onReset}  />
 
                     <div>
                         <Pagination

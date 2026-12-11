@@ -13,7 +13,9 @@ use App\Models\User;
  *
  * - Portadas (cover) y fotos de autor (profile): parte de una ficha, entidad neutra → editores y administradores.
  * - Galería (gallery): parte de un post, entidad propia → su autor o un administrador.
- * - Reclamada en una claim (claims_media): nadie. La claim es auditoría y la FK es restrictOnDelete.
+ * - Con una reclamación abierta (sin verificar o en revisión): nadie, es la prueba de la reclamación.
+ *   Resuelta, se aplican las reglas normales: la claim conserva una copia (Media::snapshot).
+ * - Los reportes no bloquean: retirar la imagen suele ser justo la solución (también guardan la copia).
  */
 class MediaPolicy
 {
@@ -22,7 +24,7 @@ class MediaPolicy
      */
     public function delete(User $user, Media $media): bool
     {
-        if ($media->claims()->exists()) {
+        if ($media->claims()->open()->exists()) {
             return false;
         }
 

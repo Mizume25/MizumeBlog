@@ -19,6 +19,7 @@ use App\Models\Work;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,18 +63,20 @@ class PanelController extends Controller
 
         // user: la carpeta del contenido lleva su uuid (sin cargarlo, una consulta por post al mirar los idiomas)
         $query = $this->content()
-            ->with(['work.tags', 'media', 'comments', 'user:id,uuid,name'])
-            ->latest();
+            ->with(['work.tags', 'media', 'comments', 'user:id,uuid,name']);
 
         $filter->applyTitle($query);
         $filter->applyPostStatus($query);
+        // ?order=: en el servidor, para que ordene todas las páginas y no solo la visible
+        $filter->applyOrder($query);
 
         $paginated = $query->paginate(8)->withQueryString()
             // Etiquetas ES / EN: idiomas con contenido (solo los posts de esta página)
             ->through(fn(Post $post) => $post->setAttribute('locales', $markdown->locales($post)));
 
 
-        $active = array_filter($filters, fn($v) => filled($v));
+        // El orden no es un filtro: no genera mensaje de "filtros aplicados"
+        $active = array_filter(Arr::except($filters, 'order'), fn($v) => filled($v));
 
         // now() en vez de flash() para que el mensaje no sobreviva a la siguiente petición
         if (!empty($active)) {
@@ -126,7 +129,8 @@ class PanelController extends Controller
 
         $works = Work::options();
 
-        $active = array_filter($filters, fn($v) => filled($v));
+        // El orden no es un filtro: no genera mensaje de "filtros aplicados"
+        $active = array_filter(Arr::except($filters, 'order'), fn($v) => filled($v));
 
         if (!empty($active)) {
             [$type, $text] = $this->message('media', $active, $paginated->total(), $works);

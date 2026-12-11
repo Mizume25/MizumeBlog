@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
 use App\Models\Post;
 use App\Models\Report;
@@ -21,6 +22,8 @@ class ReportFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => User::factory(),
+            'reason' => fake()->randomElement(ReportReason::cases()),
             'message' => fake()->paragraph(),
             'status' => ReportStatus::Pending,
             'resolved_by' => null,
@@ -32,6 +35,7 @@ class ReportFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'status' => ReportStatus::Resolved,
             'resolved_by' => User::factory()->admin(),
+            'resolved_at' => now(),
         ]);
     }
 
@@ -40,6 +44,8 @@ class ReportFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'status' => ReportStatus::Rejected,
             'resolved_by' => User::factory()->admin(),
+            'resolved_at' => now(),
+            'resolution_notes' => fake()->sentence(),
         ]);
     }
 

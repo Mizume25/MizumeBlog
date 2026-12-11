@@ -99,7 +99,34 @@ class WorkController extends Controller
             'paginated' => $paginated,
             'users'     => $users,
             'filters'   => (object) $filters,
+            'community' => $this->community($request, $work, $users->count()),
         ]);
+    }
+
+    /**
+     * Cabecera del show (columna derecha): la obra en la comunidad, lo que la carta no cuenta.
+     * - posts / readers / last: publicaciones publicadas, cuántos han escrito y la más reciente
+     * - ownPost: URL del post de quien mira sobre esta obra (un editor solo escribe uno por obra)
+     */
+    private function community(Request $request, Work $work, int $readers): array
+    {
+        $published = $work->posts()->publishPosts();
+
+        $last = (clone $published)->with('user:id,name')->latest('publish_date')->first();
+
+        $user = $request->user();
+        $own = $user ? $work->posts()->where('user_id', $user->id)->first() : null;
+
+        return [
+            'posts'   => (clone $published)->count(),
+            'readers' => $readers,
+            'last'    => $last ? [
+                'date' => substr((string) $last->publish_date, 0, 10),
+                'user' => $last->user?->name,
+                'url'  => route('works.posts.show', [$work, $last->id]),
+            ] : null,
+            'ownPost' => $own?->showUrl($user),
+        ];
     }
 
     private function message(array $filters, int $total, Collection $tags): string

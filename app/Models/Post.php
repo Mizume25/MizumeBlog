@@ -188,6 +188,12 @@ class Post extends Model implements HasMedia
             ->where('publish_date', '<=', now());
     }
 
+    /** Lo que se puede reclamar (Public\ClaimController / StoreClaim): artículos publicados */
+    public function scopeClaimable(Builder $query): Builder
+    {
+        return $query->articles()->publishPosts();
+    }
+
     /** Búsqueda parcial por título en cualquier idioma (ignora mayúsculas y tildes). */
     public function scopeSearchTitle(Builder $query, string $term): Builder
     {

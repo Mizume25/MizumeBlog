@@ -20,18 +20,15 @@ function useClaimsIndex(filters: ClaimFilter) {
     /** Se inicializa desde el backend para que la pestaña no vuelva a "all" tras recargar */
     const [statusTab, setStatusTab] = useState<ClaimTab>(filters.status ?? "all")
 
-    /** Filtro en servidor: nombre / email (?search=) y estado (?status=). undefined = no se envía */
-    const onFilter = (tab: ClaimTab = statusTab) => {
+    /**
+     * Filtro en servidor: nombre / email (?search=) y estado (?status=). undefined = no se envía.
+     * La pestaña solo se elige: se filtra al pulsar Aplicar (igual que la tabla de usuarios)
+     */
+    const onFilter = () => {
         router.get(route("panel.backoffice.claims"), {
             search: search.trim() || undefined,
-            status: tab === "all" ? undefined : tab,
+            status: statusTab === "all" ? undefined : statusTab,
         }, VISIT);
-    }
-
-    /** Cambiar de pestaña filtra al momento (con el texto de búsqueda actual) */
-    const onTab = (tab: ClaimTab) => {
-        setStatusTab(tab)
-        onFilter(tab)
     }
 
     const onReset = () => {
@@ -40,7 +37,7 @@ function useClaimsIndex(filters: ClaimFilter) {
         router.get(route("panel.backoffice.claims"), {}, VISIT);
     }
 
-    return { search, setSearch, statusTab, onTab, onFilter: () => onFilter(), onReset }
+    return { search, setSearch, statusTab, onTab: setStatusTab, onFilter, onReset }
 }
 
 export default useClaimsIndex

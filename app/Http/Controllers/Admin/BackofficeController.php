@@ -4,15 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ClaimStatus;
 use App\Enums\PostType;
+use App\Enums\ReportStatus;
 use App\Filters\ClaimFilter;
+use App\Filters\ReportFilter;
 use App\Http\Controllers\Concerns\SharesBackofficeContext;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\ClaimFilterRequest;
+use App\Http\Requests\Filters\ReportFilterRequest;
 use App\Http\Requests\Filters\UserFilterRequest;
 use App\Models\BannedUser;
 use App\Models\Claim;
 use App\Models\ConsentTerm;
 use App\Models\Post;
+use App\Models\Report;
 use App\Models\User;
 use App\Models\Work;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -120,11 +124,39 @@ class BackofficeController extends Controller
     }
 
     /**
-     * Pestaña de reportes: todos los reportes, no solo los de los posts del usuario (pendiente de implementar)
+     * Pestaña de reportes: moderación de toda la web (lista, solo lectura). Se cierran desde su ficha
+     * (ReportController::show). Los pendientes, primero.
      */
-    public function reports(): Response
+    public function reports(ReportFilterRequest $request): Response
     {
-        return Inertia::render('panel/backoffice/reports', $this->context());
+        $filters = $request->validated();
+
+        $paginated = (new ReportFilter($filters))
+            ->apply(Report::query())
+            ->with([
+                'user:id,name,email',
+                'posts' => fn($q) => $q->withTrashed()->select('posts.id', 'posts.title'),
+            ])
+            ->withCount('media')
+            ->orderByRaw('status = ? desc', [ReportStatus::Pending->value])
+            ->latest()
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn(Report $report) => [
+                'id'          => $report->id,
+                'reason'      => $report->reason,
+                'status'      => $report->status,
+                'reporter'    => $report->user?->only(['name', 'email']),
+                'post_title'  => $report->posts->first()?->title,
+                'media_count' => $report->media_count,
+                'created_at'  => $report->created_at?->format('Y-m-d'),
+            ]);
+
+        return Inertia::render('panel/backoffice/reports', [
+            'paginated' => $paginated,
+            'filters'   => (object) $filters,
+            ...$this->context(),
+        ]);
     }
 
     /**

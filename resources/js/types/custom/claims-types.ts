@@ -39,8 +39,19 @@ export interface ClaimPost {
     subject: string | null,
     owner: UserRef | null,
     published: boolean,
-    /** null si no tiene página pública (p. ej. artículo de autor sin publicar) */
+    /** Borrado (soft delete) después de reclamarlo */
+    deleted: boolean,
+    /** null si no tiene página pública (p. ej. artículo de autor sin publicar, o borrado) */
     url: string | null,
+}
+
+/** Copia de una imagen borrada después de reclamarla o reportarla (Media::snapshot) */
+export interface RemovedMedia {
+    name: string | null,
+    collection_name?: string,
+    credit?: MediaCredit | null,
+    /** "Y-m-d H:i" */
+    deleted_at?: string,
 }
 
 export type ClaimMedia = Pick<Media, "id" | "name" | "collection_name" | "original_url" | "preview_url"> & {
@@ -62,6 +73,8 @@ export interface ClaimRecord extends Omit<ClaimListItem, "posts_count" | "media_
     reviewer: UserRef | null,
     posts: ClaimPost[],
     media: ClaimMedia[],
+    /** Imágenes reclamadas que ya se han borrado: solo queda su copia */
+    removed_media: RemovedMedia[],
 }
 
 /** panel/backoffice/claims */
@@ -74,4 +87,30 @@ export interface BackofficeClaimsProps extends BackofficeContextProps {
 export interface BackofficeClaimShowProps extends BackofficeContextProps {
     claim: ClaimRecord,
     notesMax: number,
+}
+
+/** Post reclamado en el formulario público (Public\ClaimController::create) */
+export type ClaimTarget = Pick<ClaimPost, "id" | "title" | "article_type" | "subject" | "url">
+
+/** Límites del formulario: los de StoreClaim */
+export interface ClaimLimits {
+    nameMin: number,
+    nameMax: number,
+    messageMin: number,
+    messageMax: number,
+    proofsMax: number,
+    urlMax: number,
+}
+
+/** forms/claim: formulario público, solo envío (no hay edición) */
+export interface ClaimCreateProps {
+    /** Artículos publicados que se pueden reclamar */
+    posts: ClaimTarget[],
+    /** Post elegido (?post={id}); null al entrar desde el sidebar */
+    post: ClaimTarget | null,
+    /** Galería del post elegido: imágenes que se pueden reclamar */
+    media: ClaimMedia[],
+    /** Con sesión: nombre propuesto y email fijo de la cuenta */
+    claimant: { name: string, email: string } | null,
+    limits: ClaimLimits,
 }

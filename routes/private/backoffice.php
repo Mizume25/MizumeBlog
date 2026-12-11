@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\BackofficeController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsentTermController;
+use App\Http\Controllers\Admin\ReportController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -31,4 +32,13 @@ Route::prefix('backoffice/claims')->controller(ClaimController::class)->name('ba
     Route::get('/{claim}', 'show')->name('show');
     Route::put('/{claim}/approve', 'approve')->name('approve');
     Route::put('/{claim}/reject', 'reject')->name('reject');
+});
+
+/**
+ * Reportes: la lista es la pestaña backoffice.reports; aquí su ficha y su cierre (no se editan ni se reabren)
+ */
+Route::prefix('backoffice/reports')->controller(ReportController::class)->name('backoffice.reports.')->group(function () {
+    Route::get('/{report}', 'show')->name('show');
+    Route::put('/{report}/resolve', 'resolve')->name('resolve');
+    Route::put('/{report}/reject', 'reject')->name('reject');
 });

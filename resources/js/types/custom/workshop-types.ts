@@ -1,7 +1,7 @@
 /**
  * @fileoverview Types del taller (workshop) de editores y administradores
  */
-import { WORKSHOP_POST_TABS_TYPE } from "@/constants/workshop-constants"
+import { WORKSHOP_POST_ORDER_TYPE, WORKSHOP_POST_TABS_TYPE } from "@/constants/workshop-constants"
 import { MediaFilter } from "@/constants/media-constants"
 import { Media, Paginated, PostRecord, Work } from "../definitions"
 
@@ -32,7 +32,9 @@ export interface StatsPosts {
 export interface WorkShopPostsFilter {
     /** Ausente cuando no hay búsqueda (el backend manda {}) */
     search?: string,
-    status?: WORKSHOP_POST_TABS_TYPE
+    status?: WORKSHOP_POST_TABS_TYPE,
+    /** Orden en servidor (?order=); ausente = "recent" */
+    order?: WORKSHOP_POST_ORDER_TYPE
 }
 
 /** panel/workshop/posts */

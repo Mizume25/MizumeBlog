@@ -47,8 +47,7 @@ export interface BackofficeAdminProps extends BackofficeContextProps {
 /** panel/backoffice/tickets */
 export type BackofficeTicketsProps = BackofficeContextProps
 
-/** panel/backoffice/reports */
-export type BackofficeReportsProps = BackofficeContextProps
+/* panel/backoffice/reports y reports/show: ver reports-types.ts */
 
 /* panel/backoffice/claims y claims/show: ver claims-types.ts */
 

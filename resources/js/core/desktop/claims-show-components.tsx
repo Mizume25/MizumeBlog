@@ -5,13 +5,13 @@
 import { DATA_CLAIMS_TYPE } from "@/constants/claims-constants"
 import { ClaimStatusBadge } from "@/core/desktop/claims-index-components"
 import useClaimResolve from "@/hooks/custom/forms/use-claim-resolve"
-import { ClaimMedia, ClaimPost, ClaimRecord } from "@/types/custom/claims-types"
-import { Check, ExternalLink, Hourglass, Link2, X } from "lucide-react"
+import { ClaimMedia, ClaimPost, ClaimRecord, RemovedMedia } from "@/types/custom/claims-types"
+import { Check, ExternalLink, Hourglass, ImageOff, Link2, X } from "lucide-react"
 import { ReactNode } from "react"
 
-const CARD = "w-full flex flex-col gap-3 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground"
+export const CARD = "w-full flex flex-col gap-3 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground"
 const TITLE = "text-lg font-bold"
-const MUTED = "text-sm italic opacity-80"
+export const MUTED = "text-sm italic opacity-80"
 
 interface SectionProps {
     title: string,
@@ -19,7 +19,7 @@ interface SectionProps {
     className?: string,
 }
 
-const Section = ({ title, children, className = "" }: SectionProps) => (
+export const Section = ({ title, children, className = "" }: SectionProps) => (
     <section className={`${CARD} ${className}`} aria-label={title}>
         <h2 className={TITLE}>{title}</h2>
         {children}
@@ -73,7 +73,10 @@ export const ClaimMessageCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DA
     )
 }
 
-const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: DATA_CLAIMS_TYPE }) => {
+/** Textos que necesita PostRow: también los da la ficha de reportes */
+export type PostRowText = Pick<DATA_CLAIMS_TYPE["show"], "ARTICLE_LABELS" | "by" | "unpublished" | "deleted" | "open" | "noUrl">
+
+export const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: { show: PostRowText } }) => {
     const TEXT = DATA.show
 
     return (
@@ -84,6 +87,7 @@ const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: DATA_CLAIMS_TYPE }) =>
                     {post.article_type && `${TEXT.ARTICLE_LABELS[post.article_type]}: `}{post.subject ?? "—"}
                     {post.owner && ` · ${TEXT.by} ${post.owner.name}`}
                     {!post.published && ` · ${TEXT.unpublished}`}
+                    {post.deleted && ` · ${TEXT.deleted}`}
                 </p>
             </div>
             {post.url ? (
@@ -103,7 +107,7 @@ export const ClaimPostsCard = ({ posts, DATA }: { posts: ClaimPost[], DATA: DATA
     </Section>
 )
 
-const MediaTile = ({ media, DATA }: { media: ClaimMedia, DATA: DATA_CLAIMS_TYPE }) => (
+export const MediaTile = ({ media, DATA }: { media: ClaimMedia, DATA: { show: Pick<DATA_CLAIMS_TYPE["show"], "credit"> } }) => (
     <figure className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-item-border/40 bg-mizume-fourthary text-mizume-fourthary-foreground">
         <a href={media.original_url} target="_blank" rel="noopener noreferrer" className="block aspect-[3/4] overflow-hidden bg-item">
             <img src={media.preview_url || media.original_url} alt={media.name} loading="lazy" className="h-full w-full object-cover" />
@@ -116,13 +120,46 @@ const MediaTile = ({ media, DATA }: { media: ClaimMedia, DATA: DATA_CLAIMS_TYPE 
     </figure>
 )
 
-export const ClaimMediaCard = ({ media, DATA }: { media: ClaimMedia[], DATA: DATA_CLAIMS_TYPE }) => (
-    <Section title={`${DATA.show.media} (${media.length})`}>
-        {media.length === 0 ? <p className={MUTED}>{DATA.show.noMedia}</p> : (
+interface RemovedMediaListProps {
+    removed: RemovedMedia[],
+    labels: { title: string, removedAt: string, credit: string },
+}
+
+/** Imágenes borradas después de reclamarlas / reportarlas: solo su copia (nombre, crédito, fecha) */
+export const RemovedMediaList = ({ removed, labels }: RemovedMediaListProps) => removed.length === 0 ? null : (
+    <div className="flex flex-col gap-2">
+        <h3 className="font-bold">{labels.title} ({removed.length})</h3>
+        <ul className="flex flex-col gap-1.5">
+            {removed.map((m, i) => (
+                <li key={i} className="flex items-start gap-2 rounded-xl bg-mizume-primary p-3 text-sm text-mizume-primary-foreground">
+                    <ImageOff aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    <span className="min-w-0">
+                        <span className="font-semibold break-all">{m.name ?? "—"}</span>
+                        {m.collection_name && <span className="capitalize opacity-80"> · {m.collection_name}</span>}
+                        {m.credit && <span className="opacity-80"> · {labels.credit} {m.credit.artist}</span>}
+                        {m.deleted_at && <span className="block text-xs opacity-80">{labels.removedAt} {m.deleted_at}</span>}
+                    </span>
+                </li>
+            ))}
+        </ul>
+    </div>
+)
+
+interface ClaimMediaCardProps {
+    media: ClaimMedia[],
+    removed: RemovedMedia[],
+    DATA: DATA_CLAIMS_TYPE,
+}
+
+export const ClaimMediaCard = ({ media, removed, DATA }: ClaimMediaCardProps) => (
+    <Section title={`${DATA.show.media} (${media.length + removed.length})`}>
+        {media.length === 0 && removed.length === 0 && <p className={MUTED}>{DATA.show.noMedia}</p>}
+        {media.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {media.map((m) => <MediaTile key={m.id} media={m} DATA={DATA} />)}
             </div>
         )}
+        <RemovedMediaList removed={removed} labels={{ title: DATA.show.removed, removedAt: DATA.show.removedAt, credit: DATA.show.credit }} />
     </Section>
 )
 

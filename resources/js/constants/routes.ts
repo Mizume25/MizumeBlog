@@ -15,5 +15,8 @@ export const ROUTE = {
     },
     policies:{
         index: route('policies.index')
+    },
+    claims:{
+        create: route('claims.create')
     }
 }

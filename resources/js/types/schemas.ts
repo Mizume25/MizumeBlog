@@ -1,6 +1,7 @@
 /** OBJETO Zod */
 import { z } from 'zod';
-import { IMAGE_TYPES, msg, zConsent, zFile, zList, zOptionalInteger, zOptionalString, zOptionalText, zOptionalTranslatable, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
+import { REPORT_REASONS } from '@/constants/reports-constants';
+import { IMAGE_TYPES, isHttpUrl, msg, zConsent, zFile, zList, zOptionalInteger, zOptionalString, zOptionalText, zOptionalTranslatable, zText, zTranslatable, zTranslatableWithDefault } from '@/lib/schema-messages';
 
 /**
  * Schema de Categoria
@@ -199,3 +200,42 @@ export const MediaCreateSchema = MediaEditSchema.extend({
 // Ambos schemas comparten tipos: solo cambia si el archivo es obligatorio
 export type CreateMediaOutput = z.output<typeof MediaEditSchema>
 export type CreateMediaInput = z.input<typeof MediaEditSchema>
+
+
+/**
+ * Reclamación de un post (forms/claim). Solo se envía: no hay edición.
+ * Mismos límites que StoreClaim. Con sesión el servidor usa siempre el email de la cuenta.
+ */
+export const ClaimSchema = z.object({
+    // 0 = aún sin elegir
+    post_id: z.number().int().positive(msg('required')),
+    name: zText(2, 150),
+    email: z.string().trim().max(255, msg('max_chars', { n: 255 })).pipe(z.email(msg('email'))),
+    message: zText(30, 5000),
+    // useFieldArray necesita objetos: al enviar se aplana a string[]
+    proofs: zList(
+        z.object({ url: z.string().trim().max(255, msg('max_chars', { n: 255 })).refine(isHttpUrl, msg('url')) }),
+        1, 5,
+    )
+        .refine((list) => new Set(list.map((p) => p.url)).size === list.length, msg('duplicate_items'))
+        .transform((list) => list.map((p) => p.url)),
+    // Ids de imágenes de la galería del post
+    media: zList(z.number().int().positive(), 0, 50),
+})
+
+export type CreateClaimOutput = z.output<typeof ClaimSchema>
+export type CreateClaimInput = z.input<typeof ClaimSchema>
+
+
+/**
+ * Reporte de moderación de un post (works/show/reports). Mismos límites que StoreReport.
+ */
+export const ReportSchema = z.object({
+    reason: z.enum(REPORT_REASONS, { error: msg('required') }),
+    message: zText(10, 2000),
+    // Ids de imágenes de la galería del post (opcional)
+    media: zList(z.number().int().positive(), 0, 50),
+})
+
+export type CreateReportOutput = z.output<typeof ReportSchema>
+export type CreateReportInput = z.input<typeof ReportSchema>

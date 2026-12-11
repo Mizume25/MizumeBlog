@@ -58,6 +58,9 @@ export const DATA_CLAIMS = {
             noUrl: "Sin página pública",
             ARTICLE_LABELS: { work: "Obra", author: "Autor" } as Record<"work" | "author", string>,
             credit: "Arte de",
+            deleted: "Borrado",
+            removed: "Retiradas después de la reclamación",
+            removedAt: "borrada el",
             resolution: {
                 title: "Resolución",
                 hint: "Aceptar o rechazar solo deja constancia y no se puede deshacer. Si hay que retirar contenido, hazlo desde el taller.",
@@ -125,6 +128,9 @@ export const DATA_CLAIMS = {
             noUrl: "No public page",
             ARTICLE_LABELS: { work: "Work", author: "Author" } as Record<"work" | "author", string>,
             credit: "Art by",
+            deleted: "Deleted",
+            removed: "Removed after the claim",
+            removedAt: "deleted on",
             resolution: {
                 title: "Resolution",
                 hint: "Accepting or rejecting only records the decision and cannot be undone. To remove content, do it from the workshop.",

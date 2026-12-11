@@ -33,7 +33,8 @@ import {
 import { COMMENTS_CACHE_TAG } from '@/hooks/custom/use-comments';
 import { useLangStore } from '@/store/lang-store';
 
-import { Route } from '@/types';
+import { Route, SharedData } from '@/types';
+import { UserType } from '@/types/definitions';
 import { PostManageTab, WorkShowContextProps } from '@/types/custom/work-show-types';
 
 /* ───────────────────────────── Slots ───────────────────────────── */
@@ -85,11 +86,14 @@ const TAB_ROUTE: Record<PostManageTab, string> = {
 
 /* ───────────────────────────── Layout ───────────────────────────── */
 
-export default function WorkShowLayout({ children, work, post }: PropsWithChildren<WorkShowContextProps>) {
+export default function WorkShowLayout({ children, work, post, community }: PropsWithChildren<WorkShowContextProps>) {
 
     const lang = useLangStore((l) => l.lang);
 
-    const { component } = usePage();
+    const { component, props } = usePage<SharedData>();
+
+    /** Rol de quien mira: decide el botón contextual de la cabecera */
+    const role: UserType = (props.auth?.user?.role as UserType | undefined) ?? 'guest';
 
     const reduce = useReducedMotion();
 
@@ -147,7 +151,7 @@ export default function WorkShowLayout({ children, work, post }: PropsWithChildr
                 <BlogShow
                     asideTitle={post?.title ?? ''}
                     aside={slots.aside ?? <PostSidebar DATA={DATA} />}
-                    header={<WorkShowHeader work={work} WORK={WORK} collapsed={open} />}
+                    header={<WorkShowHeader work={work} WORK={WORK} collapsed={open} community={community} role={role} DATA={DATA} />}
                     subheader={<WorkShowTabsBar show={open} active={active} onTab={onTab} DATA={DATA} post={post} />}
                     asideHeader={
                         <WorkShowAsideHeader show={open}>

@@ -37,6 +37,22 @@ export const DATA_WORK_SHOW = {
         error:{
             withOutPosts: "No hay publicaciones disponibles"
         },
+        /** Columna derecha de la cabecera del show: la obra en la comunidad */
+        header: {
+            community: "Publicaciones",
+            posts: "Publicadas",
+            readers: "Lectores",
+            last: "Última",
+            by: "por",
+            none: "Aún nadie ha escrito sobre esta obra.",
+            authors: { one: "Autor", many: "Autores" },
+            actions: {
+                editor: { text: "¿Has leído esta obra? Comparte tu lectura.", link: "Escribir sobre esta obra" },
+                own: { text: "Ya tienes una publicación sobre esta obra.", link: "Ver tu publicación" },
+                user: { text: "Para publicar lecturas necesitas el rol de editor.", link: "Solicitar ser editor" },
+                guest: { text: "Únete a la comunidad para comentar y publicar tus lecturas.", link: "Crear cuenta" },
+            },
+        },
         sidebar: {
             empty: "Aquí se mostrará el índice del contenido",
             loading: "Cargando índice",
@@ -96,6 +112,21 @@ export const DATA_WORK_SHOW = {
         },
         error:{
             withOutPosts: "No posts available"
+        },
+        header: {
+            community: "Posts",
+            posts: "Published",
+            readers: "Readers",
+            last: "Latest",
+            by: "by",
+            none: "Nobody has written about this work yet.",
+            authors: { one: "Author", many: "Authors" },
+            actions: {
+                editor: { text: "Have you read this work? Share your reading.", link: "Write about this work" },
+                own: { text: "You already have a post about this work.", link: "View your post" },
+                user: { text: "You need the editor role to publish readings.", link: "Request editor role" },
+                guest: { text: "Join the community to comment and publish your readings.", link: "Sign up" },
+            },
         },
         sidebar: {
             empty: "The content index will appear here",

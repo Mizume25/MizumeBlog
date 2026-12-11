@@ -6,9 +6,11 @@ use App\Enums\ArticleType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Posts\PostContentRequest;
 use App\Http\Requests\Posts\PostMediaRequest;
+use App\Http\Requests\Store\StoreReport;
 use App\Models\Comment;
 use App\Models\Media;
 use App\Models\Post;
+use App\Models\User;
 use App\Models\Work;
 use App\Services\MarkdownService;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +29,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
  *
  * Todas comparten el layout persistente WorkShowLayout (card del work, pestañas, aside),
  * por eso todas reciben `work` y `post`. Cada página añade solo los datos de SU entidad:
- * posts → maquetación del markdown · comments → hilo de comentarios · reports → (pendiente)
+ * posts → maquetación del markdown · comments → hilo de comentarios · reports → formulario de reportes
  */
 class WorkPostController extends Controller
 {
@@ -95,11 +97,15 @@ class WorkPostController extends Controller
     }
 
     /**
-     * Pestaña de reportes (pendiente de implementar)
+     * Pestaña de reportes: formulario para avisar de que el post incumple las normas.
+     * `reportForm.state` dice qué pintar: guest / unverified / own / reported (ya tiene uno abierto) / open.
      */
-    public function reports(Work $work, Post $post): Response
+    public function reports(Request $request, Work $work, Post $post): Response
     {
-        return Inertia::render('works/show/reports', $this->context($work, $post));
+        return Inertia::render('works/show/reports', [
+            ...$this->context($work, $post),
+            'reportForm' => fn() => $this->reportForm($request->user(), $post),
+        ]);
     }
 
     /**
@@ -124,6 +130,37 @@ class WorkPostController extends Controller
 
         // withoutRelations: Spatie deja cargado el post y saldría entero en el JSON
         return response()->json(['media' => $media->withoutRelations()], 201);
+    }
+
+    /** Estado y datos del formulario de reportes del post */
+    private function reportForm(?User $user, Post $post): array
+    {
+        $state = match (true) {
+            $user === null                => 'guest',
+            ! $user->hasVerifiedEmail()   => 'unverified',
+            $post->isOwnedBy($user)       => 'own',
+            $post->reports()->pending()->where('reports.user_id', $user->id)->exists() => 'reported',
+            default                       => 'open',
+        };
+
+        return [
+            'state'  => $state,
+            // La galería solo hace falta si se va a pintar el formulario
+            'media'  => $state === 'open'
+                ? $post->getMedia('gallery')->map(fn(Media $media) => [
+                    'id'              => $media->id,
+                    'name'            => $media->name,
+                    'collection_name' => $media->collection_name,
+                    'original_url'    => $media->original_url,
+                    'preview_url'     => $media->preview_url,
+                    'credit'          => $media->credit,
+                ])->values()
+                : [],
+            'limits' => [
+                'messageMin' => StoreReport::MESSAGE_MIN,
+                'messageMax' => StoreReport::MESSAGE_MAX,
+            ],
+        ];
     }
 
     /**

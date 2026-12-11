@@ -10,9 +10,9 @@ import { useEffect, useState } from 'react';
 import { TurtleService } from '@/custom/services';
 
 /** Types */
-import { Paginated, PostLocales, PostRecord, User, WorkRecord } from '@/types/definitions';
+import { Author, Paginated, PostLocales, PostRecord, User, UserType, WorkRecord } from '@/types/definitions';
 import { ValueOrder } from '@/lib/order';
-import { ArticleProps, PageProgressProps, PostManageTab } from '@/types/custom/work-show-types';
+import { ArticleProps, PageProgressProps, PostManageTab, WorkCommunity } from '@/types/custom/work-show-types';
 import { Nodo } from '@/services/MarkdownService';
 /* Constantes */
 import { DATA_WORK_SHOW_TYPE } from '@/constants/work-show-constants';
@@ -46,7 +46,7 @@ import { cn, PaginatedText } from '@/lib/utils';
 import { Button as AriaButton, Select } from 'react-aria-components';
 
 /** Iconos */
-import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus } from 'lucide-react';
+import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus, NotebookText, Users, UserPlus, Send, PenLine } from 'lucide-react';
 
 /**
  * Barra de progreso de lectura del post por secciones.
@@ -491,13 +491,20 @@ interface WorkShowHeaderProps {
     work: WorkRecord,
     WORK: WORK_LABELS,
     /** true = hay un post abierto: la card se pliega */
-    collapsed: boolean
+    collapsed: boolean,
+    /** Solo en el listado: en las páginas de un post la cabecera está plegada y no llega */
+    community?: WorkCommunity,
+    /** Rol de quien mira: decide el botón contextual */
+    role: UserType,
+    DATA: DATA_WORK_SHOW_TYPE,
 }
 
 /**
- * Cabecera a ancho completo del show: card del work, se pliega al abrir un post
+ * Cabecera a ancho completo del show: card del work, se pliega al abrir un post.
+ * Columna derecha (lo que la carta no cuenta): publicaciones de la obra arriba;
+ * autores y botón según quién mira abajo. En móvil se apila debajo de la carta.
  */
-export const WorkShowHeader = ({ work, WORK, collapsed }: WorkShowHeaderProps) => {
+export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }: WorkShowHeaderProps) => {
     return (
         <>
             <div className={`grid transition-[grid-template-rows] duration-700 ease-in-out ${collapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
@@ -507,7 +514,13 @@ export const WorkShowHeader = ({ work, WORK, collapsed }: WorkShowHeaderProps) =
                         <div className="lg:col-span-2 lg:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4">
                             <FlipWork work={work} labels={WORK} />
                         </div>
-                        <div className="lg:col-span-2  flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-yellow-300/50 p-4">Backend</div>
+
+                        {community && <WorkCommunityCard community={community} DATA={DATA} />}
+
+                        <div className="lg:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+                            <WorkAuthorsLinks work={work} DATA={DATA} />
+                            <WorkContextAction role={role} ownPost={community?.ownPost ?? null} DATA={DATA} />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -515,6 +528,98 @@ export const WorkShowHeader = ({ work, WORK, collapsed }: WorkShowHeaderProps) =
     );
 
 };
+
+const HEADER_LINK = "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+
+/** Publicadas, lectores y la más reciente */
+const WorkCommunityCard = ({ community, DATA }: { community: WorkCommunity, DATA: DATA_WORK_SHOW_TYPE }) => {
+    const TEXT = DATA.header
+
+    const stats = [
+        { label: TEXT.posts, value: community.posts, icon: NotebookText },
+        { label: TEXT.readers, value: community.readers, icon: Users },
+    ]
+
+    return (
+        <section aria-label={TEXT.community} className="lg:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+            <h2 className="text-lg font-bold italic border-b-2">{TEXT.community}</h2>
+            <dl className="grid grid-cols-2 gap-3">
+                {stats.map(({ label, value, icon: Icon }) => (
+                    <div key={label} className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
+                        <Icon aria-hidden className="size-6 shrink-0 opacity-80" />
+                        <div className="flex flex-col">
+                            <dt className="text-xs uppercase tracking-wide opacity-80">{label}</dt>
+                            <dd className="text-2xl font-bold tabular-nums">{value}</dd>
+                        </div>
+                    </div>
+                ))}
+            </dl>
+            {community.last ? (
+                <p className="flex flex-wrap items-center gap-x-2 text-sm">
+                    <Calendar aria-hidden className="size-4 shrink-0" />
+                    <span className="font-bold">{TEXT.last}:</span>
+                    <Link href={community.last.url} prefetch className="underline underline-offset-2 hover:opacity-80">
+                        {community.last.date}{community.last.user && ` ${TEXT.by} ${community.last.user}`}
+                    </Link>
+                </p>
+            ) : <p className="text-sm italic opacity-80">{TEXT.none}</p>}
+        </section>
+    )
+}
+
+const authorName = (author: Author) => author.pseudonym || [author.name, author.last_name].filter(Boolean).join(" ")
+
+/** Un botón por autor de la obra: lleva a su página (authors.show) */
+const WorkAuthorsLinks = ({ work, DATA }: { work: WorkRecord, DATA: DATA_WORK_SHOW_TYPE }) => {
+    if (!work.authors?.length) return null
+
+    const TEXT = DATA.header.authors
+
+    return (
+        <div className="flex flex-col gap-2">
+            <h2 className="text-sm font-bold uppercase tracking-wide opacity-80">{work.authors.length === 1 ? TEXT.one : TEXT.many}</h2>
+            <ul className="flex flex-wrap gap-2">
+                {work.authors.map((author) => (
+                    <li key={author.id}>
+                        <Link href={route('authors.show', author.slug)} prefetch className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground")}>
+                            <UserCircle2 aria-hidden className="size-4" />
+                            {authorName(author)}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )
+}
+
+/**
+ * Botón según quién mira:
+ * editor / admin → escribir sobre la obra (o ver la suya: solo se escribe una por obra)
+ * usuario → solicitar ser editor · invitado → crear cuenta
+ */
+const WorkContextAction = ({ role, ownPost, DATA }: { role: UserType, ownPost: string | null, DATA: DATA_WORK_SHOW_TYPE }) => {
+    const TEXT = DATA.header.actions
+
+    const action = role === "guest"
+        ? { ...TEXT.guest, href: route('register'), icon: UserPlus }
+        : role === "user"
+            ? { ...TEXT.user, href: route('forms.request'), icon: Send }
+            : ownPost
+                ? { ...TEXT.own, href: ownPost, icon: NotebookText }
+                : { ...TEXT.editor, href: route('panel.posts.create'), icon: PenLine }
+
+    const Icon = action.icon
+
+    return (
+        <div className="mt-auto flex flex-col items-start gap-2 border-t border-white/15 pt-3">
+            <p className="text-sm opacity-90">{action.text}</p>
+            <Link href={action.href} className={cn(HEADER_LINK, "bg-mizume-fourthary text-mizume-fourthary-foreground")}>
+                <Icon aria-hidden className="size-4" />
+                {action.link}
+            </Link>
+        </div>
+    )
+}
 
 interface BlocSelectUserProps {
     className: string,

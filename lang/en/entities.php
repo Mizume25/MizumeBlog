@@ -1,11 +1,46 @@
 <?php
 
 return [
+    'reports' => [
+        'sent'           => 'Report sent. An administrator will review it. Thanks for helping look after the community.',
+        'duplicate'      => 'You already have an open report about this post. Wait until it is reviewed.',
+        'notes'          => 'resolution notes',
+        'resolved'       => 'Report closed as founded.',
+        'rejected'       => 'Report rejected.',
+        'not_reviewable' => 'This report is already closed: nothing has changed.',
+        'fields'         => [
+            'reason'  => 'reason',
+            'message' => 'message',
+            'media'   => 'images',
+        ],
+    ],
     'claims' => [
         'notes'          => 'resolution notes',
         'approved'       => 'The claim from ":name" has been accepted.',
         'rejected'       => 'The claim from ":name" has been rejected.',
         'not_reviewable' => 'This claim is no longer under review: nothing has changed.',
+        'sent'           => 'Claim sent. An administrator will review it.',
+        'sent_verify'    => 'Claim sent. We have emailed :email: confirm it from the link (it expires in 24 hours).',
+        'duplicate'      => 'You already have an open claim about this post with this email.',
+        'verified'       => 'Email confirmed: your claim is now under review.',
+        'verify_failed'  => 'The link is invalid or has expired. If needed, send the claim again.',
+        'fields'         => [
+            'post'    => 'post',
+            'name'    => 'name',
+            'email'   => 'email',
+            'message' => 'message',
+            'proofs'  => 'evidence',
+            'proof'   => 'evidence link',
+            'media'   => 'images',
+        ],
+        'mail'           => [
+            'subject'  => 'Confirm your claim on MizumeBlog',
+            'greeting' => 'Hello, :name',
+            'intro'    => 'We have received a claim with this email address. Confirm it so an administrator can review it:',
+            'action'   => 'Confirm claim',
+            'expires'  => 'The link expires in :hours hours and can only be used once.',
+            'ignore'   => 'If you did not send any claim, ignore this email.',
+        ],
     ],
     'media' => [
         'delete' => 'The image ":name" has been deleted successfully.',

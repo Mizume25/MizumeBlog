@@ -88,7 +88,7 @@ class PostController extends Controller
                 'type'         => PostType::Article,
                 'work_id'      => $data['work_id'] ?? null,
                 'author_id'    => $data['author_id'] ?? null,
-                'user_id'      => Auth::user()->id(),
+                'user_id'      => Auth::id(),
             ]);
 
 
