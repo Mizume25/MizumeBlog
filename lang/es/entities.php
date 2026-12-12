@@ -75,9 +75,21 @@ return [
         'gallery' => [
             'attribute' => 'imagen :position',
             'alt' => 'texto alternativo de la imagen :position',
+            'crop' => 'recorte de la imagen :position',
             'empty' => 'La imagen :position debe tener un archivo o una imagen de la mediateca.',
             'both' => 'Imagen :position: elige un archivo o una imagen de la mediateca, no las dos.',
             'missing' => 'La imagen de la mediateca ya no existe: elige otra.',
         ],
+    ],
+    'home' => [
+        'saved'         => 'Se han guardado las obras de la home.',
+        'automatic_on'  => 'Home automática activada: el sistema elige las obras destacadas cada día.',
+        'automatic_off' => 'Home automática desactivada: vuelves a elegir las obras a mano.',
+        'locked'        => 'La home está en automático. Desactívalo para elegir las obras a mano.',
+    ],
+    'quotes' => [
+        'created' => 'Se ha añadido la cita de :author.',
+        'updated' => 'Se ha guardado la cita de :author.',
+        'deleted' => 'Se ha borrado la cita de :author.',
     ],
 ];

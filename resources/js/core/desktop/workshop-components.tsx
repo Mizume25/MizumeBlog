@@ -87,7 +87,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
         es: {
             actions: [
                 {
-                    label: "Publicacion +",
+                    label: "Publicación +",
                     url: route("panel.posts.create")
                 },
                 {
@@ -99,7 +99,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
                     url: route("panel.authors.create")
                 },
                 {
-                    label: "Gestion Etiquetas",
+                    label: "Gestión de Etiquetas",
                     url: route("panel.tags.manage")
                 }
             ]

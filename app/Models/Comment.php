@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Blaspsoft\Blasp\Blaspable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Comment extends Model
 {   
     use HasFactory;
+    use Blaspable;
+
     //Modelo de Comentario
     protected $fillable = [
         'description',
@@ -19,6 +22,8 @@ class Comment extends Model
         'post_id',
         'parent_id'
     ];
+
+    protected array $blaspable = ['description'];
 
 
     /**

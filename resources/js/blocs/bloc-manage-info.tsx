@@ -267,9 +267,9 @@ export const BlocSelectTabs = <T extends string>({ tabs, labels, value, onChange
 function BlocManageInfo() {
     return (
         <div className="grid min-h-45 w-full grid-cols-1 grid-rows-2 gap-4 rounded-xl bg-mizume-secondary/80 p-4 max-md:grid-cols-2 lg:grid-cols-4">
-            <div className="flex h-25 items-center justify-center rounded-2xl bg-red-200 p-4">TITULO POST</div>
+            <div className="flex h-25 items-center justify-center rounded-2xl bg-red-200 p-4">TÍTULO POST</div>
             <div className="flex h-25 items-center justify-center rounded-2xl bg-green-200 p-4">AUTHOR</div>
-            <div className="col-span-2 flex h-25 items-center justify-center rounded-2xl bg-yellow-200 p-4">GESTION BACKEND</div>
+            <div className="col-span-2 flex h-25 items-center justify-center rounded-2xl bg-yellow-200 p-4">GESTIÓN BACKEND</div>
             <div className="col-span-2 flex h-25 items-center justify-center rounded-2xl bg-blue-200 p-4">SECCIONES</div>
             <div className="col-span-2 row-span-2 hidden h-full items-center justify-center rounded-2xl bg-gray-400 p-4 lg:flex">CARD</div>
 

@@ -47,7 +47,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
 
     return (
         <BlogLayout routes={routes} >
-            <Head title="Perfil" />
+            <Head title={DATA.profile.title} />
 
             <SettingsLayout>
                 <div className="space-y-6 p-4 bg-mizume-fourthary rounded-xl">
@@ -110,7 +110,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                         )}
 
                         <div className="flex items-center gap-4">
-                            <Button disabled={processing}
+                            <Button type="submit" disabled={processing}
                             className='bg-amber-600 rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-amber-700'
                             >{DATA.profile.actions.save}</Button>
 

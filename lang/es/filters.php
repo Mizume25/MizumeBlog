@@ -11,7 +11,7 @@ return [
 
     'users' => [
         'messages' => [
-            'search' => 'Busqueda',
+            'search' => 'Búsqueda',
         ],
         'applied' => 'Filtro Aplicado (:filters) - :total resultados'
     ],

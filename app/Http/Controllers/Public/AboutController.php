@@ -48,7 +48,7 @@ class AboutController extends Controller
             'post'  => $post,
             'build' => fn() => $this->service->build($post),
             'code' => $code,
-            'title' => str_replace('-', ' ', $code)
+            'title' => $post->title,
         ]);
     }
 }

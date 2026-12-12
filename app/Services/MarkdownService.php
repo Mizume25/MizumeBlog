@@ -6,6 +6,7 @@ use App\Enums\ArticleType;
 use App\Enums\PostType;
 use App\Models\Media;
 use App\Models\Post;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -31,10 +32,18 @@ class MarkdownService
     private const IMAGE_TITLE = '([ \t]+(?:"[^"]*"|\'[^\']*\'))?[ \t]*';
 
     /**
-     * Imagen con cualquier destino: <con espacios> o sin espacios.
-     * Grupos: 1 alt · 2 destino entre <> · 3 destino sin <> · 4 título
+     * Maquetación propia (ver resources/js/lib/remark-post-layout.ts y Markdown\PostLayoutExtension):
+     * - tamaño, pegado a la imagen: ![alt](media:clave){width=50%}. Va con ella al moverla o quitarla.
+     * - alineación, al final del párrafo: Texto {align=center}
      */
-    private const IMAGE_ANY = '/' . self::IMAGE_ALT . '\((?:<([^<>\n]+)>|([^\s<>()]+))' . self::IMAGE_TITLE . '\)/';
+    private const IMAGE_WIDTH = '(\{width=\d{1,3}%\})?';
+    private const ALIGN = '/[ \t]*\{align=(?:left|center|right|justify)\}[ \t]*$/m';
+
+    /**
+     * Imagen con cualquier destino: <con espacios> o sin espacios.
+     * Grupos: 1 alt · 2 destino entre <> · 3 destino sin <> · 4 título · 5 tamaño
+     */
+    private const IMAGE_ANY = '/' . self::IMAGE_ALT . '\((?:<([^<>\n]+)>|([^\s<>()]+))' . self::IMAGE_TITLE . '\)' . self::IMAGE_WIDTH . '/';
 
     /**
      * Maquetación de un post: markdown, índice (index.json) y número de secciones.
@@ -191,7 +200,7 @@ class MarkdownService
         }
 
         $alternatives = implode('|', array_map(fn($key) => preg_quote($key, '/'), $keys));
-        $pattern = '/' . self::IMAGE_ALT . '\(media:(?:' . $alternatives . ')' . self::IMAGE_TITLE . '\)/';
+        $pattern = '/' . self::IMAGE_ALT . '\(media:(?:' . $alternatives . ')' . self::IMAGE_TITLE . '\)' . self::IMAGE_WIDTH . '/';
         $disk = Storage::disk(self::DISK);
 
         Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $pattern, $disk) {
@@ -294,12 +303,12 @@ class MarkdownService
     }
 
     /**
-     * Longitud del texto de un markdown: sin imágenes y con los espacios seguidos contados como uno.
+     * Longitud del texto de un markdown: sin imágenes ni marcas de alineación y con los espacios seguidos contados como uno.
      * Es lo que se compara con Post::MIN_PUBLISH_LENGTH.
      */
     public function textLength(string $content): int
     {
-        $text = preg_replace(self::IMAGE_ANY, '', $content) ?? $content;
+        $text = preg_replace([self::IMAGE_ANY, self::ALIGN], '', $content) ?? $content;
 
         return mb_strlen(trim(preg_replace('/\s+/u', ' ', $text) ?? $text));
     }
@@ -395,7 +404,7 @@ class MarkdownService
                 return '';
             }
 
-            return "![{$m[1]}](media:{$key}{$title})";
+            return "![{$m[1]}](media:{$key}{$title})" . ($m[5] ?? '');
         }, $content) ?? throw new RuntimeException('No se pudieron leer las imágenes: ' . preg_last_error_msg());
     }
 
@@ -478,7 +487,7 @@ class MarkdownService
             throw new RuntimeException('No se pudieron leer las imágenes: ' . preg_last_error_msg());
         }
 
-        // url => id, solo las que tienen la forma .../{id}/{archivo} (rutas de Spatie)
+        // url => id, solo las que tienen la forma .../{id}/{archivo} o .../{id}/conversions/{archivo} (rutas de Spatie)
         $ids = collect($found[2])->unique()
             ->mapWithKeys(fn(string $url) => [$url => $this->mediaIdFrom($url)])
             ->filter();
@@ -503,17 +512,26 @@ class MarkdownService
     {
         $path = parse_url($url, PHP_URL_PATH);
 
-        return is_string($path) && preg_match('#/(\d{1,18})/[^/]+$#', $path, $m) ? (int) $m[1] : null;
+        return is_string($path) && preg_match('#/(\d{1,18})/(?:conversions/)?[^/]+$#', $path, $m) ? (int) $m[1] : null;
     }
 
-    /** Compara ruta y, si la URL lo lleva, dominio. El editor puede codificar la ruta de otra forma */
+    /**
+     * Compara ruta y, si la URL lo lleva, dominio. El editor puede codificar la ruta de otra forma.
+     * Vale tanto la original como su recorte (Media::display_url).
+     */
     private function isUrlOf(string $url, Media $media): bool
     {
-        $own = $media->getUrl();
+        $path = rawurldecode((string) parse_url($url, PHP_URL_PATH));
         $host = parse_url($url, PHP_URL_HOST);
 
-        return rawurldecode((string) parse_url($url, PHP_URL_PATH)) === rawurldecode((string) parse_url($own, PHP_URL_PATH))
-            && ($host === null || $host === parse_url($own, PHP_URL_HOST));
+        foreach (array_unique([$media->getUrl(), $media->display_url]) as $own) {
+            if ($path === rawurldecode((string) parse_url($own, PHP_URL_PATH))
+                && ($host === null || $host === parse_url($own, PHP_URL_HOST))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Clave de la imagen en la galería del post; la copia si hace falta. null si no se puede copiar */
@@ -534,7 +552,8 @@ class MarkdownService
 
             $own = rescue(fn() => $media->copy($post, 'gallery', fileAdderCallback: fn($file) => $file
                 ->usingName($post->uniqueMediaKey($media->name))
-                ->withCustomProperties([...$media->custom_properties, Media::SOURCE => $media->id])));
+                // El recorte es de cada post: la copia empieza con la imagen entera
+                ->withCustomProperties([...Arr::except($media->custom_properties, Media::CROP), Media::SOURCE => $media->id])));
 
             if (! $own) {
                 return null;
@@ -557,7 +576,8 @@ class MarkdownService
     }
 
     /**
-     * Sustituye ![alt](media:clave) por la URL pública de la imagen de la galería del post.
+     * Sustituye ![alt](media:clave) por la URL pública de la imagen de la galería del post
+     * (su recorte, si lo tiene).
      *
      * La resolución se hace en servidor: react-markdown vacía las URLs con protocolos
      * desconocidos (media:), así que el frontend no podría resolverlas.
@@ -570,9 +590,9 @@ class MarkdownService
         $gallery = $post->getMedia('gallery')->keyBy(fn($m) => Str::slug($m->name));
 
         return preg_replace_callback(
-            '/' . self::IMAGE_ALT . '\(media:([\w-]+)' . self::IMAGE_TITLE . '\)/',
+            '/' . self::IMAGE_ALT . '\(media:([\w-]+)' . self::IMAGE_TITLE . '\)' . self::IMAGE_WIDTH . '/',
             fn($m) => match (true) {
-                $gallery->has($m[2]) => "![{$m[1]}]({$gallery->get($m[2])->getUrl()}" . ($m[3] ?? '') . ')',
+                $gallery->has($m[2]) => "![{$m[1]}]({$gallery->get($m[2])->display_url}" . ($m[3] ?? '') . ')' . ($m[4] ?? ''),
                 $keepMissing         => $m[0],
                 default              => "**[imagen no encontrada: {$m[2]}]**",
             },

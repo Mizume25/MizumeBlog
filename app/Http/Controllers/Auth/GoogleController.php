@@ -38,6 +38,10 @@ class GoogleController extends Controller
 
 
         Auth::login($user);
-        return redirect('/')->with('Registro con Exito!');
+
+        // updateOrCreate: solo es un registro la primera vez; después es un inicio de sesión
+        return $user->wasRecentlyCreated
+            ? redirect('/')->with('success', __('auth.registered'))
+            : redirect('/');
     }
 }

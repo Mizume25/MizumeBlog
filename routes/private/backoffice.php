@@ -3,6 +3,9 @@
 use App\Http\Controllers\Admin\BackofficeController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsentTermController;
+use App\Http\Controllers\Admin\HomeWorkController;
+use App\Http\Controllers\Admin\QuoteController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +19,21 @@ Route::prefix('backoffice')->controller(BackofficeController::class)->name('back
     Route::get('/policies', 'policies')->name('.policies');
 });
 
+
+/**
+ * Home (pestaña admin): guardado manual de los destacados y su modo automático
+ */
+Route::put('backoffice/home-works', [HomeWorkController::class, 'update'])->name('backoffice.home-works.update');
+Route::put('backoffice/schedule/home-works', [ScheduleController::class, 'homeWorks'])->name('backoffice.schedule.home-works');
+
+/**
+ * Citas: se gestionan en un diálogo de la pestaña admin (la lista es su prop opcional `quotes`)
+ */
+Route::prefix('backoffice/quotes')->controller(QuoteController::class)->name('backoffice.quotes.')->group(function () {
+    Route::post('/', 'store')->name('store');
+    Route::put('/{quote}', 'update')->name('update');
+    Route::delete('/{quote}', 'destroy')->name('destroy');
+});
 
 Route::prefix('backoffice/consent-terms')->controller(ConsentTermController::class)->name('backoffice.consent-terms.')->group(function () {
     Route::get('/create', 'create')->name('create');

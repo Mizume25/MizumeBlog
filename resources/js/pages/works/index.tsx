@@ -1,3 +1,4 @@
+import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
 import { BlogLayout } from "@/layouts/app"
 import { Tag, WorkRecord } from "@/types/definitions"
 import { useLangStore } from "@/store/lang-store"
@@ -20,20 +21,12 @@ interface WorksIndexProps {
 
 
 
-const routes: Route[] = [
-  {
-    label: "Works",
-    url: ROUTE.work.index
-  }
-]
-
-
-
-
 function WorksIndex({ paginated, tags, filters }: WorksIndexProps) {
 
 
   const lang = useLangStore((l) => l.lang)
+
+  const routes: Route[] = [{ label: BREADCRUMBS[lang].works, url: ROUTE.work.index }]
 
 
   const { auth } = usePage<SharedData>().props;

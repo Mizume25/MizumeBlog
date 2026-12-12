@@ -55,7 +55,7 @@ export const DATA_WORKSHOP: Record<Lang, {
         filter: {
             search: {
                 title: "Buscador",
-                placeholder: "Buscar por titulo..."
+                placeholder: "Buscar por título..."
             },
             apply: "Aplicar",
             reset: "Resetear",
@@ -96,7 +96,7 @@ export const DATA_WORKSHOP: Record<Lang, {
             POST_LABELS: {
                 all: "All",
                 publish: "Publish",
-                pendings: "Pendings",
+                pendings: "Pending",
                 drafts: "Drafts",
             } as Record<WORKSHOP_POST_TABS_TYPE, string>
         },

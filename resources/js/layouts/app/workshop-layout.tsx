@@ -10,6 +10,7 @@
  * de ahí salen los `counts` de las insignias. El usuario está en auth.user (props compartidas).
  */
 
+import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
 import { PropsWithChildren, useEffect } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -74,7 +75,7 @@ export default function WorkShopLayout({ children, counts }: PropsWithChildren<W
     }, [active]);
 
     const routes: Route[] = [
-        { label: 'Workshop', url: route(TAB_ROUTE.manage) },
+        { label: BREADCRUMBS[lang].workshop, url: route(TAB_ROUTE.manage) },
         ...(active !== 'manage' ? [{ label: DATA.TAB_LABELS[active], url: route(TAB_ROUTE[active]) }] : []),
     ];
 

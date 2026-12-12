@@ -6,6 +6,7 @@ import rehypeSlug from 'rehype-slug';
 import remarkHeadingId from 'remark-heading-id';
 import remarkMath from 'remark-math';
 import rehypeMathjax from 'rehype-mathjax';
+import remarkPostLayout from '@/lib/remark-post-layout';
 import 'katex/dist/katex.min.css';
 
 interface MarkdownRendererProps {
@@ -14,6 +15,12 @@ interface MarkdownRendererProps {
   onSectionChange?: (id: string) => void;
   selectedId?: string | null;
 }
+
+const ALIGN_CLASSES = {
+  left: 'text-left [&_img]:ml-0',
+  center: 'text-center',
+  right: 'text-right [&_img]:mr-0',
+};
 
 const components: Components = {
   // ── Headings ──────────────────────────────────────────────────────────────
@@ -57,11 +64,16 @@ const components: Components = {
   ),
 
   // ── Párrafo ───────────────────────────────────────────────────────────────
-  p: ({ children }) => (
-    <p className="text-md-text leading-[1.8] mb-8 px-3 md:px-6 text-justify [text-shadow:_1px_1px_2px_rgba(0,0,0,0.6)]">
-      {children}
-    </p>
-  ),
+  // data-align: Texto {align=center} (remark-post-layout). La imagen del párrafo se alinea con él
+  p: ({ children, ...props }) => {
+    const align = (props as { 'data-align'?: keyof typeof ALIGN_CLASSES })['data-align'];
+
+    return (
+      <p className={`text-md-text leading-[1.8] mb-8 px-3 md:px-6 [text-shadow:_1px_1px_2px_rgba(0,0,0,0.6)] ${align ? ALIGN_CLASSES[align] : 'text-justify'}`}>
+        {children}
+      </p>
+    );
+  },
 
   // ── Blockquote → recuadro destacado ───────────────────────────────────────
   blockquote: ({ children }) => (
@@ -108,14 +120,20 @@ const components: Components = {
   ),
 
   // ── Imagen ────────────────────────────────────────────────────────────────
-  img: ({ src, alt }) => (
-    <img
-      src={src}
-      alt={alt ?? ''}
-      loading="lazy" // <-- Implementación de Lazy Load nativo
-      className="mx-auto my-6 rounded-lg block max-w-full"
-    />
-  ),
+  // data-width: ![alt](url){width=50%}. En móvil no baja de 10rem: un 25 % sería ilegible
+  img: ({ src, alt, ...props }) => {
+    const width = (props as { 'data-width'?: string })['data-width'];
+
+    return (
+      <img
+        src={src}
+        alt={alt ?? ''}
+        loading="lazy" // <-- Implementación de Lazy Load nativo
+        className="mx-auto my-6 rounded-lg block max-w-full"
+        style={width ? { width: `${width}%`, minWidth: 'min(100%, 10rem)' } : undefined}
+      />
+    );
+  },
 
   // ── Listas ────────────────────────────────────────────────────────────────
   ul: ({ children }) => (
@@ -202,7 +220,7 @@ export default function MarkdownRenderer({ content, className = '', selectedId }
     <div className={`prose-custom max-w-none ${className}`}>
       <style>{`mjx-container { color: var(--md-text); }`}</style>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkHeadingId, remarkMath]}
+        remarkPlugins={[remarkGfm, remarkHeadingId, remarkMath, remarkPostLayout]}
         rehypePlugins={[rehypeSlug, rehypeMathjax]}
         components={components}
       

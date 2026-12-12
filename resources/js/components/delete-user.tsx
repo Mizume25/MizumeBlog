@@ -86,8 +86,8 @@ export default function DeleteUser({ DATA , lang} : DeleteUserPorps) {
                                     </Button>
                                 </DialogClose>
 
-                                <Button variant="destructive" disabled={processing} className="bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger/85 cursor-pointer">
-                                    <button type="submit">{DATA.profile.actions.delete}</button>
+                                <Button type="submit" variant="destructive" disabled={processing} className="bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger/85 cursor-pointer">
+                                    {DATA.profile.actions.delete}
                                 </Button>
                             </DialogFooter>
                         </form>

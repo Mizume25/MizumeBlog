@@ -1,7 +1,9 @@
+import { PROFILE_DATA } from "@/constants/profile-constants"
+import { useLangStore } from "@/store/lang-store"
 import { BlogLayout } from "@/layouts/app";
 import SettingsLayout from "@/layouts/settings/layout"
 import { confirmDelete, Route, SharedData } from "@/types"
-import { router, usePage } from "@inertiajs/react";
+import { Head, router, usePage } from "@inertiajs/react";
 import { CalendarDays, ChevronDown, ChevronFirst, ChevronLast, ChevronUp, MessageSquare, Star, Tag, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react"
 import { CommentRecord, Post, Reply } from "@/types/definitions";
@@ -39,9 +41,11 @@ interface NavProps {
  * @param id Comentario
  */
 const onDelete = (id: number) => {
+    const { title, text } = PROFILE_DATA[useLangStore.getState().lang].history.confirm.one
+
     confirmDelete(
-        '¿Quieres eliminar este comentario?',
-        'Esta acción lo borrará permanentemente.',
+        title,
+        text,
         () => router.delete(route('comments.destroy', id), {
             only: RELOAD,
             preserveScroll: true,
@@ -54,9 +58,11 @@ const onDelete = (id: number) => {
  * @param post_id Post
  */
 const onDeletePost = (post_id: number) => {
+    const { title, text } = PROFILE_DATA[useLangStore.getState().lang].history.confirm.post
+
     confirmDelete(
-        '¿Quieres eliminar todos los comentarios de este post?',
-        'Esta acción borrará permanentemente tus comentarios.',
+        title,
+        text,
         () => router.delete(route('comments.destroyByPost', post_id), {
             only: RELOAD,
             preserveScroll: true,
@@ -68,9 +74,11 @@ const onDeletePost = (post_id: number) => {
  * Borrar todos los comentarios del usuario
  */
 const onDeleteAll = () => {
+    const { title, text } = PROFILE_DATA[useLangStore.getState().lang].history.confirm.all
+
     confirmDelete(
-        '¿Quieres eliminar todos tus comentarios?',
-        'Esta acción borrará permanentemente todos tus comentarios en todos los posts.',
+        title,
+        text,
         () => router.delete(route('comments.deleteAll'), {
             only: RELOAD,
             preserveScroll: true,
@@ -97,11 +105,14 @@ function groupByPost(comments: CommentRecord[]): PostGroup[] {
  * Navegación entre posts (móvil): horizontal
  */
 function NavMobile({ goPrev, goNext, index, total }: NavProps) {
+    const lang = useLangStore((l) => l.lang)
+    const DATA = PROFILE_DATA[lang].history
+
     return (
         <div className="lg:hidden flex items-center gap-2">
             <button
                 onClick={goPrev}
-                aria-label="Anterior"
+                aria-label={DATA.prev}
                 className="cursor-pointer rounded-full p-1 hover:bg-card-hover hover:text-card-foreground transition-colors"
             >
                 <ChevronFirst size={20} />
@@ -109,7 +120,7 @@ function NavMobile({ goPrev, goNext, index, total }: NavProps) {
             <span className="text-xs font-medium">{index + 1}/{total}</span>
             <button
                 onClick={goNext}
-                aria-label="Siguiente"
+                aria-label={DATA.next}
                 className="cursor-pointer rounded-full p-1 hover:bg-card-hover hover:text-card-foreground transition-colors"
             >
                 <ChevronLast size={20} />
@@ -122,11 +133,14 @@ function NavMobile({ goPrev, goNext, index, total }: NavProps) {
  * Navegación entre posts (escritorio): vertical
  */
 function NavDesktop({ goPrev, goNext, index, total }: NavProps) {
+    const lang = useLangStore((l) => l.lang)
+    const DATA = PROFILE_DATA[lang].history
+
     return (
         <div className="hidden lg:flex w-16 shrink-0 flex-col items-center justify-center gap-4 border-l border-card-border bg-card-muted text-card-muted-foreground">
             <button
                 onClick={goPrev}
-                aria-label="Anterior"
+                aria-label={DATA.prev}
                 className="cursor-pointer rounded-full p-2 hover:bg-card-header transition-colors"
             >
                 <ChevronUp size={20} />
@@ -134,7 +148,7 @@ function NavDesktop({ goPrev, goNext, index, total }: NavProps) {
             <span className="text-xs font-medium">{index + 1}/{total}</span>
             <button
                 onClick={goNext}
-                aria-label="Siguiente"
+                aria-label={DATA.next}
                 className="cursor-pointer rounded-full p-2 hover:bg-card-header transition-colors"
             >
                 <ChevronDown size={20} />
@@ -147,6 +161,9 @@ function NavDesktop({ goPrev, goNext, index, total }: NavProps) {
  * Tortuga que representa al post con su título y propiedades
  */
 function PostCover({ post, total }: { post: Post, total: number }) {
+    const lang = useLangStore((l) => l.lang)
+    const DATA = PROFILE_DATA[lang].history
+
     return (
         <div className="flex lg:w-60 shrink-0 lg:flex-col items-center gap-3 p-4 bg-card-header text-card-header-foreground">
             <img src={TURTLE} alt="" className="w-16 lg:w-32 h-auto object-contain" />
@@ -160,12 +177,12 @@ function PostCover({ post, total }: { post: Post, total: number }) {
                 <div className="flex flex-wrap gap-1.5 lg:justify-center text-[11px]">
                     {post.type && (
                         <span className="flex items-center gap-1 rounded-full bg-card-muted px-2 py-0.5 text-card-muted-foreground capitalize">
-                            <Tag size={11} /> {post.type}
+                            <Tag size={11} /> {DATA.types[post.type]}
                         </span>
                     )}
                     {post.featured_at && (
                         <span className="flex items-center gap-1 rounded-full bg-card-muted px-2 py-0.5 text-card-muted-foreground">
-                            <Star size={11} /> Destacado
+                            <Star size={11} /> {DATA.featured}
                         </span>
                     )}
                 </div>
@@ -177,7 +194,7 @@ function PostCover({ post, total }: { post: Post, total: number }) {
                         </span>
                     )}
                     <span className="flex items-center gap-1">
-                        <MessageSquare size={12} /> {total} {total === 1 ? 'comentario' : 'comentarios'}
+                        <MessageSquare size={12} /> {total} {total === 1 ? DATA.comments.one : DATA.comments.many}
                     </span>
                 </div>
 
@@ -195,10 +212,13 @@ function PostCover({ post, total }: { post: Post, total: number }) {
  * Respuesta de otro usuario a un comentario propio
  */
 function ReplyItem({ reply }: { reply: Reply }) {
+    const lang = useLangStore((l) => l.lang)
+    const DATA = PROFILE_DATA[lang].history
+
     return (
         <div className="ml-6 flex flex-col gap-0.5 rounded-lg border-l-2 border-item-border bg-card-muted px-3 py-2 text-card-muted-foreground">
             <div className="flex justify-between gap-2 text-[11px]">
-                <span className="font-bold">{reply.user?.name ?? 'Usuario'}</span>
+                <span className="font-bold">{reply.user?.name ?? DATA.user}</span>
                 <span className="opacity-70">{reply.publish_date}</span>
             </div>
             <p className="text-xs break-words">{reply.description}</p>
@@ -210,6 +230,9 @@ function ReplyItem({ reply }: { reply: Reply }) {
  * Comentario propio con sus respuestas
  */
 function CommentItem({ comment }: { comment: CommentRecord }) {
+    const lang = useLangStore((l) => l.lang)
+    const DATA = PROFILE_DATA[lang].history
+
     return (
         <div className="flex flex-col gap-2">
             <div className="flex items-start justify-between gap-3 rounded-2xl border border-card-border bg-item px-4 py-2 text-card-foreground hover:bg-item-hover transition-colors">
@@ -219,7 +242,7 @@ function CommentItem({ comment }: { comment: CommentRecord }) {
                 </div>
                 <button
                     type="button"
-                    title="Eliminar"
+                    title={DATA.delete}
                     onClick={() => onDelete(comment.id)}
                     className="cursor-pointer flex shrink-0 items-center justify-center w-8 h-8 rounded-full bg-btn-danger text-btn-danger-foreground hover:opacity-90 transition-opacity"
                 >
@@ -235,6 +258,9 @@ function CommentItem({ comment }: { comment: CommentRecord }) {
 function History({ comments }: HistoryProps) {
 
     const { auth } = usePage<SharedData>().props;
+
+    const lang = useLangStore((l) => l.lang)
+    const DATA = PROFILE_DATA[lang].history
 
     const groups = useMemo(() => groupByPost(comments), [comments])
 
@@ -255,6 +281,7 @@ function History({ comments }: HistoryProps) {
 
     return (
         <BlogLayout routes={routes}>
+            <Head title={DATA.title} />
             <SettingsLayout>
                 {group ? (
                     <div className="w-full overflow-hidden rounded-xl border border-card-border">
@@ -267,13 +294,13 @@ function History({ comments }: HistoryProps) {
                                     onClick={() => onDeletePost(group.post.id)}
                                     className="cursor-pointer rounded-2xl px-3 py-2 text-[12px] border border-btn-danger text-btn-danger-foreground bg-btn-danger/70 transition-transform duration-150 hover:-translate-y-0.5"
                                 >
-                                    Borrar del post
+                                    {DATA.delete_post}
                                 </button>
                                 <button
                                     onClick={onDeleteAll}
                                     className="cursor-pointer rounded-2xl px-3 py-2 text-[12px] bg-btn-danger text-btn-danger-foreground transition-transform duration-150 hover:-translate-y-0.5"
                                 >
-                                    Borrar todos
+                                    {DATA.delete_all}
                                 </button>
                             </div>
                         </div>
@@ -292,7 +319,7 @@ function History({ comments }: HistoryProps) {
                         </div>
                     </div>
                 ) : (
-                    <h2 className="text-card-foreground text-xl font-bold">No hay comentarios</h2>
+                    <h2 className="text-card-foreground text-xl font-bold">{DATA.empty}</h2>
                 )}
             </SettingsLayout>
         </BlogLayout>

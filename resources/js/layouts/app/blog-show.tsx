@@ -1,3 +1,5 @@
+import { DATA_WORK_SHOW } from '@/constants/work-show-constants'
+import { useLangStore } from '@/store/lang-store'
 import * as React from 'react';
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import {
@@ -38,6 +40,8 @@ export const BlogShow = ({ children, header, subheader, asideHeader, aside, asid
 
 
     const { openMobile, setOpenMobile, openDesktop, toggleDesktop, contextValue } = useBlogShow(!!aside);
+    const lang = useLangStore((l) => l.lang);
+    const DATA = DATA_WORK_SHOW[lang].panel;
     
 
 
@@ -105,8 +109,8 @@ export const BlogShow = ({ children, header, subheader, asideHeader, aside, asid
                                 variant="ghost"
                                 size="icon"
                                 onClick={toggleDesktop}
-                                aria-label={openDesktop ? 'Plegar panel' : 'Desplegar panel'}
-                                title={openDesktop ? 'Plegar panel' : 'Desplegar panel'}
+                                aria-label={openDesktop ? DATA.collapse : DATA.expand}
+                                title={openDesktop ? DATA.collapse : DATA.expand}
                                 aria-expanded={openDesktop}
                                 className="shrink-0"
                             >
@@ -154,6 +158,8 @@ export const BlogShow = ({ children, header, subheader, asideHeader, aside, asid
  */
 export const BlogShowTrigger = ({ className }: { className?: string }) => {
     const { hasAside, setOpenMobile } = useBlogShowContext();
+    const lang = useLangStore((l) => l.lang);
+    const DATA = DATA_WORK_SHOW[lang].panel;
     if (!hasAside) return null;
 
     return (
@@ -161,8 +167,8 @@ export const BlogShowTrigger = ({ className }: { className?: string }) => {
             variant="ghost"
             size="icon"
             onClick={() => setOpenMobile(true)}
-            aria-label="Abrir panel"
-            title="Abrir panel"
+            aria-label={DATA.open}
+            title={DATA.open}
             className={cn('lg:hidden', className)}
         >
             <PanelRightOpen />

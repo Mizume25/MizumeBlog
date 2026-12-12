@@ -22,7 +22,7 @@ class MakeSlugAuthors extends Command
      *
      * @var string
      */
-    protected $description = 'Crea los slugs de los fakers actuales en atuhros';
+    protected $description = 'Crea los slugs de los fakers actuales en authors';
 
 
     /**

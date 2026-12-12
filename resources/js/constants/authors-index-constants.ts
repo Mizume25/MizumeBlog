@@ -9,7 +9,7 @@ export const AUTHOR_YEAR_MIN = -1000;
 
 export const DATA_AUTHOR_INDEX = {
     es: {
-        main_title: "Opciones de Filtrados",
+        main_title: "Opciones de Filtrado",
         filter: {
             slider: {
                 label: "Filtro por Año",

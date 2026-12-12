@@ -18,6 +18,8 @@ use App\Models\ConsentTerm;
 use App\Models\Post;
 use App\Models\Report;
 use App\Models\User;
+use App\Models\Quote;
+use App\Models\ScheduledTask;
 use App\Models\Work;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,6 +50,11 @@ class BackofficeController extends Controller
 
         return Inertia::render('panel/backoffice/admin', [
             'works'      => fn() => $this->homeWorks(),
+            // Modo automático de la home: con booted = true la interfaz se bloquea
+            'homeSchedule' => fn() => ScheduledTask::for(ScheduledTask::HOME_WORKS)->only(['booted', 'last_run_at']),
+            // Citas: el número para el botón; la lista solo cuando se abre el diálogo (only: ['quotes'])
+            'quoteCount' => fn() => Quote::count(),
+            'quotes'     => Inertia::optional(fn() => $this->quotes()),
             'users'      => fn() => $this->users($filters),
             'userFilter' => (object) $filters,
             ...$this->context(),
@@ -112,6 +119,23 @@ class BackofficeController extends Controller
             ])
             ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
             ->values()
+            ->toBase();
+    }
+
+    /**
+     * Citas del diálogo: las más recientes primero, con los dos idiomas (el formulario de edición los necesita).
+     */
+    private function quotes(): Collection
+    {
+        return Quote::query()->with('user:id,name')->latest()->latest('id')->get()
+            ->map(fn(Quote $quote) => [
+                'id'            => $quote->id,
+                'quote'         => $quote->getTranslations('quote'),
+                'source_title'  => $quote->source_title,
+                'source_author' => $quote->source_author,
+                'user'          => $quote->user?->name,
+                'updated_at'    => $quote->updated_at?->toDateString(),
+            ])
             ->toBase();
     }
 

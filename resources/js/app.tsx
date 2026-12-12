@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
 import FlashHandler from './layouts/app/FlashHandler';
+import { initAnalytics } from './lib/analytics';
 import { FlashMessage } from './types';
 
 declare global {
@@ -35,3 +36,6 @@ createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+
+// Google Analytics: solo si el usuario aceptó las cookies de analítica
+initAnalytics();

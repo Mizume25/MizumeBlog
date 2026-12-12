@@ -145,6 +145,7 @@ class PostController extends Controller
                     'file_name'    => $media->file_name,
                     'original_url' => $media->original_url,
                     'alt'          => (object) $media->getCustomProperty(Media::ALT, []),
+                    'crop'         => $media->crop,
                 ])->values(),
                 // Idiomas con contenido y longitud del más completo (aviso para publicar)
                 'locales'        => $this->markdown->locales($post),

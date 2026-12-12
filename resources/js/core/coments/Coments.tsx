@@ -1,3 +1,5 @@
+import { COMMENTS_DATA } from '@/constants/comments-constants'
+import { useLangStore } from '@/store/lang-store'
 import { type CommentRecord } from '@/types/definitions';
 import { usePage } from '@inertiajs/react';
 import { SharedData } from '@/types';
@@ -24,20 +26,23 @@ interface ComentsProps {
 /*** MAIN */
 function Coments({ coments, loading = false, error = null, onCreate, onDelete, onUpdate, onRefresh }: ComentsProps) {
     const { auth } = usePage<SharedData>().props;
+    const lang = useLangStore((l) => l.lang);
+    const DATA = COMMENTS_DATA[lang];
+
     return (
         <section id='comentarios' className="mt-12 lg:col-start-4 lg:col-span-6 bg-header text-header-foreground p-8 rounded-lg shadow-2xl border border-card-border mx-auto max-w w-full">
 
             {/*** Titulo de la Seccción */}
             <h3 className="flex items-center justify-between gap-4 text-2xl font-semibold mb-8 border-b border-card-border pb-2  text-card-header">
-                <span>Comentarios {auth?.user ? (coments.length) : ("")}</span>
+                <span>{DATA.title} {auth?.user ? (coments.length) : ("")}</span>
 
                 {auth?.user && onRefresh && (
                     <button
                         type="button"
                         onClick={onRefresh}
                         disabled={loading}
-                        aria-label="Actualizar comentarios"
-                        title="Actualizar comentarios"
+                        aria-label={DATA.refresh}
+                        title={DATA.refresh}
                         className="rounded-md p-1.5 text-card-header transition-colors hover:bg-item-active disabled:opacity-50 cursor-pointer"
                     >
                         <RotateCw className={cn('size-5', loading && 'animate-spin')} />
@@ -59,11 +64,11 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
 
                     ) : loading ? (
                         <div className="flex justify-center p-4 text-header-muted">
-                            <Loading className='w-full h-full flex flex-col items-center justify-center' text='Loading . . .' textStyles='text-2xl text-mizume-secondary-foreground' />
+                            <Loading className='w-full h-full flex flex-col items-center justify-center' text={DATA.loading} textStyles='text-2xl text-mizume-secondary-foreground' />
                         </div>
                     ) : (
                         <div className="flex justify-center gap-4 p-4 rounded-md bg-mizume-fourthary hover:bg-item-active transition-colors duration-300 border border-card-border/50">
-                            <span> ¡Se el primero en comentar! </span>
+                            <span>{DATA.empty}</span>
                         </div>
                     )}
 
@@ -73,7 +78,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
 
             ) : (
                 <div className="flex gap-4 p-4 rounded-md bg-mizume-fourthary hover:bg-item-active transition-colors duration-300 border border-card-border/50">
-                    <span> Si quieres ver los comentarios, registrate !</span>
+                    <span>{DATA.guest}</span>
                 </div>
 
             )}

@@ -23,7 +23,7 @@ class IndexRandomImage extends Command
      *
      * @var string
      */
-    protected $description = 'insertar imagenes en todos los works actuales';
+    protected $description = 'insertar imágenes en todos los works actuales';
 
 
     /**

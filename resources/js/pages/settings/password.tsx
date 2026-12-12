@@ -59,7 +59,7 @@ export default function Password() {
 
     return (
         <BlogLayout routes={routes} >
-            <Head title="Profile settings" />
+            <Head title={DATA.password.title} />
 
             <SettingsLayout>
                 <div className="space-y-6 bg-mizume-fourthary p-4 rounded-2xl">
@@ -117,7 +117,7 @@ export default function Password() {
                         </div>
 
                         <div className="flex items-center gap-4">
-                            <Button disabled={processing}
+                            <Button type="submit" disabled={processing}
                                 className='bg-amber-600 rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-amber-700'
                             >{DATA.password.actions.save}</Button>
 

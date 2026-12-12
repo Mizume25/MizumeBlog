@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
 
 /**
  * Aportación de un usuario: solo su autor la edita.
@@ -80,6 +81,23 @@ class Post extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('gallery');
+    }
+
+    /**
+     * 'crop': versión recortada de una imagen de la galería. Solo existe si el autor la ha recortado
+     * (Media::applyCrop), y se genera en el momento: al guardar, el post ya debe mostrarla.
+     */
+    public function registerMediaConversions(?BaseMedia $media = null): void
+    {
+        $area = $media?->getCustomProperty(Media::CROP . '.px');
+
+        if ($area) {
+            $this->addMediaConversion(Media::CROP)
+                ->performOnCollections('gallery')
+                ->manualCrop($area['width'], $area['height'], $area['x'], $area['y'])
+                ->keepOriginalImageFormat()
+                ->nonQueued();
+        }
     }
 
     // --- Relaciones ---

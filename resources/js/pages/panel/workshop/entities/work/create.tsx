@@ -1,3 +1,4 @@
+import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
 import { WORK_FORM_CONSTANT, WORK_PAGES } from "@/constants/work-form-constants"
 import WorkForm from "@/core/forms/work-form"
 import useWorkCreate from "@/hooks/custom/forms/use-works-create"
@@ -19,23 +20,6 @@ interface WorkCreateProps {
     authors: AuthorLocal[]
 }
 
-const routes: Route[] = [
-    {
-        label: "Workshop",
-        url: route("panel.workshop")
-    },
-    {
-        label: "Publicaciones",
-        url: route("panel.workshop.posts"),
-    },
-    {
-        label: "Create Work",
-        url: route("panel.works.create")
-    }
-]
-
-
-
 function WorkCreate({ ...props} : WorkCreateProps) {
 
 
@@ -48,6 +32,12 @@ function WorkCreate({ ...props} : WorkCreateProps) {
 
     const DATA = WORK_FORM_CONSTANT[lang]
     const PAGE = WORK_PAGES.create[lang]
+
+    const routes: Route[] = [
+        { label: BREADCRUMBS[lang].workshop, url: route("panel.workshop") },
+        { label: BREADCRUMBS[lang].posts, url: route("panel.workshop.posts") },
+        { label: PAGE.head, url: route("panel.works.create") },
+    ]
 
     return (
         <BlogLayout routes={routes}>

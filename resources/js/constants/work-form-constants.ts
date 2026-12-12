@@ -38,7 +38,7 @@ export const WORK_FORM_CONSTANT = {
             title: "Título",
             sinopsi: "Sinopsis",
             abbreviation: "Abreviatura",
-            category: "Categoria",
+            category: "Categoría",
             medium: "Medio",
             publish_date: "Fecha de publicación",
             cover: "Portada",
@@ -135,29 +135,29 @@ export const WORK_FORM_CONSTANT = {
         accordion: {
             help: {
                 header: "Ayuda",
-                text: "Para la creacion/edicion de entidades Obra. Tienes este formulario cuyos campos necesarios unicamente son: Titulo, Autor , Categoria, Medio, Etiqueta. Si necesita ayuda con la creacion y/o edicion de work consulta la serie de links anexados para creacion/edicion de las diferentes entidades asi como el manejo de la interfaz de cada una",
+                text: "Para crear o editar una obra tienes este formulario, cuyos únicos campos obligatorios son: título, autor, categoría, medio y etiqueta. Si necesitas ayuda, consulta los enlaces de abajo: explican cómo crear y editar cada entidad y cómo manejar su interfaz.",
                 links: [
                     {
-                        label: "Creacion/Edicion de una Obra",
+                        label: "Creación/Edición de una Obra",
                         url: "#"
                     },
                     {
-                        label: "Creacion/Edicion de un Tag",
+                        label: "Creación/Edición de un Tag",
                         url: "#"
                     },
                     {
-                        label: "Creacion/Edicion de una Autor",
+                        label: "Creación/Edición de un Autor",
                         url: "#"
                     },
                     {
-                        label: "Creacion/Edicion de una Publicacion",
+                        label: "Creación/Edición de una Publicación",
                         url: "#"
                     },
                 ]
             },
             utils: {
                 header: "Formularios",
-                text: "Te anexamos directamente la linea de links para la creacion de entidades que te falten.",
+                text: "Aquí tienes los enlaces directos para crear las entidades que te falten.",
                 forms: {
                     work: {
                         label: "Crear una Obra",
@@ -172,7 +172,7 @@ export const WORK_FORM_CONSTANT = {
                         url: "#",
                     },
                     post: {
-                        label: "Crear una Publicacion",
+                        label: "Crear una Publicación",
                         url: "#",
                     },
                 }

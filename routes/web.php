@@ -79,3 +79,9 @@ require __DIR__ . '/public/claims.php';
  */
 
 require __DIR__ . '/private/panel.php';
+
+
+/** TEMPORAL: vistas de auth sin sesión, solo en local (routes/preview.php) */
+if (app()->environment('local')) {
+    require __DIR__ . '/preview.php';
+}

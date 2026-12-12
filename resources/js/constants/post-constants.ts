@@ -4,8 +4,8 @@
 
 export const POST_CONSTANTS_DATA = {
     es: {
-        head: "Crear Publicacion",
-        editHead: "Editar Publicacion",
+        head: "Crear Publicación",
+        editHead: "Editar Publicación",
         form: {
             labels: {
                 title: "Título",
@@ -104,7 +104,7 @@ export const POST_CONSTANTS_DATA = {
         routes: {
             workshop: "Taller",
             posts: "Publicaciones",
-            head: "Publicacion",
+            head: "Publicación",
             backoffice: "Backoffice",
             accessibility: "Accesibilidad web",
         }

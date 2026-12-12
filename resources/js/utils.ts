@@ -1,3 +1,4 @@
+import { Lang, useLangStore } from '@/store/lang-store'
 import Swal from 'sweetalert2';
 
 
@@ -16,18 +17,26 @@ const MySwal = Swal.mixin({
     color: '#fff',
 });
 
+/** Textos de la ventana de borrado */
+const CONFIRM_DELETE: Record<Lang, { title: string, text: string, confirm: string, cancel: string }> = {
+    es: { title: '¿Estás seguro?', text: 'Esta acción no se puede deshacer.', confirm: 'Sí, eliminar', cancel: 'Cancelar' },
+    en: { title: 'Are you sure?', text: 'This action cannot be undone.', confirm: 'Yes, delete', cancel: 'Cancel' },
+};
+
 /**
  * Función reutilizable para confirmar eliminaciones
  */
 export const confirmDelete = (title : string, text : string, onConfirm: () => void, onAfter?: () => void ) => {
+    const TEXTS = CONFIRM_DELETE[useLangStore.getState().lang];
+
     MySwal.fire({
-        title: title || '¿Estás seguro?',
-        text: text || 'Esta acción no se puede deshacer.',
+        title: title || TEXTS.title,
+        text: text || TEXTS.text,
         icon: 'warning',
         iconColor: '#ef4444',
         showCancelButton: true,
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar',
+        confirmButtonText: TEXTS.confirm,
+        cancelButtonText: TEXTS.cancel,
         reverseButtons: true
     }).then((result) => {
         if (result.isConfirmed) {

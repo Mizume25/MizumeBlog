@@ -1,3 +1,5 @@
+import { COMMENTS_DATA } from '@/constants/comments-constants'
+import { useLangStore } from '@/store/lang-store'
 import React, { useState } from 'react'
 
 interface ReplyComentProps {
@@ -7,6 +9,8 @@ interface ReplyComentProps {
 }
 
 export function ReplyComent({ closeReply, onReply }: ReplyComentProps) {
+    const lang = useLangStore((l) => l.lang);
+    const DATA = COMMENTS_DATA[lang];
 
     const [body, setBody] = useState('');
     const [processing, setProcessing] = useState(false);
@@ -39,7 +43,7 @@ export function ReplyComent({ closeReply, onReply }: ReplyComentProps) {
                 autoFocus
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                placeholder="Escribe tu respuesta"
+                placeholder={DATA.reply_placeholder}
                 className="w-full bg-input border border-input-border rounded-lg p-3
                            text-header-foreground placeholder:text-input-placeholder
                            focus:outline-none focus:border-input-focus focus:ring-1 focus:ring-input-focus
@@ -56,7 +60,7 @@ export function ReplyComent({ closeReply, onReply }: ReplyComentProps) {
                     onClick={handleClose}
                     className="px-3 py-1 text-xs font-semibold text-header-muted hover:text-card-header transition-colors cursor-pointer"
                 >
-                    Cancelar
+                    {DATA.actions.cancel}
                 </button>
 
                 {/* Botón Publicar - Estilo principal */}
@@ -67,7 +71,7 @@ export function ReplyComent({ closeReply, onReply }: ReplyComentProps) {
                                text-xs font-bold rounded-md shadow-sm
                                transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                 >
-                    {processing ? 'Publicando...' : 'Publicar respuesta'}
+                    {processing ? DATA.actions.publishing : DATA.actions.publish_reply}
                 </button>
             </div>
         </form>

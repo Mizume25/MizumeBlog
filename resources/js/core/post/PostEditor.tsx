@@ -6,16 +6,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Crepe } from '@milkdown/crepe';
-import { commandsCtx } from '@milkdown/kit/core';
+import { commandsCtx, editorViewCtx } from '@milkdown/kit/core';
+import type { Ctx } from '@milkdown/kit/ctx';
 import { addBlockTypeCommand, headingSchema, insertImageCommand } from '@milkdown/kit/preset/commonmark';
 import MDEditor from '@uiw/react-md-editor';
-import { Code2, PenLine, Save } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight, Code2, PenLine, Save } from 'lucide-react';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '../../../css/post-editor.css';
 import { editorCommands, imageMarkdown } from '@/core/post/md-commands';
 import MarkdownRenderer from '@/core/post/MarkdownRenderer';
+import { addPostLayout, currentAlign, type SelectedImage, selectedImage, setAlign, setImageAlign, setImageWidth } from '@/core/post/milkdown-post-layout';
 import PostMediaDialog, { type PostImage } from '@/core/post/PostMediaDialog';
+import { IMAGE_WIDTHS, withoutMarks } from '@/lib/remark-post-layout';
 import MarkdownService from '@/services/MarkdownService';
 
 type Lang = 'es' | 'en';
@@ -51,6 +54,8 @@ const LABELS = {
         text: 'Texto', lists: 'Listas', bullet: 'Lista', ordered: 'Lista numerada',
         insert: 'Insertar', quote: 'Cita', divider: 'Separador', image: 'Imagen', table: 'Tabla', math: 'Fórmula',
         visual: 'Visual', markdown: 'Markdown', sections: 'secciones', words: 'palabras',
+        alignLeft: 'Alinear a la izquierda', alignCenter: 'Centrar', alignRight: 'Alinear a la derecha', alignJustify: 'Justificar',
+        imageAlign: 'Alineación de la imagen', imageSize: 'Tamaño de la imagen', originalSize: 'Original',
         unsaved: 'Cambios sin guardar', save: 'Guardar', saving: 'Guardando…',
     },
     en: {
@@ -61,6 +66,8 @@ const LABELS = {
         text: 'Text', lists: 'Lists', bullet: 'List', ordered: 'Numbered list',
         insert: 'Insert', quote: 'Quote', divider: 'Divider', image: 'Image', table: 'Table', math: 'Formula',
         visual: 'Visual', markdown: 'Markdown', sections: 'sections', words: 'words',
+        alignLeft: 'Align left', alignCenter: 'Center', alignRight: 'Align right', alignJustify: 'Justify',
+        imageAlign: 'Image alignment', imageSize: 'Image size', originalSize: 'Original',
         unsaved: 'Unsaved changes', save: 'Save', saving: 'Saving…',
     },
 } as const;
@@ -69,12 +76,33 @@ const IMAGE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 const SECTION_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h8M4 18h8M18 13v6M15 16h6"/></svg>';
 
+/** Botones de alineación de la barra visual (null = justificado, la normal) */
+const ALIGN_BUTTONS = [
+    { key: 'align-left', value: 'left', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>' },
+    { key: 'align-center', value: 'center', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M5 18h14"/></svg>' },
+    { key: 'align-right', value: 'right', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 12h10M7 18h13"/></svg>' },
+    { key: 'align-justify', value: null, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>' },
+] as const;
+
+/** Barra de la imagen seleccionada */
+const IMAGE_ALIGNS = [
+    { value: 'left', label: 'alignLeft', Icon: AlignLeft },
+    { value: 'center', label: 'alignCenter', Icon: AlignCenter },
+    { value: 'right', label: 'alignRight', Icon: AlignRight },
+] as const;
+
+const IMAGE_BUTTON = 'rounded-md px-2.5 py-1.5 transition-colors cursor-pointer hover:bg-md-accent/15 focus-visible:outline-2 focus-visible:outline-md-accent aria-pressed:bg-md-accent/25 aria-pressed:font-bold';
+
 /** Editor visual. Se monta con el valor inicial y después solo notifica cambios. */
 function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps) {
     const hostRef = useRef<HTMLDivElement>(null);
     const latestValue = useRef(value);
     const onChangeRef = useRef(onChange);
     const onPickImageRef = useRef(onPickImage);
+
+    const crepeRef = useRef<Crepe | null>(null);
+    /** Imagen seleccionada en el texto: muestra su barra (alineación y tamaño) */
+    const [image, setImage] = useState<SelectedImage | null>(null);
 
     // Antes del efecto de montaje: al cambiar de idioma se recrea con lo ya escrito
     useEffect(() => {
@@ -121,6 +149,17 @@ function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps)
                         keep('formatting', ['code']);
                         keep('list', ['task-list']);
                         keep('block', ['code-block']);
+
+                        // Con las listas: GroupBuilder solo añade grupos nuevos al final de la barra
+                        const list = builder.getGroup('list');
+                        ALIGN_BUTTONS.forEach(({ key, value, icon }) => list.addItem(key, {
+                            icon,
+                            active: (ctx) => currentAlign(ctx) === value,
+                            onRun: (ctx) => {
+                                setAlign(ctx, value);
+                                setImage(selectedImage(ctx.get(editorViewCtx).state.selection));
+                            },
+                        }));
 
                         const insert = builder.getGroup('insert');
 
@@ -176,7 +215,10 @@ function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps)
             },
         });
 
+        addPostLayout(crepe.editor);
+
         crepe.on((listener) => {
+            listener.selectionUpdated((_ctx, selection) => setImage(selectedImage(selection)));
             listener.markdownUpdated((_ctx, markdown, previous) => {
                 if (markdown !== previous) onChangeRef.current(markdown);
             });
@@ -184,21 +226,83 @@ function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps)
 
         // La barra de Crepe no da nombre a sus botones: mismo orden que los grupos de buildTopBar
         const ready = crepe.create().then(() => {
-            const names = [t.bold, t.italic, t.strike, t.bullet, t.ordered, t.linkButton, t.table, t.image, t.newSection, t.math, t.quote, t.divider];
+            const names = [t.bold, t.italic, t.strike, t.bullet, t.ordered, t.alignLeft, t.alignCenter, t.alignRight, t.alignJustify, t.linkButton, t.table, t.image, t.newSection, t.math, t.quote, t.divider];
             root.querySelectorAll<HTMLButtonElement>('.milkdown-top-bar button').forEach((button, i) => {
                 const name = names[i - 1];
                 if (!name) return;
                 button.title = name;
                 button.setAttribute('aria-label', name);
             });
+
+            // Los botones de Crepe solo escuchan pointerdown: sin esto, no responden al teclado
+            root.querySelector('.milkdown-top-bar')?.addEventListener('keydown', (event) => {
+                const { key, target } = event as KeyboardEvent;
+                if ((key !== 'Enter' && key !== ' ') || !(target instanceof HTMLButtonElement)) return;
+                event.preventDefault();
+                target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+            });
+
+            crepeRef.current = crepe;
         });
 
         return () => {
+            crepeRef.current = null;
+            setImage(null);
             ready.then(() => crepe.destroy()).finally(() => root.remove());
         };
     }, [lang]);
 
-    return <div ref={hostRef} />;
+    /** Cambia la imagen seleccionada y refresca su barra */
+    const editImage = (change: (ctx: Ctx) => void) => crepeRef.current?.editor.action((ctx) => {
+        change(ctx);
+        setImage(selectedImage(ctx.get(editorViewCtx).state.selection));
+    });
+
+    const t = LABELS[lang];
+
+    return (
+        <>
+            <div ref={hostRef} />
+            {image && (
+                <div className="sticky bottom-2 z-20 flex h-0 items-end justify-center">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-md-border bg-mizume-fourthary p-1.5 text-xs text-md-text shadow-lg">
+                        <div role="group" aria-label={t.imageAlign} className="flex items-center gap-1">
+                            {IMAGE_ALIGNS.map(({ value, label, Icon }) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    aria-pressed={image.align === value}
+                                    aria-label={t[label]}
+                                    title={t[label]}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => editImage((ctx) => setImageAlign(ctx, value))}
+                                    className={IMAGE_BUTTON}
+                                >
+                                    <Icon size={16} aria-hidden="true" />
+                                </button>
+                            ))}
+                        </div>
+                        <div role="group" aria-label={t.imageSize} className="flex flex-wrap items-center gap-1">
+                            <span className="px-1.5 font-bold" aria-hidden="true">{t.imageSize}</span>
+                            {[...IMAGE_WIDTHS, null].map((width) => (
+                                <button
+                                    key={width ?? 'original'}
+                                    type="button"
+                                    aria-pressed={image.width === width}
+                                    // Sin quitar el foco al editor: la imagen sigue seleccionada
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => editImage((ctx) => setImageWidth(ctx, width))}
+                                    className={IMAGE_BUTTON}
+                                >
+                                    {width === null ? t.originalSize : `${width} %`}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+        </>
+    );
 }
 
 export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave }: PostEditorProps) {
@@ -215,14 +319,17 @@ export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, sa
     }, []);
 
     /** Modo Markdown: se inserta tras la selección (no la sustituye) */
-    const commands = useMemo(() => editorCommands(t.image, ({ text, selection }) => pickImage((image) => {
+    const commands = useMemo(() => editorCommands(t.image, t, ({ text, selection }) => pickImage((image) => {
         onChange(text.slice(0, selection.end) + imageMarkdown(image) + text.slice(selection.end));
     })), [t, pickImage, onChange]);
 
-    const stats = useMemo(() => ({
-        sections: new MarkdownService(value, []).total(),
-        words: value.trim() ? value.trim().split(/\s+/).length : 0,
-    }), [value]);
+    const stats = useMemo(() => {
+        const text = withoutMarks(value).trim();
+        return {
+            sections: new MarkdownService(value, []).total(),
+            words: text ? text.split(/\s+/).length : 0,
+        };
+    }, [value]);
 
     const modes = [
         { id: 'visual', label: t.visual, Icon: PenLine },

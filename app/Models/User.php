@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use App\Enums\UserRole;
 use App\Enums\ConsentContext;
+use App\Notifications\ResetPasswordNotification;
+use App\Notifications\VerifyEmailNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Override;
@@ -130,6 +132,20 @@ class User extends Authenticatable implements MustVerifyEmail
     public function resolvedReports(): HasMany
     {
         return $this->hasMany(Report::class, 'resolved_by');
+    }
+
+    // --- Emails de cuenta (en cola) ---
+    // El idioma se fija aquí: el worker no conoce la cookie 'lang' de la petición (SetLocale).
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify((new VerifyEmailNotification)->locale(app()->getLocale()));
+    }
+
+    /** @param string $token */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify((new ResetPasswordNotification($token))->locale(app()->getLocale()));
     }
 
     // --- Fichas y revisiones ---

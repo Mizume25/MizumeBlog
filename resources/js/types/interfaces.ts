@@ -58,7 +58,8 @@ export interface Terms {
  */
 export interface SharedData {
     name: string;
-    quote: { message: string; author: string };
+    /** Cita al azar (HandleInertiaRequests); null si aún no hay citas */
+    quote: { quote: string; title: string; author: string } | null;
     auth: Auth;
     [key: string]: unknown;
     flash: FlashMessage;

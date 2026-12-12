@@ -19,6 +19,8 @@ use Illuminate\Validation\ValidationException;
  * - { id, file | media_id } → reemplazo: imagen nueva con la MISMA clave, así las referencias
  *                           ![alt](media:clave) del markdown siguen funcionando.
  * - { file, ref }         → subida del ordenador. ref = nombre del archivo original (el del .md).
+ * - crop                  → recorte { x, y, width, height } en %, o null = imagen entera. Vale para
+ *                           cualquiera de los casos; si no llega, no se toca (Media::applyCrop).
  * - { media_id }          → de la mediateca: se copia en la galería (igual que MarkdownService::galleryKey),
  *                           así borrarla del post nunca afecta a la original ni a otro contenido.
  * - Las que estaban y no llegan → se borran de la galería (solo de este post) y se quitan sus
@@ -30,7 +32,7 @@ class PostGalleryService
     public function __construct(private MarkdownService $markdown) {}
 
     /**
-     * @param array<int, array{id?: ?int, media_id?: ?int, file?: ?UploadedFile, ref?: ?string, alt?: ?array}> $images
+     * @param array<int, array{id?: ?int, media_id?: ?int, file?: ?UploadedFile, ref?: ?string, alt?: ?array, crop?: ?array}> $images
      * @param int[]|null $known Ids de la galería que tenía el formulario al abrirse; null = todas
      * @return int Imágenes borradas
      */
@@ -50,6 +52,7 @@ class PostGalleryService
             // Sin archivo nuevo: la misma imagen, con su texto alternativo
             if ($current && ! $file && ! $source) {
                 $this->setAlt($current, $alt);
+                $this->setCrop($current, $image);
                 $order[] = $current->id;
                 continue;
             }
@@ -62,6 +65,8 @@ class PostGalleryService
             $new = $file
                 ? $this->upload($post, $file, $key, $alt)
                 : $this->copy($post, $source, $key, $alt, "images.{$i}.media_id");
+
+            $this->setCrop($new, $image);
 
             if ($current) {
                 $replaced[] = $current->id;
@@ -112,10 +117,17 @@ class PostGalleryService
         return $source->copy($post, 'gallery', fileAdderCallback: fn($adder) => $adder
             ->usingName($key)
             ->withCustomProperties([
-                ...Arr::except($source->custom_properties, [Media::ALT, Media::SOURCE]),
+                ...Arr::except($source->custom_properties, [Media::ALT, Media::SOURCE, Media::CROP]),
                 ...$alt,
                 Media::SOURCE => $source->id,
             ]));
+    }
+
+    private function setCrop(Media $media, array $image): void
+    {
+        if (array_key_exists('crop', $image)) {
+            $media->applyCrop($image['crop']);
+        }
     }
 
     /** Sin texto en ningún idioma, el alt se borra (no queda { es: null }) */

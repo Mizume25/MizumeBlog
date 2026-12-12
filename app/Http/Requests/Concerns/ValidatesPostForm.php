@@ -66,7 +66,7 @@ trait ValidatesPostForm
             'gallery_known'     => ['nullable', 'array'],
             'gallery_known.*'   => ['integer'],
             'images'            => ['nullable', 'array', 'max:' . self::MAX_IMAGES],
-            'images.*'          => ['array:id,media_id,file,ref,alt'],
+            'images.*'          => ['array:id,media_id,file,ref,alt,crop'],
             // id: solo imágenes de la galería de ESTE post
             'images.*.id'       => ['nullable', 'integer', 'distinct', Rule::in($post?->getMedia('gallery')->modelKeys() ?? [])],
             // De la mediateca: solo imágenes (la mediateca es compartida entre editores, ver MediaLibraryController::library)
@@ -77,7 +77,12 @@ trait ValidatesPostForm
             'images.*.alt'      => ['nullable', 'array:es,en'],
             'images.*.alt.es'   => ['nullable', 'string', 'max:255'],
             'images.*.alt.en'   => ['nullable', 'string', 'max:255'],
-
+            // Recorte en % de la imagen original; null = entera (Media::applyCrop lo ajusta a sus bordes)
+            'images.*.crop'        => ['nullable', 'array:x,y,width,height'],
+            'images.*.crop.x'      => ['required_with:images.*.crop', 'numeric', 'between:0,100'],
+            'images.*.crop.y'      => ['required_with:images.*.crop', 'numeric', 'between:0,100'],
+            'images.*.crop.width'  => ['required_with:images.*.crop', 'numeric', 'between:1,100'],
+            'images.*.crop.height' => ['required_with:images.*.crop', 'numeric', 'between:1,100'],
         ];
     }
 
@@ -166,6 +171,10 @@ trait ValidatesPostForm
             'images.*.file'     => __('entities.posts.gallery.attribute'),
             'images.*.alt.es'   => __('entities.posts.gallery.alt'),
             'images.*.alt.en'   => __('entities.posts.gallery.alt'),
+            ...array_fill_keys(
+                ['images.*.crop', 'images.*.crop.x', 'images.*.crop.y', 'images.*.crop.width', 'images.*.crop.height'],
+                __('entities.posts.gallery.crop')
+            ),
         ];
     }
 }

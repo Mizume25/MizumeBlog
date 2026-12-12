@@ -7,7 +7,8 @@
  */
 
 import { commands, ICommand, TextAreaTextApi, TextState } from '@uiw/react-md-editor';
-import { Sigma, SquareSigma } from 'lucide-react';
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Scaling, Sigma, SquareSigma } from 'lucide-react';
+import { alignEdit, IMAGE_WIDTHS, type TextAlign, type TextEdit, widthEdit } from '@/lib/remark-post-layout';
 
 /**
  * Envuelve la selección entre `before` y `after`.
@@ -40,11 +41,60 @@ export const mathBlock: ICommand = {
     execute: (state, api) => wrap(state, api, '\n$$\n', '\n$$\n'),
 };
 
+/** Textos de la maquetación: los mismos en el editor visual y en el modo Markdown */
+export interface LayoutLabels {
+    alignLeft: string
+    alignCenter: string
+    alignRight: string
+    alignJustify: string
+    /** Nombre del menú de tamaños */
+    imageSize: string
+    /** Tamaño propio de la imagen, sin marca */
+    originalSize: string
+}
+
+/** Aplica un cambio sobre el texto y deja el cursor al final de lo cambiado */
+const applyEdit = (api: TextAreaTextApi, edit: TextEdit | null) => {
+    if (!edit) return;
+    api.setSelectionRange({ start: edit.start, end: edit.end });
+    api.replaceSelection(edit.text);
+};
+
+const layoutButton = (name: string, label: string, icon: ICommand['icon'], edit: (state: TextState) => TextEdit | null): ICommand => ({
+    name,
+    keyCommand: name,
+    buttonProps: { 'aria-label': label, title: label },
+    icon,
+    execute: (state, api) => applyEdit(api, edit(state)),
+});
+
+/** Alineación del párrafo del cursor y tamaño de la imagen del cursor (ver lib/remark-post-layout) */
+const layoutCommands = (t: LayoutLabels): ICommand[] => {
+    const align = (value: TextAlign | null) => ({ text, selection }: TextState) => alignEdit(text, selection.start, selection.end, value);
+    const width = (value: number | null) => ({ text, selection }: TextState) => widthEdit(text, selection.start, value);
+
+    return [
+        layoutButton('align-left', t.alignLeft, <AlignLeft size={12} />, align('left')),
+        layoutButton('align-center', t.alignCenter, <AlignCenter size={12} />, align('center')),
+        layoutButton('align-right', t.alignRight, <AlignRight size={12} />, align('right')),
+        layoutButton('align-justify', t.alignJustify, <AlignJustify size={12} />, align(null)),
+        commands.group([
+            ...IMAGE_WIDTHS.map((value) => layoutButton(`image-${value}`, `${t.imageSize}: ${value} %`, <span>{value} %</span>, width(value))),
+            layoutButton('image-original', `${t.imageSize}: ${t.originalSize}`, <span>{t.originalSize}</span>, width(null)),
+        ], {
+            name: 'image-size',
+            groupName: 'image-size',
+            icon: <Scaling size={12} />,
+            buttonProps: { 'aria-label': t.imageSize, title: t.imageSize },
+        }),
+    ];
+};
+
 /**
- * Barra por defecto + separador + fórmulas.
+ * Barra por defecto + separador + maquetación + separador + fórmulas.
  * El botón de imagen no escribe ![image](url): llama a `onImage`, que abre el diálogo de imágenes.
  */
-export const editorCommands = (imageLabel: string, onImage: (state: TextState) => void): ICommand[] => [
+export const editorCommands = (imageLabel: string, layout: LayoutLabels, onImage: (state: TextState) => void): ICommand[] => [
     ...commands.getCommands().map((command): ICommand => command.keyCommand !== 'image' ? command : {
         name: 'image',
         keyCommand: 'image',
@@ -53,6 +103,8 @@ export const editorCommands = (imageLabel: string, onImage: (state: TextState) =
         buttonProps: { 'aria-label': imageLabel, title: imageLabel },
         execute: (state) => onImage(state),
     }),
+    commands.divider,
+    ...layoutCommands(layout),
     commands.divider,
     mathInline,
     mathBlock,

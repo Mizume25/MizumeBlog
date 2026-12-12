@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
+import { AUTH_CONSTANTS, AUTH_PLACEHOLDERS } from '@/constants/auth-constants';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -24,42 +25,10 @@ interface LoginProps {
     canResetPassword: boolean;
 }
 
-const routes: Route[] = [
-    {
-        label: "Login",
-        url: route("login")
-    }
-];
-
-
-
-
-const TEXT = {
-    es: {
-        title: "Iniciar Session",
-        email: "Correo Eletronico",
-        password: "Contraseña",
-        forgot: "¿Olvidaste tu contraseña?",
-        remember: "Recordar",
-        action: "Iniciar Session",
-        google: "Continuar con Google",
-        details: "¿No tienes cuenta?",
-        register: "¡Registrate!"
-    },
-    en: {
-        title: "Login",
-        email: "Email",
-        password: "Password",
-        forgot: 'Forgot your password ?',
-        remember: "Remember",
-        action: "Login",
-        google: "Continuar con Google",
-        details: "Don't you have an account?",
-        register: "Register!"
-    }
-};
-
 export default function Login({ status, canResetPassword }: LoginProps) {
+    const lang = useLangStore((l) => l.lang);
+    const DATA = AUTH_CONSTANTS[lang].login;
+    const FIELDS = AUTH_CONSTANTS[lang].fields;
 
     const { data, setData, post, processing, errors, reset } = useForm<LoginForm>({
         email: '',
@@ -67,9 +36,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
         remember: false,
     });
 
-    const lang = useLangStore((l) => l.lang)
-
-    const DATA = TEXT[lang];
+    const routes: Route[] = [{ label: DATA.title, url: route('login') }];
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -80,8 +47,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
     return (
         <BlogLayout routes={routes}  >
-            <AuthLayout title="MizumeBlog" description="Inicia session">
-                <Head title="Iniciar Session" />
+            <AuthLayout title="MizumeBlog" description={DATA.description}>
+                <Head title={DATA.title} />
 
                 {/* CONTENEDOR CENTRADO Y TARJETA MARRÓN */}
                 <div className="mx-auto w-full max-w-md rounded-xl bg-mizume-secondary p-4 sm:p-8 shadow-lg border border-border/50">
@@ -90,7 +57,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         <div className="grid gap-6">
                             {/* EMAIL */}
                             <div className="grid gap-2 text-left">
-                                <Label htmlFor="email" className="text-white">{DATA.email}</Label>
+                                <Label htmlFor="email" className="text-white">{FIELDS.email}</Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -100,20 +67,20 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     autoComplete="email"
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
-                                    placeholder="email@example.com"
+                                    placeholder={AUTH_PLACEHOLDERS.email}
                                     className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 rounded-2xl"
                                 />
-                                <InputError message={errors.email} />
+                                <InputError message={errors.email} className="text-red-200" />
                             </div>
 
                             {/* PASSWORD */}
                             <div className="grid gap-2 text-left">
                                 <div className="flex items-center">
                                     <Label
-                                        htmlFor="email"
+                                        htmlFor="password"
                                         className="text-white my-custom-class"
                                     >
-                                        {DATA.password}
+                                        {FIELDS.password}
                                     </Label>
                                     {canResetPassword && (
                                         <TextLink href={route('password.request')} className="ml-auto text-sm text-white/70 hover:text-white" tabIndex={5}>
@@ -129,10 +96,10 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     autoComplete="current-password"
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
-                                    placeholder="Password"
+                                    placeholder={FIELDS.password}
                                     className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 rounded-2xl"
                                 />
-                                <InputError message={errors.password} />
+                                <InputError message={errors.password} className="text-red-200" />
                             </div>
 
                             {/* REMEMBER ME */}
@@ -157,7 +124,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                 disabled={processing}
                             >
                                 {processing && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
-                               {DATA.action}
+                                {DATA.submit}
                             </Button>
                             <div className="flex items-center justify-center ">
                                 <a
@@ -172,7 +139,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
                         {/* REGISTRO */}
                         <div className="text-white/70 text-center text-sm">
-                            {DATA.details}{' '}
+                            {DATA.no_account}{' '}
                             <TextLink href={route('register')} className="text-white font-bold underline" tabIndex={5}>
                                 {DATA.register}
                             </TextLink>

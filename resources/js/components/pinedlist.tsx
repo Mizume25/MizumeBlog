@@ -88,6 +88,13 @@ export interface PinnedListProps<T> {
     /** Contenido justo debajo de la lista de destacados (p. ej. botones de guardar / resetear) */
     pinnedFooter?: React.ReactNode
     rowClassName?: string
+    /**
+     * Bloquea las listas (gris, sin fijar, quitar, arrastrar ni buscar).
+     * pinnedFooter sigue activo: desde ahí se desbloquea (p. ej. el botón "Automático").
+     */
+    locked?: boolean
+    /** Aviso que se muestra sobre los destacados mientras está bloqueada */
+    lockedNotice?: React.ReactNode
 }
 
 interface RowProps {
@@ -239,6 +246,8 @@ export default function PinnedList<T>({
     unpinnedClassName,
     pinnedFooter,
     rowClassName,
+    locked = false,
+    lockedNotice,
 }: PinnedListProps<T>) {
     const [page, setPage] = React.useState(0)
     const [query, setQuery] = React.useState("")
@@ -289,7 +298,11 @@ export default function PinnedList<T>({
         if (page > lastPage) setPage(lastPage)
     }, [page, lastPage])
 
+    /** inert: ni ratón, ni teclado, ni lector de pantalla dentro de las listas bloqueadas */
+    const lock = locked ? { inert: true, "aria-disabled": true, className: "pointer-events-none select-none opacity-50 grayscale" } : { className: "" }
+
     const toggle = (id: string) => {
+        if (locked) return
         const target = list.find((item) => idOf(item) === id)
         if (!target) return
 
@@ -304,7 +317,7 @@ export default function PinnedList<T>({
 
     /** Mientras se arrastra: Reorder.Group da los ids en el nuevo orden */
     const reorder = (ids: string[]) => {
-        if (!setOrder) return
+        if (!setOrder || locked) return
         const byId = new Map(pinned.map((item) => [idOf(item), item]))
         const ordered = ids.flatMap((id) => byId.get(id) ?? []).map(setOrder)
 
@@ -346,6 +359,8 @@ export default function PinnedList<T>({
     return (
         <PinnedListRoot onPinnedChange={toggle} className={className ?? "flex w-full flex-col gap-6"}>
             <PinnedListPinned className={pinnedClassName}>
+                {locked && lockedNotice}
+                <div {...lock}>
                 <PinnedListLabel hide={pinned.length === 0} className="mb-2 text-xs font-bold uppercase tracking-wide text-foreground">
                     {labels.pinned} ({pinned.length})
                 </PinnedListLabel>
@@ -365,10 +380,12 @@ export default function PinnedList<T>({
                         {pinned.map(row)}
                     </PinnedListItems>
                 )}
+                </div>
                 {pinnedFooter}
             </PinnedListPinned>
 
             <PinnedListUnpinned className={unpinnedClassName}>
+                <div {...lock}>
                 <PinnedListLabel hide={unpinned.length === 0} className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground/70">
                     {labels.unpinned} ({query ? `${filtered.length} / ${unpinned.length}` : unpinned.length})
                 </PinnedListLabel>
@@ -420,6 +437,7 @@ export default function PinnedList<T>({
                         </button>
                     </nav>
                 )}
+                </div>
             </PinnedListUnpinned>
         </PinnedListRoot>
     )

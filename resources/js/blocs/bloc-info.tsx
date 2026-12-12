@@ -77,7 +77,7 @@ interface InfoProgresBarProps {
 
 const InfoProgresBartext = {
     es: {
-        title: "Métricas por categoria"
+        title: "Métricas por categoría"
     },
     en: {
         title: "Metrics by category"
@@ -357,7 +357,7 @@ interface InfoLastPostProps {
 
 const InfoLastPosttext = {
     es: {
-        title: "Ultima Publicacion Editada"
+        title: "Última Publicación Editada"
     },
     en: {
         title: "Last Edited Post"
@@ -474,7 +474,7 @@ interface InfoTableProps {
 const InfoTableText = {
     es: {
         title: "Tabla de Publicaciones",
-        header: ["Titulo", "Estado", "Fecha Publi.", "Destacado", "Acciones"],
+        header: ["Título", "Estado", "Fecha Publi.", "Destacado", "Acciones"],
         status: {
             publish: "Publicado",
             draft: "Borrador",
@@ -484,7 +484,7 @@ const InfoTableText = {
         title: "Posts Table",
         header: ["Title", "Status", "Publish Date", "Featured", "Actions"],
         status: {
-            publish: "Publish",
+            publish: "Published",
             draft: "Draft",
         }
     }
@@ -508,7 +508,7 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
             pending: "Pendiente"
         },
         en: {
-            publish: "Publish",
+            publish: "Published",
             draft: "Draft",
             pending: "Pending"
         }

@@ -11,6 +11,96 @@ import { BackofficeTab } from "@/types/custom/backoffice-types";
  */
 export const BACKOFFICE_TABS: readonly BackofficeTab[] = ["admin", "tickets", "reports", "claims", "accessibility", "policies"]
 
+import type { PinnedListLabels } from "@/components/pinedlist";
+
+/* ───────────── Curación de la home (panel/backoffice/admin) ───────────── */
+
+export const DATA_BACKOFFICE_HOME: Record<Lang, {
+    list: PinnedListLabels,
+    save: string,
+    saving: string,
+    reset: string,
+    automatic: { off: string, on: string, hintOff: string, hintOn: string },
+    /** Aviso sobre la interfaz bloqueada; lastRun = fecha de la última ejecución o null */
+    locked: (lastRun: string | null) => string,
+}> = {
+    es: {
+        list: { pinned: "En la home", unpinned: "Obras", prev: "Anterior", next: "Siguiente", page: "Página", pin: "Destacar", unpin: "Quitar de la home", search: "Buscar por título o autor", noResults: "Ninguna obra coincide con la búsqueda", reorder: "Arrastra para cambiar el orden" },
+        save: "Guardar cambios",
+        saving: "Guardando…",
+        reset: "Resetear",
+        automatic: {
+            off: "Automático",
+            on: "Automático: activado",
+            hintOff: "El sistema elegirá cada día las obras con más actividad",
+            hintOn: "Pulsa para volver a elegir las obras a mano",
+        },
+        locked: (lastRun) => `Home en automático: el sistema elige cada día las obras con más publicaciones recientes${lastRun ? ` (última vez: ${lastRun})` : ""}. Desactiva «Automático» para editarla a mano.`,
+    },
+    en: {
+        list: { pinned: "On the home", unpinned: "Works", prev: "Previous", next: "Next", page: "Page", pin: "Feature", unpin: "Remove from home", search: "Search by title or author", noResults: "No work matches the search", reorder: "Drag to change the order" },
+        save: "Save changes",
+        saving: "Saving…",
+        reset: "Reset",
+        automatic: {
+            off: "Automatic",
+            on: "Automatic: on",
+            hintOff: "The system will pick the most active works every day",
+            hintOn: "Press to pick the works by hand again",
+        },
+        locked: (lastRun) => `Home on automatic: the system picks the works with the most recent posts every day${lastRun ? ` (last run: ${lastRun})` : ""}. Turn off "Automatic" to edit it by hand.`,
+    },
+}
+
+/* ───────────── Citas (diálogo de panel/backoffice/admin) ───────────── */
+
+export const DATA_BACKOFFICE_QUOTES = {
+    es: {
+        title: "Citas",
+        description: "Frases de cualquier obra, esté o no en la web. Se muestran al azar en el pie de la barra lateral.",
+        open: "Gestionar citas",
+        count: (n: number) => n === 1 ? "1 cita" : `${n} citas`,
+        dialog: { title: "Citas", description: "Elige una cita para editarla o crea una nueva." },
+        list: { search: "Buscar por texto, obra o autor", empty: "Aún no hay citas.", noResults: "Ninguna cita coincide con la búsqueda", loading: "Cargando citas…", by: "por" },
+        form: {
+            create: "Nueva cita",
+            edit: "Editar cita",
+            new: "Nueva",
+            quote: { label: "Cita", es: "Castellano", en: "Inglés", placeholder: "Escribe la cita…", hint: "Basta con un idioma." },
+            source_title: { label: "Obra", placeholder: "Título de la obra" },
+            source_author: { label: "Autor", placeholder: "Nombre del autor" },
+            save: "Guardar",
+            add: "Añadir cita",
+            saving: "Guardando…",
+            delete: "Borrar",
+            confirm: { title: "¿Borrar la cita?", text: "Se borrará para siempre." },
+        },
+    },
+    en: {
+        title: "Quotes",
+        description: "Lines from any work, whether or not it is on the site. One is shown at random in the sidebar footer.",
+        open: "Manage quotes",
+        count: (n: number) => n === 1 ? "1 quote" : `${n} quotes`,
+        dialog: { title: "Quotes", description: "Pick a quote to edit it or create a new one." },
+        list: { search: "Search by text, work or author", empty: "No quotes yet.", noResults: "No quote matches the search", loading: "Loading quotes…", by: "by" },
+        form: {
+            create: "New quote",
+            edit: "Edit quote",
+            new: "New",
+            quote: { label: "Quote", es: "Spanish", en: "English", placeholder: "Write the quote…", hint: "One language is enough." },
+            source_title: { label: "Work", placeholder: "Title of the work" },
+            source_author: { label: "Author", placeholder: "Author's name" },
+            save: "Save",
+            add: "Add quote",
+            saving: "Saving…",
+            delete: "Delete",
+            confirm: { title: "Delete the quote?", text: "It will be deleted forever." },
+        },
+    },
+}
+
+export type DATA_BACKOFFICE_QUOTES_TYPE = typeof DATA_BACKOFFICE_QUOTES.es
+
 export const DATA_BACKOFFICE: Record<Lang, {
     /** Primera miga de pan (pestaña admin) */
     root: string,

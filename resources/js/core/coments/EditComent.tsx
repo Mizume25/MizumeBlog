@@ -1,3 +1,5 @@
+import { COMMENTS_DATA } from '@/constants/comments-constants'
+import { useLangStore } from '@/store/lang-store'
 import React, { useState } from 'react'
 
 interface EditComentProps {
@@ -10,6 +12,8 @@ interface EditComentProps {
 
 /** Formulario en línea para editar un comentario o respuesta */
 export function EditComent({ initial, closeEdit, onSave }: EditComentProps) {
+    const lang = useLangStore((l) => l.lang);
+    const DATA = COMMENTS_DATA[lang];
 
     const [body, setBody] = useState(initial);
     const [processing, setProcessing] = useState(false);
@@ -58,7 +62,7 @@ export function EditComent({ initial, closeEdit, onSave }: EditComentProps) {
                     onClick={closeEdit}
                     className="px-3 py-1 text-xs font-semibold text-header-muted hover:text-card-header transition-colors cursor-pointer"
                 >
-                    Cancelar
+                    {DATA.actions.cancel}
                 </button>
 
                 <button
@@ -68,7 +72,7 @@ export function EditComent({ initial, closeEdit, onSave }: EditComentProps) {
                                text-xs font-bold rounded-md shadow-sm
                                transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                 >
-                    {processing ? 'Guardando...' : 'Guardar'}
+                    {processing ? DATA.actions.saving : DATA.actions.save}
                 </button>
             </div>
         </form>

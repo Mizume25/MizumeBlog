@@ -53,6 +53,8 @@ export const DATA_WORK_SHOW = {
                 guest: { text: "Únete a la comunidad para comentar y publicar tus lecturas.", link: "Crear cuenta" },
             },
         },
+        /** Botones de solo icono */
+        panel: { open: "Abrir panel", expand: "Desplegar panel", collapse: "Plegar panel" },
         sidebar: {
             empty: "Aquí se mostrará el índice del contenido",
             loading: "Cargando índice",
@@ -128,6 +130,8 @@ export const DATA_WORK_SHOW = {
                 guest: { text: "Join the community to comment and publish your readings.", link: "Sign up" },
             },
         },
+        /** Botones de solo icono */
+        panel: { open: "Open panel", expand: "Expand panel", collapse: "Collapse panel" },
         sidebar: {
             empty: "The content index will appear here",
             loading: "Loading index",

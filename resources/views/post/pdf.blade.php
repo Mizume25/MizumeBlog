@@ -9,11 +9,38 @@
     <meta charset="utf-8">
     <title>{{ $post->title }}</title>
     <style>
+        /* Archivos locales: dompdf no descarga nada de internet (enable_remote = false) */
+        /* Lexend no tiene cursiva: sin declararla con la normal, dompdf la pintaría con otra fuente */
+        @foreach (['normal' => 'Regular', 'bold' => 'Bold'] as $weight => $file)
+            @foreach (['normal', 'italic'] as $style)
+                @font-face {
+                    font-family: 'Lexend';
+                    font-style: {{ $style }};
+                    font-weight: {{ $weight }};
+                    src: url("{{ str_replace('\\', '/', resource_path("fonts/lexend/Lexend-{$file}.ttf")) }}") format('truetype');
+                }
+            @endforeach
+        @endforeach
         {!! file_get_contents(public_path('pdf.css')) !!}
     </style>
 </head>
 
 <body>
+    <!-- Cabecera: position fixed, se repite en todas las páginas -->
+    <div class="page-top">
+        <table class="header">
+            <tr>
+                <td class="header-logo">
+                    <a href="{{ url('/') }}"><img src="{{ public_path('Icons/turtle/turtle-reader.png') }}" alt=""></a>
+                </td>
+                <td class="header-name">
+                    <a href="{{ url('/') }}">{{ config('app.name') }}</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="page-bottom"></div>
+
     <!-- Ficha técnica del post -->
     <div class="info">
         <h2>{{ __('pdf.title') }}: {{ $post->title }}</h2>
@@ -43,13 +70,14 @@
 
     <!-- Índice de contenido -->
     @if (!empty($index))
-        <div>
+        <div class="index">
             <h4>{{ __('pdf.index') }}</h4>
             @include('post.partials.pdf-index', ['nodes' => $index])
         </div>
     @endif
 
-    <hr> <!-- Separador inicial -->
+    <!-- El contenido empieza en página nueva -->
+    <div class="page-break"></div>
 
     <main class="content">
         {!! $content !!}

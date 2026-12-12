@@ -59,30 +59,31 @@ const NETWORKS = [
   {
     url: "https://github.com/Mizume25",
     icon: SiGithub,
-    name: "Github"
+    name: "GitHub"
   },
   {
     url: "https://www.linkedin.com/in/gabriel-nivicela-86733035a/",
     icon: SiLinkerd,
-    name: "Linkedin"
+    name: "LinkedIn"
   },
   {
     url: "https://www.goodreads.com/mizume",
     icon: SiGoodreads,
-    name: "Goreads"
+    name: "Goodreads"
   },
   {
     url: "https://www.tiktok.com/@m_gabi_?is_from_webapp=1&sender_device=pc",
     icon: SiTiktok,
-    name: "Tik Tok"
+    name: "TikTok"
   }
 
 ]
 
 export const DATA = {
   es: {
-    title: "Mizumeblog",
+    title: "MizumeBlog",
     subtitle: "comunidad",
+    toggle: "Mostrar u ocultar el menú",
     sidebar: {
       header: "Contenido Principal",
       items: [
@@ -93,7 +94,7 @@ export const DATA = {
 
         },
         {
-          name: 'Menu Principal',
+          name: 'Menú principal',
           url: ROUTE.main,
           icon: Home,
 
@@ -114,7 +115,7 @@ export const DATA = {
           icon: FileWarning,
         },
         {
-          name: 'Politicas',
+          name: 'Políticas',
           url: ROUTE.policies.index,
           icon: MegaphoneIcon,
         },
@@ -127,17 +128,17 @@ export const DATA = {
         },
         backoffice: "Backoffice",
         sessionOut: {
-          content: "Cerrar Session",
+          content: "Cerrar sesión",
           icon: LogOutIcon
         },
         sessionIn: {
-          content: "Iniciar Session",
+          content: "Iniciar sesión",
           icon: LogIn
         },
         reports: "Reportes",
-        policy: "Politicas",
+        policy: "Políticas",
         register: {
-          content: "Registrate",
+          content: "Regístrate",
           icon: UserPlus
         },
       }
@@ -145,8 +146,9 @@ export const DATA = {
 
   },
   en: {
-    title: "Mizumeblog",
+    title: "MizumeBlog",
     subtitle: "community",
+    toggle: "Show or hide the menu",
     
     sidebar: {
       header: "Main Content",
@@ -252,9 +254,12 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
       <footer className="w-full  text-header-foreground px-5 bg-header ">
 
         <div className="flex flex-col lg:flex-row justify-between items-center gap-4">
-          <p className="text-xs">
-            {quote.message} - {quote.author}
-          </p>
+          {quote ? (
+            <figure className="text-xs">
+              <blockquote className="inline italic">«{quote.quote}»</blockquote>
+              <figcaption className="inline"> — {quote.author}, <cite>{quote.title}</cite></figcaption>
+            </figure>
+          ) : <span />}
           <div className="flex flex-row items-center gap-4">
             {NETWORKS.map((p) => (
               <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer">
@@ -343,7 +348,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
         </SidebarContent>
 
         <RenderProfileType isMobile={isMobile} role={role} user={auth.user} />
-        <SidebarRail />
+        <SidebarRail aria-label={content.toggle} title={content.toggle} />
       </Sidebar>
 
       <SidebarInset className="min-w-0">
@@ -351,7 +356,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
           <div className="flex w-full min-w-0 flex-col gap-2 px-4 py-2 md:flex-row md:items-center md:py-0">
             {/* Móvil: fila superior con trigger + navegación */}
             <div className="flex min-w-0 items-center gap-2">
-              <SidebarTrigger className="-ml-1 shrink-0" />
+              <SidebarTrigger aria-label={content.toggle} title={content.toggle} className="-ml-1 shrink-0" />
               <Breadcrumb className="min-w-0 text-header-muted">
                 <BreadcrumbList className="flex-nowrap">
                   <BreadcrumbItem className="hidden md:block text-header-muted">
@@ -381,4 +386,4 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
       </SidebarInset>
     </SidebarProvider >
   );
-};
+};

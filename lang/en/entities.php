@@ -75,9 +75,21 @@ return [
         'gallery' => [
             'attribute' => 'image :position',
             'alt' => 'alternative text of image :position',
+            'crop' => 'crop of image :position',
             'empty' => 'Image :position needs a file or an image from the media library.',
             'both' => 'Image :position: choose a file or a media library image, not both.',
             'missing' => 'The media library image no longer exists: choose another one.',
         ],
+    ],
+    'home' => [
+        'saved'         => 'The home works have been saved.',
+        'automatic_on'  => 'Automatic home enabled: the system picks the featured works every day.',
+        'automatic_off' => 'Automatic home disabled: you pick the works by hand again.',
+        'locked'        => 'The home is on automatic. Turn it off to pick the works by hand.',
+    ],
+    'quotes' => [
+        'created' => 'The quote by :author has been added.',
+        'updated' => 'The quote by :author has been saved.',
+        'deleted' => 'The quote by :author has been deleted.',
     ],
 ];

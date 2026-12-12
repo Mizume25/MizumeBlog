@@ -13,7 +13,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
             <div className="w-full max-w-sm">
                 <div className="flex flex-col gap-8 items-center justify-center">
-                    <div className="flex flex-col gap-4 bg-white rounded-2xl p-1 w-full">
+                    <div className="flex flex-col gap-4 bg-white text-neutral-900 rounded-2xl p-1 w-full">
                         <Link href="#" className="flex flex-col items-center gap-2 font-medium">
                             <div className="mb-1 flex h-28 w-28 items-center justify-center rounded-md ">
                                 <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
@@ -23,7 +23,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
 
                         <div className="space-y-2 text-center">
                             <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-muted-foreground text-center text-sm">{description}</p>
+                            <p className="text-neutral-600 text-center text-sm">{description}</p>
                         </div>
                     </div>
                     {children}

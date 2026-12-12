@@ -44,7 +44,7 @@ export const DATA_WORK_INDEX = {
         } as Record<MEDIUM_VALUES_TYPE, string>,
         filter: {
             tag: "Tags",
-            category: "Categorias",
+            category: "Categorías",
             orderBy: {
                 title: ORDER_TEXT.es.title,
                 types: orderOptions("es"),
@@ -56,7 +56,7 @@ export const DATA_WORK_INDEX = {
             },
             apply: "Aplicar",
             reset: "Resetear",
-            selectTag: "Tags Selecionados"
+            selectTag: "Tags Seleccionados"
         },
         values: {
             category: "todos",

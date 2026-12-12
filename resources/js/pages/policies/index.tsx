@@ -3,6 +3,7 @@
  * Búsqueda en servidor + orden en cliente, igual que authors/index.
  */
 
+import { Head } from "@inertiajs/react"
 import { BlocContent, BlocLabel, BlocMain } from "@/blocs/bloc-filter"
 import { Button } from "@/components/animate-ui/components/buttons/button"
 import { Pagination } from "@/components/paginator"
@@ -37,6 +38,7 @@ function PoliciesIndex({ paginated, filters }: PoliciesIndexProps) {
 
     return (
         <BlogLayout routes={routes}>
+            <Head title={DATA.breadcrumb} />
             <BlocContent title={DATA.main_title}>
                 <BlocMain>
                     <div className="w-full grid grid-cols-1 lg:grid-cols-[1fr_auto] items-stretch gap-4">

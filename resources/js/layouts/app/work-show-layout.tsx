@@ -11,6 +11,7 @@
  * lo inyecta ella con useWorkShowSlots.
  */
 
+import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
 import { createContext, DependencyList, PropsWithChildren, ReactNode, useContext, useEffect, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -139,7 +140,7 @@ export default function WorkShowLayout({ children, work, post, community }: Prop
     }, [post?.id, active]);
 
     const routes: Route[] = [
-        { label: 'Works', url: ROUTE.work.index },
+        { label: BREADCRUMBS[lang].works, url: ROUTE.work.index },
         { label: work.title, url: route('works.show', work.slug) },
         ...(post ? [{ label: post.title, url: tabUrl('posts') }] : []),
     ];

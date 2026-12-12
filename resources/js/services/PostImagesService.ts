@@ -8,7 +8,7 @@
  *   (sin mayúsculas) o por clave (slug del nombre sin extensión). Si no está, se quita.
  */
 
-import { GalleryAlt, GalleryItem, GalleryPayload, PostGalleryMedia } from "@/types/custom/post-gallery-types";
+import { GalleryAlt, GalleryCrop, GalleryItem, GalleryPayload, PostGalleryMedia } from "@/types/custom/post-gallery-types";
 import { Media } from "@/types/definitions";
 
 /** Grupos: 1 alt · 2 destino entre <> · 3 destino sin <> (igual que IMAGE_ANY) */
@@ -101,11 +101,12 @@ export const fromGallery = (gallery: PostGalleryMedia[]): GalleryItem[] => galle
     ref: media.name,
     current: media,
     alt: { es: media.alt?.es ?? "", en: media.alt?.en ?? "" },
+    crop: media.crop,
 }))
 
 /** Imagen nueva subida del ordenador */
 export const fromFile = (file: File): GalleryItem => ({
-    uid: uid(), id: null, file, media: null, ref: file.name, current: null, alt: emptyAlt(),
+    uid: uid(), id: null, file, media: null, ref: file.name, current: null, alt: emptyAlt(), crop: null,
 })
 
 /** Texto alternativo de una imagen de la mediateca */
@@ -116,15 +117,18 @@ export const altOfMedia = (media: Media): GalleryAlt => {
 
 /** Imagen nueva elegida de la mediateca */
 export const fromMedia = (media: Media, alt: GalleryAlt): GalleryItem => ({
-    uid: uid(), id: null, file: null, media, ref: media.file_name, current: null, alt,
+    uid: uid(), id: null, file: null, media, ref: media.file_name, current: null, alt, crop: null,
 })
 
-/** ¿Ha cambiado algo respecto a la lista inicial? (orden, alt, archivos, altas o bajas) */
+const sameCrop = (a: GalleryCrop | null, b: GalleryCrop | null): boolean =>
+    a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height)
+
+/** ¿Ha cambiado algo respecto a la lista inicial? (orden, alt, recorte, archivos, altas o bajas) */
 export const isChanged = (items: GalleryItem[], initial: GalleryItem[]): boolean =>
     items.length !== initial.length || items.some((item, i) => {
         const base = initial[i]
         return item.uid !== base.uid || item.file !== base.file || item.media !== base.media
-            || item.alt.es !== base.alt.es || item.alt.en !== base.alt.en
+            || item.alt.es !== base.alt.es || item.alt.en !== base.alt.en || !sameCrop(item.crop, base.crop)
     })
 
 /** Mismo contenido, en el orden inicial; las nuevas, al final en su orden */
@@ -141,4 +145,5 @@ export const toPayload = (items: GalleryItem[]): GalleryPayload[] => items.map((
     file: item.file,
     ref: item.ref,
     alt: item.alt,
+    crop: item.crop,
 }))

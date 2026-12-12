@@ -5,7 +5,7 @@
 /** Textos */
 export const DATA = {
   es: {
-    head: "Menu Principal",
+    head: "Menú principal",
     widget: {
       work: "Obras",
       posts: "Sobre MizumeBlog",

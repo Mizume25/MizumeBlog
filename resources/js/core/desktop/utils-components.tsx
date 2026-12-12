@@ -17,38 +17,38 @@ export type BlogObjectType = Work | Author | Post
 export const DATA_ENTITIES = {
     es: {
         work: {
-            title: "Titulo",
-            abbreviation: "Abbreviation",
-            category: "Categoria",
+            title: "Título",
+            abbreviation: "Abreviatura",
+            category: "Categoría",
             publish_date: "Fecha Pub.",
             medium: "Medio",
             tags: "Etiquetas",
-            sinopsi: "Sinopsi",
+            sinopsi: "Sinopsis",
             authors: "Autores",
             verified_at: "Verificada",
             unverified: "Sin verificar"
         },
         post: {
-            title: "Titulo",
+            title: "Título",
             publish_date: "Fecha Pub.",
-            description: "Descripcion",
+            description: "Descripción",
             featured: "Destacado",
-            code: "Codigo",
-            type: "Articulo"
+            code: "Código",
+            type: "Artículo"
         },
         author: {
             name: "Nombre",
             last_name: "Apellido",
-            pseudonym: "Pseudonimo",
-            description: "Descripcion",
-            birth_year: "Año Nacimiento",
+            pseudonym: "Seudónimo",
+            description: "Descripción",
+            birth_year: "Año de nacimiento",
         },
 
     },
     en: {
         work: {
             title: "Title",
-            abbreviation: "Abreviatura",
+            abbreviation: "Abbreviation",
             category: "Category",
             publish_date: "Publish date",
             authors: "Author",

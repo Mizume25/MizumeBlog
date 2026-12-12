@@ -1,15 +1,76 @@
+/* Margen superior: hueco de la cabecera, que se repite en cada página */
 @page {
-    margin: 0;
+    margin: 78px 0 36px;
 }
 
 html, body {
-    font-family: 'Lexend', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';;
-    padding: 20px;
+    font-family: 'Lexend', 'DejaVu Sans', sans-serif;
     background-color: #2A1B12;
     color: white;
-    margin: 0;
-    padding: 8;
+}
 
+/* Tamaño general: todo el contenido va en rem, así que se escala desde aquí */
+html {
+    font-size: 11.5px;
+}
+
+/* En html no: anularía el margen de @page y la cabecera quedaría fuera de la hoja */
+body {
+    margin: 0;
+    padding: 0 20px;
+}
+
+/* ── Cabecera: tortuga a la izquierda y nombre de la web a la derecha ──
+   dompdf deja en blanco los márgenes de @page: estas dos franjas fijas los pintan en cada página */
+.page-top, .page-bottom {
+    position: fixed;
+    left: -20px;
+    right: -20px;
+    background-color: #2A1B12;
+}
+
+.page-top {
+    top: -78px;
+    height: 79px;
+}
+
+.page-bottom {
+    bottom: -36px;
+    height: 37px;
+}
+
+table.header {
+    width: 100%;
+    max-width: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.header tbody {
+    background-color: transparent;
+}
+
+.header tr {
+    border: none;
+}
+
+.header td {
+    padding: 10px 40px 6px;
+    vertical-align: middle;
+    font-style: normal;
+    border-bottom: 1px solid #6b573f;
+}
+
+.header-logo img {
+    width: 42px;
+    height: 42px;
+}
+
+td.header-name {
+    text-align: right;
+    font-size: 15px;
+    font-weight: bold;
 }
 
 .content-wrapper { 
@@ -38,7 +99,7 @@ html, body {
 h1 {
   font-size: 1.875rem; /* text-3xl */
   line-height: 2.25rem;
-  font-weight: 700;
+  font-weight: bold;
   color: #ffffff;
   padding-left: 1.25rem;
   padding-right: 1.25rem;
@@ -51,7 +112,7 @@ h1 {
 
 h2 {
   font-size: 1.125rem; /* md:text-lg */
-  font-weight: 700;
+  font-weight: bold;
   color: #C8AD7F;
   margin-bottom: 0.5rem;
   margin-left: 1.75rem;   /* md:mx-7 */
@@ -69,7 +130,7 @@ h2 {
 
 h3 {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: bold;
   color: #C8AD7F;
   margin: 1.75rem 1.75rem;
   padding-left: 1.25rem;
@@ -85,7 +146,7 @@ h3::before {
 
 h4 {
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: bold;
   color: #A18B75;
   margin-bottom: 0.5rem;
   margin-top: 1.5rem;
@@ -95,15 +156,39 @@ h4 {
   text-align: center;
 }
 
+h5, h6 {
+  font-size: 0.9rem;
+  color: #C8AD7F;
+  margin: 1.2rem 0 0.5rem;
+  padding-left: 1.5rem;
+}
+
+/* Un título nunca se queda solo al final de la página */
+h1, h2, h3, h4, h5, h6 {
+  page-break-after: avoid;
+}
+
 /* ── Párrafo ── */
 p {
   color: #e5e7eb;
-  line-height: 1.8;
-  margin-bottom: 2rem;
+  line-height: 1.6;
+  margin: 0 0 1.2rem;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   text-align: justify;
   text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
+/* Alineación elegida por el autor: Texto {align=center} (Markdown\PostLayoutExtension) */
+p.align-left   { text-align: left; }
+p.align-center { text-align: center; }
+p.align-right  { text-align: right; }
+
+/* ── Imagen ── */
+/* Cada imagen en su párrafo, con el ancho ya calculado (Markdown\PdfImageExtension) */
+p.image {
+  line-height: 1;
+  margin: 1rem 0 1.2rem;
 }
 
 /* ── Blockquote ── */
@@ -154,7 +239,7 @@ th {
   text-transform: uppercase;
   font-size: 0.75rem;
   letter-spacing: 0.1em;
-  font-weight: 700;
+  font-weight: bold;
   border-bottom: 1px solid rgba(200,173,127,0.5);
   text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 10px rgba(0,0,0,0.5);
 }
@@ -226,13 +311,18 @@ pre {
 /* ── Separador ── */
 hr {
   border: none;
+  border-top: 1px solid #6b573f;
+  margin: 1.5rem 1.75rem;
+}
+
+.page-break {
   page-break-before: always;
 }
 
 /* ── Negrita / cursiva ── */
 strong {
   color: #ffffff;
-  font-weight: 600;
+  font-weight: bold;
 }
 em {
   color: #A18B75;
@@ -253,7 +343,38 @@ a {
   gap: 4px;
 }
 
+/* ── Índice: compacto, con sangría por nivel ── */
 .index {
-  list-style-image: none;
-  font-size: medium;
+    margin: 0 1.75rem;
+}
+
+.index h4 {
+    margin: 1rem 0 0.4rem;
+}
+
+.index-item {
+    font-size: 10.5px;
+    line-height: 1.35;
+    margin: 0;
+}
+
+.index-level-0 {
+    font-size: 11.5px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.index-level-1 { margin-left: 12px; }
+.index-level-2 { margin-left: 24px; }
+.index-level-3 { margin-left: 36px; }
+.index-level-4 { margin-left: 48px; }
+
+.index-number {
+    color: #A18B75;
+}
+
+/* ── Ficha: los datos, juntos ── */
+.info p {
+    line-height: 1.4;
+    margin: 0 0 0.35rem;
 }

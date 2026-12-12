@@ -1,3 +1,5 @@
+import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
+import { useLangStore } from '@/store/lang-store'
 import {
     SidebarMenu,
     SidebarMenuItem,
@@ -179,13 +181,13 @@ interface BlogNavigationProps {
     isMobile: boolean
 }
 
-/** Punto de partida fijo del breadcrumb: cada página solo aporta su propio circuito */
-const HOME: Route = { label: "Home", url: route("main") };
-
 export const BlogNavigation = ({ routes, isMobile }: BlogNavigationProps) => {
+    const lang = useLangStore((l) => l.lang);
     let ROUTES: Route[] = [];
 
-    const safeRoutes: Route[] = [HOME, ...(Array.isArray(routes) ? routes : [])];
+    /** Punto de partida fijo del breadcrumb: cada página solo aporta su propio circuito */
+    const home: Route = { label: BREADCRUMBS[lang].home, url: route("main") };
+    const safeRoutes: Route[] = [home, ...(Array.isArray(routes) ? routes : [])];
 
     if (isMobile) {
         if (safeRoutes.length <= 2) {

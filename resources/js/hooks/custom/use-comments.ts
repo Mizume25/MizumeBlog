@@ -1,3 +1,5 @@
+import { COMMENTS_DATA } from "@/constants/comments-constants"
+import { useLangStore } from "@/store/lang-store"
 import { SharedData } from "@/types"
 import type { RequestPayload } from "@inertiajs/core"
 import { router, usePage, usePoll } from "@inertiajs/react"
@@ -42,6 +44,8 @@ export default function useComments(postId: number) {
     const send = useCallback((method: Method, url: string, data?: RequestPayload) =>
         new Promise<void>((resolve, reject) => {
             let settled = false
+            // Idioma en el momento de enviar
+            const ERRORS = COMMENTS_DATA[useLangStore.getState().lang].errors
             const fail = (message: string) => { settled = true; reject(new Error(message)) }
 
             const options = {
@@ -56,14 +60,14 @@ export default function useComments(postId: number) {
                     resolve()
                 },
                 /** Errores de validación (422) */
-                onError: (errors: Record<string, string>) => fail(Object.values(errors)[0] ?? 'Error en la petición'),
+                onError: (errors: Record<string, string>) => fail(Object.values(errors)[0] ?? ERRORS.request),
                 /** 429 (throttle:comments), 403, 500...: sin el modal por defecto de Inertia */
                 onHttpException: (response: { status: number }) => {
-                    fail(response.status === 429 ? 'Demasiadas peticiones, espera un momento' : `Error ${response.status}`)
+                    fail(response.status === 429 ? ERRORS.throttle : `Error ${response.status}`)
                     return false
                 },
-                onNetworkError: () => { fail('Error de red'); return false },
-                onFinish: () => { if (!settled) fail('La acción no se completó') },
+                onNetworkError: () => { fail(ERRORS.network); return false },
+                onFinish: () => { if (!settled) fail(ERRORS.incomplete) },
             }
 
             if (method === 'delete') router.delete(url, options)

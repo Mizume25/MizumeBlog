@@ -35,10 +35,34 @@ export interface BackofficeContextProps {
     counts: Partial<Record<BackofficeTab, number>>,
 }
 
+/** Modo automático de la home (ScheduleController): booted = true bloquea la curación manual */
+export interface HomeSchedule {
+    booted: boolean,
+    /** ISO; null si aún no se ha ejecutado */
+    last_run_at: string | null,
+}
+
+/** Cita del diálogo de citas (BackofficeController::quotes): quote con los dos idiomas */
+export interface QuoteRecord {
+    id: number,
+    quote: { es?: string, en?: string },
+    source_title: string,
+    source_author: string,
+    /** Nombre de quien la añadió (null si ya no existe) */
+    user: string | null,
+    /** "Y-m-d" */
+    updated_at: string | null,
+}
+
 /** panel/backoffice/admin */
 export interface BackofficeAdminProps extends BackofficeContextProps {
     /** Todas las obras (sin paginar): la paginación de PinnedList es en cliente */
     works: PinnedWork[],
+    homeSchedule: HomeSchedule,
+    /** Número de citas (botón del diálogo) */
+    quoteCount: number,
+    /** Lista de citas: solo llega al abrir el diálogo (Inertia::optional, only: ['quotes']) */
+    quotes?: QuoteRecord[],
     /** Usuarios paginados en servidor (?search=, ?role=, ?page=) */
     users: Paginated<BackofficeUser>,
     userFilter: BackofficeUserFilter,

@@ -6,6 +6,7 @@ import { Button } from '@/components/animate-ui/primitives/buttons/button';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { WorkRecord } from '@/types/definitions';
 import { router } from '@inertiajs/react';
+import { cn } from '@/lib/utils';
 
 
 type PropType = {
@@ -29,7 +30,10 @@ type EmblaControls = {
 
 type DotButtonProps = {
   selected?: boolean;
-  label: string;
+  /** Posición en el carrusel (desde 1) */
+  position: number;
+  /** Título de la obra: solo para lectores de pantalla, a la vista ya está en la ficha */
+  title: string;
   onClick: () => void;
 };
 
@@ -141,7 +145,7 @@ function MotionCarousel(props: PropType) {
                 >
                   <img
                     src={cover}
-                    alt={p.abbreviation ?? `Portada ${i + 1}`}
+                    alt={p.title}
                     loading={i === 0 ? 'eager' : 'lazy'}
                     draggable={false}
                     className="max-h-full max-w-full select-none rounded-2xl object-cover transition-transform duration-300 ease-in-out hover:scale-120"
@@ -162,11 +166,12 @@ function MotionCarousel(props: PropType) {
           <ChevronLeft className="size-9 text-mizume-fourthary-foreground cursor-pointer" />
         </Button>
 
-        <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 rounded-2xl bg-mizume-secondary p-1 text-mizume-secondary-foreground">
+        <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 rounded-2xl bg-mizume-secondary px-3 py-1 text-mizume-secondary-foreground">
           {scrollSnaps.map((_, index) => (
             <DotButton
               key={index}
-              label={slides[index]?.abbreviation ?? `Obra ${index + 1}`}
+              position={index + 1}
+              title={slides[index]?.title ?? ''}
               selected={index === selectedIndex}
               onClick={() => onDotClick(index)}
             />
@@ -185,35 +190,26 @@ function MotionCarousel(props: PropType) {
   );
 }
 
-function DotButton({ selected = false, label, onClick }: DotButtonProps) {
+/** Punto de una obra: el activo crece y muestra su número */
+function DotButton({ selected = false, position, title, onClick }: DotButtonProps) {
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      layout
+      aria-label={`${position}. ${title}`}
+      aria-current={selected}
       initial={false}
-      className=" flex cursor-pointer select-none items-center justify-center rounded-full border-none text-sm"
+      className={cn(
+        'flex shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-sm font-bold leading-none tabular-nums transition-colors',
+        selected ? 'bg-mizume-primary text-mizume-primary-foreground' : 'bg-current/40 hover:bg-current/70',
+      )}
       animate={{
-        width: selected ? 68 : 12,
+        width: selected ? 28 : 12,
         height: selected ? 28 : 12,
       }}
       transition={transition}
     >
-      <motion.span
-        layout
-        initial={false}
-        className="block whitespace-nowrap px-3 py-1"
-        animate={{
-          opacity: selected ? 1 : 0,
-          scale: selected ? 1 : 0,
-          filter: selected ? 'blur(0)' : 'blur(4px)',
-          width: selected ? 'auto' : 12,
-          height: selected ? 28 : 12,
-        }}
-        transition={transition}
-      >
-        {label}
-      </motion.span>
+      {selected && position}
     </motion.button>
   );
 }

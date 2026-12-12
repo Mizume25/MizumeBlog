@@ -1,6 +1,6 @@
 /**
  * @fileoverview Gestor de imágenes de un post: ordenar (arrastrar o flechas), texto alternativo,
- * reemplazar (archivo o mediateca) y quitar.
+ * recortar, reemplazar (archivo o mediateca) y quitar.
  *
  * Es controlado: la lista vive en el formulario (campo `images` de PostForm) y se envía con él.
  * - Crear: empieza vacío; las imágenes se suben y se gestionan en el momento.
@@ -13,13 +13,14 @@
 import { POST_GALLERY_CONSTANTS, POST_GALLERY_TYPE } from "@/constants/post-gallery-constants"
 import { POST_MEDIA_CONSTANTS } from "@/constants/post-media-constants"
 import InputError from "@/components/input-error"
+import PostCropDialog from "@/core/post/PostCropDialog"
 import { LibraryPanel } from "@/core/post/PostMediaDialog"
 import useObjectUrl from "@/hooks/custom/use-object-url"
 import { altOfMedia, fromFile, fromMedia, initialOrder, isChanged } from "@/services/PostImagesService"
 import { Lang } from "@/store/lang-store"
-import { GALLERY_MAX_IMAGES, GALLERY_MAX_MB, GALLERY_TYPES, GalleryItem } from "@/types/custom/post-gallery-types"
+import { GALLERY_MAX_IMAGES, GALLERY_MAX_MB, GALLERY_TYPES, GalleryCrop, GalleryItem } from "@/types/custom/post-gallery-types"
 import { Media } from "@/types/definitions"
-import { ArrowDown, ArrowUp, FolderOpen, GripVertical, ImagePlus, Images, ListRestart, RotateCcw, Trash2, Undo2, Upload, X } from "lucide-react"
+import { ArrowDown, ArrowUp, Crop, FolderOpen, GripVertical, ImagePlus, Images, ListRestart, RotateCcw, Trash2, Undo2, Upload, X } from "lucide-react"
 import { Reorder, useDragControls } from "motion/react"
 import { useId, useState } from "react"
 // Modal de react-aria-components y no el de animate-ui: al cerrar, el de animate-ui mantiene el contenido
@@ -78,7 +79,8 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
         onChange(value.map((item) => item.uid === uid ? { ...item, ...patch } : item))
 
     const replaceFile = (uid: string, file: File | undefined) => {
-        if (file && validate([file]).length) update(uid, { file, media: null })
+        // El recorte era de la imagen anterior
+        if (file && validate([file]).length) update(uid, { file, media: null, crop: null })
     }
 
     const move = (from: number, to: number) => {
@@ -97,7 +99,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
         if (library?.mode === "replace") {
             const item = value.find((i) => i.uid === library.uid)
             // Al reemplazar se conserva el alt que ya se había escrito
-            update(library.uid, { media, file: null, alt: item && (item.alt.es || item.alt.en) ? item.alt : alts })
+            update(library.uid, { media, file: null, crop: null, alt: item && (item.alt.es || item.alt.en) ? item.alt : alts })
         } else if (value.length < GALLERY_MAX_IMAGES) {
             onChange([...value, fromMedia(media, alts)])
         } else {
@@ -183,7 +185,9 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
                             onAlt={(locale, text) => update(item.uid, { alt: { ...item.alt, [locale]: text } })}
                             onReplaceFile={(file) => replaceFile(item.uid, file)}
                             onReplaceLibrary={() => setLibrary({ mode: "replace", uid: item.uid })}
-                            onUndo={() => update(item.uid, { file: null, media: null })}
+                            onUndo={() => update(item.uid, { file: null, media: null, crop: item.current?.crop ?? null })}
+                            onCrop={(crop) => update(item.uid, { crop })}
+                            lang={lang}
                             onRemove={() => onChange(value.filter((other) => other.uid !== item.uid))}
                         />
                     ))}
@@ -206,6 +210,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
 
 interface GalleryRowProps {
     T: POST_GALLERY_TYPE
+    lang: Lang
     item: GalleryItem
     index: number
     total: number
@@ -214,6 +219,7 @@ interface GalleryRowProps {
     onReplaceFile: (file: File | undefined) => void
     onReplaceLibrary: () => void
     onUndo: () => void
+    onCrop: (crop: GalleryCrop | null) => void
     onRemove: () => void
 }
 
@@ -221,10 +227,13 @@ interface GalleryRowProps {
  * Una fila: asa para arrastrar (solo el asa inicia el arrastre: los inputs siguen siendo usables),
  * flechas para teclado, miniatura, nombre del .md, alt ES / EN y acciones.
  */
-const GalleryRow = ({ T, item, index, total, onMove, onAlt, onReplaceFile, onReplaceLibrary, onUndo, onRemove }: GalleryRowProps) => {
+const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile, onReplaceLibrary, onUndo, onCrop, onRemove }: GalleryRowProps) => {
     const controls = useDragControls()
     const replaced = item.current !== null && (item.file !== null || item.media !== null)
     const name = item.ref
+    const local = useObjectUrl(item.file)
+    const original = local ?? item.media?.original_url ?? item.current?.original_url
+    const [cropping, setCropping] = useState(false)
 
     return (
         <Reorder.Item
@@ -254,7 +263,8 @@ const GalleryRow = ({ T, item, index, total, onMove, onAlt, onReplaceFile, onRep
                 <span className="text-xs font-bold opacity-70 sm:mt-1" aria-label={T.item.position(index + 1, total)}>{index + 1}</span>
             </div>
 
-            <GalleryThumb item={item} />
+            {/* Con recorte, siempre sobre la original; sin él basta la vista previa de la mediateca */}
+            <GalleryThumb src={(!item.crop && !local && item.media?.preview_url) || original} crop={item.crop} />
 
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-row flex-wrap items-center gap-2">
@@ -264,6 +274,7 @@ const GalleryRow = ({ T, item, index, total, onMove, onAlt, onReplaceFile, onRep
                     {item.current === null && <Badge>{T.item.badges.new}</Badge>}
                     {replaced && <Badge>{T.item.badges.replaced}</Badge>}
                     {item.media && <Badge>{T.item.badges.library}</Badge>}
+                    {item.crop && <Badge>{T.item.badges.cropped}</Badge>}
                 </div>
 
                 <fieldset className="grid grid-cols-1 gap-2 @md:grid-cols-2">
@@ -285,6 +296,11 @@ const GalleryRow = ({ T, item, index, total, onMove, onAlt, onReplaceFile, onRep
                 </fieldset>
 
                 <div className="flex flex-row flex-wrap gap-2">
+                    {original && (
+                        <button type="button" onClick={() => setCropping(true)} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
+                            <Crop size={16} aria-hidden="true" /> {T.item.crop}
+                        </button>
+                    )}
                     {/* Reemplazar con archivo: <label> del input file, accesible con teclado (sr-only, no hidden) */}
                     <label className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground focus-within:ring-2 focus-within:ring-input-focus`}>
                         <ImagePlus size={16} aria-hidden="true" /> {T.item.replaceFile}
@@ -308,6 +324,15 @@ const GalleryRow = ({ T, item, index, total, onMove, onAlt, onReplaceFile, onRep
                     </button>
                 </div>
             </div>
+
+            <PostCropDialog
+                lang={lang}
+                name={name}
+                src={cropping && original ? original : null}
+                crop={item.crop}
+                onClose={() => setCropping(false)}
+                onApply={(crop) => { onCrop(crop); setCropping(false) }}
+            />
         </Reorder.Item>
     )
 }
@@ -316,14 +341,35 @@ const Badge = ({ children }: { children: React.ReactNode }) => (
     <span className="rounded-full bg-mizume-tertiary px-2 py-0.5 text-[10px] font-bold uppercase text-mizume-tertiary-foreground">{children}</span>
 )
 
-/** Miniatura: archivo local (blob:), imagen de la mediateca o la que ya estaba */
-const GalleryThumb = ({ item }: { item: GalleryItem }) => {
-    const local = useObjectUrl(item.file)
-    const src = local ?? item.media?.preview_url ?? item.media?.original_url ?? item.current?.original_url
+/**
+ * Miniatura. Con recorte se muestra entera el área elegida: la imagen original se agranda y se
+ * desplaza dentro de una ventana con la proporción del recorte (la versión recortada aún no existe).
+ */
+const GalleryThumb = ({ src, crop }: { src?: string, crop: GalleryCrop | null }) => {
+    /** Ancho / alto de la original */
+    const [ratio, setRatio] = useState(1)
+    const area = crop && ratio * crop.width / crop.height
 
     return (
-        <div className="aspect-video w-full shrink-0 overflow-hidden rounded-lg bg-mizume-fourthary sm:w-40">
-            {src && (
+        <div className="flex aspect-video w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mizume-fourthary sm:w-40">
+            {src && crop && area && (
+                <div className="relative overflow-hidden" style={{ aspectRatio: area, ...(area > 16 / 9 ? { width: "100%" } : { height: "100%" }) }}>
+                    <img
+                        src={src}
+                        alt=""
+                        draggable={false}
+                        onLoad={({ currentTarget: image }) => setRatio(image.naturalWidth / image.naturalHeight)}
+                        className="absolute max-w-none"
+                        style={{
+                            width: `${10000 / crop.width}%`,
+                            height: `${10000 / crop.height}%`,
+                            left: `${-100 * crop.x / crop.width}%`,
+                            top: `${-100 * crop.y / crop.height}%`,
+                        }}
+                    />
+                </div>
+            )}
+            {src && !crop && (
                 <img
                     src={src}
                     // Decorativa: el nombre y el alt ya están en la fila

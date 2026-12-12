@@ -24,7 +24,7 @@ class IndexRandomAuthorsImatges extends Command
      *
      * @var string
      */
-    protected $description = 'insertar imagenes en todos los authors actuales';
+    protected $description = 'insertar imágenes en todos los authors actuales';
 
 
     /**

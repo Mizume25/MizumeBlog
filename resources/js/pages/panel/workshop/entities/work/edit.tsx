@@ -1,3 +1,4 @@
+import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
 import { WORK_FORM_CONSTANT, WORK_PAGES } from "@/constants/work-form-constants"
 import WorkForm from "@/core/forms/work-form"
 import useWorkEdit from "@/hooks/custom/forms/use-work-edit"
@@ -19,20 +20,6 @@ interface WorkEditProps {
 function WorkEdit({ ...props }: WorkEditProps) {
 
   const { tags, authors, work, displayTitle, publish_date } = props
-  const routes: Route[] = [
-    {
-      label: "Workshop",
-      url: route("panel.workshop")
-    },
-    {
-      label: "Publicaciones",
-      url: route("panel.workshop.posts"),
-    },
-    {
-      label: `Edit ${displayTitle}`,
-      url: route("panel.works.edit", work.slug)
-    }
-  ]
 
   // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
   const { formRef, processing, handleUpdate } = useWorkEdit(work.slug);
@@ -41,6 +28,13 @@ function WorkEdit({ ...props }: WorkEditProps) {
 
   const DATA = WORK_FORM_CONSTANT[lang]
   const PAGE = WORK_PAGES.edit[lang]
+
+  const routes: Route[] = [
+    { label: BREADCRUMBS[lang].workshop, url: route("panel.workshop") },
+    { label: BREADCRUMBS[lang].posts, url: route("panel.workshop.posts") },
+    // Sin título en el idioma activo, el que resuelve el servidor
+    { label: PAGE.head + (work.title[lang] || displayTitle), url: route("panel.works.edit", work.slug) },
+  ]
 
   const head  = PAGE.head + work.title[lang]
 

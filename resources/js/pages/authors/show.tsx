@@ -1,3 +1,6 @@
+import { Head } from '@inertiajs/react'
+import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
+import { useLangStore } from '@/store/lang-store'
 import { BlocPostReader } from '@/blocs/bloc-post-reader'
 import { BlogLayout } from '@/layouts/app'
 import { Route } from '@/types'
@@ -13,19 +16,24 @@ interface AuthorsShowProps {
 
 function AuthorsShow({ post, build, author }: AuthorsShowProps) {
 
+    const lang = useLangStore((l) => l.lang)
+
+    const name = author.name ?? author.last_name ?? author.pseudonym ?? "¿ ... ?"
+
     const routes: Route[] = [
-    {
-        label: "Authors",
-        url:route("authors.index")
-    },
-    {
-        label: author.name ?? author.last_name ?? author.pseudonym ?? "¿ ... ?",
-        url: route("authors.show", author.slug)
-    }
-]
+        {
+            label: BREADCRUMBS[lang].authors,
+            url: route("authors.index")
+        },
+        {
+            label: name,
+            url: route("authors.show", author.slug)
+        }
+    ]
 
     return (
         <BlogLayout routes={routes}>
+            <Head title={name} />
             <BlocPostReader post={post} build={build} />
         </BlogLayout>
     )

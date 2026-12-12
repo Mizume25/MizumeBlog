@@ -6,7 +6,11 @@ use App\Enums\MediaType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Image\Image;
+use Spatie\MediaLibrary\Conversions\FileManipulator;
 use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
 
 /**
@@ -21,6 +25,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
  *
  * Texto alternativo (opcional, por idioma), también en custom_properties:
  *   custom_properties.alt = { "es": "...", "en": "..." }
+ *
+ * Recorte (opcional, galería de un post). No destructivo: la original no se toca, la versión recortada
+ * es la conversión 'crop' (Post::registerMediaConversions) y se sirve con `display_url`:
+ *   custom_properties.crop = { x, y, width, height (% de la imagen), px: { x, y, width, height } }
  */
 class Media extends BaseMedia
 {
@@ -29,6 +37,8 @@ class Media extends BaseMedia
     public const ALT = 'alt';
     /** Id de la imagen de la que se copió (al usar en un post una imagen de la mediateca) */
     public const SOURCE = 'source_id';
+    /** También es el nombre de la conversión */
+    public const CROP = 'crop';
 
     private const ARTIST_MAX = 120;
     private const SOCIAL_MAX = 255;
@@ -115,6 +125,99 @@ class Media extends BaseMedia
             // Opcional aunque haya artista; sin artista se ignora (setCredit / creditProperties)
             'credit.social' => ['nullable', 'string', 'max:' . self::SOCIAL_MAX],
         ];
+    }
+
+    // --- Recorte ---
+
+    /** { x, y, width, height } en % de la imagen original, o null si no está recortada */
+    protected function crop(): Attribute
+    {
+        return Attribute::get(function (): ?array {
+            $crop = $this->getCustomProperty(self::CROP);
+
+            return $crop ? Arr::only($crop, ['x', 'y', 'width', 'height']) : null;
+        });
+    }
+
+    /** Lo que ve el lector: el recorte o, si no hay, la original */
+    protected function displayUrl(): Attribute
+    {
+        return Attribute::get(fn(): string => $this->crop && $this->hasGeneratedConversion(self::CROP)
+            // El archivo se llama igual en cada recorte: la versión evita que el navegador use el anterior
+            ? $this->getUrl(self::CROP) . '?v=' . substr(md5(json_encode($this->crop)), 0, 8)
+            : $this->getUrl());
+    }
+
+    /**
+     * Recorta la imagen (o quita el recorte) y guarda. Solo hace trabajo si el área cambia.
+     *
+     * @param array{x: mixed, y: mixed, width: mixed, height: mixed}|null $area En % de la original; null = entera
+     */
+    public function applyCrop(?array $area): self
+    {
+        $area = self::cleanArea($area);
+
+        if ($area === $this->crop && ($area === null || $this->hasGeneratedConversion(self::CROP))) {
+            return $this;
+        }
+
+        if ($area === null) {
+            return $this->removeCrop();
+        }
+
+        // Se lee como lo hará la conversión: ya girada según su EXIF, igual que la muestra el navegador
+        $image = Image::useImageDriver(config('media-library.image_driver'))->loadFile($this->getPath());
+        [$width, $height] = [$image->getWidth(), $image->getHeight()];
+
+        $x = min((int) round($area['x'] / 100 * $width), $width - 1);
+        $y = min((int) round($area['y'] / 100 * $height), $height - 1);
+
+        $this->setCustomProperty(self::CROP, [
+            ...$area,
+            'px' => [
+                'x'      => $x,
+                'y'      => $y,
+                'width'  => min(max((int) round($area['width'] / 100 * $width), 1), $width - $x),
+                'height' => min(max((int) round($area['height'] / 100 * $height), 1), $height - $y),
+            ],
+        ])->save();
+
+        app(FileManipulator::class)->createDerivedFiles($this, [self::CROP]);
+
+        return $this;
+    }
+
+    private function removeCrop(): self
+    {
+        // La ruta se pide antes: sin el área, la conversión deja de estar registrada
+        if ($this->hasGeneratedConversion(self::CROP)) {
+            Storage::disk($this->conversions_disk ?: $this->disk)->delete($this->getPathRelativeToRoot(self::CROP));
+        }
+
+        $this->generated_conversions = Arr::except($this->generated_conversions ?? [], self::CROP);
+        $this->forgetCustomProperty(self::CROP)->save();
+
+        return $this;
+    }
+
+    /** Dentro de la imagen y con 2 decimales. null si es la imagen entera */
+    private static function cleanArea(?array $area): ?array
+    {
+        if ($area === null) {
+            return null;
+        }
+
+        $x = min(max((float) $area['x'], 0), 99);
+        $y = min(max((float) $area['y'], 0), 99);
+
+        $area = array_map(fn(float $value) => round($value, 2), [
+            'x'      => $x,
+            'y'      => $y,
+            'width'  => min(max((float) $area['width'], 1), 100 - $x),
+            'height' => min(max((float) $area['height'], 1), 100 - $y),
+        ]);
+
+        return $area['width'] > 99.5 && $area['height'] > 99.5 ? null : $area;
     }
 
     // --- Helpers ---

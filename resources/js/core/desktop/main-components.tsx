@@ -9,25 +9,15 @@ import { Link } from '@inertiajs/react'
 import { MotionCarousel } from '@/components/animate-ui/components/community/motion-carousel';
 import { EmblaOptionsType } from 'embla-carousel';
 import { Author, WorkRecord } from '@/types/definitions';
-import { ArrowRight, BookBookmark, NotebookTextIcon, UserCircle2, TurtleIcon } from 'lucide-react'
+import { ArrowRight, BookBookmark } from 'lucide-react'
 import { formatDate } from '@/lib/utils';
-import { DATA_MAIN } from '@/constants/main-constants';
 import { BlogItems, type DATA_ENTITIES_TYPE } from '@/core/desktop/utils-components';
 import { Lang } from '@/store/lang-store';
 
 /**
  *  Interfaces necesarias para la pagina
  */
-export type WidgetType = "author" | "work" | "post" // Tipados de widget
-
-export interface BlogWidgetProps {
-  variant: WidgetType,
-  content: DATA_MAIN
-}
-
-/**
- * Tipo de Secciones
- */
+/** Tipo de Secciones */
 export type SectionProps = "left" | "right"
 
 /** Interfaz de Blog Section Prop */
@@ -120,6 +110,7 @@ interface BlogSectionWorkProps {
 /**
  * Ficha de la obra seleccionada: datos, tags, sinopsis y acceso a su índice de destacados.
  * Los campos se listan de forma explícita: los nuevos campos del modelo no aparecen solos.
+ * @xl mide BlogSection (@container), no la ventana: con el sidebar abierto la ficha es mucho más estrecha.
  */
 const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
 
@@ -139,13 +130,13 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
     <div className="flex h-full w-full flex-col gap-4 p-3 sm:p-4">
 
       {/* Cabecera: título, aviso de ficha pendiente y acceso al índice de la obra */}
-      <div className="flex w-full flex-col items-center justify-between gap-3 rounded-2xl bg-mizume-primary p-3 sm:p-4 lg:flex-row lg:gap-4">
-        <div className="flex min-w-0 flex-col items-center gap-1 lg:items-start">
-          <h2 className="title min-w-0 text-center text-xl w-full lg:text-start">
+      <div className="flex w-full flex-col items-center justify-between gap-3 rounded-2xl bg-mizume-primary p-3 sm:p-4 @xl:flex-row @xl:gap-4">
+        <div className="flex min-w-0 flex-col items-center gap-1 @xl:items-start">
+          <h2 className="title min-w-0 text-center text-xl w-full @xl:text-start">
             {work.title}
           </h2>
           {work.status === "pending" && (
-            <span className="rounded-full border border-btn-warning/40 bg-btn-warning/10 px-2 py-0.5 text-[11px] italic text-btn-warning">
+            <span className="rounded-full border border-mizume-primary-foreground/40 bg-btn-warning/40 px-2 py-0.5 text-[11px] italic text-mizume-primary-foreground">
               {TEXT.unverified}
             </span>
           )}
@@ -162,10 +153,10 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
       </div>
 
 
-      <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl bg-mizume-primary p-3 text-mizume-primary-foreground sm:p-4 lg:flex-row lg:gap-0 lg:p-6">
+      <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl bg-mizume-primary p-3 text-mizume-primary-foreground sm:p-4 @xl:flex-row @xl:gap-0 @xl:p-6">
 
         {/* Datos + tags */}
-        <div className="flex min-w-0 flex-col gap-3 border-b-2 border-mizume-primary-foreground/60 pb-4 lg:w-1/2 lg:justify-start lg:gap-5 lg:border-b-0 lg:border-r-2 lg:pb-0 lg:pr-6">
+        <div className="flex min-w-0 flex-col gap-3 border-b-2 border-mizume-primary-foreground/60 pb-4 @xl:w-1/2 @xl:justify-start @xl:gap-5 @xl:border-b-0 @xl:border-r-2 @xl:pb-0 @xl:pr-6">
           <BlogItems
             data={info}
             formatKey={(key) => (LABELS as Record<string, string>)[key] ?? key}
@@ -177,18 +168,18 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
               }
               return String(value ?? '—').replaceAll('_', ' ')
             }}
-            keyClass="text-sm capitalize lg:text-lg"
-            labelClass="justify-self-start break-words rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground lg:px-3 lg:text-base"
+            keyClass="text-sm capitalize @xl:text-lg"
+            labelClass="justify-self-start break-words rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground @xl:px-3 @xl:text-base"
           />
 
           {work.tags?.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              <p className="w-full text-sm capitalize lg:text-lg">{LABELS.tags}:</p>
+              <p className="w-full text-sm capitalize @xl:text-lg">{LABELS.tags}:</p>
 
               {work.tags.map((tag) => (
                 <span
                   key={tag.id}
-                  className="rounded-lg bg-tag px-2 py-1 text-xs text-tag-foreground lg:px-3 lg:text-sm"
+                  className="rounded-lg bg-tag px-2 py-1 text-xs text-tag-foreground @xl:px-3 @xl:text-sm"
                 >
                   {tag.name}
                 </span>
@@ -198,11 +189,11 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
         </div>
 
         {/* Sinopsis (llega ya en el idioma activo) */}
-        <div className="min-w-0 lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:pl-6">
-          <h2 className="mb-2 text-xl font-bold lg:text-2xl">{LABELS.sinopsi}</h2>
+        <div className="min-w-0 @xl:flex @xl:w-1/2 @xl:flex-col @xl:justify-center @xl:pl-6">
+          <h2 className="mb-2 text-xl font-bold @xl:text-2xl">{LABELS.sinopsi}</h2>
           <p
             lang={lang}
-            className="hyphens-auto break-words text-start text-sm leading-relaxed lg:text-base"
+            className="hyphens-auto break-words text-start text-sm leading-relaxed @xl:text-base"
           >
             {work.sinopsi}
           </p>
@@ -243,7 +234,7 @@ export const BlogSection = ({ variant, works, work, changeWork, ENTITIES, lang }
       : <BlogSectionWork work={work} ENTITIES={ENTITIES} lang={lang} />
 
   return (
-    <div className={`min-w-0 lg:w-[50%] h-full border-4 rounded-2xl ${style}`}>
+    <div className={`@container min-w-0 lg:w-[50%] h-full border-4 rounded-2xl ${style}`}>
       {component}
     </div>
   );
@@ -259,52 +250,3 @@ const BlogCarousel = ({ works, changeWork }: BlogCarouselProps) => {
   const OPTIONS: EmblaOptionsType = { loop: true, align: 'center', containScroll: false };
   return <MotionCarousel slides={works} options={OPTIONS} changeWork={changeWork} />;
 };
-
-
-
-export const BlogWidget = ({ variant }: BlogWidgetProps) => {
-
-  const content = "flex flex-col justify-center items-center transition-transform hover:scale-115 cursor-pointer duration-300"
-  const figure = "text-mizume-tertiary w-16 h-16 sm:w-20 sm:h-20 md:w-28 md:h-28 lg:w-36 lg:h-36"
-  const subtitle = "title text-2xl"
-
-  const RenderTypeIcon = () => {
-    switch (variant) {
-      case "author":
-        return (
-          <figure className={content}>
-            <UserCircle2 size={150} className={figure} />
-            <h3 className={subtitle}>Autores</h3>
-          </figure>
-        )
-      case "post":
-        return (
-          <figure className={content}>
-            <NotebookTextIcon size={150} className={figure} />
-            <h3 className={subtitle}>Posts</h3>
-          </figure>
-        )
-      case "work":
-        return (
-          <figure className={content}>
-            <BookBookmark size={150} className={figure} />
-            <h3 className={subtitle}>Obras</h3>
-          </figure>
-        )
-      default:
-        return (
-          <figure className={content}>
-            <TurtleIcon size={150} className={figure} />
-            <h3 className={subtitle}>Not Found</h3>
-          </figure>
-        )
-    }
-  }
-
-
-  return (
-    <div className="aspect-video rounded-xl bg-mizume-secondary flex justify-center items-center p-4 hover:bg-mizume-primary transition-transform duration-500 ease-in-out">
-      <RenderTypeIcon />
-    </div>
-  )
-}

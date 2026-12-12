@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\PostType;
 use App\Models\Post;
-use Illuminate\Foundation\Inspiring;
+use App\Models\Quote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -19,9 +19,11 @@ class HandleInertiaRequests extends Middleware
         return parent::version($request);
     }
 
+
+
     private function getLegalityPosts(): array
     {
-        // Una entrada por idioma: los títulos se guardan ya traducidos
+        
         return Cache::remember(
             Post::legalityCacheKey(),
             3600,
@@ -31,12 +33,19 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
-
         return [
             ...parent::share($request),
             'name'  => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
+            // Cita al azar de la barra lateral (null si no hay). Closure: solo se consulta si la página la pide
+            'quote' => function () {
+                $quote = Quote::random();
+
+                return $quote ? [
+                    'quote'  => $quote->quote,          // ya traducido al idioma actual (SetLocale va antes)
+                    'title'  => $quote->source_title,
+                    'author' => $quote->source_author,
+                ] : null;
+            },
             'auth'  => [
                 'user' => $request->user()?->only([
                     'id',

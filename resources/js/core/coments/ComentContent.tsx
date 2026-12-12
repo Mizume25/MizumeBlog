@@ -1,3 +1,5 @@
+import { COMMENTS_DATA } from '@/constants/comments-constants'
+import { useLangStore } from '@/store/lang-store'
 import { CommentRecord , Reply } from '@/types/definitions';
 import { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
@@ -22,6 +24,8 @@ import EditComent from './EditComent';
 function ReplyContent({ answer, onDelete: deleteComment, onUpdate }: { answer: Reply, onDelete: OnDelete, onUpdate: OnUpdate }) {
 
     const { auth } = usePage<SharedData>().props;
+    const lang = useLangStore((l) => l.lang);
+    const DATA = COMMENTS_DATA[lang];
 
     /** Solo el autor puede editar (el backend también lo comprueba) */
     const isOwner = auth.user.id == answer.user.id;
@@ -62,14 +66,14 @@ function ReplyContent({ answer, onDelete: deleteComment, onUpdate }: { answer: R
                             onClick={() => setEditing(true)}
                             className="text-[12px] font-medium text-card-header hover:text-header-foreground transition-colors duration-200 cursor-pointer uppercase tracking-tighter"
                         >
-                            Editar
+                            {DATA.actions.edit}
                         </button>
                     )}
                     <button
                         onClick={onDelete}
                         className="text-[12px] font-medium text-btn-danger/70 hover:text-btn-danger transition-colors duration-200 cursor-pointer uppercase tracking-tighter"
                     >
-                        Eliminar
+                        {DATA.actions.delete}
                     </button>
                 </div>
                 )}

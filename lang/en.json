@@ -3,6 +3,7 @@
     "(and :count more errors)": "(and :count more error)|(and :count more errors)|(and :count more errors)",
     ":inviterName has invited you to join the :teamName team.": ":inviterName has invited you to join the :teamName team.",
     "A decryption key is required.": "A decryption key is required.",
+    "A reset link will be sent if the account exists.": "A reset link will be sent if the account exists.",
     "A Timeout Occurred": "A Timeout Occurred",
     "Accept": "Accept",
     "Accepted": "Accepted",

@@ -35,7 +35,7 @@ class CommentsController extends Controller
             'user_id'   => Auth::id(),
         ]);
 
-        return back()->with('success', '¡Comentario Subido!');
+        return back()->with('success', __('comments.created'));
     }
 
     /**
@@ -67,7 +67,7 @@ class CommentsController extends Controller
 
         $comment->update(['description' => $validated['body']]);
 
-        return back()->with('success', 'Comentario editado.');
+        return back()->with('success', __('comments.updated'));
     }
 
     /**
@@ -85,7 +85,7 @@ class CommentsController extends Controller
 
         $comment->delete();
 
-        return back()->with('success', 'Comentario eliminado.');
+        return back()->with('success', __('comments.deleted'));
     }
 
 
@@ -104,7 +104,7 @@ class CommentsController extends Controller
 
         Comment::whereIn('id', $ids)->delete();
 
-        return back()->with('success', 'Comentarios del Post eliminados.');
+        return back()->with('success', __('comments.deleted_by_post'));
     }
 
     /**
@@ -119,6 +119,6 @@ class CommentsController extends Controller
 
         Comment::whereIn('id', $comments)->delete();
 
-        return back()->with('success', 'Todos tus comentarios fueron eliminados.');
+        return back()->with('success', __('comments.deleted_all'));
     }
 }

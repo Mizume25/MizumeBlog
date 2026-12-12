@@ -1,3 +1,4 @@
+import { Head } from '@inertiajs/react'
 import { BlocPostReader } from '@/blocs/bloc-post-reader'
 import { BlogLayout } from '@/layouts/app'
 import { Route } from '@/types'
@@ -23,6 +24,7 @@ function LegalityShow({ post, build, code, title }: LegalityShowProps) {
 
     return (
         <BlogLayout routes={routes}>
+            <Head title={title} />
             <BlocPostReader post={post} build={build} />
         </BlogLayout>
     )

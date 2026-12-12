@@ -1,3 +1,5 @@
+import { COMMENTS_DATA } from '@/constants/comments-constants'
+import { useLangStore } from '@/store/lang-store'
 import { SharedData } from '@/types';
 import { router, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
@@ -9,6 +11,8 @@ interface ComentFormProps {
 
 function ComentForm({ onCreate }: ComentFormProps) {
     const { auth } = usePage<SharedData>().props;
+    const lang = useLangStore((l) => l.lang);
+    const DATA = COMMENTS_DATA[lang];
 
     const [body, setBody] = useState('');
     const [processing, setProcessing] = useState(false);
@@ -39,7 +43,7 @@ function ComentForm({ onCreate }: ComentFormProps) {
                             <textarea
                                 value={body} // Vinculamos el valor
                                 onChange={(e) => setBody(e.target.value)} // Actualizamos el estado
-                                placeholder={`${auth.user?.name ?? 'Oye'}, puedes escribir tu comentario aquí`}
+                                placeholder={DATA.placeholder(auth.user.name)}
                                 className="min-h-[100px] w-full resize-y rounded-md border border-card-border bg-input p-3 text-header-foreground placeholder:text-input-placeholder focus:ring-2 focus:ring-input-focus focus:outline-none"
                             ></textarea>
 
@@ -52,7 +56,7 @@ function ComentForm({ onCreate }: ComentFormProps) {
                                     type="submit"
                                     className="cursor-pointer rounded-md bg-card-header px-6 py-2 font-bold text-card-header-foreground shadow-lg transition-all duration-200 hover:bg-card-muted active:scale-95 disabled:opacity-50"
                                 >
-                                    {processing ? 'Publicando...' : 'Publicar comentario'}
+                                    {processing ? DATA.actions.publishing : DATA.actions.publish}
                                 </button>
                             </div>
                         </div>
@@ -65,7 +69,7 @@ function ComentForm({ onCreate }: ComentFormProps) {
                             onClick={() => router.get(route('register'))}
                             className="cursor-pointer rounded-md bg-card-header px-8 py-2 font-bold text-card-header-foreground shadow-lg transition-all hover:bg-card-muted"
                         >
-                            Registrarse
+                            {DATA.register}
                         </button>
                     </div>
                 </div>

@@ -18,6 +18,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Services\Markdown\PdfAnchorExtension;
+use App\Services\Markdown\PdfImageExtension;
+use App\Services\Markdown\PostLayoutExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -197,6 +200,15 @@ class WorkPostController extends Controller
         $env->addExtension(new CommonMarkCoreExtension());
 
         $env->addExtension(new TableExtension());
+
+        // Alineación de párrafos y tamaño de imágenes
+        $env->addExtension(new PostLayoutExtension());
+
+        // Después de la maquetación: una imagen externa pasa a enlace, y el tamaño ya se ha leído
+        $env->addExtension(new PdfImageExtension($post));
+
+        // Destino de los enlaces del índice
+        $env->addExtension(new PdfAnchorExtension($files['index']));
 
 
 

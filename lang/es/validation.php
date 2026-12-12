@@ -130,7 +130,7 @@ return [
     'prohibited_if_accepted' => 'El campo :attribute está prohibido cuando se acepta :other.',
     'prohibited_if_declined' => 'El campo :attribute está prohibido cuando se rechaza :other.',
     'prohibited_unless'      => 'El campo :attribute está prohibido a menos que :other sea :values.',
-    'prohibits'              => 'El campo :attribute prohibe que :other esté presente.',
+    'prohibits'              => 'El campo :attribute prohíbe que :other esté presente.',
     'regex'                  => 'El formato del campo :attribute no es válido.',
     'required'               => 'El campo :attribute es obligatorio.',
     'required_array_keys'    => 'El campo :attribute debe contener entradas para: :values.',

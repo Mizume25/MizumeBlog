@@ -3,6 +3,7 @@
  * Mismo lector que legality/show; la miga enlaza al índice de políticas.
  */
 
+import { Head } from '@inertiajs/react'
 import { BlocPostReader } from '@/blocs/bloc-post-reader'
 import { DATA_POLICIES_INDEX } from '@/constants/policies-index-constants'
 import { ROUTE } from '@/constants/routes'
@@ -39,6 +40,7 @@ function PolicyShow({ post, build, code, title }: PolicyShowProps) {
 
     return (
         <BlogLayout routes={routes}>
+            <Head title={title} />
             <BlocPostReader post={post} build={build} />
         </BlogLayout>
     )

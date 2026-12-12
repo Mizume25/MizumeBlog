@@ -5,6 +5,7 @@ import {
 import { Route } from '@/types';
 import { CookieBanner } from '@whotechs/react-gdpr-cookie-banner';
 import { useLangStore } from '@/store/lang-store';
+import { syncAnalytics } from '@/lib/analytics';
 import { LangSwitchOverlay } from '@/components/lang-switch-overlay';
 
 /**
@@ -44,6 +45,7 @@ function BlogLayout({ children , routes }: LayoutProps) {
                 titleText={cookieTexts.title}
                 descriptionText={cookieTexts.description}
                 showDelay={1500}
+                onPreferencesUpdate={() => syncAnalytics()}
             />
             <LangSwitchOverlay />
             <BlogSidebar routes={routes}>

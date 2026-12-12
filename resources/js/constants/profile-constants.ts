@@ -2,8 +2,8 @@
 
 export const PROFILE_DATA = {
     es: {
-        title: "Configuracion",
-        subtitle: "Gestiona el teu perfil i la configuració del compte",
+        title: "Configuración",
+        subtitle: "Gestiona tu perfil y la configuración de tu cuenta",
         sidebar: [
             {
                 title: 'Perfil',
@@ -21,11 +21,11 @@ export const PROFILE_DATA = {
             }
         ],
         profile: {
-            title: "Informacion de Perfil",
-            subtitle: "Actualiza tu correo electronico aquí",
+            title: "Información de Perfil",
+            subtitle: "Actualiza tu correo electrónico aquí",
             labels: {
                 name: "Nombre",
-                email: "Correo eletronico"
+                email: "Correo electrónico"
             },
             actions: {
                 save: "Guardar Cambios",
@@ -36,7 +36,7 @@ export const PROFILE_DATA = {
                 subtitle: "Elimina tu cuenta y todos sus recursos",
                 modal: {
                     title: "¿Seguro que quieres eliminar este perfil?",
-                    message: "Una vez borrado, todas tus interacciones seran borradas"
+                    message: "Una vez borrado, todas tus interacciones serán borradas"
                 }
             }
         },
@@ -50,6 +50,24 @@ export const PROFILE_DATA = {
             },
             actions: {
                 save: "Guardar Cambios",
+            },
+        },
+        history: {
+            title: "Historial",
+            delete: "Eliminar",
+            prev: "Anterior",
+            next: "Siguiente",
+            featured: "Destacado",
+            user: "Usuario",
+            empty: "No hay comentarios",
+            delete_post: "Borrar del post",
+            delete_all: "Borrar todos",
+            comments: { one: "comentario", many: "comentarios" },
+            types: { article: "Artículo", legality: "Legal", community: "Comunidad", policies: "Política" },
+            confirm: {
+                one: { title: "¿Quieres eliminar este comentario?", text: "Esta acción lo borrará permanentemente." },
+                post: { title: "¿Quieres eliminar todos los comentarios de este post?", text: "Esta acción borrará permanentemente tus comentarios." },
+                all: { title: "¿Quieres eliminar todos tus comentarios?", text: "Esta acción borrará permanentemente todos tus comentarios en todos los posts." },
             },
         },
     },
@@ -102,6 +120,24 @@ export const PROFILE_DATA = {
             },
             actions: {
                 save: "Save Changes",
+            },
+        },
+        history: {
+            title: "History",
+            delete: "Delete",
+            prev: "Previous",
+            next: "Next",
+            featured: "Featured",
+            user: "User",
+            empty: "No comments",
+            delete_post: "Delete from post",
+            delete_all: "Delete all",
+            comments: { one: "comment", many: "comments" },
+            types: { article: "Article", legality: "Legal", community: "Community", policies: "Policy" },
+            confirm: {
+                one: { title: "Delete this comment?", text: "This will permanently delete it." },
+                post: { title: "Delete all your comments on this post?", text: "This will permanently delete your comments." },
+                all: { title: "Delete all your comments?", text: "This will permanently delete all your comments on every post." },
             },
         },
     }

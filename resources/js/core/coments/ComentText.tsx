@@ -1,3 +1,5 @@
+import { COMMENTS_DATA } from '@/constants/comments-constants'
+import { useLangStore } from '@/store/lang-store'
 import { usePage } from '@inertiajs/react';
 import { SharedData } from '@/types';
 import { useState } from 'react';
@@ -15,6 +17,8 @@ interface ComentTextProps {
 
 function ComentText({ coment, onDelete, onCreate, onUpdate }: ComentTextProps) {
     const { auth } = usePage<SharedData>().props;
+    const lang = useLangStore((l) => l.lang);
+    const DATA = COMMENTS_DATA[lang];
 
     /** Solo el autor puede editar (el backend también lo comprueba) */
     const isOwner = auth.user.id == coment.user.id;
@@ -82,14 +86,14 @@ function ComentText({ coment, onDelete, onCreate, onUpdate }: ComentTextProps) {
                             onClick={() => setEditing(true)}
                             className="px-4 py-1 border-2 border-card-header text-card-header hover:bg-card-header hover:text-card-header-foreground text-xs font-bold rounded-md transition-colors cursor-pointer"
                         >
-                            Editar
+                            {DATA.actions.edit}
                         </button>
                     )}
                     <button
                         onClick={handleDelete}
                         className="px-4 py-1 border-2 border-btn-danger text-btn-danger hover:bg-btn-danger hover:text-btn-danger-foreground text-xs font-bold rounded-md transition-colors cursor-pointer"
                     >
-                        Eliminar
+                        {DATA.actions.delete}
                     </button>
                 </div>
             )}

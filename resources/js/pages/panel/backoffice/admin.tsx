@@ -1,83 +1,87 @@
 /**
- * panel/backoffice/admin: administración. Por ahora, curación de la home:
+ * panel/backoffice/admin: administración. Curación de la home:
  * obras a la izquierda, destacadas (home_at) a la derecha, reordenables arrastrando.
+ * Guardar envía los destacados en su orden; Resetear vuelve al último estado guardado;
+ * Automático (ScheduleController) deja que el sistema las elija y bloquea la edición manual.
  */
 
 import { Head } from "@inertiajs/react"
-import { RotateCcw, Save, Sparkles } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { Lock, RotateCcw, Save, Sparkles } from "lucide-react"
 import PinnedList, { PinnedWork, PinnedWorkItem, workSearchText } from "@/components/pinedlist"
-import { DATA_BACKOFFICE } from "@/constants/backoffice-constants"
+import { DATA_BACKOFFICE, DATA_BACKOFFICE_HOME, DATA_BACKOFFICE_QUOTES } from "@/constants/backoffice-constants"
+import { QuotesPanel } from "@/core/desktop/backoffice-quotes-components"
 import { WorkShopMain } from "@/core/desktop/workshop-components"
 import BackofficeLayout from "@/layouts/app/backoffice-layout"
-import { useLangStore } from "@/store/lang-store"
+import { Lang, useLangStore } from "@/store/lang-store"
 import { BackofficeAdminProps } from "@/types/custom/backoffice-types"
 import { InfoUsersTable } from "@/blocs/bloc-users"
 import { Pagination } from "@/components/paginator"
 import useBackofficeUsers from "@/hooks/custom/use-backoffice-users"
+import useBackofficeHome, { byHomeOrder, isOnHome } from "@/hooks/custom/use-backoffice-home"
 import { PaginatedText } from "@/lib/utils"
-
-const isOnHome = (w: PinnedWork) => w.home_at !== null
-
-const byHomeOrder = (a: PinnedWork, b: PinnedWork) => (a.home_order ?? Infinity) - (b.home_order ?? Infinity)
-
-/** Huella de la home: ids de los destacados en su orden. Si cambia, hay cambios sin guardar */
-const homeSignature = (works: PinnedWork[]) => works.filter(isOnHome).sort(byHomeOrder).map((w) => w.id).join(",")
 
 const BTN = "flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:opacity-40 disabled:shadow-none"
 
 interface HomeActionsProps {
+    TEXT: typeof DATA_BACKOFFICE_HOME[Lang]
     dirty: boolean
+    locked: boolean
+    saving: boolean
+    toggling: boolean
+    onSave: () => void
     onReset: () => void
+    onAutomatic: () => void
 }
 
-/** Módulo bajo los destacados. Solo "Resetear" está implementado */
-function HomeActions({ dirty, onReset }: HomeActionsProps) {
+/**
+ * Módulo bajo los destacados.
+ * Guardar / Resetear solo con cambios sin guardar; en automático, el único botón activo es "Automático".
+ */
+function HomeActions({ TEXT, dirty, locked, saving, toggling, onSave, onReset, onAutomatic }: HomeActionsProps) {
     return (
         <div className="mt-4 flex flex-wrap gap-2">
-            {/* TODO: guardar en el backend (ids en orden → home_at / home_order) */}
-            <button type="button" disabled className={`${BTN} bg-mizume-secondary text-mizume-secondary-foreground`}>
-                <Save className="size-4" /> Guardar cambios
+            <button type="button" disabled={locked || !dirty || saving} onClick={onSave} className={`${BTN} bg-mizume-secondary text-mizume-secondary-foreground`}>
+                <Save className="size-4" /> {saving ? TEXT.saving : TEXT.save}
             </button>
-            <button type="button" disabled={!dirty} onClick={onReset} className={`${BTN} bg-background text-foreground`}>
-                <RotateCcw className="size-4" /> Resetear
+            <button type="button" disabled={locked || !dirty || saving} onClick={onReset} className={`${BTN} bg-background text-foreground`}>
+                <RotateCcw className="size-4" /> {TEXT.reset}
             </button>
-            {/* TODO: selección automática */}
-            <button type="button" disabled className={`${BTN} bg-mizume-tertiary text-mizume-tertiary-foreground`}>
-                <Sparkles className="size-4" /> Automático
+            <button
+                type="button"
+                aria-pressed={locked}
+                disabled={toggling || saving}
+                onClick={onAutomatic}
+                title={locked ? TEXT.automatic.hintOn : TEXT.automatic.hintOff}
+                className={`${BTN} ${locked ? "bg-btn-success text-btn-success-foreground" : "bg-mizume-tertiary text-mizume-tertiary-foreground"}`}
+            >
+                <Sparkles className="size-4" /> {locked ? TEXT.automatic.on : TEXT.automatic.off}
             </button>
         </div>
     )
 }
 
-function BackofficeAdmin({ works, users, userFilter }: BackofficeAdminProps) {
+function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userFilter }: BackofficeAdminProps) {
 
     const lang = useLangStore((l) => l.lang)
 
     const DATA = DATA_BACKOFFICE[lang]
+    const HOME = DATA_BACKOFFICE_HOME[lang]
 
     const { search, setSearch, onFilter, roleTab, setRoleTab, onReset } = useBackofficeUsers(userFilter)
 
-    // Copia de seguridad: las obras tal como se cargaron (orden y destacados).
-    // Solo se rehace si el servidor envía otras (p. ej. tras guardar)
-    const backup = useMemo(() => structuredClone(works), [works])
+    const home = useBackofficeHome(works, homeSchedule)
 
-    // Estado de trabajo: lo que el usuario va cambiando
-    const [list, setList] = useState<PinnedWork[]>(backup)
-    useEffect(() => setList(backup), [backup])
-
-    const dirty = homeSignature(list) !== homeSignature(backup)
-
-    // Los no destacados conservan el orden de carga (por título)
-    const baseIndex = useMemo(() => new Map(backup.map((w, i) => [w.id, i])), [backup])
+    const lastRun = homeSchedule.last_run_at
+        ? new Date(homeSchedule.last_run_at).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" })
+        : null
 
     return (
         <>
             <Head title={DATA.heads.admin} />
             <WorkShopMain>
                 <PinnedList<PinnedWork>
-                    items={list}
-                    onItemsChange={setList}
+                    items={home.list}
+                    onItemsChange={home.setList}
                     getId={(w) => w.id}
                     isPinned={isOnHome}
                     setPinned={(w, pinned) => ({
@@ -86,22 +90,48 @@ function BackofficeAdmin({ works, users, userFilter }: BackofficeAdminProps) {
                         home_order: pinned ? w.home_order : null,
                     })}
                     sortPinned={byHomeOrder}
-                    sortUnpinned={(a, b) => (baseIndex.get(a.id) ?? Infinity) - (baseIndex.get(b.id) ?? Infinity)}
+                    sortUnpinned={(a, b) => (home.baseIndex.get(a.id) ?? Infinity) - (home.baseIndex.get(b.id) ?? Infinity)}
                     setOrder={(w, index) => ({ ...w, home_order: index })}
                     renderItem={(w) => <PinnedWorkItem work={w} />}
                     getLabel={(w) => w.title}
                     pageSize={10}
                     getSearchText={workSearchText}
-                    labels={{ pinned: "En la home", unpinned: "Obras", prev: "Anterior", next: "Siguiente", page: "Página", pin: "Destacar", unpin: "Quitar de la home", search: "Buscar por título o autor", noResults: "Ninguna obra coincide con la búsqueda", reorder: "Arrastra para cambiar el orden" }}
+                    labels={HOME.list}
                     // "contents": las dos secciones son las columnas del grid de WorkShopMain
                     className="contents"
                     unpinnedClassName="md:order-1"
                     pinnedClassName="md:order-2"
-                    pinnedFooter={<HomeActions dirty={dirty} onReset={() => setList(backup)} />}
+                    locked={home.locked}
+                    lockedNotice={
+                        <p role="status" className="mb-3 flex items-start gap-2 rounded-xl border-2 border-black bg-muted p-3 text-sm text-muted-foreground">
+                            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> {HOME.locked(lastRun)}
+                        </p>
+                    }
+                    pinnedFooter={
+                        <HomeActions
+                            TEXT={HOME}
+                            dirty={home.dirty}
+                            locked={home.locked}
+                            saving={home.saving}
+                            toggling={home.toggling}
+                            onSave={home.onSave}
+                            onReset={home.onReset}
+                            onAutomatic={home.onAutomatic}
+                        />
+                    }
                 />
 
-                {/* Usuarios: a todo el ancho, debajo de la curación de la home */}
-                <div className="md:col-span-2 md:order-3 w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
+                {/* Citas: justo debajo de la curación de la home; se gestionan en un diálogo */}
+                <QuotesPanel
+                    count={quoteCount}
+                    quotes={quotes}
+                    lang={lang}
+                    TEXT={DATA_BACKOFFICE_QUOTES[lang]}
+                    className="md:col-span-2 md:order-3"
+                />
+
+                {/* Usuarios: a todo el ancho, debajo de las citas */}
+                <div className="md:col-span-2 md:order-4 w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
                     <InfoUsersTable
                         users={users.data}
                         lang={lang}

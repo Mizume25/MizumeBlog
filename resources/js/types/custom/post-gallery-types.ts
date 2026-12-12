@@ -15,6 +15,9 @@ export const GALLERY_TYPES = IMAGE_TYPES
 /** Texto alternativo por idioma (custom_properties.alt de la media) */
 export type GalleryAlt = { es: string, en: string }
 
+/** Recorte en % de la imagen original (custom_properties.crop de la media) */
+export type GalleryCrop = { x: number, y: number, width: number, height: number }
+
 /** Imagen de la galería tal como la envía PostController::edit */
 export interface PostGalleryMedia {
     id: number
@@ -23,6 +26,7 @@ export interface PostGalleryMedia {
     file_name: string
     original_url: string
     alt: Partial<Record<keyof GalleryAlt, string | null>>
+    crop: GalleryCrop | null
 }
 
 /**
@@ -43,6 +47,8 @@ export interface GalleryItem {
     /** Solo las que ya estaban: lo que pinta el servidor */
     current: PostGalleryMedia | null
     alt: GalleryAlt
+    /** null = imagen entera */
+    crop: GalleryCrop | null
 }
 
 /** Lo que recibe el servidor por imagen (images[i][...]) */
@@ -52,6 +58,7 @@ export interface GalleryPayload {
     file: File | null
     ref: string
     alt: GalleryAlt
+    crop: GalleryCrop | null
 }
 
 /** Archivos nuevos: imagen y como mucho GALLERY_MAX_MB (el servidor lo vuelve a comprobar) */

@@ -21,7 +21,7 @@ const artworkSchema = z.object({
 
 export const PostSchema = z.object({
     works: z.array(artworkSchema).optional(),
-    title: z.string().min(2, 'Necesitas un titulo minimo'),
+    title: z.string().min(2, 'Necesitas un título mínimo'),
     web_title: z.string().optional(),
     tags: z.array(z.string()).min(1, 'Selecciona al menos un género'),
     category: categorySchema,
@@ -68,7 +68,7 @@ export const PhotoSchema = z.object({
 });
 
 export const ArtworkSchema = z.object({
-    title: z.string({ message: 'El titulo es obligatorio'}).min(3, 'Debe escribir un titulo'),
+    title: z.string({ message: 'El título es obligatorio'}).min(3, 'Debe escribir un título'),
     images: z
         .instanceof(FileList)
         .refine((files) => Array.from(files).every((file) => file.size <= MAX_SIZE), 'Cada imagen debe pesar máximo 5MB')
@@ -133,6 +133,19 @@ export const TagSchema = z.object({
 
 export type CreateTagOutput = z.output<typeof TagSchema>
 export type CreateTagInput = z.input<typeof TagSchema>
+
+/**
+ * Cita (backoffice): texto libre, no ligada a works. Límites = Quote::QUOTE_* / SOURCE_* del backend.
+ * quote: basta con un idioma (required_without en StoreQuote).
+ */
+export const QuoteSchema = z.object({
+    quote: zTranslatable(5, 1000),
+    source_title: zText(2, 150),
+    source_author: zText(2, 150),
+});
+
+export type QuoteOutput = z.output<typeof QuoteSchema>
+export type QuoteInput = z.input<typeof QuoteSchema>
 
 /** Contextos de consent_terms (enum ConsentContext del backend) */
 export const ConsentContextSchema = z.enum(['post_create', 'entity_contribution']);
