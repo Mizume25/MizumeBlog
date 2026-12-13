@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasEntityStatus;
 use App\Models\Concerns\HasLocalizedTranslations;
 use App\Models\Concerns\Revisionable;
+use App\Models\Contracts\Moderated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -19,10 +21,10 @@ use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
 /**
- * Ficha neutra de una persona real: toda propuesta de cambio pasa por revisión humana.
+ * Ficha neutra de una persona real: los cambios se aplican al momento y un administrador los revisa después.
  * El autor real verificado puede reclamarla mediante claims. Cada cambio queda en entity_revisions.
  */
-class Author extends Model implements HasMedia
+class Author extends Model implements HasMedia, Moderated
 {
     use HasFactory;
     use InteractsWithMedia;
@@ -55,6 +57,23 @@ class Author extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('profile')->singleFile();
+    }
+
+    // --- Revisión (RevisionService) ---
+
+    protected function revisionRelations(): array
+    {
+        return ['works'];
+    }
+
+    public function revisionImage(): ?string
+    {
+        return 'profile';
+    }
+
+    public function revisionName(): string
+    {
+        return $this->display_name;
     }
 
     // --- Media ---
@@ -133,6 +152,17 @@ class Author extends Model implements HasMedia
             $q->where('slug', Str::slug($display))
                 ->when(filled($pseudonym), fn(Builder $p) => $p->orWhere('pseudonym', $pseudonym));
         });
+    }
+
+    /** Opciones de un select de autor: {id, name}, ordenadas por nombre visible. */
+    public static function options(): Collection
+    {
+        return static::query()
+            ->get(['id', 'name', 'last_name', 'pseudonym'])
+            ->toBase()
+            ->map(fn(Author $author) => ['id' => $author->id, 'name' => $author->display_name])
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
     }
 
     // --- Slug ---

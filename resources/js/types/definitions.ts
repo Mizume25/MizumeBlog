@@ -77,7 +77,7 @@ export type ArticleType = "work" | "author"
 
 /**
  * @enum EntityStatus
- * Estado de una ficha neutra (Work, Author): pending = "ficha sin verificar"
+ * Moderación de una ficha de la comunidad (Work, Author, Tag): pending = sin moderar (UnmoderatedNotice)
  */
 export type EntityStatus = "pending" | "verified"
 
@@ -161,7 +161,10 @@ export type Media = Field & {
     preview_url?: string
     /** Créditos del artista (custom_properties.credit); null si la imagen no tiene artista */
     credit: MediaCredit | null
-    /** Solo en la mediateca del taller: el usuario puede borrarla (MediaPolicy::delete) */
+    /** false = portada o foto que ningún administrador ha revisado todavía */
+    moderated: boolean
+    /** Solo en la mediateca del taller: lo que el usuario puede hacer con ella (MediaPolicy) */
+    can_update?: boolean
     can_delete?: boolean
 }
 
@@ -181,7 +184,7 @@ export type MediaCredit = {
  * interfaz de tags
  * name: traducible, llega ya resuelto al idioma actual
  */
-export type Tag = Field & SoftDeletes & { name: string };
+export type Tag = Field & SoftDeletes & { name: string, status: EntityStatus };
 
 
 /**
@@ -192,9 +195,9 @@ export type Tag = Field & SoftDeletes & { name: string };
 export type Work = Field & SoftDeletes & {
     title: string,
     slug: string,
-    abbreviation: string,
+    abbreviation: string | null,
     category: Category,
-    publish_date: string,
+    publish_date: string | null,
     sinopsi: string,
     medium: Medium,
     cover_url: string | null,
@@ -312,14 +315,14 @@ export type Permissions = Field & {
 
 /**
  * @enum RevisionAction / RevisionStatus / RevisionSource
- * Cola de revisión + historial de fichas neutras (entity_revisions)
+ * Tickets de cambios en las fichas de la comunidad (entity_revisions)
  */
 export type RevisionAction = "create" | "update" | "delete" | "restore"
 export type RevisionStatus = "pending" | "approved" | "rejected"
 export type RevisionSource = "user" | "moderator" | "system"
 
 /** Entidades revisables (alias del morphMap del backend) */
-export type RevisableType = "work" | "author" | "tag"
+export type RevisableType = "work" | "author" | "tag" | "media"
 
 /**
  * Diff de una revisión: solo los campos que cambian.
@@ -329,7 +332,7 @@ export type RevisionChanges = Record<string, { old: unknown, new: unknown }>
 
 /**
  * @type EntityRevision
- * pending = propuesta en la cola · approved = entrada del historial · rejected = descartada
+ * El cambio ya está aplicado. pending = sin revisar · approved = revisado (se purga a las 24 h)
  */
 export type EntityRevision = Field & {
     revisable_type: RevisableType,
@@ -339,7 +342,7 @@ export type EntityRevision = Field & {
     reason: string | null,
     status: RevisionStatus,
     source: RevisionSource,
-    /** Alertas automáticas de RevisionGuard */
+    /** Alertas automáticas de AnalyzeRevision */
     flags: Record<string, unknown> | null,
     user_id: number | null,
     reviewed_by: number | null,
@@ -367,7 +370,7 @@ export type PostRecord = Post & {
 export type EntityRevisionRecord = EntityRevision & {
     user: User | null,
     reviewer: User | null,
-    revisable: Work | Author | Tag | null,
+    revisable: Work | Author | Tag | Media | null,
 }
 
 
@@ -400,6 +403,9 @@ export type AuthorEditRecord = Omit<Author, 'description'> & {
 export type MediaEditRecord = Pick<Media, 'name' | 'original_url' | 'credit'> & {
     id: number
     alt: { es?: string | null, en?: string | null }
+    moderated: boolean
+    /** De la galería de un post: su nombre no se puede cambiar */
+    is_gallery: boolean
 }
 
 /** Tag para el fomrulario de edicion */

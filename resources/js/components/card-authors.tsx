@@ -1,5 +1,6 @@
 import { DATA_AUTHOR_INDEX_TYPE } from "@/constants/authors-index-constants";
 import { AUTHOR_LABELS, BlogItems } from "@/core/desktop/utils-components";
+import UnmoderatedNotice from "@/components/unmoderated-notice";
 import { Author } from "@/types/definitions";
 import { Link } from "@inertiajs/react";
 import { BookOpen, Pencil } from "lucide-react";
@@ -60,6 +61,8 @@ export default function AuthorCard({
                     />
                 )}
             </div>
+
+            {author.status === "pending" && <UnmoderatedNotice compact />}
 
             <div className="w-full min-w-0">
                 <BlogItems

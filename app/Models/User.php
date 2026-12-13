@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
+use App\Enums\MediaType;
 use App\Enums\UserRole;
 use App\Enums\ConsentContext;
 use App\Notifications\ResetPasswordNotification;
@@ -16,15 +18,17 @@ use App\Notifications\VerifyEmailNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Override;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * @property UserRole|null $role
  * @property string|null $uuid
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, HasMedia
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, MustVerifyEmailTrait;
+    use HasFactory, Notifiable, MustVerifyEmailTrait, InteractsWithMedia;
 
     /** Caché de needsCommunityTerms() durante la petición (controlador y FormRequest la consultan) */
     private ?bool $needsCommunityTermsCache = null;
@@ -70,6 +74,15 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * 'library': imágenes que ha subido a la mediateca y aún no usa ningún post. No son suyas:
+     * Spatie exige un modelo, y así se sabe quién puede editarlas o borrarlas (MediaPolicy).
+     */
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection(MediaType::Library->value);
+    }
+
+    /**
      * Comentarios Respuesta Relacionado
      * @return HasMany 
      */
@@ -106,6 +119,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return 'uuid';
     }
 
+
+    /** Su Google Drive (copia de seguridad e imágenes); null si no lo ha conectado. */
+    public function driveConnection(): HasOne
+    {
+        return $this->hasOne(DriveConnection::class);
+    }
 
     /** Solicitudes que este usuario ha hecho. */
     public function permissionRequests(): HasMany

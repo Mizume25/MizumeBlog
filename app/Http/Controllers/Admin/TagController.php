@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\RevisionAction;
 use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\TagFilterRequest;
@@ -10,15 +11,17 @@ use Inertia\Inertia;
 use App\Filters\TagFilter;
 use App\Http\Requests\Store\StoreTag;
 use App\Http\Requests\Update\UpdateTag;
-use Illuminate\Support\Facades\DB;
+use App\Services\RevisionService;
 
 class TagController extends Controller
 {
     use SharesConsentTerms;
 
+    public function __construct(private RevisionService $revisions) {}
+
     /**
      * Vista de General
-     * Index + create / edit 
+     * Index + create / edit
      */
     public function manage(TagFilterRequest $request)
     {
@@ -42,6 +45,7 @@ class TagController extends Controller
         $raws = $paginated->map(fn($tag) => [
             'id' => $tag->id,
             'name'   => $tag->getTranslations('name'),
+            'status' => $tag->status,
         ]);
 
         return Inertia::render('panel/workshop/entities/tag/manage', [
@@ -57,12 +61,9 @@ class TagController extends Controller
      */
     public function store(StoreTag $request)
     {
-        return DB::transaction(function () use ($request) {
-            
-            $tag = Tag::create($request->validated());
+        $tag = $this->revisions->record(new Tag, RevisionAction::Create, fn(Tag $tag) => $tag->fill($request->validated())->save());
 
-            return back()->with('success', __('entities.tags.create', ['name' => $tag->name]));
-        }, 3);
+        return back()->with('success', __('entities.tags.create', ['name' => $tag->name]));
     }
 
     /**
@@ -70,16 +71,14 @@ class TagController extends Controller
      */
     public function update(Tag $tag, UpdateTag $request)
     {
-        return DB::transaction(function () use ($request, $tag) {
-            $old = $tag->name;
+        $old = $tag->name;
 
-            $tag->update($request->validated());
+        $this->revisions->record($tag, RevisionAction::Update, fn(Tag $tag) => $tag->update($request->validated()));
 
-            return back()->with('success', __('entities.tags.edit', [
-                'old_name' => $old,
-                'new_name' => $tag->name,
-            ]));
-        }, 3);
+        return back()->with('success', __('entities.tags.edit', [
+            'old_name' => $old,
+            'new_name' => $tag->name,
+        ]));
     }
 
     /**
@@ -91,7 +90,7 @@ class TagController extends Controller
 
         $name = $tag->name;
 
-        $tag->delete();
+        $this->revisions->record($tag, RevisionAction::Delete, fn(Tag $tag) => $tag->delete());
 
         return back()->with('success', __('entities.tags.delete', ['name' => $name]));
     }

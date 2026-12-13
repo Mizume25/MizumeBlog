@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** pending = en la cola de moderación · approved = aplicada (historial) · rejected = descartada. */
+/** pending = sin revisar · approved = revisado · rejected = sin uso (filas antiguas). El cambio ya está aplicado siempre. */
 enum RevisionStatus: string
 {
     case Pending = 'pending';

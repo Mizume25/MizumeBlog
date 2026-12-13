@@ -195,6 +195,31 @@ class PostController extends Controller
         return back()->with(...$this->message('edit', $post, $removed));
     }
 
+    /** A la papelera: conserva contenido, imágenes y comentarios para poder restaurarlo */
+    public function destroy(Post $post): RedirectResponse
+    {
+        $this->authorize('delete', $post);
+
+        $post->delete();
+
+        return back()->with('success', __('entities.posts.delete', ['title' => $post->title]));
+    }
+
+    /** Vuelve como estaba: publicado, programado o borrador, según su fecha */
+    public function restore(Post $post): RedirectResponse
+    {
+        $this->authorize('restore', $post);
+
+        // Su obra o su autor pudo borrarse mientras el post estaba en la papelera
+        if (($post->work_id && ! $post->work) || ($post->author_id && ! $post->author)) {
+            return back()->with('error', __('entities.posts.restore_orphan', ['title' => $post->title]));
+        }
+
+        $post->restore();
+
+        return back()->with('success', __('entities.posts.restore', ['title' => $post->title]));
+    }
+
     /**
      * Escribe el .md subido o, si el post aún no tiene contenido, el de partida.
      *

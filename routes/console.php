@@ -1,14 +1,44 @@
 <?php
 
 use Illuminate\Foundation\Inspiring;
+use App\Models\EntityRevision;
+use App\Models\Media;
 use App\Models\ScheduledTask;
 use App\Services\HomeCurationService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Spatie\MediaLibrary\MediaCollections\MediaRepository;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+/**
+ * Tickets de revisión resueltos hace más de 24 horas. Cada hora: con una purga diaria durarían casi 48.
+ * Sin el scheduler (cron en producción), entity_revisions crece sin límite.
+ */
+Schedule::command('model:prune', ['--model' => [EntityRevision::class]])->hourly()->withoutOverlapping();
+
+/**
+ * Imágenes sin ficha ni post (registro y archivos). Las de la papelera se conservan: restaurar una obra
+ * recupera su portada.
+ *
+ * No se usa media-library:clean: además borra del disco `public` toda carpeta que no sea de una imagen
+ * registrada en la base de datos activa (p. ej. storage/app/public/IMG).
+ */
+Schedule::call(fn (MediaRepository $media) => $media->getOrphans()->each(fn (Media $orphan) => $orphan->delete()))
+    ->name('media-orphans')
+    ->weekly()
+    ->withoutOverlapping();
+
+/**
+ * Imágenes de la mediateca que nadie ha usado en Media::UNUSED_DAYS días. Las de un post, una obra o un autor
+ * no entran. Una a una: al borrar el modelo, Spatie borra también el archivo.
+ */
+Schedule::call(fn () => Media::unused()->eachById(fn (Media $media) => $media->delete()))
+    ->name('media-unused')
+    ->daily()
+    ->withoutOverlapping();
 
 /**
  * Home automática: solo mientras el admin la tenga encendida (ScheduleController).

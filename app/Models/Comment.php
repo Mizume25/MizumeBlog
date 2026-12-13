@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Blaspsoft\Blasp\Blaspable;
+use App\Models\Concerns\CensorsProfanity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Comment extends Model
 {   
     use HasFactory;
-    use Blaspable;
+    use CensorsProfanity;
 
     //Modelo de Comentario
     protected $fillable = [
@@ -23,7 +23,11 @@ class Comment extends Model
         'parent_id'
     ];
 
-    protected array $blaspable = ['description'];
+    /** Longitud máxima del texto (validación de crear y editar) */
+    public const MAX_LENGTH = 2000;
+
+    /** Campos que se censuran al guardar (CensorsProfanity) */
+    protected array $censored = ['description'];
 
 
     /**

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Services\Drive\DriveBackupService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,13 +46,18 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, DriveBackupService $drive): RedirectResponse
     {
         $request->validate([
             'password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
+
+        // Al borrar la cuenta se retira también el permiso en Google, no solo la fila
+        if ($user->driveConnection) {
+            $drive->disconnect($user->driveConnection);
+        }
 
         Auth::logout();
 

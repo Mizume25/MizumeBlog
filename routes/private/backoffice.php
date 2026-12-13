@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\BackofficeController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsentTermController;
+use App\Http\Controllers\Admin\EntityRevisionController;
 use App\Http\Controllers\Admin\HomeWorkController;
 use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\ScheduleController;
@@ -59,4 +60,13 @@ Route::prefix('backoffice/reports')->controller(ReportController::class)->name('
     Route::get('/{report}', 'show')->name('show');
     Route::put('/{report}/resolve', 'resolve')->name('resolve');
     Route::put('/{report}/reject', 'reject')->name('reject');
+});
+
+/**
+ * Tickets: la lista es la pestaña backoffice.tickets; aquí su ficha, aceptarlo y restaurar lo borrado
+ */
+Route::prefix('backoffice/tickets')->controller(EntityRevisionController::class)->name('backoffice.tickets.')->group(function () {
+    Route::get('/{revision}', 'show')->name('show');
+    Route::put('/{revision}/approve', 'approve')->name('approve');
+    Route::put('/{revision}/restore', 'restore')->name('restore');
 });

@@ -40,4 +40,13 @@ return [
         'redirect'      => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    // Google Drive (copia de seguridad e imágenes). Puede tener su propio cliente OAuth; si no, usa el del login
+    'google_drive' => [
+        'client_id'      => env('GOOGLE_DRIVE_CLIENT_ID') ?: env('GOOGLE_CLIENT_ID'),
+        'client_secret'  => env('GOOGLE_DRIVE_CLIENT_SECRET') ?: env('GOOGLE_CLIENT_SECRET'),
+        // Selector de imágenes: la clave es pública (va al navegador), limitada por dominio en Google Cloud
+        'picker_key'     => env('GOOGLE_PICKER_KEY'),
+        'project_number' => env('GOOGLE_PROJECT_NUMBER'),
+    ],
+
 ];

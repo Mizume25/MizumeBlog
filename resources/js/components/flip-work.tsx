@@ -27,7 +27,7 @@ const DESKTOP_ONLY = 'hidden lg:flex'
 const MOBILE_ONLY  = 'flex lg:hidden'
 
 /**
- * Verificación de la ficha: fecha si está verificada; si no, "Sin verificar".
+ * Moderación de la ficha: fecha de la revisión; si no la hay, "Sin moderar".
  * En la cabecera (no en el bloque de datos, que tiene scroll y en móvil solo está detrás): se ve siempre.
  */
 const VerifiedBadge = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS }) => {

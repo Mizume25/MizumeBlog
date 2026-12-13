@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\PostType;
+use App\Models\EntityRevision;
 use App\Models\Post;
 use App\Models\Quote;
 use Illuminate\Http\Request;
@@ -56,6 +57,8 @@ class HandleInertiaRequests extends Middleware
                     'uuid',
                 ]),
             ],
+            // Tickets sin revisar, para el menú del administrador; null para los demás. En caché (EntityRevision)
+            'pendingTickets' => fn() => $request->user()?->isAdmin() ? EntityRevision::pendingCount() : null,
             'flash' => [
                 'success' => fn() => $request->session()->get('success'),
                 'error' => fn() => $request->session()->get('error'),

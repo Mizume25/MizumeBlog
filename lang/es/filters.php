@@ -53,6 +53,7 @@ return [
             'publish'  => 'Publicados',
             'pendings' => 'Pendientes',
             'drafts'   => 'Borradores',
+            'trash'    => 'Papelera',
         ],
         // Resultado del filtrado: success con resultados, error sin ellos
         'applied' => [
@@ -74,6 +75,7 @@ return [
             'cover'   => 'Portada',
             'profile' => 'Autor',
             'gallery' => 'Galería',
+            'library' => 'Sin usar',
         ],
         // Resultado del filtrado: success con resultados, error sin ellos
         'applied' => [

@@ -1,0 +1,287 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\RevisionAction;
+use App\Enums\RevisionSource;
+use App\Enums\RevisionStatus;
+use App\Jobs\AnalyzeRevision;
+use App\Models\Contracts\Moderated;
+use App\Models\EntityRevision;
+use App\Models\Media;
+use App\Models\User;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Cambios en las fichas de la comunidad (Work, Author, Tag) y en sus imágenes.
+ *
+ * Los cambios se aplican SIEMPRE al momento, sea quien sea:
+ * - editor        → la ficha queda pending (aviso «sin moderar») y deja un ticket pendiente
+ * - administrador → la ficha queda verified y se cierran sus tickets pendientes
+ *
+ * Aceptar un ticket acepta todos los pendientes de la ficha: lo que se revisa es su estado actual.
+ */
+class RevisionService
+{
+    /**
+     * Ejecuta $changes y deja UN solo ticket con todo lo que ha cambiado (campos, relaciones e imagen).
+     *
+     * $changes recibe la ficha, ya bloqueada y recién leída. Debe hacer lo de la imagen al final:
+     * los archivos no se deshacen si la transacción falla.
+     *
+     * @template T of Model&Moderated
+     * @param T $entity Al crear, un modelo nuevo sin guardar
+     * @param Closure(T): mixed $changes
+     * @return T
+     */
+    public function record(Model&Moderated $entity, RevisionAction $action, Closure $changes): Model
+    {
+        return DB::transaction(function () use ($entity, $action, $changes) {
+            $before = [];
+
+            if ($entity->exists) {
+                $this->lock($entity);
+                $before = $entity->revisionState();
+            }
+
+            // Las imágenes no tienen papelera: su copia es lo único que quedará para enseñar el ticket
+            $snapshot = $action === RevisionAction::Delete && $entity instanceof Media ? $entity->snapshot() : null;
+
+            EntityRevision::withoutRecording(fn() => $changes($entity));
+
+            if ($action === RevisionAction::Delete) {
+                $this->closeIfAdmin($entity);
+                $this->ticket($entity, $action, $snapshot ? ['image' => ['old' => $snapshot, 'new' => null]] : []);
+
+                return $entity;
+            }
+
+            $entity->refresh();
+            $diff = EntityRevision::compare($before, $entity->revisionState());
+
+            if ($diff === [] && $action === RevisionAction::Update) {
+                // Guardar sin cambiar nada no genera ticket. Un administrador sí da la ficha por revisada
+                if ($admin = $this->admin()) {
+                    $this->verify($entity, $admin);
+                }
+
+                return $entity;
+            }
+
+            $this->updateStatus($entity, $diff);
+            $this->ticket($entity, $action, $diff);
+
+            return $entity;
+        });
+    }
+
+    /**
+     * Guarda el ticket. Si quien edita ya tiene uno pendiente de esta ficha, se amplía ese
+     * (con los valores `old` originales): crear y seguir editando es un solo ticket de creación.
+     *
+     * Lo usa también Revisionable para los cambios que no pasan por record().
+     */
+    public function ticket(Model $entity, RevisionAction $action, array $diff): EntityRevision
+    {
+        $user = auth()->user();
+        $pending = $user !== null && ! $user->isAdmin();
+
+        if ($pending && $action === RevisionAction::Update && ($open = $this->openTicketOf($user, $entity))) {
+            $open->update(['changes' => EntityRevision::merge($open->diff(), $diff)]);
+            AnalyzeRevision::dispatch($open->id)->afterCommit();
+
+            return $open;
+        }
+
+        $revision = new EntityRevision([
+            'action'      => $action,
+            'changes'     => $diff,
+            'status'      => $pending ? RevisionStatus::Pending : RevisionStatus::Approved,
+            'source'      => match (true) {
+                $user === null => RevisionSource::System,
+                $pending       => RevisionSource::User,
+                default        => RevisionSource::Moderator,
+            },
+            'user_id'     => $user?->id,
+            'reviewed_by' => $pending ? null : $user?->id,
+            'reviewed_at' => $pending ? null : now(),
+        ]);
+
+        $revision->forceFill([
+            'revisable_type' => $entity->getMorphClass(),
+            'revisable_id'   => $entity->getKey(),
+        ])->save();
+
+        if ($pending) {
+            AnalyzeRevision::dispatch($revision->id)->afterCommit();
+        }
+
+        return $revision;
+    }
+
+    /** @return bool false si otro administrador ya lo había resuelto */
+    public function approve(EntityRevision $revision, User $admin): bool
+    {
+        return DB::transaction(function () use ($revision, $admin) {
+            // Primero la ficha y luego el ticket, como en record(): mismo orden, sin bloqueos cruzados
+            $entity = $this->entityOf($revision);
+            $locked = EntityRevision::whereKey($revision->id)->lockForUpdate()->first();
+
+            if (! $locked?->isPending()) {
+                return false;
+            }
+
+            // Aceptar un borrado no dice nada del contenido: la ficha de la papelera no se verifica
+            $entity && ! $this->isTrashed($entity)
+                ? $this->verify($entity, $admin)
+                : $this->close($this->ticketsOf($revision->revisable_type, $revision->revisable_id), $admin);
+
+            return true;
+        });
+    }
+
+    /**
+     * Saca de la papelera la ficha de un ticket de borrado (pendiente o ya aceptado, mientras no se purgue).
+     * Si le quedan otros cambios sin revisar, sigue con el aviso; si no, queda verificada.
+     *
+     * @return bool false si no es un borrado o la ficha ya no está en la papelera
+     */
+    public function restore(EntityRevision $revision, User $admin): bool
+    {
+        if ($revision->action !== RevisionAction::Delete) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($revision, $admin) {
+            $entity = $this->entityOf($revision);
+
+            if (! $entity || ! $this->isTrashed($entity)) {
+                return false;
+            }
+
+            EntityRevision::withoutRecording(fn() => $entity->restore());
+
+            $pending = $this->ticketsOf($revision->revisable_type, $revision->revisable_id);
+            $this->close((clone $pending)->where('action', RevisionAction::Delete), $admin);
+
+            if ($pending->doesntExist()) {
+                $this->verify($entity, $admin);
+            }
+
+            $this->ticket($entity, RevisionAction::Restore, [])->update(['reverts_id' => $revision->id]);
+
+            return true;
+        });
+    }
+
+    // --- Estado ---
+
+    private function admin(): ?User
+    {
+        $user = auth()->user();
+
+        return $user?->isAdmin() ? $user : null;
+    }
+
+    /** Admin: todo queda revisado. Editor: ficha pendiente y, si ha cambiado la imagen, la imagen también. */
+    private function updateStatus(Model&Moderated $entity, array $diff): void
+    {
+        if ($admin = $this->admin()) {
+            $this->verify($entity, $admin);
+            return;
+        }
+
+        // Sin usuario (comandos): no se toca el estado
+        if (auth()->guest()) {
+            return;
+        }
+
+        EntityRevision::withoutRecording(function () use ($entity, $diff) {
+            $entity->markAsPending();
+
+            if (array_key_exists($entity->revisionImage() ?? '', $diff)) {
+                $this->imageOf($entity)?->markAsPending();
+            }
+        });
+    }
+
+    /** Verifica la ficha y su imagen, y cierra los tickets pendientes de las dos. */
+    private function verify(Model&Moderated $entity, User $admin): void
+    {
+        EntityRevision::withoutRecording(fn() => $entity->isVerified() || $entity->markAsVerified());
+        $this->close($this->ticketsOf($entity->getMorphClass(), $entity->getKey()), $admin);
+
+        if ($image = $this->imageOf($entity)) {
+            $this->verify($image, $admin);
+        }
+    }
+
+    private function closeIfAdmin(Model&Moderated $entity): void
+    {
+        if ($admin = $this->admin()) {
+            $this->close($this->ticketsOf($entity->getMorphClass(), $entity->getKey()), $admin);
+        }
+    }
+
+    private function close(Builder $tickets, User $admin): void
+    {
+        $tickets->update([
+            'status'      => RevisionStatus::Approved,
+            'reviewed_by' => $admin->id,
+            'reviewed_at' => now(),
+        ]);
+
+        // update() masivo: no lanza los eventos del modelo
+        EntityRevision::forgetPendingCount();
+    }
+
+    // --- Consultas ---
+
+    private function imageOf(Model&Moderated $entity): ?Media
+    {
+        $collection = $entity->revisionImage();
+
+        return $collection === null ? null : $entity->media()->where('collection_name', $collection)->first();
+    }
+
+    private function ticketsOf(string $type, int $id): Builder
+    {
+        return EntityRevision::query()->pending()->where('revisable_type', $type)->where('revisable_id', $id);
+    }
+
+    private function openTicketOf(User $user, Model $entity): ?EntityRevision
+    {
+        return $this->ticketsOf($entity->getMorphClass(), $entity->getKey())
+            ->byUser($user)
+            ->whereIn('action', [RevisionAction::Create, RevisionAction::Update])
+            ->latest('id')
+            ->lockForUpdate()
+            ->first();
+    }
+
+    private function entityOf(EntityRevision $revision): ?Model
+    {
+        $entity = $revision->revisable()->first();
+
+        if ($entity) {
+            $this->lock($entity);
+        }
+
+        return $entity;
+    }
+
+    /** Bloquea la fila y vuelve a leerla: dos ediciones a la vez se comparan con lo que hay de verdad. */
+    private function lock(Model $entity): void
+    {
+        $entity->newQueryWithoutScopes()->whereKey($entity->getKey())->lockForUpdate()->value($entity->getKeyName());
+        $entity->refresh();
+    }
+
+    private function isTrashed(Model $entity): bool
+    {
+        return method_exists($entity, 'trashed') && $entity->trashed();
+    }
+}

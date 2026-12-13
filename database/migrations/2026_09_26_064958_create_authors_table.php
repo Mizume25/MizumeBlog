@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Ficha neutra de un autor real. Toda propuesta de cambio pasa por revisión.
+ * Ficha neutra de un autor real. Los cambios se aplican al momento y dejan un ticket (RevisionService).
  * Cada create/update/delete queda registrado en entity_revisions.
  */
 return new class extends Migration

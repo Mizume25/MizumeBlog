@@ -71,8 +71,8 @@ const es = {
         size: (name: string) => `«${name}» pesa más de 5 MB.`,
         max: (max: number) => `Como máximo ${max} imágenes por post.`,
     },
-    /** Borrar solo desvincula: la imagen deja de ser del post (la original de la mediateca no se toca) */
-    removeNote: "Quitar una imagen la desvincula de este post y borra sus ![…](media:…) del contenido. Las imágenes de la mediateca no se tocan.",
+    /** Borrar solo desvincula: al guardar, deja de ser del post y se borra; si era una copia, la original no se toca */
+    removeNote: "Quitar una imagen la desvincula de este post y borra sus ![…](media:…) del contenido. Si era solo de este post, se borra.",
     /** Aviso del .md */
     md: {
         reading: "Leyendo las imágenes del .md…",
@@ -159,7 +159,7 @@ const en: typeof es = {
         size: (name) => `"${name}" is larger than 5 MB.`,
         max: (max) => `At most ${max} images per post.`,
     },
-    removeNote: "Removing an image unlinks it from this post and deletes its ![…](media:…) from the content. Media library images are not touched.",
+    removeNote: "Removing an image unlinks it from this post and deletes its ![…](media:…) from the content. If it only belonged to this post, it is deleted.",
     md: {
         reading: "Reading the images in the .md…",
         missing: (n) => n === 1

@@ -10,6 +10,7 @@ import { MotionCarousel } from '@/components/animate-ui/components/community/mot
 import { EmblaOptionsType } from 'embla-carousel';
 import { Author, WorkRecord } from '@/types/definitions';
 import { ArrowRight, BookBookmark } from 'lucide-react'
+import UnmoderatedNotice from '@/components/unmoderated-notice';
 import { formatDate } from '@/lib/utils';
 import { BlogItems, type DATA_ENTITIES_TYPE } from '@/core/desktop/utils-components';
 import { Lang } from '@/store/lang-store';
@@ -58,13 +59,11 @@ export interface BlogContentProps {
 const MAIN_TEXT = {
   es: {
     featured: "Ver sus destacados",
-    unverified: "Ficha sin verificar",
     empty: "Todavía no hay obras destacadas.",
     emptyHint: "Explora todas las obras",
   },
   en: {
     featured: "See featured posts",
-    unverified: "Unverified entry",
     empty: "There are no featured works yet.",
     emptyHint: "Browse all works",
   },
@@ -122,7 +121,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
     medium: work.medium,
     publish_date: work.publish_date,
     authors: work.authors ?? [],
-    // Fecha de verificación de la ficha; sin ella, "Sin verificar"
+    // Fecha de verificación de la ficha; sin ella, "Sin moderar"
     verified_at: work.verified_at,
   }
 
@@ -135,11 +134,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
           <h2 className="title min-w-0 text-center text-xl w-full @xl:text-start">
             {work.title}
           </h2>
-          {work.status === "pending" && (
-            <span className="rounded-full border border-mizume-primary-foreground/40 bg-btn-warning/40 px-2 py-0.5 text-[11px] italic text-mizume-primary-foreground">
-              {TEXT.unverified}
-            </span>
-          )}
+          {work.status === "pending" && <UnmoderatedNotice />}
         </div>
 
         <Link

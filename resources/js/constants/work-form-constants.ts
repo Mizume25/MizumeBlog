@@ -124,10 +124,10 @@ export const WORK_FORM_CONSTANT = {
                     value: "after",
                     header: "¿Qué pasa al enviarla?",
                     items: [
-                        "La ficha queda como «sin verificar» hasta que la revise un moderador.",
+                        "La ficha se publica al momento con el aviso «sin moderar», hasta que la revise un administrador.",
                         "Mientras tanto ya puedes escribir publicaciones sobre ella.",
                         "La ficha es de la comunidad: haberla creado no te da permisos sobre ella.",
-                        "Cualquier cambio posterior se envía como propuesta y pasa por revisión.",
+                        "Cualquier cambio posterior también se aplica al momento, deja un ticket y vuelve a mostrar el aviso.",
                     ],
                 },
             ],
@@ -270,10 +270,10 @@ export const WORK_FORM_CONSTANT = {
                     value: "after",
                     header: "What happens after submitting?",
                     items: [
-                        "The entry stays “unverified” until a moderator reviews it.",
+                        "The entry is published right away with the “unmoderated” notice, until an administrator reviews it.",
                         "Meanwhile, you can already write posts about it.",
                         "The entry belongs to the community: creating it gives you no permissions over it.",
-                        "Any later change is sent as a proposal and goes through review.",
+                        "Any later change is also applied right away, leaves a ticket and shows the notice again.",
                     ],
                 },
             ],
@@ -336,7 +336,7 @@ export const WORK_PAGES = {
         en: { head: "Create work", submit: "Create work" },
     },
     edit: {
-        es: { head: "Editar ", submit: "Guardar cambios", delete: "Borrar Obra" },
-        en: { head: "Edit ", submit: "Save changes", delete: "Remove Work" },
+        es: { head: "Editar ", submit: "Guardar cambios", delete: "Borrar obra", confirm: { title: "¿Borrar esta obra?", text: "Dejará de verse en la web. Un administrador puede restaurarla desde su ticket." } },
+        en: { head: "Edit ", submit: "Save changes", delete: "Delete work", confirm: { title: "Delete this work?", text: "It will no longer be shown on the site. An administrator can restore it from its ticket." } },
     },
 } as const

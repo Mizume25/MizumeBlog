@@ -31,6 +31,7 @@ import RevertButton from '@/components/revert-buttono';
 import { Button } from '@/components/animate-ui/components/buttons/button';
 import { FlipWork } from '@/components/flip-work';
 import LocaleBadges from '@/components/locale-badges';
+import UnmoderatedNotice from '@/components/unmoderated-notice';
 import {
     ListBox,
     ListBoxItem,
@@ -512,6 +513,7 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
                     <div className={`grid min-h-45 w-full grid-cols-1 gap-4 rounded-xl bg-mizume-secondary/80 p-4 lg:grid-cols-4 lg:grid-rows-2 transition-all duration-700 ease-in-out ${collapsed ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"}`}>
 
                         <div className="lg:col-span-2 lg:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4">
+                            {work.status === 'pending' && <UnmoderatedNotice />}
                             <FlipWork work={work} labels={WORK} />
                         </div>
 

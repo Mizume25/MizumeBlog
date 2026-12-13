@@ -94,9 +94,9 @@ const es = {
                 value: "after",
                 header: "¿Quién gestiona la ficha?",
                 items: [
-                    "Las fichas nuevas quedan como «sin verificar» hasta que las revisa un moderador.",
+                    "Las fichas nuevas se publican al momento con el aviso «sin moderar», hasta que las revisa un administrador.",
                     "La ficha es de la comunidad: haberla creado no te da permisos sobre ella.",
-                    "Cualquier cambio posterior es una propuesta y siempre pasa por revisión.",
+                    "Cualquier cambio posterior también se aplica al momento, deja un ticket y vuelve a mostrar el aviso.",
                 ],
             },
         ],
@@ -176,9 +176,9 @@ const en: typeof es = {
                 value: "after",
                 header: "Who manages the entry?",
                 items: [
-                    "New entries stay “unverified” until a moderator reviews them.",
+                    "New entries are published right away with the “unmoderated” notice, until an administrator reviews them.",
                     "The entry belongs to the community: creating it gives you no permissions over it.",
-                    "Any later change is a proposal and always goes through review.",
+                    "Any later change is also applied right away, leaves a ticket and shows the notice again.",
                 ],
             },
         ],
@@ -196,7 +196,7 @@ export const AUTHOR_PAGES = {
         en: { head: "Create author", submit: "Create author" },
     },
     edit: {
-        es: { head: "Editar", submit: "Guardar cambios", delete: "Borrar autor" },
-        en: { head: "Edit", submit: "Save changes", delete: "Delete author" },
+        es: { head: "Editar", submit: "Guardar cambios", delete: "Borrar autor", confirm: { title: "¿Borrar este autor?", text: "Dejará de verse en la web. Un administrador puede restaurarlo desde su ticket." } },
+        en: { head: "Edit", submit: "Save changes", delete: "Delete author", confirm: { title: "Delete this author?", text: "It will no longer be shown on the site. An administrator can restore it from its ticket." } },
     },
 } as const

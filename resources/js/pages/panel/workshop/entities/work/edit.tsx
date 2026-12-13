@@ -1,6 +1,7 @@
 import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
 import { WORK_FORM_CONSTANT, WORK_PAGES } from "@/constants/work-form-constants"
 import WorkForm from "@/core/forms/work-form"
+import useEntityDelete from "@/hooks/custom/forms/use-entity-delete"
 import useWorkEdit from "@/hooks/custom/forms/use-work-edit"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
@@ -14,7 +15,8 @@ interface WorkEditProps {
   authors: AuthorLocal[],
   work: WorkEditRecord
   displayTitle: string,
-  publish_date: string,
+  /** "Y-m-d"; null = sin fecha */
+  publish_date: string | null,
 }
 
 function WorkEdit({ ...props }: WorkEditProps) {
@@ -23,31 +25,32 @@ function WorkEdit({ ...props }: WorkEditProps) {
 
   // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
   const { formRef, processing, handleUpdate } = useWorkEdit(work.slug);
+  const { deleting, handleDelete } = useEntityDelete(route("panel.works.destroy", work.slug));
 
   const lang = useLangStore((l) => l.lang);
 
   const DATA = WORK_FORM_CONSTANT[lang]
   const PAGE = WORK_PAGES.edit[lang]
 
+  // Sin título en el idioma activo, el que resuelve el servidor
+  const head = PAGE.head + (work.title[lang] || displayTitle)
+
   const routes: Route[] = [
     { label: BREADCRUMBS[lang].workshop, url: route("panel.workshop") },
     { label: BREADCRUMBS[lang].posts, url: route("panel.workshop.posts") },
-    // Sin título en el idioma activo, el que resuelve el servidor
-    { label: PAGE.head + (work.title[lang] || displayTitle), url: route("panel.works.edit", work.slug) },
+    { label: head, url: route("panel.works.edit", work.slug) },
   ]
-
-  const head  = PAGE.head + work.title[lang]
-
-  
 
   return (
     <BlogLayout routes={routes}>
-      <Head title={PAGE.head} />
-      <WorkForm ref={formRef} tags={tags} authors={authors} onSubmit={handleUpdate} processing={processing} DATA={DATA} head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete}
+      <Head title={head} />
+      {/* La key monta un formulario nuevo por obra: así useForm aplica sus defaultValues */}
+      <WorkForm key={work.id} ref={formRef} tags={tags} authors={authors} onSubmit={handleUpdate} processing={processing || deleting} DATA={DATA} head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete} onDelete={() => handleDelete(PAGE.confirm.title, PAGE.confirm.text)}
       cover_url={work.cover_url ?? undefined}
       status={work.status}
       defaultValues={{
         title:{
+          default: '',
           es: work.title.es ?? '',
           en: work.title.en ?? '',
         },
@@ -56,8 +59,8 @@ function WorkEdit({ ...props }: WorkEditProps) {
         authors: work.authors.map((author) => author.id),
         medium: work.medium,
         sinopsi:{
-          es: work.sinopsi.es,
-          en: work.sinopsi.en
+          es: work.sinopsi.es ?? '',
+          en: work.sinopsi.en ?? '',
         },
         publish_date: publish_date ?? '',
         tags: work.tags.map((tag) => tag.id)

@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\RevisionAction;
+use App\Http\Controllers\Concerns\SharesBackofficeContext;
+use App\Http\Controllers\Controller;
+use App\Models\Author;
+use App\Models\EntityRevision;
+use App\Models\Media;
+use App\Models\Tag;
+use App\Models\Work;
+use App\Services\RevisionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Tickets del backoffice (solo administradores): ver uno, aceptarlo y, si es un borrado, restaurar la ficha.
+ *
+ * El cambio ya está aplicado: aceptar solo dice «lo he mirado». Para corregirlo se edita la ficha,
+ * y al guardar un administrador sus tickets pendientes se cierran solos.
+ */
+class EntityRevisionController extends Controller
+{
+    use SharesBackofficeContext;
+
+    /** Campos del diff que guardan ids */
+    private const RELATIONS = ['authors' => Author::class, 'tags' => Tag::class, 'works' => Work::class];
+
+    public function show(EntityRevision $revision): Response
+    {
+        $revision->load(['user:id,uuid,name,email', 'reviewer:id,uuid,name', 'revisable']);
+        $entity = $revision->revisable;
+
+        return Inertia::render('panel/backoffice/tickets/show', [
+            'ticket' => [
+                'id'          => $revision->id,
+                'type'        => $revision->revisable_type,
+                'name'        => $revision->entityName(),
+                'action'      => $revision->action,
+                'status'      => $revision->status,
+                'source'      => $revision->source,
+                'flags'       => $revision->flags,
+                'user'        => $revision->user?->only(['id', 'uuid', 'name', 'email']),
+                'reviewer'    => $revision->reviewer?->only(['id', 'uuid', 'name']),
+                'created_at'  => $revision->created_at?->format('Y-m-d H:i'),
+                'reviewed_at' => $revision->reviewed_at?->format('Y-m-d H:i'),
+                'changes'     => collect($revision->diff())->map(fn(array $change, string $field) => [
+                    'field' => $field,
+                    'old'   => $this->readable($field, $change['old']),
+                    'new'   => $this->readable($field, $change['new']),
+                ])->values(),
+                'deleted'     => $revision->entityIsGone(),
+                'restorable'  => $revision->action === RevisionAction::Delete && $entity !== null && $revision->entityIsGone(),
+                'image_url'   => match (true) {
+                    $entity instanceof Media => $entity->original_url,
+                    default                  => $entity?->cover_url ?? $entity?->profile_url,
+                },
+                'edit_url'    => $revision->entityIsGone() ? null : $this->editUrl($entity),
+            ],
+            // Aceptar uno los cierra todos: se avisa de cuántos más hay
+            'others' => EntityRevision::query()->pending()->whereKeyNot($revision->id)
+                ->where('revisable_type', $revision->revisable_type)
+                ->where('revisable_id', $revision->revisable_id)
+                ->count(),
+            'recent' => $revision->user_id === null ? [] : EntityRevision::query()
+                ->where('user_id', $revision->user_id)
+                ->whereKeyNot($revision->id)
+                ->with('revisable')
+                ->latest('id')
+                ->limit(5)
+                ->get()
+                ->map(fn(EntityRevision $recent) => [
+                    'id'         => $recent->id,
+                    'type'       => $recent->revisable_type,
+                    'name'       => $recent->entityName(),
+                    'action'     => $recent->action,
+                    'status'     => $recent->status,
+                    'created_at' => $recent->created_at?->format('Y-m-d H:i'),
+                ]),
+            ...$this->context(),
+        ]);
+    }
+
+    public function approve(Request $request, EntityRevision $revision, RevisionService $revisions): RedirectResponse
+    {
+        return $revisions->approve($revision, $request->user())
+            ? back()->with('success', __('entities.tickets.approved', ['name' => $revision->entityName()]))
+            : back()->with('error', __('entities.tickets.not_pending'));
+    }
+
+    public function restore(Request $request, EntityRevision $revision, RevisionService $revisions): RedirectResponse
+    {
+        return $revisions->restore($revision, $request->user())
+            ? back()->with('success', __('entities.tickets.restored', ['name' => $revision->entityName()]))
+            : back()->with('error', __('entities.tickets.not_restorable'));
+    }
+
+    /** Valor del diff listo para leer: ids → nombres, imagen → su nombre */
+    private function readable(string $field, mixed $value): string|array|null
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (isset(self::RELATIONS[$field])) {
+            $ids = Arr::wrap($value);
+            $found = self::RELATIONS[$field]::withTrashed()->findMany($ids)->keyBy('id');
+
+            return array_map(fn($id) => $found->get($id)?->revisionName() ?? "#{$id}", $ids);
+        }
+
+        if (is_array($value)) {
+            return implode(' · ', array_filter([$value['name'] ?? null, $value['credit']['artist'] ?? null]));
+        }
+
+        return (string) $value;
+    }
+
+    private function editUrl(Work|Author|Tag|Media $entity): string
+    {
+        return match (true) {
+            $entity instanceof Work   => route('panel.works.edit', $entity),
+            $entity instanceof Author => route('panel.authors.edit', $entity),
+            $entity instanceof Media  => route('panel.media.edit', $entity),
+            // Las etiquetas se editan en su lista
+            default                   => route('panel.tags.manage', ['search' => $entity->name]),
+        };
+    }
+}

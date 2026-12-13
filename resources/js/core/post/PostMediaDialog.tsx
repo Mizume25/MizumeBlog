@@ -1,10 +1,13 @@
 /**
- * @fileoverview Diálogo de imágenes del editor de posts: elegir de la mediateca o subir una propia.
+ * @fileoverview Diálogo de imágenes del editor de posts: elegir de la mediateca o subir una propia,
+ * del ordenador o de Google Drive.
  *
  * Es un modal de React Aria (no de Radix) porque los selects de los filtros también lo son:
  * un modal de Radix bloquearía los desplegables, que se pintan fuera de él.
  */
 
+import DrivePickButton from "@/components/drive-pick-button"
+import { DATA_DRIVE } from "@/constants/drive-constants"
 import { MEDIA_FORM_CONSTANTS } from "@/constants/media-form-constants"
 import { DATA_MEDIA } from "@/constants/media-constants"
 import { POST_MEDIA_CONSTANTS, POST_MEDIA_TABS, POST_MEDIA_TYPE, PostMediaTab } from "@/constants/post-media-constants"
@@ -14,7 +17,7 @@ import { usePostMediaLibrary, usePostMediaUpload } from "@/hooks/custom/use-post
 import { PaginatedText } from "@/lib/utils"
 import { Lang } from "@/store/lang-store"
 import { Media } from "@/types/definitions"
-import { Images, Upload, X } from "lucide-react"
+import { HardDrive, Images, Upload, X } from "lucide-react"
 import { useState } from "react"
 // Modal de react-aria-components y no el de animate-ui: al cerrar, el de animate-ui mantiene el contenido
 // en una animación de salida y los selects de la mediateca lanzan "Duplicate key" (pantalla en blanco)
@@ -29,7 +32,7 @@ export interface PostImage {
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
 
-const TAB_ICONS = { library: Images, upload: Upload } as const
+const TAB_ICONS = { library: Images, upload: Upload, drive: HardDrive } as const
 
 /** Texto alternativo en el idioma activo; si falta, el del otro idioma */
 export const altOf = (media: Media, lang: Lang): string => {
@@ -92,13 +95,16 @@ interface DialogPanelsProps {
     onInsert: (image: PostImage) => void
 }
 
-/** Las dos pestañas siguen montadas (solo se ocultan): al cambiar no se pierden filtros ni datos */
+/**
+ * Los paneles siguen montados (solo se ocultan): al cambiar de pestaña no se pierden filtros ni datos.
+ * Ordenador y Drive comparten el formulario: solo cambia de dónde sale el archivo.
+ */
 const DialogPanels = ({ T, lang, uploadUrl, processing, onProcessing, onInsert }: DialogPanelsProps) => {
     const [tab, setTab] = useState<PostMediaTab>("library")
 
     return (
         <>
-            <div role="group" aria-label={T.title} className="flex gap-2">
+            <div role="group" aria-label={T.title} className="flex flex-wrap gap-2">
                 {POST_MEDIA_TABS.map((id) => {
                     const Icon = TAB_ICONS[id]
                     return (
@@ -121,8 +127,8 @@ const DialogPanels = ({ T, lang, uploadUrl, processing, onProcessing, onInsert }
                 <LibraryPanel T={T} lang={lang} onPick={(media, alt) => onInsert({ src: media.original_url, alt })} />
             </div>
 
-            <div className={tab === "upload" ? "min-h-0 flex-1 overflow-y-auto" : "hidden"}>
-                <UploadPanel T={T} lang={lang} url={uploadUrl} processing={processing} onProcessing={onProcessing} onInsert={onInsert} />
+            <div className={tab !== "library" ? "min-h-0 flex-1 overflow-y-auto" : "hidden"}>
+                <UploadPanel fromDrive={tab === "drive"} T={T} lang={lang} url={uploadUrl} processing={processing} onProcessing={onProcessing} onInsert={onInsert} />
             </div>
         </>
     )
@@ -216,10 +222,14 @@ export const LibraryPanel = ({ T, lang, onPick, actionLabel }: LibraryPanelProps
 
 interface UploadPanelProps extends Pick<DialogPanelsProps, "T" | "lang" | "processing" | "onProcessing" | "onInsert"> {
     url: string
+    /** Pestaña de Google Drive: primero se elige la imagen y después sale el formulario */
+    fromDrive: boolean
 }
 
 /** El mismo formulario de la mediateca; al terminar, la imagen se inserta sola */
-const UploadPanel = ({ T, lang, url, processing, onProcessing, onInsert }: UploadPanelProps) => {
+const UploadPanel = ({ fromDrive, T, lang, url, processing, onProcessing, onInsert }: UploadPanelProps) => {
+    const [picked, setPicked] = useState(false)
+
     const { formRef, failed, handleUpload } = usePostMediaUpload({
         url,
         onProcessing,
@@ -229,14 +239,30 @@ const UploadPanel = ({ T, lang, url, processing, onProcessing, onInsert }: Uploa
     return (
         <>
             {failed && <p role="alert" className="mb-4 rounded-md bg-btn-danger px-4 py-2 text-sm font-bold text-btn-danger-foreground">{T.upload.error}</p>}
-            <MediaForm
-                ref={formRef}
-                DATA={MEDIA_FORM_CONSTANTS[lang]}
-                onSubmit={handleUpload}
-                processing={processing}
-                head={T.upload.head}
-                submitLabel={T.upload.submit}
-            />
+            {/* Oculto y no desmontado: conserva el aviso de error al cambiar de pestaña */}
+            <div className={fromDrive ? `mb-4 flex flex-col items-center gap-3 rounded-xl bg-mizume-primary p-4 text-center text-mizume-primary-foreground ${picked ? "" : "py-16"}` : "hidden"}>
+                <DrivePickButton
+                    lang={lang}
+                    replace={picked}
+                    onFile={(file) => {
+                        formRef.current?.setImage(file)
+                        setPicked(true)
+                    }}
+                    disabled={processing}
+                    className={`${BUTTON} inline-flex items-center gap-2 bg-mizume-tertiary text-mizume-tertiary-foreground`}
+                />
+                <p className="text-sm">{DATA_DRIVE[lang].picker.hint}</p>
+            </div>
+            <div className={fromDrive && !picked ? "hidden" : undefined}>
+                <MediaForm
+                    ref={formRef}
+                    DATA={MEDIA_FORM_CONSTANTS[lang]}
+                    onSubmit={handleUpload}
+                    processing={processing}
+                    head={T.upload.head}
+                    submitLabel={T.upload.submit}
+                />
+            </div>
         </>
     )
 }

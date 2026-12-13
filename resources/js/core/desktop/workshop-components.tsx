@@ -135,7 +135,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
             key={i}
             variant="default"
             onClick={() => router.get(a.url)}
-            className="h-full min-h-15 w-full cursor-pointer bg-mizume-secondary text-mizume-tertiary hover:bg-mizume-fourthary"
+            className="h-full min-h-15 w-full whitespace-normal cursor-pointer bg-mizume-secondary text-mizume-tertiary hover:bg-mizume-fourthary"
         >
             {a.label}
         </Button>

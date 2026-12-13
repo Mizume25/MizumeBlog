@@ -7,14 +7,17 @@ use App\Enums\PostType;
 use App\Enums\ReportStatus;
 use App\Filters\ClaimFilter;
 use App\Filters\ReportFilter;
+use App\Filters\RevisionFilter;
 use App\Http\Controllers\Concerns\SharesBackofficeContext;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\ClaimFilterRequest;
 use App\Http\Requests\Filters\ReportFilterRequest;
+use App\Http\Requests\Filters\RevisionFilterRequest;
 use App\Http\Requests\Filters\UserFilterRequest;
 use App\Models\BannedUser;
 use App\Models\Claim;
 use App\Models\ConsentTerm;
+use App\Models\EntityRevision;
 use App\Models\Post;
 use App\Models\Report;
 use App\Models\User;
@@ -23,6 +26,7 @@ use App\Models\ScheduledTask;
 use App\Models\Work;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,7 +38,7 @@ use Inertia\Response;
  * persistente BackofficeLayout y por eso todas reciben `counts`. Cada página añadirá solo
  * los datos de SU vista.
  *
- * admin → resumen · tickets → (pendiente) · reports → reportes · claims → reclamaciones
+ * admin → resumen · tickets → cambios en las fichas · reports → reportes · claims → reclamaciones
  * accessibility → accesibilidad web (pendiente) · policies → políticas (pendiente)
  */
 class BackofficeController extends Controller
@@ -140,11 +144,40 @@ class BackofficeController extends Controller
     }
 
     /**
-     * Pestaña de tickets (pendiente de implementar)
+     * Pestaña de tickets: cambios de los editores en las fichas, etiquetas e imágenes. Sin filtros,
+     * los pendientes por orden de llegada. El detalle, en EntityRevisionController::show.
      */
-    public function tickets(): Response
+    public function tickets(RevisionFilterRequest $request): Response|RedirectResponse
     {
-        return Inertia::render('panel/backoffice/tickets', $this->context());
+        $filters = $request->validated();
+
+        $paginated = (new RevisionFilter($filters))
+            ->apply(EntityRevision::query())
+            ->with(['user:id,name,email', 'revisable'])
+            ->paginate(10)
+            ->withQueryString();
+
+        // Al resolver el último ticket de la última página, esa página deja de existir
+        if ($paginated->currentPage() > $paginated->lastPage()) {
+            return redirect($paginated->url($paginated->lastPage()));
+        }
+
+        return Inertia::render('panel/backoffice/tickets', [
+            'paginated' => $paginated->through(fn(EntityRevision $revision) => [
+                'id'         => $revision->id,
+                'type'       => $revision->revisable_type,
+                'name'       => $revision->entityName(),
+                'action'     => $revision->action,
+                'status'     => $revision->status,
+                'source'     => $revision->source,
+                'fields'     => $revision->changedFields(),
+                'flagged'    => $revision->isFlagged(),
+                'user'       => $revision->user?->only(['name', 'email']),
+                'created_at' => $revision->created_at?->format('Y-m-d H:i'),
+            ]),
+            'filters' => (object) $filters,
+            ...$this->context(),
+        ]);
     }
 
     /**

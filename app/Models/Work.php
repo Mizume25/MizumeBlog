@@ -7,6 +7,7 @@ use App\Enums\WorkMedium;
 use App\Models\Concerns\HasEntityStatus;
 use App\Models\Concerns\HasLocalizedTranslations;
 use App\Models\Concerns\Revisionable;
+use App\Models\Contracts\Moderated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,7 +25,7 @@ use Spatie\Sluggable\SlugOptions;
  * Ficha neutra de una obra: de la comunidad, nadie es su dueño.
  * Escribir posts sobre ella no da poder sobre la ficha. Cada cambio queda en entity_revisions.
  */
-class Work extends Model implements HasMedia
+class Work extends Model implements HasMedia, Moderated
 {
     use HasFactory;
     use InteractsWithMedia;
@@ -62,6 +63,23 @@ class Work extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('cover')->singleFile();
+    }
+
+    // --- Revisión (RevisionService) ---
+
+    protected function revisionRelations(): array
+    {
+        return ['authors', 'tags'];
+    }
+
+    public function revisionImage(): ?string
+    {
+        return 'cover';
+    }
+
+    public function revisionName(): string
+    {
+        return $this->title;
     }
 
     // --- Relaciones ---

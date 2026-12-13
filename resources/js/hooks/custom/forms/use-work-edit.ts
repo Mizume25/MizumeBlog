@@ -30,6 +30,7 @@ export default function useWorkEdit(slug: string) {
             onStart: () => setProcessing(true),
             // 422 del FormRequest: cada mensaje va a su campo
             onError: (errors) => formRef.current?.setServerErrors(errors),
+            onSuccess: () => formRef.current?.keepSaved(),
             // En edición no se resetea: el formulario conserva los valores guardados
             // Éxito, error o cancelación: siempre se libera el botón
             onFinish: () => setProcessing(false),

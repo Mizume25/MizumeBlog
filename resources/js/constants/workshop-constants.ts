@@ -11,7 +11,7 @@ import { WorkShopTab } from "@/types/custom/workshop-types";
  */
 export const WORKSHOP_TABS: readonly WorkShopTab[] = ["manage", "posts", "media", "reports", "requests"]
 
-export const WORKSHOP_POST_TABS = ["all", "publish", "pendings", "drafts"] as const
+export const WORKSHOP_POST_TABS = ["all", "publish", "pendings", "drafts", "trash"] as const
 export type WORKSHOP_POST_TABS_TYPE = typeof WORKSHOP_POST_TABS[number]
 
 /**
@@ -65,6 +65,7 @@ export const DATA_WORKSHOP: Record<Lang, {
                 publish: "Publicados",
                 pendings: "Pendientes",
                 drafts: "Borradores",
+                trash: "Papelera",
             } as Record<WORKSHOP_POST_TABS_TYPE, string>
 
 
@@ -98,6 +99,7 @@ export const DATA_WORKSHOP: Record<Lang, {
                 publish: "Publish",
                 pendings: "Pending",
                 drafts: "Drafts",
+                trash: "Trash",
             } as Record<WORKSHOP_POST_TABS_TYPE, string>
         },
     },

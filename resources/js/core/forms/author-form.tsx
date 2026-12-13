@@ -11,6 +11,7 @@ import { applyServerErrors } from "@/lib/form-errors";
 import { useLangStore } from "@/store/lang-store";
 import { AuthorSchema, CreateAuthorInput, CreateAuthorOutput } from "@/types";
 import { EntityStatus, WorkLocal } from "@/types/definitions";
+import ConfirmDuplicate from "@/components/confirm-duplicate";
 import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import { forwardRef, useImperativeHandle } from "react";
@@ -28,7 +29,9 @@ interface AuthorFormProps {
     /** Cabecera y textos de los botones: los pone cada página (AUTHOR_PAGES) */
     head: string;
     submitLabel: string;
+    /** Solo al editar: texto y acción del botón de borrar (la confirmación la pide la página) */
     deleteLabel?: string;
+    onDelete?: () => void;
     processing?: boolean;
     /** Foto ya guardada (edición) */
     profile_url?: string | null;
@@ -41,11 +44,13 @@ interface AuthorFormProps {
 export interface AuthorFormHandler {
     /** Vuelve a los valores iniciales (tras crear con éxito) */
     resetForm: () => void;
+    /** Tras guardar una edición: se queda con lo escrito y suelta el archivo, para no volver a subirlo */
+    keepSaved: () => void;
     /** Pinta en cada campo los errores del FormRequest de Laravel */
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works, defaultValues, onSubmit, head, submitLabel, deleteLabel, processing = false, profile_url, status }, ref) => {
+const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works, defaultValues, onSubmit, head, submitLabel, deleteLabel, onDelete, processing = false, profile_url, status }, ref) => {
 
     // Condiciones de la comunidad: solo si aún no ha aceptado la versión vigente
     const { terms, resolver } = useConsentTerms(AuthorSchema)
@@ -57,6 +62,7 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
         formState: { errors, submitCount },
         reset,
         watch,
+        getValues,
         setError,
     } = useForm<CreateAuthorInput, unknown, CreateAuthorOutput>({
         resolver,
@@ -72,11 +78,12 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
         },
     });
 
-    // La página controla el formulario solo a través de estas dos acciones
+    // La página controla el formulario solo a través de estas acciones
     useImperativeHandle(ref, () => ({
         resetForm: () => reset(),
+        keepSaved: () => reset({ ...getValues(), profile: undefined }),
         setServerErrors: (serverErrors) => applyServerErrors(serverErrors, setError),
-    }), [reset, setError]);
+    }), [reset, getValues, setError]);
 
     // Preview: archivo recién elegido o, en edición, la foto guardada
     const { coverPreview: profilePreview } = useWorkForm(watch('profile'), profile_url);
@@ -105,6 +112,8 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
                     submitCount={submitCount}
                 />
 
+                <ConfirmDuplicate control={control} />
+
                 <ConsentTerms terms={terms} control={control} />
 
                 {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
@@ -120,6 +129,8 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
                     {deleteLabel !== undefined && (
                         <Button
                             type="button"
+                            onClick={onDelete}
+                            disabled={processing}
                             className="rounded-md bg-btn-danger hover:bg-btn-danger-foreground px-6 py-2 font-bold text-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}

@@ -476,8 +476,8 @@ class MarkdownService
     /**
      * Inverso de resolveMedia: cambia las URLs de imágenes de la mediateca por media:clave.
      *
-     * Si la imagen no es de la galería del post, se copia en ella (con sus créditos): así el post
-     * no depende de la original. Las URLs externas no se tocan.
+     * Si la imagen no es de la galería del post, pasa a serlo: se asocia si estaba sin usar en la mediateca
+     * o se copia (con sus créditos) si es de otro contenido, para no depender de la original. Las URLs externas no se tocan.
      */
     private function storeMedia(string $content, Post $post): string
     {
@@ -534,7 +534,7 @@ class MarkdownService
         return false;
     }
 
-    /** Clave de la imagen en la galería del post; la copia si hace falta. null si no se puede copiar */
+    /** Clave de la imagen en la galería del post; la asocia o la copia si hace falta. null si no se puede copiar */
     private function galleryKey(Media $media, Post $post): ?string
     {
         $gallery = $post->getMedia('gallery');
@@ -548,6 +548,12 @@ class MarkdownService
             // Se comprueba antes: copy() no falla, crea una copia sin una imagen válida
             if (! Storage::disk($media->disk)->exists($media->getPathRelativeToRoot())) {
                 return null;
+            }
+
+            if ($media->moveToGallery($post, $post->uniqueMediaKey($media->name))) {
+                $post->load('media');
+
+                return $media->name;
             }
 
             $own = rescue(fn() => $media->copy($post, 'gallery', fileAdderCallback: fn($file) => $file

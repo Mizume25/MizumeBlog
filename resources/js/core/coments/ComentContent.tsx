@@ -30,6 +30,9 @@ function ReplyContent({ answer, onDelete: deleteComment, onUpdate }: { answer: R
     /** Solo el autor puede editar (el backend también lo comprueba) */
     const isOwner = auth.user.id == answer.user.id;
 
+    /** Borrar: el autor o un administrador (CommentPolicy) */
+    const canDelete = isOwner || auth.user.role == 'admin';
+
     const [editing, setEditing] = useState(false);
 
     /** Borrar Respuesta */
@@ -59,7 +62,7 @@ function ReplyContent({ answer, onDelete: deleteComment, onUpdate }: { answer: R
                     </p>
                 )}
 
-                {!editing && (
+                {!editing && canDelete && (
                 <div className="flex justify-start gap-3 mt-1">
                     {isOwner && (
                         <button

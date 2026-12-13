@@ -62,6 +62,8 @@ export interface SharedData {
     quote: { quote: string; title: string; author: string } | null;
     auth: Auth;
     [key: string]: unknown;
+    /** Tickets sin revisar (menú del administrador); null para los demás */
+    pendingTickets: number | null;
     flash: FlashMessage;
     terms: Terms[],
 }

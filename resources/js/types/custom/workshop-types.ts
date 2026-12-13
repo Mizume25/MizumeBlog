@@ -24,7 +24,9 @@ export interface WorkShopManageProps extends WorkShopContextProps {
 export interface StatsPosts {
     publish: number,
     pending:number,
-    drafts: number
+    drafts: number,
+    /** En la papelera */
+    trash: number,
     comments: number,
 } 
 

@@ -3,7 +3,7 @@
  */
 
 /** Valores del filtro de tipo: coinciden con las colecciones de Spatie, por eso no se traducen */
-export const MEDIA_TYPE_VALUES = ["all", "cover", "profile", "gallery"] as const
+export const MEDIA_TYPE_VALUES = ["all", "cover", "profile", "gallery", "library"] as const
 
 export type MediaTypeValue = (typeof MEDIA_TYPE_VALUES)[number]
 
@@ -35,6 +35,7 @@ export const DATA_MEDIA = {
             cover: "portada",
             profile: "autor",
             gallery: "galería",
+            library: "sin usar",
         } as Record<MediaTypeValue, string>,
         card: {
             credit: "Arte de",
@@ -73,6 +74,7 @@ export const DATA_MEDIA = {
             cover: "cover",
             profile: "author",
             gallery: "gallery",
+            library: "unused",
         } as Record<MediaTypeValue, string>,
         card: {
             credit: "Art by",
@@ -91,7 +93,7 @@ export const DATA_MEDIA = {
 
 export type DATA_MEDIA_TYPE = (typeof DATA_MEDIA)["es"]
 
-export type MediaType = "cover" | "profile" | "gallery"
+export type MediaType = "cover" | "profile" | "gallery" | "library"
 
 export type MediaFilter = {
     type: MediaType | null,

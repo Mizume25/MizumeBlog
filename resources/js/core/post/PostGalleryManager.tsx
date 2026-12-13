@@ -12,6 +12,7 @@
 
 import { POST_GALLERY_CONSTANTS, POST_GALLERY_TYPE } from "@/constants/post-gallery-constants"
 import { POST_MEDIA_CONSTANTS } from "@/constants/post-media-constants"
+import DrivePickButton from "@/components/drive-pick-button"
 import InputError from "@/components/input-error"
 import PostCropDialog from "@/core/post/PostCropDialog"
 import { LibraryPanel } from "@/core/post/PostMediaDialog"
@@ -68,7 +69,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
         return valid
     }
 
-    const addFiles = (list: FileList | null) => {
+    const addFiles = (list: Iterable<File> | null) => {
         const files = validate(Array.from(list ?? []))
         const room = GALLERY_MAX_IMAGES - value.length
         if (files.length > room) setProblems((p) => [...p, T.errors.max(GALLERY_MAX_IMAGES)])
@@ -158,9 +159,17 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
                     />
                 </label>
 
-                <button type="button" onClick={() => setLibrary({ mode: "add" })} disabled={value.length >= GALLERY_MAX_IMAGES} className={`${BUTTON} bg-mizume-tertiary text-mizume-tertiary-foreground sm:w-56`}>
-                    <FolderOpen size={16} aria-hidden="true" /> {T.add.library}
-                </button>
+                <div className="flex flex-col gap-2 sm:w-56">
+                    <button type="button" onClick={() => setLibrary({ mode: "add" })} disabled={value.length >= GALLERY_MAX_IMAGES} className={`${BUTTON} flex-1 bg-mizume-tertiary text-mizume-tertiary-foreground`}>
+                        <FolderOpen size={16} aria-hidden="true" /> {T.add.library}
+                    </button>
+                    <DrivePickButton
+                        lang={lang}
+                        onFile={(file) => addFiles([file])}
+                        disabled={value.length >= GALLERY_MAX_IMAGES}
+                        className={`${BUTTON} flex-1 bg-mizume-fourthary text-mizume-fourthary-foreground`}
+                    />
+                </div>
             </div>
 
             {problems.length > 0 && (
@@ -314,6 +323,7 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
                     <button type="button" onClick={onReplaceLibrary} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
                         <FolderOpen size={16} aria-hidden="true" /> {T.item.replaceLibrary}
                     </button>
+                    <DrivePickButton lang={lang} replace onFile={onReplaceFile} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`} />
                     {replaced && (
                         <button type="button" onClick={onUndo} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
                             <Undo2 size={16} aria-hidden="true" /> {T.item.undo}

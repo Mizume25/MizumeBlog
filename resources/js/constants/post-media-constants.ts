@@ -5,7 +5,7 @@
 import { Lang } from "@/store/lang-store";
 
 /** Pestañas del diálogo: valores fijos, solo se traducen las etiquetas */
-export const POST_MEDIA_TABS = ["library", "upload"] as const
+export const POST_MEDIA_TABS = ["library", "upload", "drive"] as const
 export type PostMediaTab = (typeof POST_MEDIA_TABS)[number]
 
 const es = {
@@ -14,6 +14,7 @@ const es = {
     tabs: {
         library: "Mediateca",
         upload: "Subir imagen",
+        drive: "Google Drive",
     } as Record<PostMediaTab, string>,
     library: {
         loading: "Cargando imágenes…",
@@ -38,6 +39,7 @@ const en: typeof es = {
     tabs: {
         library: "Media library",
         upload: "Upload image",
+        drive: "Google Drive",
     },
     library: {
         loading: "Loading images…",

@@ -21,6 +21,8 @@ interface MediaFieldsProps {
     imagePreview: string | null
     register: UseFormRegister<CreateMediaInput>
     errors: FieldErrors<CreateMediaInput>
+    /** De la galería de un post: no se puede cambiar el nombre */
+    isGallery: boolean
     /** formState.submitCount: al enviar, salta a la pestaña que tenga errores */
     submitCount: number
 }
@@ -31,7 +33,7 @@ interface MediaFieldsProps {
  * - Nombre y créditos: un solo valor, no se traducen.
  * - Texto alternativo: solo ES | EN; el idioma que falte no se copia.
  */
-export const MediaFields = ({ DATA, lang, imagePreview, ...form }: MediaFieldsProps) => (
+export const MediaFields = ({ DATA, lang, imagePreview, isGallery, ...form }: MediaFieldsProps) => (
     <section className="w-full grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-start">
 
         <div className="bg-mizume-secondary text-mizume-secondary-foreground border-mizume-primary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-4 md:p-8">
@@ -44,7 +46,7 @@ export const MediaFields = ({ DATA, lang, imagePreview, ...form }: MediaFieldsPr
             />
         </div>
 
-        <MediaDetailsFields DATA={DATA} register={form.register} errors={form.errors} />
+        <MediaDetailsFields DATA={DATA} isGallery={isGallery} register={form.register} errors={form.errors} />
 
         <LangFields
             className="w-full col-span-full"
@@ -63,14 +65,14 @@ export const MediaFields = ({ DATA, lang, imagePreview, ...form }: MediaFieldsPr
     </section>
 )
 
-type MediaDetailsFieldsProps = Pick<MediaFieldsProps, 'DATA' | 'register' | 'errors'>
+type MediaDetailsFieldsProps = Pick<MediaFieldsProps, 'DATA' | 'register' | 'errors' | 'isGallery'>
 
 const FIELD_CLASS = "flex flex-col gap-2"
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
 const HINT_CLASS = "text-xs opacity-70"
 
 /** Nombre, artista y red social o web: todos opcionales */
-const MediaDetailsFields = ({ DATA, register, errors }: MediaDetailsFieldsProps) => (
+const MediaDetailsFields = ({ DATA, register, errors, isGallery }: MediaDetailsFieldsProps) => (
     <div className="bg-mizume-primary text-mizume-primary-foreground border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-4 md:p-8">
         <div className="flex flex-col gap-2">
             <h3 className="font-bold text-xl italic border-b-2">{DATA.labels.details}</h3>
@@ -87,9 +89,10 @@ const MediaDetailsFields = ({ DATA, register, errors }: MediaDetailsFieldsProps)
                 className={FIELD_CLASS}
                 labelClass={LABEL_CLASS}
                 {...register('name')}
+                readOnly={isGallery}
                 error={errors.name?.message}
             />
-            <p className={HINT_CLASS}>{DATA.hints.name}</p>
+            <p className={HINT_CLASS}>{isGallery ? DATA.hints.gallery : DATA.hints.name}</p>
         </div>
 
         <FormField

@@ -26,6 +26,7 @@ import { BackofficeContextProps, BackofficeTab } from '@/types/custom/backoffice
 const COMPONENT_TAB: Record<string, BackofficeTab> = {
     'panel/backoffice/admin': 'admin',
     'panel/backoffice/tickets': 'tickets',
+    'panel/backoffice/tickets/show': 'tickets',
     'panel/backoffice/reports': 'reports',
     'panel/backoffice/reports/show': 'reports',
     'panel/backoffice/claims': 'claims',

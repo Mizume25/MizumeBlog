@@ -46,7 +46,7 @@ function MediaEdit({ media }: MediaEditProps) {
       {/* La key monta un formulario nuevo por imagen: así useForm aplica sus defaultValues */}
       <MediaForm key={media.id} ref={formRef} DATA={DATA} onSubmit={handleUpdate} processing={processing}
         head={head} submitLabel={PAGE.submit}
-        image_url={media.original_url}
+        image_url={media.original_url} isGallery={media.is_gallery} moderated={media.moderated}
         defaultValues={{
           name: media.name,
           alt: {

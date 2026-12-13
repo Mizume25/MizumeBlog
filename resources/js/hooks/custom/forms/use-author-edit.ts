@@ -32,6 +32,7 @@ export default function useAuthorEdit(slug: string) {
             onStart: () => setProcessing(true),
             // 422 del FormRequest: cada mensaje va a su campo
             onError: (errors) => formRef.current?.setServerErrors(errors),
+            onSuccess: () => formRef.current?.keepSaved(),
             // En edición no se resetea. Éxito, error o cancelación: siempre se libera el botón
             onFinish: () => setProcessing(false),
         });

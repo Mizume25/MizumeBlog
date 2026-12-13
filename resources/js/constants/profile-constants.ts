@@ -18,6 +18,10 @@ export const PROFILE_DATA = {
             {
                 title: 'Historial',
                 url: '/settings/history'
+            },
+            {
+                title: 'Google Drive',
+                url: '/settings/drive'
             }
         ],
         profile: {
@@ -88,6 +92,10 @@ export const PROFILE_DATA = {
             {
                 title: 'History',
                 url: '/settings/history'
+            },
+            {
+                title: 'Google Drive',
+                url: '/settings/drive'
             }
         ],
         profile: {

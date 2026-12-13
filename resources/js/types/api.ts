@@ -27,6 +27,22 @@ export class ApiError extends Error {
 const firstErrors = (errors?: Record<string, string[]>) =>
     errors && Object.fromEntries(Object.entries(errors).map(([field, messages]) => [field, messages[0]]));
 
+/** Igual que apiFetch, para respuestas que son un archivo */
+export async function apiBlob(url: string, body: Record<string, unknown>): Promise<Blob> {
+    const response = await fetch(url, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', ...getCsrfHeader() },
+    });
+
+    if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new ApiError(data.message ?? `Error ${response.status}`, response.status, firstErrors(data.errors));
+    }
+
+    return response.blob();
+}
+
 /** Fetch Api Principal */
 export async function apiFetch(url: string, options: RequestInit = {}) {
     const response = await fetch(url, {

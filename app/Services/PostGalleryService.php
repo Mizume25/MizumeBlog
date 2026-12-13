@@ -21,7 +21,8 @@ use Illuminate\Validation\ValidationException;
  * - { file, ref }         → subida del ordenador. ref = nombre del archivo original (el del .md).
  * - crop                  → recorte { x, y, width, height } en %, o null = imagen entera. Vale para
  *                           cualquiera de los casos; si no llega, no se toca (Media::applyCrop).
- * - { media_id }          → de la mediateca: se copia en la galería (igual que MarkdownService::galleryKey),
+ * - { media_id }          → de la mediateca. Si nadie la usaba, pasa a ser de este post
+ *                           (Media::moveToGallery); si es de otro contenido, se copia en la galería (igual que MarkdownService::galleryKey),
  *                           así borrarla del post nunca afecta a la original ni a otro contenido.
  * - Las que estaban y no llegan → se borran de la galería (solo de este post) y se quitan sus
  *   referencias del markdown en todos los idiomas. Solo las que el formulario conocía ($known):
@@ -64,7 +65,7 @@ class PostGalleryService
 
             $new = $file
                 ? $this->upload($post, $file, $key, $alt)
-                : $this->copy($post, $source, $key, $alt, "images.{$i}.media_id");
+                : $this->take($post, $source, $key, $alt, "images.{$i}.media_id");
 
             $this->setCrop($new, $image);
 
@@ -106,18 +107,24 @@ class PostGalleryService
             ->toMediaCollection('gallery');
     }
 
-    /** Copia de una imagen de la mediateca, con sus créditos y el texto alternativo del gestor */
-    private function copy(Post $post, ?Media $source, string $key, array $alt, string $field): Media
+    /** Imagen de la mediateca: se asocia si estaba sin usar o se copia si es de otro contenido, con sus créditos y el texto alternativo del gestor */
+    private function take(Post $post, ?Media $source, string $key, array $alt, string $field): Media
     {
         // Se comprueba antes: copy() no falla con el archivo perdido, crea una copia sin imagen válida
         if (! $source || ! Storage::disk($source->disk)->exists($source->getPathRelativeToRoot())) {
             throw ValidationException::withMessages([$field => __('entities.posts.gallery.missing')]);
         }
 
+        if ($source->moveToGallery($post, $key)) {
+            $this->setAlt($source, $alt);
+
+            return $source;
+        }
+
         return $source->copy($post, 'gallery', fileAdderCallback: fn($adder) => $adder
             ->usingName($key)
             ->withCustomProperties([
-                ...Arr::except($source->custom_properties, [Media::ALT, Media::SOURCE, Media::CROP]),
+                ...Arr::except($source->custom_properties, [Media::ALT, Media::SOURCE, Media::CROP, Media::MODERATED]),
                 ...$alt,
                 Media::SOURCE => $source->id,
             ]));

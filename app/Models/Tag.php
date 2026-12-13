@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasEntityStatus;
 use App\Models\Concerns\HasLocalizedTranslations;
 use App\Models\Concerns\Revisionable;
+use App\Models\Contracts\Moderated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,19 +14,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Tag de las obras: ficha neutra de bajo riesgo.
- * Se crea al momento (sin cola) pero cada cambio queda en el historial y es reversible.
+ * El aviso «sin moderar» solo se enseña en su gestión del taller: en público es una palabra suelta.
  */
-class Tag extends Model
+class Tag extends Model implements Moderated
 {
     use HasFactory;
     use SoftDeletes;
     use HasLocalizedTranslations;
+    use HasEntityStatus;
     use Revisionable;
 
     /** Traducible: {"es": ..., "en": ...} */
     public array $translatable = ['name'];
 
     protected $fillable = ['name'];
+
+    public function revisionName(): string
+    {
+        return $this->name;
+    }
 
     public function works(): BelongsToMany
     {

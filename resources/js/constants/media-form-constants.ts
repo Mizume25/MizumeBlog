@@ -38,6 +38,7 @@ const es = {
     hints: {
         image: "JPG, PNG o WebP, hasta 5 MB.",
         details: "Todo es opcional. Estos datos no se traducen.",
+        gallery: "Es de la galería de un post: su nombre no se puede cambiar porque el texto la usa para mostrarla.",
         name: "Sirve para buscarla en la mediateca.",
         alt: "Opcional. Describe lo que se ve para quien no pueda ver la imagen.",
         social: "Solo se guarda si indicas el artista. Para que sea un enlace, escribe la URL completa (https://…).",
@@ -82,7 +83,7 @@ const es = {
         ],
     },
     /** Texto del acordeón Ayuda (HelpForms) en estas páginas */
-    help: "Este formulario sirve para crear y editar imágenes. Al crear, solo es obligatoria la imagen; al editar, puedes dejar la actual o elegir otra para reemplazarla. El resto de los campos es opcional. Si necesitas ayuda con otras entidades o con el manejo de su interfaz, consulta estos enlaces.",
+    help: "Este formulario sirve para crear y editar imágenes. Al crear, solo es obligatoria la imagen: se asociará al post que la use, y se borra si nadie la usa en 30 días. Las portadas y las fotos de autor se suben desde su ficha. Al editar, puedes dejar la actual o elegir otra para reemplazarla. El resto de los campos es opcional. Si necesitas ayuda con otras entidades o con el manejo de su interfaz, consulta estos enlaces.",
 }
 
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
@@ -102,6 +103,7 @@ const en: typeof es = {
     hints: {
         image: "JPG, PNG or WebP, up to 5 MB.",
         details: "Everything is optional. These details are not translated.",
+        gallery: "It belongs to a post gallery: its name cannot be changed because the text uses it to show the image.",
         name: "Used to search for it in the media library.",
         alt: "Optional. Describe what can be seen for anyone who can't see the image.",
         social: "Only saved if you enter the artist. To make it a link, enter the full URL (https://…).",
@@ -144,7 +146,7 @@ const en: typeof es = {
             },
         ],
     },
-    help: "Use this form to create and edit images. When creating, only the image is required; when editing, you can keep the current one or choose another to replace it. All other fields are optional. If you need help with other entities or how to use their interfaces, check these links.",
+    help: "Use this form to create and edit images. When creating, only the image is required: it will belong to the post that uses it, and it is deleted if nobody uses it within 30 days. Covers and author photos are uploaded from their own entry. When editing, you can keep the current one or choose another to replace it. All other fields are optional. If you need help with other entities or how to use their interfaces, check these links.",
 }
 
 export const MEDIA_FORM_CONSTANTS: Record<Lang, typeof es> = { es, en }

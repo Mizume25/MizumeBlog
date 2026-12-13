@@ -28,4 +28,15 @@ class PostPolicy
     {
         return $user->isAdmin() || ($post->type !== PostType::Legality && $post->isOwnedBy($user));
     }
+
+    /** Enviar a la papelera: solo su autor y solo artículos (las páginas del sitio no se borran) */
+    public function delete(User $user, Post $post): bool
+    {
+        return $post->type === PostType::Article && $post->isOwnedBy($user);
+    }
+
+    public function restore(User $user, Post $post): bool
+    {
+        return $this->delete($user, $post);
+    }
 }

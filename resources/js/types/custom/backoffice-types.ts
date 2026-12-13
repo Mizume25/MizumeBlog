@@ -31,7 +31,7 @@ export interface BackofficeUserFilter {
 
 /** Props comunes: las recibe también el layout (Inertia le pasa las props de la página) */
 export interface BackofficeContextProps {
-    /** Pendientes de cada pestaña (insignia). Una pestaña sin número no muestra insignia (tickets, por ahora) */
+    /** Pendientes de cada pestaña (insignia). Una pestaña sin número no muestra insignia */
     counts: Partial<Record<BackofficeTab, number>>,
 }
 
@@ -68,8 +68,7 @@ export interface BackofficeAdminProps extends BackofficeContextProps {
     userFilter: BackofficeUserFilter,
 }
 
-/** panel/backoffice/tickets */
-export type BackofficeTicketsProps = BackofficeContextProps
+/* panel/backoffice/tickets y tickets/show: ver tickets-types.ts */
 
 /* panel/backoffice/reports y reports/show: ver reports-types.ts */
 

@@ -53,11 +53,11 @@ trait ValidatesPostForm
 
             // Artículo: exactamente uno de work_id / author_id (CHECK de la tabla). El resto de tipos, ninguno
             'work_id'   => $article
-                ? ['nullable', 'integer', 'required_without:author_id', 'prohibits:author_id', 'exists:works,id',
+                ? ['nullable', 'integer', 'required_without:author_id', 'prohibits:author_id', Rule::exists('works', 'id')->withoutTrashed(),
                    Rule::unique('posts', 'work_id')->where('user_id', $owner)->ignore($post?->id)]
                 : ['prohibited'],
             'author_id' => $article
-                ? ['nullable', 'integer', 'required_without:work_id', 'exists:authors,id',
+                ? ['nullable', 'integer', 'required_without:work_id', Rule::exists('authors', 'id')->withoutTrashed(),
                    Rule::unique('posts', 'author_id')->ignore($post?->id)]
                 : ['prohibited'],
 

@@ -51,6 +51,7 @@ return [
             'publish'  => 'Published',
             'pendings' => 'Pending',
             'drafts'   => 'Drafts',
+            'trash'    => 'Trash',
         ],
         // Filter result: success with results, error without them
         'applied' => [
@@ -72,6 +73,7 @@ return [
             'cover'   => 'Cover',
             'profile' => 'Author',
             'gallery' => 'Gallery',
+            'library' => 'Unused',
         ],
         // Filter result: success with results, error without them
         'applied' => [

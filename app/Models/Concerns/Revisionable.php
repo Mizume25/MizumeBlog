@@ -3,27 +3,39 @@
 namespace App\Models\Concerns;
 
 use App\Enums\RevisionAction;
-use App\Enums\RevisionSource;
-use App\Enums\RevisionStatus;
 use App\Models\EntityRevision;
+use App\Services\RevisionService;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
- * Historial de una ficha neutra (Work, Author, Tag) en entity_revisions.
+ * Tickets de revisión de una ficha neutra (Work, Author, Tag) en entity_revisions.
  *
- * Red de seguridad: todo create / update / delete / restore aplicado sobre el modelo
- * queda registrado como revisión aprobada, venga de donde venga (controlador, tinker, seeder).
+ * Los controladores guardan a través de RevisionService::record(), que deja UN ticket por envío
+ * (campos, relaciones e imagen). Este trait es la red de seguridad: si alguien guarda el modelo
+ * directamente (tinker, seeders, comandos), el cambio también queda registrado.
+ *
  * Solo se guarda el diff; los campos traducibles se desglosan por idioma ("sinopsi.en").
- *
- * El flujo de propuestas (status = pending, sin aplicar) lo hará RevisionService;
- * al aplicar una propuesta usará EntityRevision::withoutRecording() para no duplicarla.
  */
 trait Revisionable
 {
-    /** Campos que no se registran en el diff. */
+    /** Campos que no se registran: los pone el sistema o el administrador, no son contenido de la ficha. */
     protected function revisionIgnoredAttributes(): array
     {
-        return ['id', 'created_at', 'updated_at', 'deleted_at'];
+        return [
+            'id', 'slug', 'status', 'verified_at', 'created_by', 'home_at', 'home_order',
+            'created_at', 'updated_at', 'deleted_at',
+        ];
+    }
+
+    /** Relaciones N:M que forman parte de la ficha (se comparan por id) */
+    protected function revisionRelations(): array
+    {
+        return [];
+    }
+
+    public function revisionImage(): ?string
+    {
+        return null;
     }
 
     public static function bootRevisionable(): void
@@ -50,25 +62,34 @@ trait Revisionable
         return $this->morphMany(EntityRevision::class, 'revisable')->latest('id');
     }
 
-    public function pendingRevisions(): MorphMany
-    {
-        return $this->revisions()->pending();
-    }
-
     /**
      * Registra el cambio de una relación (authors, tags...) como arrays de ids.
      * Las relaciones belongsToMany no disparan eventos del modelo.
      */
     public function recordRelationChange(string $relation, array $old, array $new): void
     {
-        $old = array_values(array_unique(array_map('intval', $old)));
-        $new = array_values(array_unique(array_map('intval', $new)));
-        sort($old);
-        sort($new);
+        $diff = EntityRevision::compare([$relation => $this->sortedIds($old)], [$relation => $this->sortedIds($new)]);
 
-        if ($old !== $new) {
-            $this->recordRevision(RevisionAction::Update, [$relation => ['old' => $old, 'new' => $new]]);
+        if ($diff !== []) {
+            $this->recordRevision(RevisionAction::Update, $diff);
         }
+    }
+
+    public function revisionState(): array
+    {
+        $state = $this->flattenForRevision($this->getAttributes());
+
+        foreach ($this->revisionRelations() as $relation) {
+            $query = $this->{$relation}();
+            $state[$relation] = $this->sortedIds($query->pluck($query->getQualifiedRelatedKeyName())->all());
+        }
+
+        if ($collection = $this->revisionImage()) {
+            $image = $this->media()->where('collection_name', $collection)->first();
+            $state[$collection] = $image ? ['id' => $image->id, 'name' => $image->name, 'credit' => $image->credit] : null;
+        }
+
+        return $state;
     }
 
     /**
@@ -77,59 +98,52 @@ trait Revisionable
      */
     protected function revisionDiff(bool $creating): array
     {
-        $changes = [];
+        $dirty = $this->getDirty();
+
+        return EntityRevision::compare(
+            $creating ? [] : $this->flattenForRevision(array_intersect_key($this->getRawOriginal(), $dirty)),
+            $this->flattenForRevision($dirty),
+        );
+    }
+
+    /** Valores en bruto de la BD, sin los ignorados y con los traducibles separados por idioma. */
+    private function flattenForRevision(array $attributes): array
+    {
         $ignored = $this->revisionIgnoredAttributes();
         $translatable = method_exists($this, 'getTranslatableAttributes') ? $this->getTranslatableAttributes() : [];
+        $flat = [];
 
-        foreach ($this->getDirty() as $key => $new) {
+        foreach ($attributes as $key => $value) {
             if (in_array($key, $ignored, true)) {
                 continue;
             }
 
-            $old = $creating ? null : $this->getRawOriginal($key);
-
             if (! in_array($key, $translatable, true)) {
-                $changes[$key] = ['old' => $old, 'new' => $new];
+                $flat[$key] = $value;
                 continue;
             }
 
-            $oldLocales = is_string($old) ? (json_decode($old, true) ?: []) : [];
-            $newLocales = is_string($new) ? (json_decode($new, true) ?: []) : [];
-
-            foreach (array_unique([...array_keys($oldLocales), ...array_keys($newLocales)]) as $locale) {
-                $o = $oldLocales[$locale] ?? null;
-                $n = $newLocales[$locale] ?? null;
-
-                if ($o !== $n) {
-                    $changes["{$key}.{$locale}"] = ['old' => $o, 'new' => $n];
-                }
+            foreach (is_string($value) ? (json_decode($value, true) ?: []) : [] as $locale => $text) {
+                $flat["{$key}.{$locale}"] = $text;
             }
         }
 
-        return $changes;
+        return $flat;
+    }
+
+    /** @return int[] */
+    private function sortedIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+        sort($ids);
+
+        return $ids;
     }
 
     protected function recordRevision(RevisionAction $action, array $changes): void
     {
-        if (! EntityRevision::isRecording()) {
-            return;
+        if (EntityRevision::isRecording()) {
+            app(RevisionService::class)->ticket($this, $action, $changes);
         }
-
-        $user = auth()->user();
-        $isModerator = $user?->isAdmin() ?? false;
-
-        $this->revisions()->create([
-            'action'      => $action,
-            'changes'     => $changes,
-            'status'      => RevisionStatus::Approved,
-            'source'      => match (true) {
-                $user === null => RevisionSource::System,
-                $isModerator   => RevisionSource::Moderator,
-                default        => RevisionSource::User,
-            },
-            'user_id'     => $user?->id,
-            'reviewed_by' => $isModerator ? $user->id : null,
-            'reviewed_at' => now(),
-        ]);
     }
 }

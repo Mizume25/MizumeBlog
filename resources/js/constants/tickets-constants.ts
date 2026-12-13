@@ -1,0 +1,197 @@
+/**
+ * @fileoverview Tickets de revisión de las fichas (panel/backoffice/tickets y tickets/show)
+ */
+
+import { Lang } from "@/store/lang-store"
+import type { RevisableType, RevisionAction, RevisionSource } from "@/types/definitions"
+
+/** Pestañas del filtro de estado. "pending" es la de entrada: el servidor la usa si no llega ?status= */
+export const TICKET_TABS = ["pending", "approved", "all"] as const
+export type TicketTab = typeof TICKET_TABS[number]
+
+export const TICKET_TYPES = ["work", "author", "tag", "media"] as const satisfies readonly RevisableType[]
+export const TICKET_ACTIONS = ["create", "update", "delete", "restore"] as const satisfies readonly RevisionAction[]
+export const TICKET_SOURCES = ["user", "moderator", "system"] as const satisfies readonly RevisionSource[]
+
+const es = {
+    STATUS_LABELS: { pending: "Pendiente", approved: "Aceptado", rejected: "Rechazado" },
+    TYPE_LABELS: { work: "Obra", author: "Autor", tag: "Etiqueta", media: "Imagen" } as Record<RevisableType, string>,
+    ACTION_LABELS: { create: "Creación", update: "Edición", delete: "Borrado", restore: "Restauración" } as Record<RevisionAction, string>,
+    SOURCE_LABELS: { user: "Editor", moderator: "Administrador", system: "Sistema" } as Record<RevisionSource, string>,
+    /** Campos del diff. Los traducibles llegan como "title.es": el idioma se añade aparte */
+    FIELD_LABELS: {
+        title: "Título",
+        abbreviation: "Abreviatura",
+        category: "Categoría",
+        medium: "Medio",
+        publish_date: "Fecha de publicación",
+        sinopsi: "Sinopsis",
+        authors: "Autores",
+        tags: "Etiquetas",
+        cover: "Portada",
+        name: "Nombre",
+        last_name: "Apellidos",
+        pseudonym: "Seudónimo",
+        birth_year: "Año de nacimiento",
+        description: "Descripción",
+        works: "Obras",
+        profile: "Foto",
+        alt: "Texto alternativo",
+        "credit.artist": "Artista",
+        "credit.social": "Red social o web",
+        image: "Imagen",
+    } as Record<string, string>,
+    noName: "Ficha no disponible",
+    noUser: "Cuenta borrada o sistema",
+    flagged: "Con alertas",
+    accept: "Aceptar",
+    index: {
+        title: "Tickets",
+        intro: "Cambios de los editores en obras, autores, etiquetas e imágenes. Ya están publicados: aceptarlos quita el aviso «sin moderar». Los resueltos se borran a las 24 horas.",
+        header: ["Ficha", "Cambio", "Hecho por", "Estado", "Fecha", "Acciones"],
+        search: "Buscar por ficha o usuario...",
+        type: "Tipo",
+        action: "Cambio",
+        source: "Origen",
+        all: "Todos",
+        from: "Desde",
+        to: "Hasta",
+        onlyFlagged: "Solo con alertas",
+        apply: "Aplicar",
+        reset: "Resetear",
+        empty: "No hay tickets que coincidan con el filtro.",
+        view: "Ver",
+        TAB_LABELS: { pending: "Pendientes", approved: "Aceptados", all: "Todos" } as Record<TicketTab, string>,
+    },
+    show: {
+        back: "Volver a tickets",
+        summary: "Ticket",
+        by: "Hecho por",
+        date: "Fecha",
+        source: "Origen",
+        reviewed: "Aceptado por",
+        deleted: "La ficha está borrada.",
+        currentImage: "Imagen actual",
+        alerts: "Alertas",
+        flags: {
+            field_cleared: "Campos vaciados",
+            text_reduction: "Textos que pierden más del 30 %",
+            burst: (count: number, minutes: number) => `${count} cambios del mismo usuario en ${minutes} minutos`,
+        },
+        changes: "Cambios",
+        noChanges: "No cambia ningún campo.",
+        before: "Antes",
+        after: "Ahora",
+        empty: "Vacío",
+        recent: "Otros tickets recientes del usuario",
+        noRecent: "No tiene más tickets recientes.",
+        resolution: "Resolución",
+        hint: "El cambio ya está publicado. Acéptalo si está bien; si no, corrige la ficha: al guardarla, sus tickets se cierran solos.",
+        others: (n: number) => n === 1
+            ? "Hay otro ticket pendiente de esta ficha: se aceptará también."
+            : `Hay otros ${n} tickets pendientes de esta ficha: se aceptarán también.`,
+        fix: "Corregir",
+        restore: "Restaurar",
+        cancel: "Cancelar",
+        confirmRestore: { title: "¿Restaurar la ficha?", text: "Saldrá de la papelera y volverá a verse en la web." },
+        resolved: "Este ticket ya está resuelto. Se borra a las 24 horas.",
+    },
+}
+
+// Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
+const en: typeof es = {
+    STATUS_LABELS: { pending: "Pending", approved: "Accepted", rejected: "Rejected" },
+    TYPE_LABELS: { work: "Work", author: "Author", tag: "Tag", media: "Image" },
+    ACTION_LABELS: { create: "Creation", update: "Edit", delete: "Deletion", restore: "Restoration" },
+    SOURCE_LABELS: { user: "Editor", moderator: "Administrator", system: "System" },
+    FIELD_LABELS: {
+        title: "Title",
+        abbreviation: "Abbreviation",
+        category: "Category",
+        medium: "Medium",
+        publish_date: "Publish date",
+        sinopsi: "Synopsis",
+        authors: "Authors",
+        tags: "Tags",
+        cover: "Cover",
+        name: "Name",
+        last_name: "Last name",
+        pseudonym: "Pseudonym",
+        birth_year: "Year of birth",
+        description: "Description",
+        works: "Works",
+        profile: "Photo",
+        alt: "Alternative text",
+        "credit.artist": "Artist",
+        "credit.social": "Social media or website",
+        image: "Image",
+    },
+    noName: "Entry not available",
+    noUser: "Deleted account or system",
+    flagged: "With alerts",
+    accept: "Accept",
+    index: {
+        title: "Tickets",
+        intro: "Changes made by editors to works, authors, tags and images. They are already published: accepting them removes the “unmoderated” notice. Resolved tickets are deleted after 24 hours.",
+        header: ["Entry", "Change", "Made by", "Status", "Date", "Actions"],
+        search: "Search by entry or user...",
+        type: "Type",
+        action: "Change",
+        source: "Origin",
+        all: "All",
+        from: "From",
+        to: "To",
+        onlyFlagged: "Only with alerts",
+        apply: "Apply",
+        reset: "Reset",
+        empty: "No tickets match the filter.",
+        view: "View",
+        TAB_LABELS: { pending: "Pending", approved: "Accepted", all: "All" },
+    },
+    show: {
+        back: "Back to tickets",
+        summary: "Ticket",
+        by: "Made by",
+        date: "Date",
+        source: "Origin",
+        reviewed: "Accepted by",
+        deleted: "The entry is deleted.",
+        currentImage: "Current image",
+        alerts: "Alerts",
+        flags: {
+            field_cleared: "Emptied fields",
+            text_reduction: "Texts that lose more than 30%",
+            burst: (count, minutes) => `${count} changes by the same user in ${minutes} minutes`,
+        },
+        changes: "Changes",
+        noChanges: "No field changes.",
+        before: "Before",
+        after: "Now",
+        empty: "Empty",
+        recent: "Other recent tickets by this user",
+        noRecent: "They have no other recent tickets.",
+        resolution: "Resolution",
+        hint: "The change is already published. Accept it if it is right; if not, fix the entry: saving it closes its tickets.",
+        others: (n) => n === 1
+            ? "There is another pending ticket for this entry: it will be accepted too."
+            : `There are ${n} other pending tickets for this entry: they will be accepted too.`,
+        fix: "Fix",
+        restore: "Restore",
+        cancel: "Cancel",
+        confirmRestore: { title: "Restore the entry?", text: "It will leave the trash and be shown on the site again." },
+        resolved: "This ticket is already resolved. It is deleted after 24 hours.",
+    },
+}
+
+export const DATA_TICKETS: Record<Lang, typeof es> = { es, en }
+export type DATA_TICKETS_TYPE = typeof es
+
+/** "title.es" → "Título (ES)"; "credit.artist" tiene nombre propio */
+export const fieldLabel = (field: string, DATA: DATA_TICKETS_TYPE): string => {
+    if (DATA.FIELD_LABELS[field]) return DATA.FIELD_LABELS[field]
+
+    const [name, locale] = field.split(".")
+    const label = DATA.FIELD_LABELS[name] ?? name
+
+    return locale ? `${label} (${locale.toUpperCase()})` : label
+}

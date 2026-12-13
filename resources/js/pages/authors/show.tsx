@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react'
 import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
 import { useLangStore } from '@/store/lang-store'
+import UnmoderatedNotice from '@/components/unmoderated-notice'
 import { BlocPostReader } from '@/blocs/bloc-post-reader'
 import { BlogLayout } from '@/layouts/app'
 import { Route } from '@/types'
@@ -34,7 +35,7 @@ function AuthorsShow({ post, build, author }: AuthorsShowProps) {
     return (
         <BlogLayout routes={routes}>
             <Head title={name} />
-            <BlocPostReader post={post} build={build} />
+            <BlocPostReader post={post} build={build} header={author.status === "pending" && <UnmoderatedNotice />} />
         </BlogLayout>
     )
 }

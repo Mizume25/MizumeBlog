@@ -119,6 +119,8 @@ export const WorkSchema = z.object({
     cover: zFile({ maxMB: 5, types: IMAGE_TYPES }),
     // Ids de tags existentes (Tag::all()); el backend las enlaza con sync()
     tags: zList(z.number().int().positive(), 1, 10),
+    // Solo al crear: no es la misma que las fichas parecidas que encontró el servidor
+    confirm_duplicate: z.boolean().optional(),
     // Checkbox de condiciones: lo hace obligatorio cada formulario (withConsent)
     accept_terms: zConsent(),
 })
@@ -180,6 +182,8 @@ export const AuthorSchema = z.object({
     // Ids de obras, sin repetir. Puede ir vacía: Work exige un autor, así que el autor se crea antes
     works: zList(z.number().int().positive(), 0, 100)
         .refine((ids) => new Set(ids).size === ids.length, msg('duplicate_items')),
+    // Solo al crear: no es la misma que las fichas parecidas que encontró el servidor
+    confirm_duplicate: z.boolean().optional(),
     accept_terms: zConsent(),
 })
     // Misma regla que authors_identity_check en la BD
@@ -205,12 +209,12 @@ export const MediaEditSchema = z.object({
     accept_terms: zConsent(),
 })
 
-/** Crear imagen: igual que editar, pero con el archivo obligatorio */
+/** Subir una imagen (a la mediateca o desde el editor de un post): igual que editar, pero con el archivo obligatorio */
 export const MediaCreateSchema = MediaEditSchema.extend({
     image: zFile(MEDIA_IMAGE).refine((file) => file !== undefined, msg('required')),
 })
 
-// Ambos schemas comparten tipos: solo cambia si el archivo es obligatorio
+// Ambos schemas comparten tipos: solo cambia qué es obligatorio
 export type CreateMediaOutput = z.output<typeof MediaEditSchema>
 export type CreateMediaInput = z.input<typeof MediaEditSchema>
 

@@ -70,7 +70,8 @@ return [
         'enabled' => true,
         'driver' => env('BLASP_CACHE_DRIVER'),
         'ttl' => 86400,
-        'results' => true,
+        // false: la caché guardaría 24 horas el texto original de cada comentario censurado
+        'results' => false,
     ],
 
     // Backward compat alias
@@ -228,6 +229,58 @@ return [
     */
     'profanities' => [
         'fuck', 'shit', 'damn', 'bitch', 'ass', 'hell',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Comentarios (App\Models\Concerns\CensorsProfanity)
+    |--------------------------------------------------------------------------
+    |
+    | languages: se comprueban los dos a la vez.
+    | allow: palabras que la librería trae como malas y no lo son por sí mismas (la lista española
+    | incluye «adiós», «triste» o «perro») o que salen en nombres y títulos (Moby Dick, Hell Girl).
+    | Añadir aquí las que aparezcan mal censuradas.
+    |
+    */
+    'comments' => [
+        'languages' => ['spanish', 'english'],
+        'allow' => [
+            'negro', 'negra', 'negros', 'negras', 'negroes', 'homosexual', 'gays', 'lesbian', 'queer', 'queers',
+            'gordo', 'gorda', 'huevos', 'concha', 'almeja', 'perro', 'perra', 'zorro', 'rabo', 'nabo', 'chorizo',
+            'salchicha', 'salchichón', 'salchichon', 'miembro', 'caput', 'gusano', 'rata', 'orina', 'orín', 'orin',
+            'orinarse', 'caca', 'trasero', 'nalgas', 'pechos', 'pene', 'zángano', 'zangano', 'desgraciado',
+            'desgraciada', 'sinvergüenza', 'sinverguenza', 'sucio', 'sucia', 'asqueroso', 'asquerosa', 'repugnante',
+            'vomitivo', 'vomitiva', 'nauseabundo', 'nauseabunda', 'escoria', 'basura', 'porquería', 'porqueria',
+            'maldito', 'maldita', 'maldición', 'maldicion', 'condenado', 'condenada', 'molesto', 'molesta',
+            'fastidioso', 'fastidiosa', 'anormal', 'deficiente', 'babas', 'ñoño', 'ñona', 'cursi', 'ridículo',
+            'ridiculo', 'ridícula', 'ridicula', 'ballena', 'vaca', 'cerda', 'cerdo', 'chancho', 'chancha', 'marrano',
+            'marrana', 'cochino', 'cochina', 'puerco', 'puerca', 'animal', 'bestia', 'salvaje', 'bárbaro', 'barbaro',
+            'bárbara', 'barbara', 'bruto', 'bruta', 'burro', 'burra', 'asno', 'asna', 'mula', 'mulo', 'fiera',
+            'demonio', 'diablo', 'diabla', 'satanás', 'satanas', 'lucifer', 'jolines', 'joline', 'jobar', 'joroba',
+            'plasta', 'pesado', 'pesada', 'latoso', 'latosa', 'follón', 'follon', 'lío', 'lio', 'marrón', 'marron',
+            'flatulencia', 'ventosidad', 'gases', 'heder', 'apestar', 'oler mal', 'tufo', 'peste', 'pestilencia',
+            'putrefacción', 'putrefaccion', 'putrefacto', 'putrefacta', 'podrido', 'podrida', 'rancio', 'rancia',
+            'agrio', 'agria', 'amargo', 'amarga', 'salado', 'salada', 'soso', 'sosa', 'insípido', 'insipido',
+            'insípida', 'insipida', 'desabrido', 'desabrida', 'malo', 'mala', 'malísimo', 'malisimo', 'malísima',
+            'malisima', 'pésimo', 'pesimo', 'pésima', 'pesima', 'horrible', 'horroroso', 'horrorosa', 'terrorífico',
+            'terrorifico', 'terrorífica', 'terrorifica', 'espantoso', 'espantosa', 'horripilante', 'espeluznante',
+            'escalofriante', 'siniestro', 'siniestra', 'tenebroso', 'tenebrosa', 'lúgubre', 'lugubre', 'sombrío',
+            'sombrio', 'sombría', 'sombria', 'triste', 'melancólico', 'melancolico', 'melancólica', 'melancolica',
+            'deprimido', 'deprimida', 'depresivo', 'depresiva', 'suicida', 'morir', 'muerte', 'muerto', 'muerta',
+            'cadáver', 'cadaver', 'difunto', 'difunta', 'finado', 'finada', 'fallecido', 'fallecida', 'occiso',
+            'occisa', 'fiambre', 'estirar la pata', 'diñar', 'dinar', 'palmar', 'pelar', 'espichar', 'fenecer',
+            'expirar', 'perecer', 'sucumbir', 'fallecer', 'óbito', 'obito', 'defunción', 'defuncion', 'deceso',
+            'tránsito', 'transito', 'partida', 'despedida', 'adiós', 'adios', 'hasta la vista', 'hasta luego',
+            'hasta pronto', 'hasta mañana', 'hasta manana', 'chau', 'chao', 'bye', 'goodbye', 'tonto', 'tonta',
+            'bobo', 'boba', 'pijo', 'mear', 'dick', 'dicks', 'hell', 'damn', 'darn', 'heck', 'crikey', 'bloody',
+            'sucks', 'sucker', 'vomit', 'puke', 'trots', 'tramp', 'tart', 'git', 'twit', 'knob', 'pansy', 'hobo',
+            'cracker', 'snatch', 'spook', 'scum', 'snot', 'slapper', 'smut', 'guido', 'pollock', 'cumquat',
+            'playboy', 'nazi', 'hitler', 'jihad', 'commie', 'necro', 'torture', 'violate', 'molest', 'rapist',
+            'raped', 'incest', 'sadist', 'brothel', 'bondage', 'feces', 'urine', 'urinate', 'sperm', 'semen',
+            'uterus', 'vagina', 'vaginal', 'penile', 'rectum', 'orifice', 'areola', 'nipple', 'orgasm', 'libido',
+            'tampon', 'lactate', 'hymen', 'herpes', 'enema', 'coitus', 'penas', 'punta', 'teste', 'shag', 'muff',
+            'flasher', 'flamer', 'stabber', 'welcher', 'fondle',
+        ],
     ],
 
 ];

@@ -54,7 +54,7 @@ class PostFilter
     }
 
 
-    /** ?status= filtra por estado: all | publish | pending | drafts */
+    /** ?status= filtra por estado: all | publish | pendings | drafts | trash */
     public function applyPostStatus(Builder|Relation $query): Builder|Relation
     {
         $query->when(

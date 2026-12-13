@@ -10,6 +10,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 class PostMediaRequest extends OwnPostRequest
 {
+    public const MAX_KILOBYTES = 5120;
+
+    /** mimes mira el contenido; extensions, el nombre: un .html con contenido de imagen no pasa */
+    public const IMAGE_RULES = ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:' . self::MAX_KILOBYTES];
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -18,8 +23,7 @@ class PostMediaRequest extends OwnPostRequest
     public function rules(): array
     {
         return [
-            // mimes mira el contenido; extensions, el nombre: un .html con contenido de imagen no pasa
-            'image'  => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'image'  => self::IMAGE_RULES,
             'name'   => ['nullable', 'string', 'max:255'],
             'alt'    => ['nullable', 'array:es,en'],
             'alt.es' => ['nullable', 'string', 'max:255'],

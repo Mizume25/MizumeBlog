@@ -12,13 +12,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Cola de revisión + historial de las fichas neutras (Work, Author, Tag).
+ * Tickets de revisión de las fichas neutras (Work, Author, Tag) y de sus imágenes (Media).
  *
- * pending  → propuesta en la cola de moderación (aún no aplicada)
- * approved → cambio aplicado: es la entrada del historial
- * rejected → descartada; se purga pasado PRUNE_REJECTED_AFTER (model:prune)
+ * El cambio ya está aplicado siempre, sea cual sea el estado:
+ * pending  → un administrador aún no lo ha mirado; la ficha enseña el aviso «sin moderar»
+ * approved → revisado (o hecho por un administrador o por el sistema)
+ * rejected → sin uso: no hay cambios que descartar. Se mantiene por las filas antiguas
+ *
+ * No es un historial: los resueltos se borran a las PRUNE_AFTER_HOURS horas (model:prune, cada hora).
+ * Los crea y los resuelve RevisionService.
  *
  * changes: solo el diff → { "sinopsi.en": { "old": ..., "new": ... }, "authors": { "old": [1,2], "new": [1,3] } }
  */
@@ -26,10 +32,12 @@ class EntityRevision extends Model
 {
     use MassPrunable;
 
-    /** Meses que se conservan las revisiones rechazadas. */
-    private const PRUNE_REJECTED_AFTER = 6;
+    /** Horas que se conserva un ticket después de resolverse */
+    public const PRUNE_AFTER_HOURS = 24;
 
-    /** Interruptor global de Revisionable (lo usa RevisionService al aplicar una propuesta). */
+    private const PENDING_COUNT_KEY = 'entity-revisions.pending';
+
+    /** Interruptor global de Revisionable: RevisionService guarda él mismo el ticket del cambio completo. */
     private static bool $recording = true;
 
     protected $fillable = [
@@ -58,6 +66,25 @@ class EntityRevision extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(fn() => static::forgetPendingCount());
+        static::deleted(fn() => static::forgetPendingCount());
+    }
+
+    // --- Contador de pendientes (menú del administrador, en todas las páginas) ---
+
+    public static function pendingCount(): int
+    {
+        return Cache::remember(self::PENDING_COUNT_KEY, 300, fn() => static::pending()->count());
+    }
+
+    /** Tras el commit: antes, otra petición volvería a guardar en caché el número antiguo */
+    public static function forgetPendingCount(): void
+    {
+        DB::afterCommit(fn() => Cache::forget(self::PENDING_COUNT_KEY));
+    }
+
     // --- Grabación ---
 
     public static function isRecording(): bool
@@ -78,15 +105,52 @@ class EntityRevision extends Model
         }
     }
 
+    // --- Diff ---
+
+    /**
+     * Compara dos fotos de una ficha (Moderated::revisionState) → { campo: { old, new } }.
+     * Vacío es vacío: null, '' y [] no se consideran cambios entre sí.
+     */
+    public static function compare(array $before, array $after): array
+    {
+        $changes = [];
+
+        foreach (array_keys($before + $after) as $field) {
+            $old = self::orNull($before[$field] ?? null);
+            $new = self::orNull($after[$field] ?? null);
+
+            if ($old !== $new) {
+                $changes[$field] = ['old' => $old, 'new' => $new];
+            }
+        }
+
+        return $changes;
+    }
+
+    /** Une dos cambios seguidos: conserva los `old` del primero y quita lo que ha vuelto a como estaba. */
+    public static function merge(array $first, array $second): array
+    {
+        foreach ($second as $field => $change) {
+            $first[$field] = ['old' => $first[$field]['old'] ?? (isset($first[$field]) ? null : $change['old']), 'new' => $change['new']];
+        }
+
+        return array_filter($first, fn(array $change) => $change['old'] !== $change['new']);
+    }
+
+    private static function orNull(mixed $value): mixed
+    {
+        return $value === '' || $value === [] ? null : $value;
+    }
+
     // --- Relaciones ---
 
-    /** Ficha revisada; incluye las borradas (soft delete) para poder mostrar y restaurar. */
+    /** Ficha revisada; incluye las de la papelera para poder mostrarlas y restaurarlas. Imagen borrada: null. */
     public function revisable(): MorphTo
     {
         return $this->morphTo()->withTrashed();
     }
 
-    /** Quién propone (o quién hizo el cambio directo). */
+    /** Quién hizo el cambio. */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -126,18 +190,12 @@ class EntityRevision extends Model
         return $query->where('status', RevisionStatus::Rejected);
     }
 
-    /** Cola de moderación: pendientes, las más antiguas primero. */
-    public function scopeQueue(Builder $query): Builder
-    {
-        return $query->pending()->oldest();
-    }
-
     public function scopeByUser(Builder $query, User $user): Builder
     {
         return $query->where('user_id', $user->id);
     }
 
-    /** Propuestas recientes de un usuario (regla de ráfaga de RevisionGuard). */
+    /** Tickets recientes de un usuario (regla de ráfaga de AnalyzeRevision). */
     public function scopeRecentBy(Builder $query, User $user, int $minutes): Builder
     {
         return $query->byUser($user)->where('created_at', '>=', now()->subMinutes($minutes));
@@ -153,6 +211,20 @@ class EntityRevision extends Model
     public function isFlagged(): bool
     {
         return ! empty($this->flags);
+    }
+
+    /** Nombre de la ficha; de una imagen ya borrada, el de su copia. */
+    public function entityName(): ?string
+    {
+        return $this->revisable?->revisionName() ?? $this->diff()['image']['old']['name'] ?? null;
+    }
+
+    /** La ficha está en la papelera o, si era una imagen, ya no existe. */
+    public function entityIsGone(): bool
+    {
+        $entity = $this->revisable;
+
+        return $entity === null || (method_exists($entity, 'trashed') && $entity->trashed());
     }
 
     /**
@@ -173,8 +245,11 @@ class EntityRevision extends Model
 
     // --- Purga ---
 
+    /** Todo lo resuelto hace más de 24 horas. Los pendientes no se borran nunca: la ficha enseña el aviso. */
     public function prunable(): Builder
     {
-        return static::rejected()->where('updated_at', '<=', now()->subMonths(self::PRUNE_REJECTED_AFTER));
+        return static::query()
+            ->where('status', '!=', RevisionStatus::Pending)
+            ->where('reviewed_at', '<=', now()->subHours(self::PRUNE_AFTER_HOURS));
     }
 }

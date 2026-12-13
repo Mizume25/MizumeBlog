@@ -6,9 +6,9 @@ Route::middleware(['auth', 'verified' , 'throttle:comments'])->group(function ()
     
     Route::post('/comentarios', [CommentsController::class, 'store'])->name('comments.store');
  
-    Route::put('/comentarios/{id}', [CommentsController::class, 'update'])->name('comments.update');
+    Route::put('/comentarios/{comment}', [CommentsController::class, 'update'])->name('comments.update');
 
-    Route::delete('/comentarios/{id}', [CommentsController::class, 'destroy'])->name('comments.destroy');
+    Route::delete('/comentarios/{comment}', [CommentsController::class, 'destroy'])->name('comments.destroy');
     
     Route::delete('/comentarios/post/{post_id}', [CommentsController::class, 'destroyByPost'])->name('comments.destroyByPost');
    

@@ -10,6 +10,7 @@ import { applyServerErrors } from "@/lib/form-errors";
 import { useLangStore } from "@/store/lang-store";
 import { CreateMediaInput, CreateMediaOutput, MediaCreateSchema, MediaEditSchema } from "@/types";
 import ConsentTerms from "@/components/consent-terms";
+import UnmoderatedNotice from "@/components/unmoderated-notice";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import { forwardRef, useImperativeHandle } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -27,6 +28,9 @@ interface MediaFormProps {
     processing?: boolean;
     /** Imagen ya guardada (edición). Si existe, elegir un archivo es opcional */
     image_url?: string;
+    /** De la galería de un post: el nombre no se puede cambiar */
+    isGallery?: boolean;
+    moderated?: boolean;
 }
 
 /**
@@ -37,9 +41,11 @@ export interface MediaFormHandler {
     resetForm: () => void;
     /** Pinta en cada campo los errores del FormRequest de Laravel */
     setServerErrors: (errors: Record<string, string>) => void;
+    /** Pone un archivo que no viene del input (Google Drive) */
+    setImage: (file: File) => void;
 }
 
-const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, processing = false, image_url }, ref) => {
+const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, processing = false, image_url, isGallery = false, moderated = true }, ref) => {
 
     // Al crear, la imagen es obligatoria; al editar, sin archivo se mantiene la actual.
     // La mediateca es de la comunidad: condiciones de entity_contribution
@@ -53,6 +59,7 @@ const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultV
         reset,
         watch,
         setError,
+        setValue,
     } = useForm<CreateMediaInput, unknown, CreateMediaOutput>({
         resolver,
 
@@ -64,11 +71,17 @@ const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultV
         },
     });
 
-    // La página controla el formulario solo a través de estas dos acciones
+    // La página controla el formulario solo a través de estas acciones
     useImperativeHandle(ref, () => ({
         resetForm: () => reset(),
         setServerErrors: (serverErrors) => applyServerErrors(serverErrors, setError),
-    }), [reset, setError]);
+        setImage: (file) => {
+            // El campo es un input de archivo: solo admite un FileList
+            const files = new DataTransfer()
+            files.items.add(file)
+            setValue('image', files.files, { shouldValidate: true, shouldDirty: true })
+        },
+    }), [reset, setError, setValue]);
 
     // Preview: archivo recién elegido o, en edición, la imagen guardada
     const { coverPreview: imagePreview } = useWorkForm(watch('image'), image_url);
@@ -82,11 +95,13 @@ const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultV
                 <h2 className="mb-10 w-fit max-w-full break-words font-bold text-xl italic border-b-2">
                     {head}
                 </h2>
+                {!moderated && <UnmoderatedNotice className="-mt-6 mb-6" />}
 
                 <MediaFields
                     DATA={DATA}
                     lang={lang}
                     imagePreview={imagePreview}
+                    isGallery={isGallery}
                     register={register}
                     errors={errors}
                     submitCount={submitCount}

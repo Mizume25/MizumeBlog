@@ -24,6 +24,16 @@ return Application::configure(basePath: dirname(__DIR__))
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        // Crear, editar y borrar fichas e imágenes de la comunidad: cada cambio es un ticket que alguien revisa.
+        // Los envíos con errores de validación no cuentan. Los administradores, sin límite.
+        RateLimiter::for('revisions', function (Request $request) {
+            $user = $request->user();
+
+            return $user?->isAdmin()
+                ? Limit::none()
+                : Limit::perHour(20)->by($user?->id ?: $request->ip())->after(fn() => ! session()->has('errors'));
+        });
+
         RateLimiter::for('comments', function (Request $request) {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
         });

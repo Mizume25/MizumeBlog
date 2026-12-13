@@ -209,6 +209,20 @@ class PostLayoutTest extends TestCase
         $this->get(route('post.pdf', $post->id))->assertOk()->assertHeader('content-type', 'application/pdf');
     }
 
+    public function test_el_pdf_de_un_borrador_solo_lo_descarga_su_autor(): void
+    {
+        $post = $this->makePost("## A\n\nTexto");
+        $post->update(['publish_date' => null]);
+
+        $this->get(route('post.pdf', $post->id))->assertOk();
+
+        $this->actingAs(User::factory()->create())->get(route('post.pdf', $post->id))->assertNotFound();
+
+        // Publicado: cualquier usuario verificado
+        $post->update(['publish_date' => now()->subDay()->toDateString()]);
+        $this->get(route('post.pdf', $post->id))->assertOk();
+    }
+
     // --- Recorte ---
 
     public function test_el_recorte_crea_otra_version_y_conserva_la_original(): void

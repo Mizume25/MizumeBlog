@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Estado de una ficha neutra: pending → verified.
+ * Estado de una ficha neutra: pending (sin moderar) ↔ verified. Un cambio de un editor la devuelve a pending.
  * Una ficha pending ya se puede usar para escribir posts (no bloquea al usuario).
  * created_by es solo atribución: NO da permisos sobre la ficha.
  */
@@ -48,6 +48,11 @@ trait HasEntityStatus
     public function markAsVerified(): bool
     {
         return $this->forceFill(['status' => EntityStatus::Verified])->save();
+    }
+
+    public function markAsPending(): bool
+    {
+        return $this->forceFill(['status' => EntityStatus::Pending])->save();
     }
 
     public function scopeVerified(Builder $query): Builder

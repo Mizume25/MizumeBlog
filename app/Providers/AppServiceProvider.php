@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Author;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
@@ -37,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
             'work'   => Work::class,
             'author' => Author::class,
             'tag'    => Tag::class,
+            'media'  => Media::class,
         ]);
 
         /**

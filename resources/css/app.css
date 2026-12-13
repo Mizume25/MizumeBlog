@@ -498,3 +498,7 @@ div.mizume-cookie-banner {
 .form_title {
     @apply font-bold text-xl italic border-b-2;
 }
+
+/* Selector de Google Drive: por encima de los diálogos del editor (z-index 99999) */
+.picker-dialog-bg { z-index: 100001 !important; }
+.picker-dialog { z-index: 100002 !important; }

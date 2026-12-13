@@ -1,5 +1,6 @@
 import { AUTHOR_FORM_CONSTANTS, AUTHOR_PAGES } from "@/constants/author-form-constants"
 import AuthorForm from "@/core/forms/author-form"
+import useEntityDelete from "@/hooks/custom/forms/use-entity-delete"
 import useAuthorEdit from "@/hooks/custom/forms/use-author-edit"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
@@ -20,6 +21,7 @@ function AuthorEdit({ author, works, displayName }: AuthorEditProps) {
 
   // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
   const { formRef, processing, handleUpdate } = useAuthorEdit(author.slug)
+  const { deleting, handleDelete } = useEntityDelete(route("panel.authors.destroy", author.slug))
 
   const lang = useLangStore((l) => l.lang)
 
@@ -47,8 +49,8 @@ function AuthorEdit({ author, works, displayName }: AuthorEditProps) {
     <BlogLayout routes={routes}>
       <Head title={head} />
       {/* La key monta un formulario nuevo por autor: así useForm aplica sus defaultValues */}
-      <AuthorForm key={author.id} ref={formRef} DATA={DATA} works={works} onSubmit={handleUpdate} processing={processing}
-        head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete}
+      <AuthorForm key={author.id} ref={formRef} DATA={DATA} works={works} onSubmit={handleUpdate} processing={processing || deleting}
+        head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete} onDelete={() => handleDelete(PAGE.confirm.title, PAGE.confirm.text)}
         profile_url={author.profile_url}
         status={author.status}
         defaultValues={{

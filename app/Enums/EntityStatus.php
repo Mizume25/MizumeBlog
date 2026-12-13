@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/** Estado de una ficha neutra (Work, Author): se puede usar estando pending, en público se marca "sin verificar". */
+/** Estado de una ficha neutra (Work, Author, Tag): se puede usar estando pending, en público se marca «sin moderar». */
 enum EntityStatus: string
 {
     case Pending = 'pending';

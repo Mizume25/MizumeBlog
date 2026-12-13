@@ -17,6 +17,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { applyServerErrors } from "@/lib/form-errors";
 import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
+import UnmoderatedNotice from "@/components/unmoderated-notice";
 import LangFields from "@/components/lang-fields";
 import HelpForms from "@/components/help-forms";
 import { WorkGuide } from "@/core/desktop/forms/work-form-components";
@@ -245,6 +246,7 @@ const Badge = ({ tag, selectTag, setTag }: BadgeProps) => {
         onClick={() => setTag(tag)}
         >
             {tag.name}
+            {tag.status === "pending" && <UnmoderatedNotice compact className="ms-2 align-middle" />}
         </div>
     )
 }

@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Requests\Concerns;
+
+use App\Enums\WorkCategory;
+use App\Enums\WorkMedium;
+use App\Models\Work;
+use Illuminate\Validation\Rule;
+
+/**
+ * Reglas comunes de StoreWork y UpdateWork. Límites = WorkSchema (types/schemas.ts).
+ * status, created_by y home_at no se aceptan nunca desde el formulario.
+ */
+trait ValidatesWorkForm
+{
+    protected function workRules(): array
+    {
+        return [
+            // Traducible { es, en }: al menos un idioma
+            'title'        => ['required', 'array:es,en'],
+            'title.es'     => ['nullable', 'required_without:title.en', 'string', 'min:2', 'max:255'],
+            'title.en'     => ['nullable', 'required_without:title.es', 'string', 'min:2', 'max:255'],
+            // Un solo valor, siempre la forma inglesa (AOT)
+            'abbreviation' => ['nullable', 'string', 'min:2', 'max:15'],
+            'category'     => ['required', Rule::enum(WorkCategory::class)],
+            'medium'       => ['required', Rule::enum(WorkMedium::class)],
+            'publish_date' => ['nullable', 'date_format:Y-m-d'],
+            'sinopsi'      => ['nullable', 'array:es,en'],
+            'sinopsi.es'   => ['nullable', 'string', 'min:50'],
+            'sinopsi.en'   => ['nullable', 'string', 'min:50'],
+            'authors'      => ['required', 'array', 'min:1', 'max:10'],
+            'authors.*'    => ['integer', 'distinct', Rule::exists('authors', 'id')->withoutTrashed()],
+            'tags'         => ['required', 'array', 'min:1', 'max:10'],
+            'tags.*'       => ['integer', 'distinct', Rule::exists('tags', 'id')->withoutTrashed()],
+            'cover'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return $this->entityAttributes('works', array_keys($this->workRules()));
+    }
+
+    /** @return string[] Títulos de las obras que podrían ser la misma */
+    protected function duplicateNames(): array
+    {
+        return collect($this->input('title'))
+            ->filter(fn($title) => is_string($title) && filled($title))
+            ->flatMap(fn(string $title) => Work::possibleDuplicates($title, $this->input('abbreviation'))->limit(5)->get())
+            ->unique('id')
+            ->map(fn(Work $work) => $this->duplicateName($work))
+            ->values()
+            ->all();
+    }
+}

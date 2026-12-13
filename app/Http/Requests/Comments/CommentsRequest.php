@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Comments;
 
+use App\Models\Comment;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,7 +24,7 @@ class CommentsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body'      => ['required', 'min:5'],
+            'body'      => ['required', 'string', 'min:5', 'max:' . Comment::MAX_LENGTH],
             'post_id'   => ['required', 'exists:posts,id'],
             'parent_id' => ['sometimes', 'nullable', 'exists:comments,id'],
         ];

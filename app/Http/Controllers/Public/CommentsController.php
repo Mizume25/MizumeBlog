@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Comments\CommentsRequest;
+use App\Http\Requests\Update\UpdateComment;
 use App\Models\Comment;
-use Illuminate\Http\Request;
+use App\Models\ViolationLog;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class CommentsController extends Controller
@@ -35,7 +37,7 @@ class CommentsController extends Controller
             'user_id'   => Auth::id(),
         ]);
 
-        return back()->with('success', __('comments.created'));
+        return $this->saved($comment, 'created');
     }
 
     /**
@@ -57,28 +59,37 @@ class CommentsController extends Controller
     /**
      * Editar el texto de un comentario o respuesta propio
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateComment $request, Comment $comment)
     {
-        $validated = $request->validate([
-            'body' => ['required', 'min:5'],
-        ]);
+        $comment->update(['description' => $request->validated('body')]);
 
-        $comment = Comment::where('user_id', Auth::id())->findOrFail($id);
-
-        $comment->update(['description' => $validated['body']]);
-
-        return back()->with('success', __('comments.updated'));
+        return $this->saved($comment, 'updated');
     }
 
     /**
-     * Borar 1 Comentario Indiviudal
+     * Respuesta tras guardar. Si se ha censurado algo: aviso al autor y queda registrado
+     * en violation_logs (no se banea a nadie automáticamente).
      */
-    public function destroy(Request $request, string $id)
+    private function saved(Comment $comment, string $message): RedirectResponse
     {
+        $censored = $comment->censoredWords();
 
-        $comment = Comment::where('user_id', Auth::id())->findOrFail($id);
+        if ($censored === 0) {
+            return back()->with('success', __("comments.{$message}"));
+        }
 
+        ViolationLog::record(Auth::user(), ViolationLog::COMMENT_PROFANITY, $comment->post, $censored);
 
+        // Sin `success`: FlashHandler muestra un solo aviso y ese tiene prioridad
+        return back()->with('warning', __('comments.censored'));
+    }
+
+    /**
+     * Borrar un comentario y sus respuestas: su autor o un administrador (CommentPolicy)
+     */
+    public function destroy(Comment $comment)
+    {
+        $this->authorize('delete', $comment);
 
         if ($comment->replies()->exists()) $comment->replies()->delete();
 

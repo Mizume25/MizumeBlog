@@ -24,6 +24,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/animate-ui/components/radix/sidebar';
+import TicketsLink from '@/components/tickets-link'
 import { LanguagueSwitch } from '@/components/languague-switch'
 import {
   MegaphoneIcon,
@@ -126,7 +127,7 @@ export const DATA = {
           content: "Taller",
           icon: Toolbox
         },
-        backoffice: "Backoffice",
+        backoffice: "Backoffice", tickets: "Tickets",
         sessionOut: {
           content: "Cerrar sesión",
           icon: LogOutIcon
@@ -149,7 +150,7 @@ export const DATA = {
     title: "MizumeBlog",
     subtitle: "community",
     toggle: "Show or hide the menu",
-    
+
     sidebar: {
       header: "Main Content",
       items: [
@@ -196,7 +197,7 @@ export const DATA = {
           content: "WorkShop",
           icon: Toolbox
         },
-        backoffice: "Backoffice",
+        backoffice: "Backoffice", tickets: "Tickets",
         sessionOut: {
           content: "Log out",
           icon: LogOutIcon
@@ -372,6 +373,8 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
 
             {/* Móvil: fila inferior con botones; escritorio: a la derecha */}
             <div className="flex shrink-0 flex-row items-center justify-end gap-2 md:ml-auto">
+              <TicketsLink label={content.sidebar.profile.tickets} />
+
               <LanguagueSwitch lang={lang} onLang={setLang} />
 
               <BlogToggler />

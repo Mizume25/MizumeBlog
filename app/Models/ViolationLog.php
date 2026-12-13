@@ -11,6 +11,9 @@ class ViolationLog extends Model
 {   
     use HasFactory;
     
+    /** Comentario con palabras censuradas (attempts_count = cuántas) */
+    public const COMMENT_PROFANITY = 'comment_profanity';
+
     protected $fillable = [
         'action',
         'attempts_count',

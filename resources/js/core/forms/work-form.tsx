@@ -2,6 +2,7 @@ import { CreateWorkInput, CreateWorkOutput, WorkSchema } from "@/types";
 import { EntityStatus, Tag } from "@/types/definitions";
 import { forwardRef, useCallback, useImperativeHandle, useMemo } from "react";
 import { SubmitHandler, useForm } from 'react-hook-form';
+import ConfirmDuplicate from "@/components/confirm-duplicate";
 import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import { MEDIUM_BY_CATEGORY, WORK_FORM_TYPE } from "@/constants/work-form-constants";
@@ -22,7 +23,9 @@ interface WorkFormProps {
     onSubmit: SubmitHandler<CreateWorkOutput>;
     /** Texto del botón de enviar: lo pone cada página (WORK_PAGES) */
     submitLabel: string;
+    /** Solo al editar: texto y acción del botón de borrar (la confirmación la pide la página) */
     deleteLabel?: string,
+    onDelete?: () => void,
     processing?: boolean;
     cover_url?: string;
     head: string,
@@ -39,12 +42,12 @@ export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
 
     const TEXT = {
         es: {
-            verified: "Verificado",
-            pending: "Pendiente"
+            verified: "Moderado",
+            pending: "Sin moderar"
         },
         en: {
-            verified: "Verified",
-            pending: "Pending"
+            verified: "Moderated",
+            pending: "Unmoderated"
         },
     }
 
@@ -54,7 +57,7 @@ export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
 
 
     return (
-        // Ancho según el texto (Verificado / Pending); shrink-0 para que no se aplaste junto al título
+        // Ancho según el texto (Moderado / Sin moderar); shrink-0 para que no se aplaste junto al título
         <div className={`inline-flex shrink-0 items-center gap-2 h-8 px-3 rounded-full ${BADGE}`}>
             <span className={`${DOTE} size-2 rounded-full`} aria-hidden="true" />
             <small className="font-bold leading-none">{DATA[status]}</small>
@@ -69,11 +72,13 @@ export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
 export interface WorkFormHandler {
     /** Vuelve a los valores iniciales (tras crear con éxito) */
     resetForm: () => void;
+    /** Tras guardar una edición: se queda con lo escrito y suelta el archivo, para no volver a subirlo */
+    keepSaved: () => void;
     /** Pinta en cada campo los errores del FormRequest de Laravel */
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, defaultValues, onSubmit, DATA, submitLabel, deleteLabel, processing = false, cover_url, head, status }, ref) => {
+const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, defaultValues, onSubmit, DATA, submitLabel, deleteLabel, onDelete, processing = false, cover_url, head, status }, ref) => {
 
     // Condiciones de la comunidad: solo si aún no ha aceptado la versión vigente
     const { terms, resolver } = useConsentTerms(WorkSchema)
@@ -105,11 +110,12 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
     });
 
 
-    // La página controla el formulario solo a través de estas dos acciones
+    // La página controla el formulario solo a través de estas acciones
     useImperativeHandle(ref, () => ({
         resetForm: () => reset(),
+        keepSaved: () => reset({ ...getValues(), cover: undefined }),
         setServerErrors: (serverErrors) => applyServerErrors(serverErrors, setError),
-    }), [reset, setError]);
+    }), [reset, getValues, setError]);
 
     // Preview: archivo recién elegido o, en edición, la portada guardada
     const { coverPreview } = useWorkForm(watch('cover'), cover_url);
@@ -157,6 +163,8 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
                 {/* Campos traducibles: título en default | es | en; sinopsis solo en es | en */}
                 <WorkLangFields DATA={DATA} register={register} errors={errors} submitCount={submitCount} control={control} coverPreview={coverPreview} tags={tags} authors={authors} selectedTagIds={selectedTagIds} refreshTags={refreshTags} lang={lang} />
 
+                <ConfirmDuplicate control={control} />
+
                 <ConsentTerms terms={terms} control={control} />
 
                 {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
@@ -172,6 +180,8 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
                     {deleteLabel !== undefined ? (
                         <Button
                             type="button"
+                            onClick={onDelete}
+                            disabled={processing}
                             className="rounded-md bg-btn-danger hover:bg-btn-danger-foreground px-6 py-2 font-bold text-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}

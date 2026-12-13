@@ -29,20 +29,20 @@ function WorkShopPosts({ paginated , stats, filter }: WorkShopPostsProps) {
         <>
             <Head title={DATA.heads.posts} />
             <WorkShopPostsMain >
-                <div className="flex w-full flex-col gap-4 xl:flex-row xl:items-stretch mb-5">
-                    {/* Métricas: ocupan el espacio disponible */}
+                <div className="flex w-full flex-col gap-4 min-[1800px]:flex-row min-[1800px]:items-stretch mb-5">
+                    {/* Métricas y acciones en filas separadas; solo comparten fila si caben sin cortar textos */}
                     <div className="min-w-0 flex-1">
                         <InfoPanel stats={stats} lang={lang} />
                     </div>
 
-                    {/* Acciones: una sola fila (4 columnas) para igualar la altura de las tarjetas; en móvil, 2 × 2 */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 xl:w-xl">
+                    {/* Acciones: una fila de 4; en pantallas estrechas, 2 × 2 */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 min-[1800px]:w-2xl">
                         <WorkShopPostActions lang={lang} />
                     </div>
                 </div>
 
                 <div className="w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
-                    <InfoTable lang={lang} posts={paginated.data} TEXT={DATA}  onFilter={onFilter} search={search} setSearch={setSearch} postTab={postTab} setPostTab={setPostTab} order={order} setOrder={setOrder} onReset={onReset}  />
+                    <InfoTable lang={lang} posts={paginated.data} TEXT={DATA}  onFilter={onFilter} search={search} setSearch={setSearch} postTab={postTab} setPostTab={setPostTab} order={order} setOrder={setOrder} onReset={onReset} trash={stats.trash} />
 
                     <div>
                         <Pagination

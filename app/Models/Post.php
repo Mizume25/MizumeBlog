@@ -218,7 +218,7 @@ class Post extends Model implements HasMedia
         return $query->whereTranslationLike('title', $term);
     }
 
-    /** Filtra por estado de publicación: publicados, programados (pending), borradores o todos */
+    /** Filtra por estado de publicación: publicados, programados (pending), borradores, papelera o todos (sin la papelera) */
     public function scopePostStatus(Builder $query, PostFilterType $type): Builder
     {
         $today = now()->toDateString();
@@ -227,6 +227,7 @@ class Post extends Model implements HasMedia
             PostFilterType::Publish  => $query->whereNotNull('publish_date')->whereDate('publish_date', '<=', $today),
             PostFilterType::Pendings => $query->whereDate('publish_date', '>', $today),
             PostFilterType::Drafts   => $query->whereNull('publish_date'),
+            PostFilterType::Trash    => $query->onlyTrashed(),
             PostFilterType::All      => $query,
         };
     }

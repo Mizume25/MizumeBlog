@@ -6,13 +6,14 @@ import { PostRecord } from "@/types/definitions";
 import { Link } from '@inertiajs/react';
 import LocaleBadges from '@/components/locale-badges';
 
-import { Edit2, Eye, Filter, Pin, RotateCcwIcon, Trash2 } from 'lucide-react';
+import { Edit2, Eye, Filter, Pin, RotateCcwIcon, Trash2, Undo2 } from 'lucide-react';
 
 import { Button } from '@/components/animate-ui/components/buttons/button';
 import { now } from "@/lib/utils";
 import { StatsPosts } from "@/types/custom/workshop-types";
 import { FilterSearch } from "@/core/desktop/utils-components";
 import { DATA_WORKSHOP_TYPE, WORKSHOP_POST_ORDER_LABELS, WORKSHOP_POST_ORDER_TYPE, WORKSHOP_POST_ORDERS, WORKSHOP_POST_TABS_TYPE } from "@/constants/workshop-constants";
+import usePostTrash from "@/hooks/custom/use-post-trash";
 import { TurtleService } from "@/custom/services";
 import { BlocSelectTabs, BlocTabs } from "./bloc-manage-info";
 
@@ -444,7 +445,7 @@ export function InfoPanel({ stats, lang }: InfoPanelProps) {
     const DATA = InfoPanelNav[lang]
 
     return (
-        <div className="grid h-full w-full grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="grid h-full w-full grid-cols-2 gap-4 lg:grid-cols-4">
             {DATA.map((stat, i) => (
                 <div key={i} className="bg-card border-card border rounded-xl p-5 relative overflow-hidden group">
                     <div className="absolute bottom-0 left-0 right-0 h-1 bg-card-muted/40"></div>
@@ -469,6 +470,8 @@ interface InfoTableProps {
     /** Orden de la tabla (?order=). Si no se pasa, el selector no se muestra */
     order?: WORKSHOP_POST_ORDER_TYPE,
     setOrder?: (v: WORKSHOP_POST_ORDER_TYPE) => void,
+    /** Posts en la papelera: insignia de su pestaña */
+    trash?: number,
 }
 
 const InfoTableText = {
@@ -505,15 +508,17 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
         es: {
             publish: "Publicada",
             draft: "Borrador",
-            pending: "Pendiente"
+            pending: "Pendiente",
+            trash: "Papelera"
         },
         en: {
             publish: "Published",
             draft: "Draft",
-            pending: "Pending"
+            pending: "Pending",
+            trash: "Trash"
         }
     }
-    {/* Tres Estados: Draft  | Publish | Pending */ }
+    {/* Cuatro estados: Draft | Publish | Pending | Trash (borrado) */ }
 
     const DATA = TEXT[lang]
 
@@ -529,12 +534,18 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
         pending: {
             text: DATA.pending,
             css: "text-secondary-foreground bg-accent/40 border-accent"
+        },
+        trash: {
+            text: DATA.trash,
+            css: "text-btn-danger-foreground bg-btn-danger border-btn-danger"
         }
     }
     type BadgeStatusType = typeof BadgeStatus.pending
     let result: BadgeStatusType;
 
-    if (post.publish_date) {
+    if (post.deleted_at) {
+        result = BadgeStatus.trash
+    } else if (post.publish_date) {
         result = today < publishDay(post.publish_date) ? BadgeStatus.pending : BadgeStatus.publish
     } else {
         result = BadgeStatus.draft
@@ -555,8 +566,40 @@ const FeaturedMark = ({ post }: { post: PostRecord }) => (
 /** Base común: mismo tamaño en todos los botones (más grande en mobile para tocar con el dedo) */
 const actionBtn = "size-9 md:size-8 p-0 shrink-0 flex items-center justify-center border border-border rounded transition-colors cursor-pointer"
 
-/** Acciones de cada post: ver, editar, borrar */
-const PostActions = ({ post }: { post: PostRecord }) => {
+const PostActionsText = {
+    es: {
+        trash: "Enviar a la papelera",
+        restore: "Restaurar",
+        confirm: {
+            title: (title: string) => `¿Enviar «${title}» a la papelera?`,
+            text: "Dejará de verse en la web y perderá el destacado. Podrás restaurarlo desde la pestaña Papelera.",
+        },
+    },
+    en: {
+        trash: "Move to trash",
+        restore: "Restore",
+        confirm: {
+            title: (title: string) => `Move "${title}" to the trash?`,
+            text: "It will no longer be visible on the site and will lose its featured mark. You can restore it from the Trash tab.",
+        },
+    },
+}
+
+/** Acciones de cada post: ver, editar y enviar a la papelera. En la papelera, solo restaurar */
+const PostActions = ({ post, lang }: { post: PostRecord, lang: Lang }) => {
+    const TEXT = PostActionsText[lang]
+    const { processing, trash, restore } = usePostTrash(post.id)
+
+    if (post.deleted_at) return (
+        <Button
+            onClick={restore}
+            disabled={processing}
+            className="h-9 md:h-8 px-3 gap-2 rounded border border-border bg-btn-success text-btn-success-foreground text-xs font-bold normal-case cursor-pointer hover:bg-btn-success-foreground hover:text-btn-success"
+        >
+            <Undo2 size={16} aria-hidden="true" /> {TEXT.restore}
+        </Button>
+    )
+
     // works.posts.show solo abre posts publicados (allí se edita el contenido): borrador o programado daría 404
     const href = post.work && isPublished(post) ? route('works.posts.show', [post.work.slug, post.id]) : null
 
@@ -574,14 +617,19 @@ const PostActions = ({ post }: { post: PostRecord }) => {
             <Link href={route('panel.posts.edit', post.id)} className={`${actionBtn} bg-mizume-tertiary text-mizume-tertiary-foreground hover:bg-mizume-tertiary-foreground hover:text-mizume-tertiary hover:border-muted-foreground`}>
                 <Edit2 size={16} />
             </Link>
-            <Button className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger`}>
+            <Button
+                onClick={() => trash(TEXT.confirm.title(post.title), TEXT.confirm.text)}
+                disabled={processing}
+                aria-label={`${TEXT.trash}: ${post.title}`}
+                title={TEXT.trash}
+                className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger`}>
                 <Trash2 size={16} />
             </Button>
         </div>
     )
 }
 
-export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, postTab, setPostTab, onReset, order, setOrder }: InfoTableProps) {
+export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, postTab, setPostTab, onReset, order, setOrder, trash }: InfoTableProps) {
 
     const DATA = InfoTableText[lang]
 
@@ -590,13 +638,13 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
     return (
         <div className="@container lg:col-span-2 bg-mizume-primary border border-border rounded-xl overflow-hidden shadow-sm h-full">
 
-        
+
             {/*
-              * Columnas: buscador | estado | orden | aplicar | reset
-              * @2xl: estado y orden comparten la columna flexible (selects apilados)
-              * @5xl: el espacio libre se reparte 3/4 para las pestañas y 1/4 para el orden
+              * Dos filas desde @2xl (en estrecho, todo apilado):
+              * 1. buscador | estado (ocupa el resto: las pestañas no se encogen)
+              * 2. orden | aplicar | reset
               */}
-            <div className="grid grid-cols-2 items-center gap-3 px-4 py-3 @2xl:px-5 @2xl:py-4 @2xl:grid-cols-[16rem_minmax(0,1fr)_auto_auto] @5xl:grid-cols-[18rem_minmax(0,3fr)_minmax(0,1fr)_auto_auto] border-b border-border bg-gradient-to-r from-accent/40 to-transparent">
+            <div className="grid grid-cols-2 items-center gap-3 px-4 py-3 @2xl:px-5 @2xl:py-4 @2xl:grid-cols-[16rem_minmax(0,1fr)_auto_auto] border-b border-border bg-gradient-to-r from-accent/40 to-transparent">
 
                 {/* Buscador */}
                 <div className="col-span-2 @2xl:col-span-1 h-16 flex flex-col justify-center bg-mizume-fourthary p-2 rounded-2xl">
@@ -612,15 +660,16 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                     </div>
                 </div>
 
-                {/* Filtro de estado: select hasta @5xl, pestañas desde @5xl */}
-                <div className="col-span-2 @2xl:col-span-1 min-w-0 flex flex-col gap-2">
-                    {/* Las pestañas llenan su columna (3/4) a partes iguales: la barra animada asume el mismo ancho */}
+                {/* Filtro de estado: select hasta @[54rem], pestañas desde @[54rem] */}
+                <div className="col-span-2 @2xl:col-span-3 min-w-0">
+                    {/* Las pestañas se reparten la columna a partes iguales: la barra animada asume el mismo ancho */}
                     <BlocTabs
                         tabs={TEXT.filter.WORKSHOP_POST_TABS}
                         labels={TEXT.filter.POST_LABELS}
                         value={postTab}
                         onChange={setPostTab}
-                        className='hidden @5xl:flex w-full flex-row h-16 items-center rounded-2xl bg-mizume-fourthary px-4 py-2'
+                        badges={{ trash }}
+                        className='hidden @[54rem]:flex w-full flex-row h-16 items-center rounded-2xl bg-mizume-fourthary px-4 py-2'
                     />
 
                     <BlocSelectTabs
@@ -628,23 +677,13 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                         labels={TEXT.filter.POST_LABELS}
                         value={postTab}
                         onChange={setPostTab}
-                        className="@5xl:hidden w-full"
+                        badges={{ trash }}
+                        className="@[54rem]:hidden w-full"
                     />
-
-                    {/* Hasta @5xl el orden va debajo del estado, en la misma columna */}
-                    {order && setOrder && (
-                        <BlocSelectTabs
-                            tabs={WORKSHOP_POST_ORDERS}
-                            labels={WORKSHOP_POST_ORDER_LABELS[lang]}
-                            value={order}
-                            onChange={setOrder}
-                            className="@5xl:hidden w-full"
-                        />
-                    )}
                 </div>
 
-                {/* Orden desde @5xl: columna propia (si no hay orden, la celda queda vacía y el grid no se descoloca) */}
-                <div className="hidden @5xl:flex h-16 min-w-0 items-center rounded-2xl bg-mizume-fourthary px-3">
+                {/* Orden (si no hay, la celda queda vacía y los botones siguen a la derecha) */}
+                <div className="col-span-2 min-w-0">
                     {order && setOrder && (
                         <BlocSelectTabs
                             tabs={WORKSHOP_POST_ORDERS}
@@ -684,8 +723,8 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-border/50">
-                        {posts.map((post, i) => (
-                            <tr key={i} className={`hover:bg-accent/20 capitalize transition-colors group`}>
+                        {posts.map((post) => (
+                            <tr key={post.id} className={`hover:bg-accent/20 capitalize transition-colors group`}>
                                 {/* Campo titulo (+ fecha y destacado por debajo de xl) */}
                                 <td className="px-4 xl:px-5 py-4">
                                     <div className="flex items-center gap-3">
@@ -727,7 +766,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
 
                                 {/* Acciones */}
                                 <td className="px-4 xl:px-5 py-4">
-                                    <PostActions post={post} />
+                                    <PostActions post={post} lang={lang} />
                                 </td>
 
                             </tr>
@@ -738,8 +777,8 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
 
             {/* Vista mobile: lista de tarjetas, acciones a la derecha */}
             <div className="md:hidden divide-y divide-border/50">
-                {posts.map((post, i) => (
-                    <div key={i} className={`capitalize flex items-center gap-3 px-4 py-3 hover:bg-accent/20 transition-colors`}>
+                {posts.map((post) => (
+                    <div key={post.id} className={`capitalize flex items-center gap-3 px-4 py-3 hover:bg-accent/20 transition-colors`}>
                         <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                             {/* Titulo + Destacado */}
                             <div className="flex items-center gap-2">
@@ -759,7 +798,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
 
                         {/* Acciones: en pantallas muy estrechas bajan en columna */}
                         <div className="shrink-0 [&>div]:flex-col min-[400px]:[&>div]:flex-row">
-                            <PostActions post={post} />
+                            <PostActions post={post} lang={lang} />
                         </div>
                     </div>
                 ))}

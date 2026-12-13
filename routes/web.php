@@ -79,6 +79,7 @@ require __DIR__ . '/public/claims.php';
  */
 
 require __DIR__ . '/private/panel.php';
+require __DIR__ . '/private/drive.php';
 
 
 /** TEMPORAL: vistas de auth sin sesión, solo en local (routes/preview.php) */

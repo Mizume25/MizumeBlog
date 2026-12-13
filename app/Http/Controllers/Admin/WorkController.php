@@ -2,57 +2,68 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\RevisionAction;
 use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Store\StoreWork;
+use App\Http\Requests\Update\UpdateWork;
 use App\Models\Author;
 use App\Models\Tag;
 use App\Models\Work;
-use Illuminate\Http\Request;
+use App\Services\RevisionService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
+/**
+ * CRUD de obras desde el taller. Todo cambio se guarda al momento a través de RevisionService,
+ * que deja el ticket y pone el aviso «sin moderar» si no lo hace un administrador.
+ */
 class WorkController extends Controller
 {
     use SharesConsentTerms;
 
+    public function __construct(private RevisionService $revisions) {}
+
     /**
-     * Vsita de Formulario para crear un Work
+     * Vista de Formulario para crear un Work
      */
     public function create()
     {
-
-        $v = $this->values();
+        $this->authorize('create', Work::class);
 
         return Inertia::render('panel/workshop/entities/work/create', [
-            'tags' => $v['tags'],
-            'authors' => $v['authors'],
+            ...$this->values(),
             ...$this->communityTermsProps(),
         ]);
     }
 
-
     /**
      * Crear un Work
      */
-    public function store() {}
+    public function store(StoreWork $request): RedirectResponse
+    {
+        $work = $this->revisions->record(new Work, RevisionAction::Create, fn(Work $work) => $this->save($work, $request));
+
+        return to_route('panel.works.edit', $work)
+            ->with('success', __('entities.works.create', ['name' => $work->title]));
+    }
 
     /**
      * Vista de Formulario para editar un Work
      */
     public function edit(Work $work)
     {
+        $this->authorize('update', $work);
 
         $work->load('media', 'authors', 'tags');
 
-        $v = $this->values();
-
-
         return Inertia::render('panel/workshop/entities/work/edit', [
-            'tags' => $v['tags'],
-            'authors' => $v['authors'],
+            ...$this->values(),
             'work' => [
                 ...$work->toArray(),
-                'title'   => $work->getTranslations('title'),
-                'sinopsi' => $work->getTranslations('sinopsi'),
+                // (object): sin textos debe llegar {} y no []
+                'title'   => (object) $work->getTranslations('title'),
+                'sinopsi' => (object) $work->getTranslations('sinopsi'),
             ],
             'displayTitle' => $work->title,
             'publish_date' => $work->publish_date?->format('Y-m-d'),
@@ -61,26 +72,67 @@ class WorkController extends Controller
     }
 
     /**
-     * Valores que necesita los formularios
+     * Editar un Work
      */
-    private function values()
+    public function update(UpdateWork $request, Work $work): RedirectResponse
     {
-        $tags = Tag::all();
+        $this->revisions->record($work, RevisionAction::Update, fn(Work $work) => $this->save($work, $request));
 
+        return back()->with('success', __('entities.works.edit', ['name' => $work->title]));
+    }
 
-        $authors = Author::query()
-            ->get(['id', 'name', 'last_name', 'pseudonym'])
-            ->map(fn(Author $author) => [
-                'id'   => $author->id,
-                'name' => $author->display_name,
-            ])
-            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+    /**
+     * Borrar un Work (a la papelera: un administrador puede restaurarlo desde su ticket).
+     * No si tiene posts: son de sus autores y dejarían de poder abrirse.
+     */
+    public function destroy(Work $work): RedirectResponse
+    {
+        $this->authorize('delete', $work);
 
+        $name = $work->title;
 
+        if ($work->posts()->exists()) {
+            return back()->with('error', __('entities.works.has_posts', ['name' => $name]));
+        }
+
+        $this->revisions->record($work, RevisionAction::Delete, fn(Work $work) => $work->delete());
+
+        return to_route('works.index')->with('success', __('entities.works.delete', ['name' => $name]));
+    }
+
+    /** Campos, relaciones y, al final, la portada (sus archivos no se deshacen si la transacción falla) */
+    private function save(Work $work, StoreWork|UpdateWork $request): void
+    {
+        $data = $request->validated();
+
+        // replace: un idioma que se vacía en el formulario deja de existir
+        $work->replaceTranslations('title', array_filter($data['title']));
+        $work->replaceTranslations('sinopsi', array_filter($data['sinopsi'] ?? []));
+
+        $work->fill([
+            'abbreviation' => $data['abbreviation'] ?? null,
+            'category'     => $data['category'],
+            'medium'       => $data['medium'],
+            'publish_date' => $data['publish_date'] ?? null,
+        ])->save();
+
+        // Los de la papelera no salen en el formulario: se conservan, por si se restauran
+        $work->authors()->sync([...$data['authors'], ...$work->authors()->onlyTrashed()->pluck('authors.id')]);
+        $work->tags()->sync([...$data['tags'], ...$work->tags()->onlyTrashed()->pluck('tags.id')]);
+
+        if ($cover = $request->file('cover')) {
+            $work->addMedia($cover)->toMediaCollection('cover');
+        }
+    }
+
+    /**
+     * Valores que necesitan los formularios
+     */
+    private function values(): array
+    {
         return [
-            'tags' => $tags,
-            'authors' => $authors
+            'tags'    => Tag::all(),
+            'authors' => Author::options(),
         ];
     }
 }

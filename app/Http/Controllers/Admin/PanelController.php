@@ -21,6 +21,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Response;
 
 /**
@@ -54,7 +55,7 @@ class PanelController extends Controller
      * Aquí no se busca por usuario: todos los posts son del autenticado.
      * stats y counts NO se filtran: muestran siempre los totales.
      */
-    public function posts(PostFilterRequest $request, MarkdownService $markdown): Response
+    public function posts(PostFilterRequest $request, MarkdownService $markdown): Response|RedirectResponse
     {
         $filters = $request->validated();
 
@@ -74,12 +75,19 @@ class PanelController extends Controller
             // Etiquetas ES / EN: idiomas con contenido (solo los posts de esta página)
             ->through(fn(Post $post) => $post->setAttribute('locales', $markdown->locales($post)));
 
+        // Al borrar o restaurar el último post de una página, se vuelve a la última que existe
+        if ($paginated->isEmpty() && $paginated->currentPage() > 1) {
+            session()->reflash();
+
+            return redirect($paginated->url($paginated->lastPage()));
+        }
 
         // El orden no es un filtro: no genera mensaje de "filtros aplicados"
         $active = array_filter(Arr::except($filters, 'order'), fn($v) => filled($v));
 
-        // now() en vez de flash() para que el mensaje no sobreviva a la siguiente petición
-        if (!empty($active)) {
+        // now() en vez de flash() para que el mensaje no sobreviva a la siguiente petición.
+        // Si se acaba de borrar o restaurar, manda ese mensaje
+        if (!empty($active) && ! session()->hasAny(['success', 'error'])) {
             [$type, $text] = $this->message('posts', $active, $paginated->total());
             session()->now($type, $text);
         }
@@ -117,15 +125,21 @@ class PanelController extends Controller
     {
         $filters = $request->validated();
 
-        $query = Media::query()->latest('id');
+        // model: lo consulta MediaPolicy::update. No se envía (makeHidden)
+        $query = Media::query()->with('model')->latest('id');
 
         (new MediaFilter($filters))->apply($query);
 
         $user = $request->user();
 
-        // can_delete: el botón Borrar de cada tarjeta (MediaPolicy::delete)
+        // can_update / can_delete: los botones de cada tarjeta (MediaPolicy)
         $paginated = $query->paginate(12)->withQueryString()
-            ->through(fn(Media $media) => tap($media)->setAttribute('can_delete', $user->can('delete', $media)));
+            ->through(function (Media $media) use ($user) {
+                $media->setAttribute('can_delete', $user->can('delete', $media));
+                $media->setAttribute('can_update', $media->can_delete && $media->model !== null);
+
+                return $media->makeHidden('model');
+            });
 
         $works = Work::options();
 
@@ -165,6 +179,7 @@ class PanelController extends Controller
             'publish'  => (clone $base)->whereNotNull('publish_date')->whereDate('publish_date', '<=', $today)->count(),
             'pending'  => (clone $base)->whereDate('publish_date', '>', $today)->count(),
             'drafts'   => (clone $base)->whereNull('publish_date')->count(),
+            'trash'    => (clone $base)->onlyTrashed()->count(),
             'comments' => Comment::whereIn('post_id', $this->content()->select('posts.id'))->count(),
         ];
     }

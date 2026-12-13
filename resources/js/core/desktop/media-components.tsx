@@ -6,6 +6,7 @@
 
 import { BlocLabel } from "@/blocs/bloc-filter"
 import { Button } from "@/components/ui/button"
+import UnmoderatedNotice from "@/components/unmoderated-notice"
 import { DATA_MEDIA_TYPE, MEDIA_TYPE_VALUES, MediaTypeValue } from "@/constants/media-constants"
 import { TurtleService } from "@/custom/services"
 import useMediaDelete from "@/hooks/custom/forms/use-media-delete"
@@ -247,6 +248,7 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
                 <span className="absolute left-2 top-2 rounded-md bg-item-active px-2 py-0.5 text-xs font-semibold capitalize text-item-active-foreground">
                     {DATA.TYPE_LABELS[type] ?? file.collection_name}
                 </span>
+                {!file.moderated && <UnmoderatedNotice compact className="absolute bottom-2 left-2" />}
             </div>
 
             <figcaption className="flex min-w-0 flex-1 flex-col gap-0.5 p-3">
@@ -263,16 +265,16 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
                 )}
 
                 {/* mt-auto: los botones quedan alineados aunque falte el artista. El aria-label distingue cada tarjeta */}
-                {!onSelect && (
-                    <div className={`mt-auto grid gap-2 pt-2 ${file.can_delete ? "grid-cols-2" : "grid-cols-1"}`}>
-                        <Link
+                {!onSelect && (file.can_update || file.can_delete) && (
+                    <div className={`mt-auto grid gap-2 pt-2 ${file.can_update && file.can_delete ? "grid-cols-2" : "grid-cols-1"}`}>
+                        {file.can_update && <Link
                             href={route("panel.media.edit", file.id)}
                             aria-label={`${DATA.card.edit} ${file.name}`}
                             className={`${ACTION_LINK} rounded-lg px-3 py-2 text-sm`}
                         >
                             <Pencil aria-hidden className="size-4 shrink-0" />
                             {DATA.card.edit}
-                        </Link>
+                        </Link>}
                         {file.can_delete && (
                             <button
                                 type="button"

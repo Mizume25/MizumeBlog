@@ -25,8 +25,8 @@ export const DATA_ENTITIES = {
             tags: "Etiquetas",
             sinopsi: "Sinopsis",
             authors: "Autores",
-            verified_at: "Verificada",
-            unverified: "Sin verificar"
+            verified_at: "Moderada",
+            unverified: "Sin moderar"
         },
         post: {
             title: "Título",
@@ -55,8 +55,8 @@ export const DATA_ENTITIES = {
             medium: "Medium",
             tags: "Tags",
             sinopsi: "Synopsis",
-            verified_at: "Verified",
-            unverified: "Unverified"
+            verified_at: "Moderated",
+            unverified: "Unmoderated"
         },
         post: {
             title: "Title",

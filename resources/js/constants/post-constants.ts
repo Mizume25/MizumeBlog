@@ -48,7 +48,7 @@ export const POST_CONSTANTS_DATA = {
                 loading: "Cargando...",
                 kind_work: "Obra",
                 kind_author: "Autor",
-                pending: "Ficha sin verificar",
+                pending: "Ficha sin moderar",
                 work_dialog: {
                     title: "Elegir obra",
                     description: "Filtra y selecciona la obra. Solo aparecen las obras sobre las que todavía no has escrito.",
@@ -70,7 +70,7 @@ export const POST_CONSTANTS_DATA = {
                             "Un artículo trata sobre una obra o sobre un autor, nunca sobre los dos.",
                             "Solo puedes escribir un artículo por obra.",
                             "Cada autor tiene una única biografía: si ya la tiene, no aparece en la lista.",
-                            "Si la obra o el autor no existen, crea antes su ficha. Una ficha sin verificar ya se puede usar.",
+                            "Si la obra o el autor no existen, crea antes su ficha. Una ficha sin moderar ya se puede usar.",
                         ],
                     },
                     {
@@ -154,7 +154,7 @@ export const POST_CONSTANTS_DATA = {
                 loading: "Loading...",
                 kind_work: "Work",
                 kind_author: "Author",
-                pending: "Unverified entry",
+                pending: "Unmoderated entry",
                 work_dialog: {
                     title: "Choose work",
                     description: "Filter and select the work. Only works you haven't written about yet are shown.",
@@ -176,7 +176,7 @@ export const POST_CONSTANTS_DATA = {
                             "An article is about a work or about an author, never both.",
                             "You can only write one article per work.",
                             "Each author has a single biography: if they already have one, they don't appear in the list.",
-                            "If the work or the author doesn't exist, create its entry first. An unverified entry can already be used.",
+                            "If the work or the author doesn't exist, create its entry first. An unmoderated entry can already be used.",
                         ],
                     },
                     {

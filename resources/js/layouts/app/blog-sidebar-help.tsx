@@ -46,9 +46,6 @@ interface RenderProfileProps {
 
 export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfileProps) => {
 
-
-    
-
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -145,7 +142,7 @@ interface RenderProfileGuestProps {
 }
 /**
  * FUncion de Usuario Invitado
- * @returns 
+ * @returns
  */
 export const RenderProfileGuest = ({ content, open }: RenderProfileGuestProps) => {
 

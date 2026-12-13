@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use App\Enums\MediaType;
+use App\Enums\RevisionAction;
+use App\Models\Contracts\Moderated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -29,8 +32,11 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
  * Recorte (opcional, galería de un post). No destructivo: la original no se toca, la versión recortada
  * es la conversión 'crop' (Post::registerMediaConversions) y se sirve con `display_url`:
  *   custom_properties.crop = { x, y, width, height (% de la imagen), px: { x, y, width, height } }
+ *
+ * Moderación: solo portadas y fotos de autor (RevisionService). Las galerías son de su post.
+ *   custom_properties.moderated = false → sin moderar. Sin la clave = moderada. En JSON sale como `moderated`.
  */
-class Media extends BaseMedia
+class Media extends BaseMedia implements Moderated
 {
     /** Claves dentro de custom_properties */
     public const CREDIT = 'credit';
@@ -39,11 +45,12 @@ class Media extends BaseMedia
     public const SOURCE = 'source_id';
     /** También es el nombre de la conversión */
     public const CROP = 'crop';
+    public const MODERATED = 'moderated';
 
     private const ARTIST_MAX = 120;
     private const SOCIAL_MAX = 255;
 
-    protected $appends = ['original_url', 'preview_url', 'credit'];
+    protected $appends = ['original_url', 'preview_url', 'credit', 'moderated'];
 
     // --- Créditos ---
 
@@ -220,6 +227,93 @@ class Media extends BaseMedia
         return $area['width'] > 99.5 && $area['height'] > 99.5 ? null : $area;
     }
 
+    // --- Mediateca ---
+
+    /** Días que se conserva una imagen de la mediateca que nadie usa (routes/console.php) */
+    public const UNUSED_DAYS = 30;
+
+    /** Sin usar y sin cambios desde hace UNUSED_DAYS */
+    public function scopeUnused(Builder $query): Builder
+    {
+        return $query->onCollection(MediaType::Library)->where('updated_at', '<=', now()->subDays(self::UNUSED_DAYS));
+    }
+
+    /**
+     * Asocia al post una imagen suelta de la mediateca: pasa a su galería con la misma id y el mismo archivo.
+     *
+     * @return bool false si ya es de otro contenido (también si otro post se adelantó): entonces se copia
+     */
+    public function moveToGallery(Post $post, string $key): bool
+    {
+        $moved = static::whereKey($this->id)->onCollection(MediaType::Library)->update([
+            'model_type'      => $post->getMorphClass(),
+            'model_id'        => $post->id,
+            'collection_name' => MediaType::Gallery->value,
+            'name'            => $key,
+            'order_column'    => (int) $post->media()->max('order_column') + 1,
+        ]) === 1;
+
+        if ($moved) {
+            $this->refresh()->setRelation('model', $post);
+        }
+
+        return $moved;
+    }
+
+    // --- Revisión (RevisionService) ---
+
+    /** Portada o foto de autor: parte de una ficha de la comunidad */
+    public function belongsToEntity(): bool
+    {
+        return in_array($this->collection_name, [MediaType::Cover->value, MediaType::Profile->value], true);
+    }
+
+    protected function moderated(): Attribute
+    {
+        return Attribute::get(fn(): bool => $this->isVerified());
+    }
+
+    public function isVerified(): bool
+    {
+        return ! $this->belongsToEntity() || $this->getCustomProperty(self::MODERATED, true) !== false;
+    }
+
+    public function markAsVerified(): bool
+    {
+        return $this->forgetCustomProperty(self::MODERATED)->save();
+    }
+
+    public function markAsPending(): bool
+    {
+        return $this->setCustomProperty(self::MODERATED, false)->save();
+    }
+
+    public function revisions(): MorphMany
+    {
+        return $this->morphMany(EntityRevision::class, 'revisable')->latest('id');
+    }
+
+    public function revisionState(): array
+    {
+        return [
+            'name'          => $this->name,
+            'alt.es'        => $this->getCustomProperty(self::ALT . '.es'),
+            'alt.en'        => $this->getCustomProperty(self::ALT . '.en'),
+            'credit.artist' => $this->getCustomProperty(self::CREDIT . '.artist'),
+            'credit.social' => $this->getCustomProperty(self::CREDIT . '.social'),
+        ];
+    }
+
+    public function revisionImage(): ?string
+    {
+        return null;
+    }
+
+    public function revisionName(): string
+    {
+        return $this->name;
+    }
+
     // --- Helpers ---
 
     private static function clean(?string $value, int $max): ?string
@@ -330,6 +424,14 @@ class Media extends BaseMedia
 
             foreach (self::AUDIT_PIVOTS as $pivot) {
                 DB::table($pivot)->where('media_id', $media->id)->update(['snapshot' => $snapshot]);
+            }
+        });
+
+        // Sin imagen ya no hay nada que revisar en sus cambios anteriores. El ticket del borrado, si lo hay, sigue
+        static::deleted(function (Media $media) {
+            if ($media->belongsToEntity()) {
+                $media->revisions()->pending()->where('action', '!=', RevisionAction::Delete)->delete();
+                EntityRevision::forgetPendingCount();
             }
         });
     }

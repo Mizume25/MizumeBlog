@@ -5,14 +5,12 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Cola de revisión + historial de las fichas neutras (work, author, tag).
+ * Tickets de revisión de las fichas neutras (work, author, tag) y de sus imágenes (media).
  *
- * Una sola tabla con dos papeles:
- * - status = pending  → propuesta en la cola de moderación
- * - status = approved → entrada del historial (quién, qué, cuándo, por qué)
+ * Los cambios ya están aplicados siempre. status = pending → un administrador aún no los ha mirado.
  *
  * Solo se guarda el diff: { "sinopsi.en": { "old": ..., "new": ... }, "authors": { "old": [1,2], "new": [1,3] } }
- * Revertir = nueva revisión con el diff invertido (reverts_id); el historial nunca se borra.
+ * No es un historial: los tickets resueltos se borran a las 24 horas (EntityRevision::prunable).
  */
 return new class extends Migration
 {
@@ -20,13 +18,13 @@ return new class extends Migration
     {
         Schema::create('entity_revisions', function (Blueprint $table) {
             $table->id();
-            $table->morphs('revisable');                                    // morphMap: work | author | tag
+            $table->morphs('revisable');                                    // morphMap: work | author | tag | media
             $table->enum('action', ['create', 'update', 'delete', 'restore']);
             $table->json('changes');
-            $table->text('reason')->nullable();                             // obligatorio para usuarios (validación)
+            $table->text('reason')->nullable();                             // sin uso: no se pide motivo
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->enum('source', ['user', 'moderator', 'system'])->default('user');
-            $table->json('flags')->nullable();                              // alertas de RevisionGuard
+            $table->json('flags')->nullable();                              // alertas de AnalyzeRevision
 
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();

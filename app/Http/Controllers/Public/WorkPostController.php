@@ -13,19 +13,12 @@ use App\Models\Post;
 use App\Models\User;
 use App\Models\Work;
 use App\Services\MarkdownService;
+use App\Services\PostPdfService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Services\Markdown\PdfAnchorExtension;
-use App\Services\Markdown\PdfImageExtension;
-use App\Services\Markdown\PostLayoutExtension;
-use League\CommonMark\MarkdownConverter;
-use League\CommonMark\Environment\Environment;
-use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
-use League\CommonMark\Extension\Table\TableExtension;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 /**
  * Páginas de un post dentro del contexto de un work.
@@ -185,45 +178,14 @@ class WorkPostController extends Controller
     }
 
     /**
-     * Exportacion PDF
+     * Exportación PDF. Mismo criterio que context(): publicado o, si no, solo su autor.
      */
-    public function pdf(string $id)
+    public function pdf(Request $request, string $id, PostPdfService $pdf)
     {
         $post = Post::findOrFail($id);
 
-        $files = $this->markdown->build($post);   // work o author: se deduce del post
+        abort_unless($post->isVisibleTo($request->user()), 404);
 
-        // El contenido lo escriben los usuarios y dompdf puede leer archivos del proyecto:
-        // se quita el HTML y se bloquean los enlaces e imágenes con file:, data:, javascript:...
-        $env = new Environment(['html_input' => 'strip', 'allow_unsafe_links' => false]);
-
-        $env->addExtension(new CommonMarkCoreExtension());
-
-        $env->addExtension(new TableExtension());
-
-        // Alineación de párrafos y tamaño de imágenes
-        $env->addExtension(new PostLayoutExtension());
-
-        // Después de la maquetación: una imagen externa pasa a enlace, y el tamaño ya se ha leído
-        $env->addExtension(new PdfImageExtension($post));
-
-        // Destino de los enlaces del índice
-        $env->addExtension(new PdfAnchorExtension($files['index']));
-
-
-
-        $converter = new MarkdownConverter($env);
-
-        $html = $converter->convert($files["content"])->getContent();
-
-
-
-        $pdf = Pdf::loadView('post.pdf', [
-            'content' => $html,
-            'post' => $post,
-            'index' => $files["index"]
-        ]);
-
-        return $pdf->download("{$post->title}.pdf");
+        return $pdf->make($post, app()->getLocale())->download("{$post->title}.pdf");
     }
 }
