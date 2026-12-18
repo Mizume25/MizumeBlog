@@ -62,6 +62,15 @@ class WorkController extends Controller
     {
         
         $work->load('authors');
+
+        // Crédito de la portada (p. ej. «Hardcover», con enlace a su ficha). La tortuga y las subidas sin artista no tienen
+        $work->setAttribute('cover_credit', $work->getFirstMedia('cover')?->credit);
+
+        // «Datos de Hardcover ↗»: enlace a la ficha de la que se importó
+        $work->setAttribute('external_source', ($reference = $work->externalReference) ? [
+            'name' => $reference->source->label(),
+            'url'  => $reference->url,
+        ] : null);
         
         $filters = $request->validated();
 

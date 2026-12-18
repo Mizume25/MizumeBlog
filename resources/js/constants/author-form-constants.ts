@@ -42,8 +42,8 @@ const es = {
         identity: "Rellena al menos uno: nombre, apellidos o seudónimo. No se traducen.",
         pseudonym: "Si lo rellenas, será el nombre que se muestre en público.",
         birth_year: "Opcional. Usa un número negativo para los años a. C. (ej. -496).",
-        description: "Descripción neutra de al menos 50 caracteres; tu opinión va en el post.",
-        one_language: "Al menos un idioma",
+        description: "Opcional. Descripción neutra de al menos 50 caracteres; tu opinión va en el post.",
+        locked: (source: string) => `Texto de ${source}: no se cambia. Escribe la descripción en español en su pestaña.`,
         works: "Opcional. Si la obra aún no existe, crea primero el autor y elígelo después al crear la obra.",
     },
     works_dialog: {
@@ -102,7 +102,7 @@ const es = {
         ],
     },
     /** Texto del acordeón Ayuda (HelpForms) en estas páginas */
-    help: "Este formulario sirve para crear y editar autores. Es obligatorio rellenar al menos uno de estos campos: nombre, apellidos o seudónimo. También lo es la descripción, al menos en un idioma. Si necesitas ayuda con otras entidades o con el manejo de su interfaz, consulta estos enlaces.",
+    help: "Este formulario sirve para crear y editar autores. Es obligatorio rellenar al menos uno de estos campos: nombre, apellidos o seudónimo. La descripción es opcional. Si necesitas ayuda con otras entidades o con el manejo de su interfaz, consulta estos enlaces.",
 }
 
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
@@ -125,8 +125,8 @@ const en: typeof es = {
         identity: "Fill in at least one: first name, last name or pseudonym. They are not translated.",
         pseudonym: "If you fill it in, it will be the name shown publicly.",
         birth_year: "Optional. Use a negative number for BC years (e.g. -496).",
-        description: "Neutral description of at least 50 characters; your opinion goes in the post.",
-        one_language: "At least one language",
+        description: "Optional. Neutral description of at least 50 characters; your opinion goes in the post.",
+        locked: (source: string) => `Text from ${source}: it cannot be changed. Write the Spanish description in its tab.`,
         works: "Optional. If the work doesn't exist yet, create the author first and choose them when you create the work.",
     },
     works_dialog: {
@@ -183,7 +183,7 @@ const en: typeof es = {
             },
         ],
     },
-    help: "Use this form to create and edit authors. You must fill in at least one of these fields: first name, last name or pseudonym. The description is also required, in at least one language. If you need help with other entities or how to use their interfaces, check these links.",
+    help: "Use this form to create and edit authors. You must fill in at least one of these fields: first name, last name or pseudonym. The description is optional. If you need help with other entities or how to use their interfaces, check these links.",
 }
 
 export const AUTHOR_FORM_CONSTANTS: Record<Lang, typeof es> = { es, en }
@@ -196,7 +196,13 @@ export const AUTHOR_PAGES = {
         en: { head: "Create author", submit: "Create author" },
     },
     edit: {
-        es: { head: "Editar", submit: "Guardar cambios", delete: "Borrar autor", confirm: { title: "¿Borrar este autor?", text: "Dejará de verse en la web. Un administrador puede restaurarlo desde su ticket." } },
-        en: { head: "Edit", submit: "Save changes", delete: "Delete author", confirm: { title: "Delete this author?", text: "It will no longer be shown on the site. An administrator can restore it from its ticket." } },
+        es: { head: "Editar", submit: "Guardar cambios", delete: "Borrar autor", confirm: { title: "¿Borrar este autor?", text: "Dejará de verse en la web. Un administrador puede restaurarlo desde su ticket." }, article: {
+            edit: { text: "Cada autor tiene una única biografía en toda la web y cualquier editor puede mejorarla.", link: "Editar biografía" },
+            create: { text: "Este autor aún no tiene biografía. Al escribirla, elígelo como tema del artículo.", link: "Escribir biografía" },
+        } },
+        en: { head: "Edit", submit: "Save changes", delete: "Delete author", confirm: { title: "Delete this author?", text: "It will no longer be shown on the site. An administrator can restore it from its ticket." }, article: {
+            edit: { text: "Each author has a single biography on the whole site and any editor can improve it.", link: "Edit biography" },
+            create: { text: "This author has no biography yet. When writing it, choose them as the article's subject.", link: "Write biography" },
+        } },
     },
 } as const

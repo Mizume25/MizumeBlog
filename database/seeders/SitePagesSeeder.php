@@ -8,13 +8,14 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Páginas fijas del sitio: community y las 4 legales (footer, prop compartida `terms`).
+ * Páginas fijas del sitio: community y las 5 legales (footer, prop compartida `terms`).
  * Las políticas las crea PolicySeeder desde database/recipes/default.json.
  *
  * El contenido NO se genera: ya vive en disco y MarkdownService lo lee por `code`.
  *   community → storage/app/private/community/Mizumeblog{,_en}.md
  *   legality  → storage/app/private/legality/{code}/content{,_en}.md
  *
+ * Necesita un administrador (php artisan app:create-user): las páginas se asocian al primero.
  * Idempotente (firstOrNew por code): se puede relanzar sin duplicar.
  * Los code de legality deben coincidir con el whereIn de la ruta legality.show.
  */
@@ -50,16 +51,16 @@ class SitePagesSeeder extends Seeder
             'code' => 'terminos-condiciones',
             'title' => ['es' => 'Términos y condiciones de uso', 'en' => 'Terms and Conditions of Use'],
         ],
+        [
+            'type' => PostType::Legality,
+            'code' => 'service-api',
+            'title' => ['es' => 'Uso de servicios externos', 'en' => 'Use of External Services'],
+        ],
     ];
 
     public function run(): void
     {
-        $admin = User::admins()->first();
-
-        if (! $admin) {
-            $this->command?->warn('SitePagesSeeder: no hay admin, páginas del sitio omitidas');
-            return;
-        }
+        $admin = User::primaryAdminOrFail();
 
         foreach (self::PAGES as $page) {
             $post = Post::firstOrNew(['code' => $page['code']]);

@@ -146,7 +146,6 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                 <LangFields
                     form={{ register, errors, submitCount }}
                     noDefault
-                    note={DATA.note}
                     fields={[
                         { name: 'title', label: DATA.labels.title, icon: Pencil, placeholder: DATA.placeholders.title, autoFocus: true },
                         { name: 'description', label: DATA.labels.description, type: 'textarea', rows: 3, icon: AlignLeft, placeholder: DATA.placeholders.description },
@@ -166,21 +165,12 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                             {...register('publish_date')}
                             error={errors.publish_date?.message}
                         />
-                        <p className="text-xs opacity-70">{DATA.hints.publish_date}</p>
-                        {/* Regla de publicación: con poco texto solo borrador o programado (lo comprueba el servidor) */}
-                        {minPublishLength !== undefined && (
-                            <p className="text-xs font-bold">
-                                {G.publish(minPublishLength)}
-                                {contentLength !== undefined && ` ${G.publishCurrent(contentLength, minPublishLength)}`}
-                            </p>
-                        )}
                     </div>
 
                     <PostContentField
                         T={DATA}
                         registration={register('content')}
                         files={watch('content')}
-                        editing={editing}
                         error={errors.content?.message}
                         locale={register('content_locale')}
                         localeLabel={G.contentLocale}
@@ -210,18 +200,30 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
 
                 {article && (
                     <div className="mt-6">
-                        <PostArticleField T={DATA.article} control={control} initialWork={initialWork} initialAuthor={initialAuthor} />
+                        <PostArticleField T={DATA.article} control={control} initialWork={initialWork} initialAuthor={initialAuthor} editing={editing} />
                     </div>
                 )}
 
-                {/* Guía de publicaciones + ayuda general: un solo bloque, separados por una línea (igual que en works y authors).
-                    Solo en artículos: hablan de elegir obra / autor, no aplican a legality ni policies */}
-                {article && (
-                    <div className="mt-6 w-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
-                        <WorkGuide guide={DATA.guide} />
-                        <HelpForms className="border-t border-white/15 pt-2" lang={lang} helpText={DATA.help} />
-                    </div>
-                )}
+                {/* Guía de publicaciones + ayuda: un solo bloque, separados por una línea (igual que en works y authors).
+                    La guía solo en artículos (habla de elegir obra / autor); la ayuda de los campos, en todos */}
+                <div className="mt-6 w-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
+                    {article && <WorkGuide guide={DATA.guide} />}
+                    <HelpForms
+                        className={article ? "border-t border-white/15 pt-2" : ""}
+                        lang={lang}
+                        helpText={DATA.help}
+                        notes={[
+                            DATA.note,
+                            DATA.hints.publish_date,
+                            // Regla de publicación: con poco texto solo borrador o programado (lo comprueba el servidor)
+                            ...(minPublishLength !== undefined
+                                ? [`${G.publish(minPublishLength)}${contentLength !== undefined ? ` ${G.publishCurrent(contentLength, minPublishLength)}` : ""}`]
+                                : []),
+                            `${DATA.hints.content}${editing ? ` ${DATA.hints.contentEdit}` : ""}`,
+                            ...(article ? [DATA.article.hint] : []),
+                        ]}
+                    />
+                </div>
 
                 <ConsentTerms terms={terms} control={control} />
 

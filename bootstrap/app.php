@@ -34,6 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 : Limit::perHour(20)->by($user?->id ?: $request->ip())->after(fn() => ! session()->has('errors'));
         });
 
+        // Buscar y elegir en una API externa (Hardcover): por usuario, también los administradores (hardcover.md, punto 5)
+        RateLimiter::for('external-api', function (Request $request) {
+            return Limit::perMinute(20)->by($request->user()?->id ?: $request->ip());
+        });
+
         RateLimiter::for('comments', function (Request $request) {
             return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
         });
@@ -66,6 +71,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Si el formulario falla, la fecha de nacimiento no se queda en la sesión
+        $exceptions->dontFlash(['birth_date']);
+
         $exceptions->respond(function (Response $response, Throwable $exceptions, Request $request) {
             if (!app()->environment(['local', 'testing']) && in_array($response->getStatusCode(), [403, 404, 419, 429, 500, 503])) {
                 return Inertia::render('Error', ['status' => $response->getStatusCode()])

@@ -39,7 +39,6 @@ export const MediaFields = ({ DATA, lang, imagePreview, isGallery, ...form }: Me
         <div className="bg-mizume-secondary text-mizume-secondary-foreground border-mizume-primary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-4 md:p-8">
             <MediaImageField
                 label={DATA.labels.image}
-                hint={DATA.hints.image}
                 preview={imagePreview}
                 register={form.register}
                 error={form.errors.image?.message}
@@ -53,14 +52,19 @@ export const MediaFields = ({ DATA, lang, imagePreview, isGallery, ...form }: Me
             form={form}
             noDefault
             fields={[
-                { name: 'alt', type: 'textarea', label: DATA.labels.alt, icon: Captions, placeholder: MEDIA_PLACEHOLDERS.alt, rows: 3, hint: DATA.hints.alt },
+                { name: 'alt', type: 'textarea', label: DATA.labels.alt, icon: Captions, placeholder: MEDIA_PLACEHOLDERS.alt, rows: 3 },
             ]}
         />
 
         {/* Guía de imágenes + ayuda general: un solo bloque, separados por una línea (igual que en works) */}
         <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
             <WorkGuide guide={DATA.guide} />
-            <HelpForms className="border-t border-white/15 pt-2" lang={lang} helpText={DATA.help} />
+            <HelpForms
+                className="border-t border-white/15 pt-2"
+                lang={lang}
+                helpText={DATA.help}
+                notes={[DATA.hints.image, DATA.hints.details, DATA.hints.name, DATA.hints.social, DATA.hints.alt]}
+            />
         </div>
     </section>
 )
@@ -74,10 +78,7 @@ const HINT_CLASS = "text-xs opacity-70"
 /** Nombre, artista y red social o web: todos opcionales */
 const MediaDetailsFields = ({ DATA, register, errors, isGallery }: MediaDetailsFieldsProps) => (
     <div className="bg-mizume-primary text-mizume-primary-foreground border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-4 md:p-8">
-        <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-xl italic border-b-2">{DATA.labels.details}</h3>
-            <p className={HINT_CLASS}>{DATA.hints.details}</p>
-        </div>
+        <h3 className="font-bold text-xl italic border-b-2">{DATA.labels.details}</h3>
 
         <div className="flex flex-col gap-2">
             <FormField
@@ -92,7 +93,8 @@ const MediaDetailsFields = ({ DATA, register, errors, isGallery }: MediaDetailsF
                 readOnly={isGallery}
                 error={errors.name?.message}
             />
-            <p className={HINT_CLASS}>{isGallery ? DATA.hints.gallery : DATA.hints.name}</p>
+            {/* Estado, no ayuda: por qué el nombre no se puede cambiar */}
+            {isGallery && <p className={HINT_CLASS}>{DATA.hints.gallery}</p>}
         </div>
 
         <FormField
@@ -119,14 +121,12 @@ const MediaDetailsFields = ({ DATA, register, errors, isGallery }: MediaDetailsF
                 {...register('credit.social')}
                 error={errors.credit?.social?.message}
             />
-            <p className={HINT_CLASS}>{DATA.hints.social}</p>
         </div>
     </div>
 )
 
 interface MediaImageFieldProps {
     label: string
-    hint: string
     preview: string | null
     register: UseFormRegister<CreateMediaInput>
     error?: string
@@ -137,7 +137,7 @@ interface MediaImageFieldProps {
  * object-contain: hay portadas, retratos y paisajes, así que se muestra completa, sin recortar.
  * El input es `sr-only` (no `hidden`) para que siga siendo accesible con teclado.
  */
-const MediaImageField = ({ label, hint, preview, register, error }: MediaImageFieldProps) => (
+const MediaImageField = ({ label, preview, register, error }: MediaImageFieldProps) => (
     <div className="flex w-full flex-1 flex-col items-center justify-center gap-3">
         <label className="relative flex w-full min-h-80 flex-1 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-4 border-dotted border-white/50 bg-white/30 transition-opacity duration-150 hover:opacity-90 focus-within:ring-2 focus-within:ring-input-focus">
             {preview ? (
@@ -150,7 +150,6 @@ const MediaImageField = ({ label, hint, preview, register, error }: MediaImageFi
             )}
             <input type="file" accept={IMAGE_TYPES.join(',')} className="sr-only" {...register('image')} />
         </label>
-        <p className={HINT_CLASS}>{hint}</p>
         <InputError message={error} />
     </div>
 )

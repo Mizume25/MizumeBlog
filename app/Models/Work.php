@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Casts\StringList;
 use App\Enums\WorkCategory;
 use App\Enums\WorkMedium;
 use App\Models\Concerns\HasEntityStatus;
+use App\Models\Concerns\HasExternalReferences;
 use App\Models\Concerns\HasLocalizedTranslations;
 use App\Models\Concerns\Revisionable;
 use App\Models\Contracts\Moderated;
@@ -33,6 +35,7 @@ class Work extends Model implements HasMedia, Moderated
     use SoftDeletes;
     use HasLocalizedTranslations;
     use HasEntityStatus;
+    use HasExternalReferences;
     use Revisionable;
 
     /** Traducibles: {"es": ..., "en": ...}. category y medium se traducen en lang/, no aquí. */
@@ -40,9 +43,38 @@ class Work extends Model implements HasMedia, Moderated
 
     protected $appends = ['cover_url'];
 
+    /** Títulos alternativos: hasta 30, de 1 a 150 caracteres (WorkSchema) */
+    public const int MAX_SYNONYMS = 30;
+    /** Las siglas cortas («SnK», «FMA») se repiten entre obras: no cuentan como posible duplicado */
+    private const int MIN_DUPLICATE_SYNONYM = 4;
+
+    /**
+     * Los títulos alternativos no repiten el título (en ningún idioma) ni la abreviatura.
+     * Aquí y no en el cast: vale igual para el formulario y para las importaciones.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Work $work) {
+            if (! $work->isDirty(['synonyms', 'title', 'abbreviation'])) {
+                return;
+            }
+
+            $taken = collect([...array_values($work->getTranslations('title')), $work->abbreviation])
+                ->filter(fn($value) => is_string($value) && filled($value))
+                ->map(fn(string $value) => StringList::key($value))
+                ->all();
+
+            $work->synonyms = array_values(array_filter(
+                $work->synonyms,
+                fn(string $synonym) => ! in_array(StringList::key($synonym), $taken, true),
+            ));
+        });
+    }
+
     protected $fillable = [
         'title',
         'abbreviation',
+        'synonyms',
         'category',
         'publish_date',
         'sinopsi',
@@ -55,6 +87,7 @@ class Work extends Model implements HasMedia, Moderated
             'category'     => WorkCategory::class,
             'medium'       => WorkMedium::class,
             'publish_date' => 'date',
+            'synonyms'     => StringList::class . ':' . self::MAX_SYNONYMS,
             'home_at'      => 'datetime',
             'home_order'   => 'integer',
         ];
@@ -123,29 +156,46 @@ class Work extends Model implements HasMedia, Moderated
         return $query->whereHas('posts', fn(Builder $q) => $q->featured()->publishPosts());
     }
 
-    /** Búsqueda por título (cualquier idioma) o abreviatura; ignora mayúsculas y tildes. */
+    /** Búsqueda por título (cualquier idioma), abreviatura o título alternativo; ignora mayúsculas y tildes. */
     public function scopeSearch(Builder $query, string $term): Builder
     {
         $like = '%' . addcslashes($term, '%_\\') . '%';
 
         return $query->where(function (Builder $q) use ($term, $like) {
             $q->whereTranslationLike('title', $term)
-                ->orWhere('abbreviation', 'like', $like);
+                ->orWhere('abbreviation', 'like', $like)
+                ->orWhere(fn(Builder $s) => $s->whereListLike('synonyms', $term));
         });
     }
 
     /**
-     * Posibles duplicados antes de crear una ficha ("¿te refieres a…?"):
-     * mismo slug, misma abreviatura o mismo título en cualquier idioma. Incluye las borradas.
+     * Posibles duplicados antes de crear una ficha ("¿te refieres a…?"): mismo slug, misma abreviatura,
+     * mismo título en cualquier idioma, o títulos alternativos que coinciden en los dos sentidos
+     * (el título nuevo con los guardados, los nuevos con títulos y alternativos guardados). Incluye las borradas.
+     * Solo coincidencias completas; las siglas de 3 letras o menos no cuentan.
      */
-    public function scopePossibleDuplicates(Builder $query, string $title, ?string $abbreviation = null): Builder
+    public function scopePossibleDuplicates(Builder $query, string $title, ?string $abbreviation = null, array $synonyms = []): Builder
     {
         $slug = (new static)->slugFor($title);
 
-        return $query->withTrashed()->where(function (Builder $q) use ($title, $slug, $abbreviation) {
+        $names = collect([$title, ...StringList::clean($synonyms)])
+            ->filter(fn(string $name) => mb_strlen(trim($name)) >= self::MIN_DUPLICATE_SYNONYM)
+            ->unique(fn(string $name) => StringList::key($name));
+
+        return $query->withTrashed()->where(function (Builder $q) use ($title, $slug, $abbreviation, $synonyms, $names) {
             $q->where('slug', $slug)
                 ->orWhere(fn(Builder $t) => $t->whereTranslationIs('title', $title))
                 ->when(filled($abbreviation), fn(Builder $a) => $a->orWhere('abbreviation', $abbreviation));
+
+            foreach ($names as $name) {
+                $q->orWhere(fn(Builder $s) => $s->whereListHas('synonyms', $name));
+            }
+
+            foreach (StringList::clean($synonyms) as $synonym) {
+                if (mb_strlen($synonym) >= self::MIN_DUPLICATE_SYNONYM) {
+                    $q->orWhere(fn(Builder $t) => $t->whereTranslationIs('title', $synonym));
+                }
+            }
         });
     }
 

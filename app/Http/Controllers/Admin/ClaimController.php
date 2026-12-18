@@ -39,6 +39,7 @@ class ClaimController extends Controller
             'posts' => fn(BelongsToMany $q) => $q->withTrashed()->where('posts.type', PostType::Article)
                 ->with(['user:id,uuid,name', 'work', 'author']),
             'media',
+            'work',
         ]);
 
         return Inertia::render('panel/backoffice/claims/show', [
@@ -58,6 +59,16 @@ class ClaimController extends Controller
                 'resolution_notes'      => $claim->resolution_notes,
                 'user'                  => $claim->user?->only(['id', 'uuid', 'name']),
                 'reviewer'              => $claim->reviewer?->only(['id', 'uuid', 'name']),
+                'target'                => $claim->target,
+                'work'                  => $claim->work ? [
+                    'id'       => $claim->work->id,
+                    'title'    => $claim->work->title,
+                    'deleted'  => $claim->work->trashed(),
+                    'url'      => $claim->work->trashed() ? null : route('works.show', $claim->work),
+                    'edit_url' => $claim->work->trashed() ? null : route('panel.works.edit', $claim->work),
+                ] : null,
+                'target_url'            => $claim->target_url,
+                'good_faith_at'         => $claim->good_faith_at?->format('Y-m-d H:i'),
                 'posts'                 => $claim->posts->map(fn(Post $post) => [
                     'id'           => $post->id,
                     'title'        => $post->title,

@@ -119,9 +119,9 @@ export const AuthorsBrowser = ({ paginated, filters, options, canEdit = false, c
                     </AuthorCard>
                 ))}
 
-                {Authors.length === 0 && emptyText !== undefined && (
+                {Authors.length === 0 && (
                     <div className="col-span-full flex items-center justify-center flex-row gap-5">
-                        <p>{emptyText}</p>
+                        <p>{emptyText ?? DATA.err.withOutAuthors}</p>
                         <img src={TurtleService.onPath("dead")} alt={TurtleService.onName("dead")} className="h-30 w-30" />
                     </div>
                 )}

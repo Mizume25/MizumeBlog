@@ -10,6 +10,8 @@ use App\Http\Requests\Update\UpdateWork;
 use App\Models\Author;
 use App\Models\Tag;
 use App\Models\Work;
+use App\Services\CsvWorkImportService;
+use App\Services\External\Api\HardCover;
 use App\Services\RevisionService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -34,6 +36,12 @@ class WorkController extends Controller
         return Inertia::render('panel/workshop/entities/work/create', [
             ...$this->values(),
             ...$this->communityTermsProps(),
+            // Botón «Buscar en Hardcover»: solo con la clave configurada
+            'hardcover' => HardCover::enabled(),
+            // Importar CSV: obras por archivo (CsvWorkImportService)
+            'csvMaxRows' => CsvWorkImportService::MAX_ROWS,
+            // Plantilla para descargar (public/Plantilla.csv)
+            'csvTemplate' => asset(CsvWorkImportService::TEMPLATE),
         ]);
     }
 
@@ -66,6 +74,8 @@ class WorkController extends Controller
                 'sinopsi' => (object) $work->getTranslations('sinopsi'),
             ],
             'displayTitle' => $work->title,
+            // Textos importados que el editor no cambia (KeepsImportedTexts); null si no hay o es administrador
+            'imported'     => $work->importedTexts(auth()->user()),
             'publish_date' => $work->publish_date?->format('Y-m-d'),
             ...$this->communityTermsProps(),
         ]);
@@ -111,6 +121,7 @@ class WorkController extends Controller
 
         $work->fill([
             'abbreviation' => $data['abbreviation'] ?? null,
+            'synonyms'     => $data['synonyms'] ?? [],
             'category'     => $data['category'],
             'medium'       => $data['medium'],
             'publish_date' => $data['publish_date'] ?? null,

@@ -40,6 +40,10 @@ const es = {
         },
         note: "Debes escribirlo al menos en un idioma",
     },
+    /** Listado de etiquetas */
+    list: {
+        empty: "No hay etiquetas disponibles",
+    },
     create: {
         submit: "Crear etiqueta",
         processing: "Creando...",
@@ -105,6 +109,9 @@ const en: typeof es = {
             hint: "Tag name, between 2 and 100 characters",
         },
         note: "You must fill it in at least one language",
+    },
+    list: {
+        empty: "No tags available",
     },
     create: {
         submit: "Create tag",

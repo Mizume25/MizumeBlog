@@ -3,6 +3,7 @@
  * Misma estructura que la de reportes: filtros, tabla en tablet/desktop y tarjetas en mobile.
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
 import { Button } from "@/components/animate-ui/components/buttons/button"
 import { DATA_TICKETS_TYPE, fieldLabel, TICKET_ACTIONS, TICKET_SOURCES, TICKET_TABS, TICKET_TYPES } from "@/constants/tickets-constants"
@@ -205,7 +206,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
             </div>
 
             {tickets.length === 0 && (
-                <p className="px-5 py-8 text-center text-sm italic text-mizume-primary-foreground">{TEXT.empty}</p>
+                <BlocTurtleMessage status="dead" text={TEXT.empty} className="text-mizume-primary-foreground" />
             )}
 
             {/* Tablet/desktop: tabla */}

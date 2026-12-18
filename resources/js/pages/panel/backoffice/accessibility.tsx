@@ -4,6 +4,7 @@
  * - Términos y condiciones de uso: consent_terms → ConsentTermForm.
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { Head, Link } from "@inertiajs/react"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 import { ReactNode, useState } from "react"
@@ -39,7 +40,7 @@ const ListSection = ({ title, subtitle, empty, action, children }: ListSectionPr
         </header>
 
         {children.length === 0 ? (
-            <p className="py-6 text-center text-sm italic text-mizume-secondary-foreground">{empty}</p>
+            <BlocTurtleMessage status="dead" text={empty} className="text-mizume-secondary-foreground" />
         ) : (
             <ul className="flex flex-col gap-3">{children}</ul>
         )}

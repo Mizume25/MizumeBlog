@@ -10,9 +10,11 @@ use App\Models\Contracts\Moderated;
 use App\Models\EntityRevision;
 use App\Models\Media;
 use App\Models\User;
+use App\Models\Work;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -79,6 +81,35 @@ class RevisionService
     }
 
     /**
+     * Crea una obra importada de una API con sus autores y etiquetas nuevos, y deja UN solo ticket:
+     * el de la obra, que ya lista sus autores y etiquetas (api-tickets.md, punto 3).
+     *
+     * $create recibe la obra sin guardar, la rellena y devuelve las fichas que ha CREADO (no las reutilizadas).
+     * Se ejecuta sin registro, así que esas fichas no tienen ticket propio: quedan «sin moderar» y
+     * aceptar el ticket de la obra las verifica (importedWith). Un administrador las deja ya verificadas.
+     *
+     * @param Closure(Work): array<Model&Moderated> $create
+     */
+    public function import(Closure $create): Work
+    {
+        return DB::transaction(function () use ($create) {
+            $created = [];
+
+            $work = $this->record(new Work, RevisionAction::Create, function (Work $work) use ($create, &$created) {
+                $created = $create($work);
+            });
+
+            if ($admin = $this->admin()) {
+                foreach ($created as $entity) {
+                    $this->verify($entity, $admin);
+                }
+            }
+
+            return $work;
+        });
+    }
+
+    /**
      * Guarda el ticket. Si quien edita ya tiene uno pendiente de esta ficha, se amplía ese
      * (con los valores `old` originales): crear y seguir editando es un solo ticket de creación.
      *
@@ -138,6 +169,11 @@ class RevisionService
             $entity && ! $this->isTrashed($entity)
                 ? $this->verify($entity, $admin)
                 : $this->close($this->ticketsOf($revision->revisable_type, $revision->revisable_id), $admin);
+
+            // Obra importada: su ticket es también el de los autores y etiquetas que se crearon con ella
+            if ($entity instanceof Work && $revision->action === RevisionAction::Create) {
+                $this->importedWith($entity)->each(fn(Model&Moderated $created) => $this->verify($created, $admin));
+            }
 
             return true;
         });
@@ -247,16 +283,35 @@ class RevisionService
         return $collection === null ? null : $entity->media()->where('collection_name', $collection)->first();
     }
 
+    /**
+     * Autores y etiquetas creados en la misma importación que la obra: siguen «sin moderar» y no tienen
+     * ningún ticket propio (import() los crea sin registro). Una ficha que alguien editó después ya tiene
+     * el suyo, y se revisa allí.
+     */
+    private function importedWith(Work $work): Collection
+    {
+        $ticketless = fn(Builder $query) => $query->unverified()->whereDoesntHave('revisions');
+
+        return $work->authors()->where($ticketless)->get()->toBase()
+            ->concat($work->tags()->where($ticketless)->get());
+    }
+
     private function ticketsOf(string $type, int $id): Builder
     {
         return EntityRevision::query()->pending()->where('revisable_type', $type)->where('revisable_id', $id);
     }
 
+    /**
+     * El ticket abierto que se amplía. El de una importación no: lo que el editor escriba después
+     * (el español) es suyo y se revisa aparte, no junto al texto que llegó de la fuente.
+     */
     private function openTicketOf(User $user, Model $entity): ?EntityRevision
     {
+        $imported = method_exists($entity, 'externalReferences') && $entity->externalReferences()->exists();
+
         return $this->ticketsOf($entity->getMorphClass(), $entity->getKey())
             ->byUser($user)
-            ->whereIn('action', [RevisionAction::Create, RevisionAction::Update])
+            ->whereIn('action', $imported ? [RevisionAction::Update] : [RevisionAction::Create, RevisionAction::Update])
             ->latest('id')
             ->lockForUpdate()
             ->first();

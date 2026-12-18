@@ -29,17 +29,18 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <AuthLayout title={DATA.title} description="">
                 <Head title={DATA.title} />
 
-                <div className="rounded-xl border border-white/10 bg-black/40 p-8 text-center shadow-lg backdrop-blur-sm">
+                {/* La misma tarjeta marrón que el resto de vistas de auth */}
+                <div className="w-full rounded-xl border border-border/50 bg-mizume-secondary p-4 text-center text-mizume-secondary-foreground shadow-lg sm:p-8">
 
                     <MailCheck className="mx-auto mb-4 h-12 w-12 text-green-400" />
 
                     <h2 className="mb-2 text-xl font-bold text-white">{DATA.heading}</h2>
-                    <p className="mb-6 text-sm text-gray-300">
+                    <p className="mb-6 text-sm opacity-85">
                         {DATA.text}
                     </p>
 
                     {status === 'verification-link-sent' && (
-                        <div className="mb-4 rounded-lg bg-green-500/10 p-3 text-sm font-medium text-green-400">
+                        <div role="status" className="mb-4 rounded-lg bg-green-500/15 p-3 text-sm font-medium text-green-300">
                             {DATA.sent}
                         </div>
                     )}
@@ -50,7 +51,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             {DATA.submit}
                         </Button>
 
-                        <TextLink href={route('logout')} method="post" className="mx-auto block text-sm text-gray-400">
+                        <TextLink href={route('logout')} method="post" className="mx-auto block text-sm text-current opacity-80">
                             {DATA.logout}
                         </TextLink>
                     </form>

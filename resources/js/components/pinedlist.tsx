@@ -5,6 +5,7 @@
  *   aquí interesa tener todos los datos disponibles, sin paginación backend.
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import * as React from "react"
 import {
     PinnedList as PinnedListRoot,
@@ -18,6 +19,8 @@ import {
 import { Reorder, useDragControls } from "motion/react"
 import { GripVertical, ImageOff, PinIcon, PinOff, Search } from "lucide-react"
 import { Author, Work } from "@/types/definitions"
+import { TurtleService } from "@/custom/services"
+import type { FeaturedPost } from "@/types/custom/workshop-types"
 
 /** Minúsculas y sin tildes: "corazon" encuentra "Corazón" */
 const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim()
@@ -36,6 +39,10 @@ export interface PinnedListLabels {
     search?: string
     /** Mensaje cuando la búsqueda no encuentra nada */
     noResults?: string
+    /** Mensaje sin destacados */
+    emptyPinned?: string
+    /** Mensaje sin no destacados */
+    emptyUnpinned?: string
     /** Texto accesible del asa de arrastre */
     reorder?: string
 }
@@ -225,6 +232,21 @@ export function PinnedWorkItem({ work }: { work: PinnedWork }) {
     )
 }
 
+/** Fila de post: sin portada, así que en su hueco va la tortuga; debajo del título, la obra */
+export function PinnedPostItem({ post }: { post: Pick<FeaturedPost, "title" | "subject"> }) {
+    return (
+        <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-md bg-background">
+                <img src={TurtleService.onPath("smile")} alt="" loading="lazy" className="size-full object-contain p-1" />
+            </div>
+            <div className="min-w-0">
+                <p className="truncate font-semibold">{post.title}</p>
+                {post.subject && <p className="truncate text-xs font-normal opacity-75">{post.subject}</p>}
+            </div>
+        </div>
+    )
+}
+
 export default function PinnedList<T>({
     items: list,
     onItemsChange: setList,
@@ -361,9 +383,10 @@ export default function PinnedList<T>({
             <PinnedListPinned className={pinnedClassName}>
                 {locked && lockedNotice}
                 <div {...lock}>
-                <PinnedListLabel hide={pinned.length === 0} className="mb-2 text-xs font-bold uppercase tracking-wide text-foreground">
+                <PinnedListLabel hide={pinned.length === 0} className="mb-2 text-xs font-bold uppercase tracking-wide text-current">
                     {labels.pinned} ({pinned.length})
                 </PinnedListLabel>
+                {pinned.length === 0 && <BlocTurtleMessage status="dead" text={labels.emptyPinned ?? "No items"} />}
                 {setOrder ? (
                     <Reorder.Group
                         as="div"
@@ -404,14 +427,13 @@ export default function PinnedList<T>({
                     </div>
                 )}
 
+                {unpinned.length === 0 && <BlocTurtleMessage status="dead" text={labels.emptyUnpinned ?? "No items"} />}
                 <PinnedListItems className="flex flex-col gap-2">
                     {visible.map(row)}
                 </PinnedListItems>
 
-                {query && filtered.length === 0 && (
-                    <p className="py-4 text-center text-sm text-muted-foreground">
-                        {labels.noResults ?? "No results"}
-                    </p>
+                {query && unpinned.length > 0 && filtered.length === 0 && (
+                    <BlocTurtleMessage status="dead" text={labels.noResults ?? "No results"} />
                 )}
 
                 {lastPage > 0 && (

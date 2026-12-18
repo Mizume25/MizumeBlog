@@ -25,7 +25,7 @@ Route::get('/community', [AboutController::class , 'community'])->name('communit
 
 /** Politica y Condiciones */
 Route::get('/legal/{code}', [AboutController::class, 'legality'])
-    ->whereIn('code', ['aviso-legal', 'cookies', 'politica-privacidad', 'terminos-condiciones'])
+    ->whereIn('code', ['aviso-legal', 'cookies', 'politica-privacidad', 'terminos-condiciones', 'service-api'])
     ->name('legality.show');
 
 /** Políticas de la app: índice y lector (routes/public/policies.php) */
@@ -38,6 +38,12 @@ Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 Route::get('/authors', [AuthorController::class, 'index'])->name('authors.index');
 
 Route::get('/authors/{author}', [AuthorController::class, 'show'])->name('authors.show');
+
+// Biografía del autor desde su página: cualquier editor (OwnPostRequest). Pasa por revisión
+Route::middleware('auth')->prefix('/authors/{author}')->controller(AuthorController::class)->name('authors.')->group(function () {
+    Route::put('/content', 'updateContent')->name('content.update');
+    Route::post('/media', 'storeMedia')->name('media.store');
+});
 
 
 
@@ -81,8 +87,3 @@ require __DIR__ . '/public/claims.php';
 require __DIR__ . '/private/panel.php';
 require __DIR__ . '/private/drive.php';
 
-
-/** TEMPORAL: vistas de auth sin sesión, solo en local (routes/preview.php) */
-if (app()->environment('local')) {
-    require __DIR__ . '/preview.php';
-}

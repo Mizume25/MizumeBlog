@@ -18,7 +18,7 @@ class ClaimSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::admins()->first();
+        $admin = User::primaryAdmin();
         $posts = Post::where('type', PostType::Article)->pluck('id');
         $media = Media::pluck('id');
 

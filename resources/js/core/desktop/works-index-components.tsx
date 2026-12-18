@@ -1,3 +1,4 @@
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { Terms } from "@/components/ui/terms"
 import { DATA_WORK_INDEX_TYPE } from "@/constants/work-index-constants"
 import { Tag } from "@/types/definitions"
@@ -33,6 +34,8 @@ interface WorkFilterTags {
 }
 
 export const WorkFilterTags = ({ DATA, onTag, selectTags, tags }: WorkFilterTags) => {
+    if (tags.length === 0) return <BlocTurtleMessage status="dead" text={DATA.err.withOutTags} className="p-2" imageClassName="h-20 w-20" />
+
     return (
         <div className="flex flex-wrap gap-2">
             {tags.map((t) => {

@@ -33,6 +33,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        // Cuenta anterior sin fecha de nacimiento: se le pide antes de seguir (puede dejarlo para después)
+        if (! $request->user()->birth_date) {
+            return to_route('birth-date.create');
+        }
+
         return redirect()->intended(route('main', absolute: false));
     }
 

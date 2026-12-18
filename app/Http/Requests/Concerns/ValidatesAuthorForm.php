@@ -19,9 +19,10 @@ trait ValidatesAuthorForm
             'pseudonym'      => ['nullable', 'string', 'min:2', 'max:150'],
             // Negativo = a. C.
             'birth_year'     => ['nullable', 'integer', 'between:-1000,' . now()->year],
-            'description'    => ['required', 'array:es,en'],
-            'description.es' => ['nullable', 'required_without:description.en', 'string', 'min:50'],
-            'description.en' => ['nullable', 'required_without:description.es', 'string', 'min:50'],
+            // Opcional, como la sinopsis de las obras
+            'description'    => ['nullable', 'array:es,en'],
+            'description.es' => ['nullable', 'string', 'min:50'],
+            'description.en' => ['nullable', 'string', 'min:50'],
             'profile'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
             // Puede ir vacía: una obra exige autor, así que el autor se crea antes
             'works'          => ['nullable', 'array', 'max:100'],

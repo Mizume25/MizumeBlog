@@ -65,6 +65,9 @@ class AuthorController extends Controller
             ],
             'works' => $this->works(),
             'displayName' => $author->display_name,
+            'imported'    => $author->importedTexts(auth()->user()),
+            // Su biografía, para abrir su formulario; null si aún no la tiene
+            'articleId' => $author->article()->value('id'),
             ...$this->communityTermsProps(),
         ]);
     }
@@ -81,7 +84,7 @@ class AuthorController extends Controller
 
     /**
      * Borrar un Author (a la papelera: un administrador puede restaurarlo desde su ticket).
-     * No si tiene un artículo: es de quien lo escribió y dejaría de poder abrirse.
+     * No si tiene un artículo: dejaría de poder abrirse.
      */
     public function destroy(Author $author): RedirectResponse
     {
@@ -104,7 +107,7 @@ class AuthorController extends Controller
         $data = $request->validated();
 
         // replace: un idioma que se vacía en el formulario deja de existir
-        $author->replaceTranslations('description', array_filter($data['description']));
+        $author->replaceTranslations('description', array_filter($data['description'] ?? []));
 
         $author->fill([
             'name'       => $data['name'] ?? null,
@@ -129,11 +132,12 @@ class AuthorController extends Controller
     {
         return Work::query()
             ->with('media')
-            ->get(['id', 'title', 'abbreviation', 'medium'])
+            ->get(['id', 'title', 'abbreviation', 'synonyms', 'medium'])
             ->map(fn(Work $work) => [
                 'id'           => $work->id,
                 'title'        => $work->title,
                 'abbreviation' => $work->abbreviation,
+                'synonyms'     => $work->synonyms,
                 'medium'       => $work->medium,
                 'cover_url'    => $work->cover_url,
             ])

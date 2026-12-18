@@ -3,6 +3,7 @@
  * Misma estructura que la de claims: filtros, tabla en tablet/desktop y tarjetas en mobile.
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
 import { Button } from "@/components/animate-ui/components/buttons/button"
 import { DATA_REPORTS_TYPE, REPORT_REASON_TEXT, REPORT_REASONS, REPORT_TABS, ReportReasonType, ReportStatusType } from "@/constants/reports-constants"
@@ -121,7 +122,7 @@ export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter,
             </div>
 
             {reports.length === 0 && (
-                <p className="px-5 py-8 text-center text-sm italic text-mizume-primary-foreground">{TEXT.empty}</p>
+                <BlocTurtleMessage status="dead" text={TEXT.empty} className="text-mizume-primary-foreground" />
             )}
 
             {/* Tablet/desktop: tabla */}

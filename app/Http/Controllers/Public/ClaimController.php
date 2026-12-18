@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Public;
 
 use App\Enums\ClaimStatus;
+use App\Enums\ClaimTarget;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\StoreClaim;
 use App\Models\Claim;
 use App\Models\Media;
 use App\Models\Post;
+use App\Models\Work;
 use App\Notifications\ClaimVerificationNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +34,7 @@ class ClaimController extends Controller
     public function create(Request $request): Response
     {
         $post = Post::claimable()->with(['work', 'author'])->find($request->integer('post'));
+        $work = $post ? null : Work::find($request->integer('work'));
         $user = $request->user();
 
         return Inertia::render('forms/claim', [
@@ -39,6 +42,12 @@ class ClaimController extends Controller
             'posts' => fn() => Post::claimable()->with(['work', 'author'])->latest('publish_date')->get()
                 ->map(fn(Post $p) => $this->target($p))->values(),
             'post'  => fn() => $post ? $this->target($post) : null,
+            // Obras: se reclama la ficha y su portada. ?work={id} llega con la obra elegida (desde su ficha)
+            'works' => fn() => Work::query()->get(['id', 'slug', 'title', 'abbreviation'])
+                ->map(fn(Work $w) => $this->workTarget($w))
+                ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)->values(),
+            'work'  => fn() => $work ? $this->workTarget($work) : null,
+            'site'  => config('app.url'),
             'media' => fn() => $post?->getMedia('gallery')->map(fn(Media $media) => [
                 'id'              => $media->id,
                 'name'            => $media->name,
@@ -69,17 +78,31 @@ class ClaimController extends Controller
         $data = $request->validated();
 
         $claim = DB::transaction(function () use ($request, $data) {
+            $target = ClaimTarget::from($data['target']);
+
             $claim = new Claim([
                 'name'             => $data['name'],
                 'email'            => $data['email'],
                 'social_proof_url' => $data['proofs'],
                 'message'          => $data['message'],
+                'target'           => $target,
+                'target_url'       => $data['target_url'] ?? null,
             ]);
             $claim->user_id = $request->user()?->id;
+            $claim->work_id = $data['work_id'] ?? null;
+            $claim->good_faith_at = now();
             $claim->save();
 
-            $claim->posts()->attach($data['post_id']);
-            $claim->media()->attach($data['media'] ?? []);
+            match ($target) {
+                ClaimTarget::Post => $claim->posts()->attach($data['post_id']),
+                // La portada va con la obra: si luego se retira, queda su copia (Media::snapshot)
+                ClaimTarget::Work => $claim->media()->attach(array_filter([$this->claimableCover($data['work_id'])])),
+                ClaimTarget::Url  => null,
+            };
+
+            if ($target === ClaimTarget::Post) {
+                $claim->media()->attach($data['media'] ?? []);
+            }
 
             if ($claim->status === ClaimStatus::PendingVerification) {
                 Notification::route('mail', $claim->email)->notify(new ClaimVerificationNotification($claim));
@@ -103,6 +126,26 @@ class ClaimController extends Controller
         }
 
         return redirect()->route('main')->with('success', __('entities.claims.verified'));
+    }
+
+    /** Obra en el mismo formato que los posts (ClaimTarget): subject = abreviatura */
+    private function workTarget(Work $work): array
+    {
+        return [
+            'id'           => $work->id,
+            'title'        => $work->title,
+            'article_type' => null,
+            'subject'      => $work->abbreviation,
+            'url'          => route('works.show', $work),
+        ];
+    }
+
+    /** Portada de la obra, salvo la tortuga que sustituye a las retiradas: esa es nuestra */
+    private function claimableCover(int $workId): ?int
+    {
+        $cover = Work::find($workId)?->getFirstMedia('cover');
+
+        return $cover && ! $cover->isPlaceholder() ? $cover->id : null;
     }
 
     /** Post tal como lo muestra el formulario (ClaimTarget) */

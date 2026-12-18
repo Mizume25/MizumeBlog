@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\HomeWorkController;
 use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -26,6 +27,11 @@ Route::prefix('backoffice')->controller(BackofficeController::class)->name('back
  */
 Route::put('backoffice/home-works', [HomeWorkController::class, 'update'])->name('backoffice.home-works.update');
 Route::put('backoffice/schedule/home-works', [ScheduleController::class, 'homeWorks'])->name('backoffice.schedule.home-works');
+
+/**
+ * Usuarios (pestaña admin): rol y cupo de destacados
+ */
+Route::put('backoffice/users/{user}', [UserController::class, 'update'])->name('backoffice.users.update');
 
 /**
  * Citas: se gestionan en un diálogo de la pestaña admin (la lista es su prop opcional `quotes`)

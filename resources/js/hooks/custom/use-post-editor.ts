@@ -33,7 +33,7 @@ const errorMessage = (error: unknown, T: EditorTexts): string => {
  *   ni actualiza su versión (si no, se podría sobrescribir un cambio hecho en otra pestaña).
  * - Guarda con apiFetch: se puede seguir escribiendo mientras tanto.
  *
- * @param source Contenido editable; null si el usuario no es el autor
+ * @param source Contenido editable; null si el usuario no puede escribirlo
  * @param url    PUT del contenido
  */
 export default function usePostEditor(source: PostSource | null, postId: number, url: string, T: EditorTexts) {
@@ -95,7 +95,8 @@ export default function usePostEditor(source: PostSource | null, postId: number,
             // Las páginas precargadas tienen el contenido anterior
             router.flushAll()
             // Actualiza la lectura, el índice y la página del historial; el borrador no se toca
-            if (mounted.current) router.reload({ only: ["build", "source", "locales", "flash"] })
+            // author (authors/show): al guardar un editor, su ficha pasa a «sin moderar»
+            if (mounted.current) router.reload({ only: ["build", "source", "locales", "author", "flash"] })
         } catch (error) {
             toast.error(errorMessage(error, T))
         } finally {

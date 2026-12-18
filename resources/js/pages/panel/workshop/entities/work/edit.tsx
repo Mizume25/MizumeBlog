@@ -6,7 +6,7 @@ import useWorkEdit from "@/hooks/custom/forms/use-work-edit"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types";
-import { Tag, WorkEditRecord } from "@/types/definitions"
+import { ImportedTexts, Tag, WorkEditRecord } from "@/types/definitions"
 import { Head } from "@inertiajs/react"
 import { AuthorLocal } from "./create"
 
@@ -15,13 +15,14 @@ interface WorkEditProps {
   authors: AuthorLocal[],
   work: WorkEditRecord
   displayTitle: string,
+  imported: ImportedTexts,
   /** "Y-m-d"; null = sin fecha */
   publish_date: string | null,
 }
 
 function WorkEdit({ ...props }: WorkEditProps) {
 
-  const { tags, authors, work, displayTitle, publish_date } = props
+  const { tags, authors, work, displayTitle, publish_date, imported } = props
 
   // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
   const { formRef, processing, handleUpdate } = useWorkEdit(work.slug);
@@ -48,6 +49,7 @@ function WorkEdit({ ...props }: WorkEditProps) {
       <WorkForm key={work.id} ref={formRef} tags={tags} authors={authors} onSubmit={handleUpdate} processing={processing || deleting} DATA={DATA} head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete} onDelete={() => handleDelete(PAGE.confirm.title, PAGE.confirm.text)}
       cover_url={work.cover_url ?? undefined}
       status={work.status}
+      imported={imported}
       defaultValues={{
         title:{
           default: '',
@@ -56,6 +58,7 @@ function WorkEdit({ ...props }: WorkEditProps) {
         },
         category: work.category,
         abbreviation: work.abbreviation ?? '',
+        synonyms: work.synonyms ?? [],
         authors: work.authors.map((author) => author.id),
         medium: work.medium,
         sinopsi:{

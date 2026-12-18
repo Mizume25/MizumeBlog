@@ -2,6 +2,7 @@
  * @fileoverview Ficha de un ticket del backoffice (panel/backoffice/tickets/show): qué ha cambiado y su resolución
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { DATA_TICKETS_TYPE, fieldLabel } from "@/constants/tickets-constants"
 import { WORK_FORM_CONSTANT } from "@/constants/work-form-constants"
 import { MUTED, Section } from "@/core/desktop/claims-show-components"
@@ -32,6 +33,7 @@ export const TicketSummaryCard = ({ ticket, DATA }: TicketCardProps) => {
                 <TicketStatusBadge status={ticket.status} DATA={DATA} />
             </div>
             {ticket.deleted && <p className={MUTED}>{TEXT.deleted}</p>}
+            {ticket.imported_from && <p className="text-sm font-semibold">{TEXT.imported(ticket.imported_from)}</p>}
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                 <dt className="font-semibold">{TEXT.by}</dt>
@@ -90,13 +92,16 @@ const TicketValueText = ({ field, value, DATA, lang }: TicketValueTextProps) => 
     return <>{options?.[value] ?? value}</>
 }
 
+/** Con scroll propio: la biografía de un autor puede ser muy larga */
+const VALUE = "max-h-96 overflow-y-auto whitespace-pre-line break-words"
+
 /** Antes / ahora, campo a campo */
 export const TicketChangesCard = ({ ticket, DATA, lang }: TicketCardProps & { lang: Lang }) => {
     const TEXT = DATA.show
 
     return (
         <Section title={TEXT.changes}>
-            {ticket.changes.length === 0 && <p className={MUTED}>{TEXT.noChanges}</p>}
+            {ticket.changes.length === 0 && <BlocTurtleMessage status="dead" text={TEXT.noChanges} className="p-2" imageClassName="h-20 w-20" />}
             <ul className="flex flex-col gap-3">
                 {ticket.changes.map((change) => (
                     <li key={change.field} className="flex flex-col gap-2 rounded-xl bg-black/15 p-3">
@@ -104,11 +109,11 @@ export const TicketChangesCard = ({ ticket, DATA, lang }: TicketCardProps & { la
                         <dl className="grid grid-cols-1 gap-2 text-sm lg:grid-cols-2 *:min-w-0">
                             <div className="rounded-lg border-l-4 border-btn-danger bg-black/15 p-2">
                                 <dt className="text-xs font-semibold uppercase opacity-80">{TEXT.before}</dt>
-                                <dd className="whitespace-pre-line break-words"><TicketValueText field={change.field} value={change.old} DATA={DATA} lang={lang} /></dd>
+                                <dd className={VALUE}><TicketValueText field={change.field} value={change.old} DATA={DATA} lang={lang} /></dd>
                             </div>
                             <div className="rounded-lg border-l-4 border-btn-success bg-black/15 p-2">
                                 <dt className="text-xs font-semibold uppercase opacity-80">{TEXT.after}</dt>
-                                <dd className="whitespace-pre-line break-words"><TicketValueText field={change.field} value={change.new} DATA={DATA} lang={lang} /></dd>
+                                <dd className={VALUE}><TicketValueText field={change.field} value={change.new} DATA={DATA} lang={lang} /></dd>
                             </div>
                         </dl>
                     </li>
@@ -160,7 +165,7 @@ export const TicketResolutionCard = ({ ticket, others, DATA }: TicketCardProps &
 /** Últimos tickets de la misma persona que aún no se han borrado */
 export const TicketRecentCard = ({ recent, DATA }: { recent: RecentTicket[], DATA: DATA_TICKETS_TYPE }) => (
     <Section title={DATA.show.recent} className="md:col-span-2">
-        {recent.length === 0 && <p className={MUTED}>{DATA.show.noRecent}</p>}
+        {recent.length === 0 && <BlocTurtleMessage status="dead" text={DATA.show.noRecent} className="p-2" imageClassName="h-20 w-20" />}
         <ul className="flex flex-col gap-2">
             {recent.map((ticket) => (
                 <li key={ticket.id} className="flex flex-wrap items-center gap-2 text-sm">

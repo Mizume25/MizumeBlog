@@ -19,7 +19,7 @@ import { PROFILE_DATA } from '@/constants/profile-constants';
 
 
 
-export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
+export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVerifyEmail: boolean; status?: string; birthDate: string | null }) {
     const { auth } = usePage<SharedData>().props;
 
 
@@ -30,6 +30,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
         name: auth.user.name,
         email: auth.user.email,
+        birth_date: birthDate ?? '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -85,6 +86,22 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                             />
 
                             <InputError className="mt-2" message={errors.email} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="birth_date">{DATA.profile.labels.birth_date}</Label>
+
+                            <Input
+                                id="birth_date"
+                                type="date"
+                                className="mt-1 block w-full bg-white"
+                                value={data.birth_date}
+                                onChange={(e) => setData('birth_date', e.target.value)}
+                                required={birthDate !== null}
+                                autoComplete="bday"
+                            />
+
+                            <InputError className="mt-2" message={errors.birth_date} />
                         </div>
 
                         {mustVerifyEmail === null && (

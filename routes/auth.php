@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\BirthDateController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
@@ -10,6 +11,11 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+
+// Fecha de nacimiento: registro con Google a medias (invitado) o cuenta anterior que no la tiene
+Route::get('birth-date', [BirthDateController::class, 'create'])->name('birth-date.create');
+Route::post('birth-date', [BirthDateController::class, 'store'])->name('birth-date.store');
+Route::post('birth-date/skip', [BirthDateController::class, 'skip'])->middleware('auth')->name('birth-date.skip');
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])

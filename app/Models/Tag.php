@@ -62,9 +62,10 @@ class Tag extends Model implements Moderated
 
     /**
      * Busca el tag por nombre en cualquier idioma (ignora mayúsculas y tildes) y, si no existe,
-     * lo crea en el idioma actual. Si estaba borrado, lo restaura en vez de duplicarlo.
+     * lo crea en $locale (por defecto, el idioma actual). Si estaba borrado, lo restaura en vez de duplicarlo.
+     * Las importadas de una API llegan con $locale = 'en': el nombre se guarda tal cual, sin traducir.
      */
-    public static function findOrCreateNormalized(string $name): self
+    public static function findOrCreateNormalized(string $name, ?string $locale = null): self
     {
         $name = trim($name);
 
@@ -74,6 +75,6 @@ class Tag extends Model implements Moderated
             $tag->restore();
         }
 
-        return $tag ?? static::create(['name' => $name]);
+        return $tag ?? static::create(['name' => $locale ? [$locale => $name] : $name]);
     }
 }

@@ -2,6 +2,7 @@
  * @fileoverview Componentes del formulario de creación / edición de works
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import LangFields from "@/components/lang-fields"
 import InputError from "@/components/input-error"
 import { CATEGORY_SELECT, MEDIUM_BY_CATEGORY, WORK_FORM_TYPE, WORK_PLACEHOLDERS } from "@/constants/work-form-constants"
@@ -9,7 +10,7 @@ import { CreateWorkInput, CreateWorkOutput } from "@/types"
 import FormField from "@/components/form-label"
 import { Accordion, Dialog } from '@animate-ui/react/primitives/radix-ui';
 import { useState } from "react"
-import { Book, Calendar, Check, ChevronDown, ImageIcon, LetterText, Pencil, Plus, Search, Tags, X, XIcon } from "lucide-react"
+import { Book, Calendar, Check, ChevronDown, ImageIcon, Languages, LetterText, Pencil, Plus, Search, Tags, X, XIcon } from "lucide-react"
 import { Control, Controller, FieldErrors, UseFormRegister, useController } from "react-hook-form"
 import {
     Button as AriaButton,
@@ -20,7 +21,8 @@ import {
     SelectionIndicator,
     SelectValue,
 } from '@animate-ui/react/primitives/react-aria';
-import { Category, Medium, Tag } from "@/types/definitions"
+import { Category, ImportedTexts, Medium, Tag } from "@/types/definitions"
+import { lockedNotes } from "@/lib/imported-texts"
 import { IMAGE_TYPES } from "@/lib/schema-messages"
 import type { AuthorLocal } from "@/pages/panel/workshop/entities/work/create"
 import HelpForms from "@/components/help-forms"
@@ -45,6 +47,8 @@ interface WorkLangFieldsProps {
     submitCount: number
     /** Para los campos controlados (select de categoría) */
     control: Control<CreateWorkInput, unknown, CreateWorkOutput>
+    /** Textos importados en solo lectura (sinopsis en inglés) */
+    imported?: ImportedTexts
 }
 
 /** Mismo marco para buscadores y selects: todos los controles del bloque miden igual */
@@ -56,7 +60,7 @@ const FIELD_CONTROL = "h-10 w-full bg-input text-input-foreground px-3 rounded-m
  * - Título: con "Por defecto", que rellena al enviar los idiomas vacíos.
  * - Sinopsis: solo ES | EN; el idioma que falte no se copia.
  */
-export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, selectedTagIds, refreshTags, lang, ...form }: WorkLangFieldsProps) => {
+export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, selectedTagIds, refreshTags, lang, imported = null, ...form }: WorkLangFieldsProps) => {
     return (
         <section className="w-full grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto] gap-3 md:gap-4 items-start">
 
@@ -72,9 +76,8 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, sel
             <div className="w-full flex flex-col gap-3">
                 <LangFields
                     form={form}
-                    note={DATA.hints.one_language}
                     fields={[
-                        { name: 'title', label: DATA.labels.title, icon: Book, placeholder: WORK_PLACEHOLDERS.title, hint: DATA.hints.title, autoFocus: true },
+                        { name: 'title', label: DATA.labels.title, icon: Book, placeholder: WORK_PLACEHOLDERS.title, autoFocus: true },
                     ]}
                 />
                 <WorkTagsField DATA={DATA} tags={tags} selectedTagIds={selectedTagIds} refreshTags={refreshTags} />
@@ -88,7 +91,7 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, sel
                     form={form}
                     noDefault
                     fields={[
-                        { name: 'sinopsi', type: 'textarea', label: DATA.labels.sinopsi, icon: Pencil, placeholder: WORK_PLACEHOLDERS.sinopsi, rows: 6, hint: DATA.hints.sinopsi },
+                        { name: 'sinopsi', type: 'textarea', label: DATA.labels.sinopsi, icon: Pencil, placeholder: WORK_PLACEHOLDERS.sinopsi, rows: 6, locked: lockedNotes(imported, 'sinopsi', DATA.hints.locked) },
                     ]}
                 />
 
@@ -106,17 +109,98 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, sel
                             {...form.register('abbreviation')}
                             error={form.errors.abbreviation?.message}
                         />
-                        <p className="text-xs text-btn-danger opacity-70">{DATA.hints.abbreviation}</p>
                     </div>
+                    <WorkSynonymsField DATA={DATA} control={control} />
                 </div>
             </div>
 
             {/* Guía del work + ayuda general: un solo bloque, separados por una línea */}
             <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
                 <WorkGuide guide={DATA.guide} />
-                <HelpForms className="border-t border-white/15 pt-2" lang={lang} />
+                <HelpForms
+                    className="border-t border-white/15 pt-2"
+                    lang={lang}
+                    notes={[DATA.hints.one_language, DATA.hints.title, DATA.hints.sinopsi, DATA.hints.abbreviation, DATA.hints.synonyms]}
+                />
             </div>
         </section>
+    )
+}
+
+const MAX_SYNONYMS = 30
+
+/** Misma comparación que el servidor (StringList::key): sin mayúsculas ni tildes */
+const synonymKey = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim()
+
+/**
+ * Títulos alternativos: se escriben de uno en uno (Intro o «Añadir») y se quitan con su «x».
+ * Los repetidos no se añaden. Todos los botones son type="button": no envían el formulario.
+ */
+export const WorkSynonymsField = ({ DATA, control }: Pick<WorkLangFieldsProps, 'DATA' | 'control'>) => {
+    const { field, fieldState } = useController({ control, name: 'synonyms' })
+    const [draft, setDraft] = useState('')
+    const T = DATA.synonyms
+    const list = field.value ?? []
+    const full = list.length >= MAX_SYNONYMS
+
+    const add = () => {
+        const value = draft.replace(/\s+/g, ' ').trim()
+        if (!value || full) return
+        if (!list.some((item) => synonymKey(item) === synonymKey(value))) field.onChange([...list, value])
+        setDraft('')
+    }
+
+    const remove = (index: number) => field.onChange(list.filter((_, i) => i !== index))
+
+    // Errores de la lista o de un elemento (synonyms.3: demasiado largo)
+    const itemError = Array.isArray(fieldState.error) ? fieldState.error.find(Boolean)?.message : undefined
+    const error = fieldState.error?.message ?? itemError
+
+    return (
+        <div className="w-full flex flex-col gap-2 bg-secondary-foreground p-4 md:p-6 rounded-md mt-3">
+            <label htmlFor="synonyms-input" className="flex flex-row items-center gap-2 text-secondary font-bold">
+                <Languages className="size-5" aria-hidden="true" />
+                {DATA.labels.synonyms}
+            </label>
+            <div className="flex gap-2">
+                <input
+                    id="synonyms-input"
+                    value={draft}
+                    maxLength={150}
+                    disabled={full}
+                    placeholder={T.placeholder}
+                    aria-describedby={full ? "synonyms-full" : undefined}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault()
+                            add()
+                        }
+                    }}
+                    onBlur={field.onBlur}
+                    className={FIELD_CONTROL}
+                />
+                <button type="button" onClick={add} disabled={full || !draft.trim()} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-mizume-primary px-3 text-sm font-bold text-mizume-primary-foreground disabled:opacity-50">
+                    <Plus className="size-4" aria-hidden="true" />
+                    {T.add}
+                </button>
+            </div>
+            {list.length > 0 && (
+                <ul className="flex flex-wrap gap-2" aria-label={DATA.labels.synonyms}>
+                    {list.map((synonym, index) => (
+                        <li key={`${synonym}-${index}`} className="inline-flex items-center gap-1 rounded-full bg-mizume-secondary px-3 py-1 text-sm text-mizume-secondary-foreground">
+                            <span className="max-w-60 truncate" title={synonym}>{synonym}</span>
+                            <button type="button" onClick={() => remove(index)} aria-label={`${T.remove} ${synonym}`} className="rounded-full p-0.5 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                                <X className="size-3.5" aria-hidden="true" />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {/* Estado, no ayuda: por qué ya no se puede añadir */}
+            {full && <p id="synonyms-full" className="text-xs font-bold">{T.full}</p>}
+            <InputError message={error} />
+        </div>
     )
 }
 
@@ -361,7 +445,7 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                             })}
                         </div>
                     ) : (
-                        <p className="py-6 text-center text-sm opacity-60">{T.no_results}</p>
+                        <BlocTurtleMessage status="dead" text={tags.length ? T.no_results : T.no_tags} />
                     )}
                 </div>
 
@@ -536,6 +620,8 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
 
     return (
         <div className="flex flex-col gap-2">
+            {authors.length === 0 && selected.length === 0 && <BlocTurtleMessage status="dead" text={DATA.select_author.empty} className="p-2" imageClassName="h-20 w-20" />}
+
             {selected.map((authorId, index) => (
                 <div key={`${index}-${authorId}`} className="flex items-start gap-2">
                     <div className="flex-1">

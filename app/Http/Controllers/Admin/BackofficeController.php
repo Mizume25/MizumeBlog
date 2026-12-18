@@ -75,8 +75,12 @@ class BackofficeController extends Controller
         $role   = $filters['role'] ?? null;
 
         return User::query()
-            ->select(['id', 'uuid', 'name', 'email', 'role', 'avatar', 'email_verified_at', 'created_at'])
-            ->withCount('posts')
+            ->select(['id', 'uuid', 'name', 'email', 'role', 'avatar', 'featured_quota', 'email_verified_at', 'created_at'])
+            ->withCount([
+                'posts',
+                // Destacados que consumen cupo: los puestos por el propio autor (una sola consulta para toda la página)
+                'posts as featured_count' => fn(Builder $q) => $q->featured(),
+            ])
             ->selectSub(
                 BannedUser::query()->selectRaw('count(*) > 0')->whereColumn('banned_users.email', 'users.email'),
                 'banned'
@@ -96,6 +100,8 @@ class BackofficeController extends Controller
                 'email'             => $user->email,
                 'role'              => $user->role,
                 'avatar'            => $user->avatar,
+                'featured_quota'    => $user->featured_quota,
+                'featured_count'    => $user->featured_count,
                 'email_verified_at' => $user->email_verified_at?->format('Y-m-d'),
                 'created_at'        => $user->created_at?->format('Y-m-d'),
                 'posts_count'       => $user->posts_count,

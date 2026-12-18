@@ -1,19 +1,8 @@
 <?php
 
+
+
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
-
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
@@ -39,14 +28,19 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect'      => env('GOOGLE_REDIRECT_URI'),
     ],
-
-    // Google Drive (copia de seguridad e imágenes). Puede tener su propio cliente OAuth; si no, usa el del login
     'google_drive' => [
         'client_id'      => env('GOOGLE_DRIVE_CLIENT_ID') ?: env('GOOGLE_CLIENT_ID'),
         'client_secret'  => env('GOOGLE_DRIVE_CLIENT_SECRET') ?: env('GOOGLE_CLIENT_SECRET'),
-        // Selector de imágenes: la clave es pública (va al navegador), limitada por dominio en Google Cloud
         'picker_key'     => env('GOOGLE_PICKER_KEY'),
         'project_number' => env('GOOGLE_PROJECT_NUMBER'),
     ],
-
+    'hard_cover' => [
+        'key'         => env('HARD_COVER_KEY'),
+        // Copiar la portada a la mediateca al importar. Apagado hasta que Hardcover lo permita (hardcover.md, punto 3)
+        'copy_covers' => (bool) env('HARD_COVER_COPY_COVERS', false),
+    ],
+    // Correo de contacto en el User-Agent de las API externas (ApiSource). Uno del dominio, no el personal
+    'external_api' => [
+        'contact' => env('EXTERNAL_API_CONTACT'),
+    ],
 ];

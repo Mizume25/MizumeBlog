@@ -18,6 +18,9 @@ use Illuminate\Validation\Validator;
  * - Publicar (publish_date de hoy o pasada) exige Post::MIN_PUBLISH_LENGTH caracteres de texto.
  *   Con menos solo puede quedar como borrador (sin fecha) o programado (fecha futura).
  *
+ * - El tema no cambia de tipo al editar: una biografía sigue siendo la de su autor (es de la comunidad) y un
+ *   post de obra no pasa a ser una biografía. Además, su contenido está en carpetas distintas.
+ *
  * Las condiciones (accept_terms) solo se piden al crear: StorePost añade postTermsRules().
  */
 trait ValidatesPostForm
@@ -34,6 +37,7 @@ trait ValidatesPostForm
         $article = $post === null || $post->type === PostType::Article;
         // unique(user_id, work_id): el del autor del post (un admin puede editar el de otro)
         $owner = $post?->user_id ?? $this->user()->id;
+        $biography = $post?->isAuthorArticle() ?? false;
 
         return [
             // Traducibles { es, en }: el título en al menos un idioma (zTranslatable)
@@ -52,14 +56,16 @@ trait ValidatesPostForm
             'content_locale' => ['nullable', Rule::in(config('app.available_locales'))],
 
             // Artículo: exactamente uno de work_id / author_id (CHECK de la tabla). El resto de tipos, ninguno
-            'work_id'   => $article
+            'work_id'   => $article && ! $biography
                 ? ['nullable', 'integer', 'required_without:author_id', 'prohibits:author_id', Rule::exists('works', 'id')->withoutTrashed(),
                    Rule::unique('posts', 'work_id')->where('user_id', $owner)->ignore($post?->id)]
                 : ['prohibited'],
-            'author_id' => $article
+            'author_id' => $biography
+                ? ['required', 'integer', Rule::in([$post->author_id])]
+                : ($article && $post === null
                 ? ['nullable', 'integer', 'required_without:work_id', Rule::exists('authors', 'id')->withoutTrashed(),
-                   Rule::unique('posts', 'author_id')->ignore($post?->id)]
-                : ['prohibited'],
+                   Rule::unique('posts', 'author_id')]
+                : ['prohibited']),
 
             'sync_gallery'      => ['nullable', 'boolean'],
             // Ids de la galería al abrir el formulario: solo esas se pueden desvincular (PostGalleryService)

@@ -10,6 +10,7 @@
  * El servidor (PostGalleryService) recibe la lista final en orden: lo que falta se desvincula.
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { POST_GALLERY_CONSTANTS, POST_GALLERY_TYPE } from "@/constants/post-gallery-constants"
 import { POST_MEDIA_CONSTANTS } from "@/constants/post-media-constants"
 import DrivePickButton from "@/components/drive-pick-button"
@@ -180,7 +181,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
             <InputError message={error} />
 
             {value.length === 0 ? (
-                <p className="py-6 text-center text-sm opacity-70">{T.empty}</p>
+                <BlocTurtleMessage status="dead" text={T.empty} />
             ) : (
                 <Reorder.Group as="ol" axis="y" values={value} onReorder={onChange} className="flex flex-col gap-2">
                     {value.map((item, i) => (

@@ -1,103 +1,56 @@
 import { Lang } from '@/store/lang-store';
 import { Accordion } from '@animate-ui/react/primitives/radix-ui';
+import { Link } from '@inertiajs/react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 
 
 
+/**
+ * Textos de la ayuda. «Formularios» enlaza a las páginas de creación del taller.
+ * Las guías de cada entidad aún no existen: cuando existan, irán como enlaces en «Ayuda».
+ */
 const TEXT = {
     es: {
         help: {
             header: "Ayuda",
-            text: "Para crear o editar una obra tienes este formulario, cuyos únicos campos obligatorios son: título, autor, categoría, medio y etiqueta. Si necesitas ayuda, consulta los enlaces de abajo: explican cómo crear y editar cada entidad y cómo manejar su interfaz.",
-            links: [
-                {
-                    label: "Creación/Edición de una Obra",
-                    url: "#"
-                },
-                {
-                    label: "Creación/Edición de un Tag",
-                    url: "#"
-                },
-                {
-                    label: "Creación/Edición de un Autor",
-                    url: "#"
-                },
-                {
-                    label: "Creación/Edición de una Publicación",
-                    url: "#"
-                },
-            ]
+            text: "Para crear o editar una obra tienes este formulario. Sus únicos campos obligatorios son: título, autor, categoría, medio y etiqueta.",
         },
         utils: {
             header: "Formularios",
-            text: "Aquí tienes los enlaces directos para crear las entidades que te falten.",
+            text: "Aquí tienes los enlaces directos para crear las fichas que te falten.",
             forms: {
-                work: {
-                    label: "Crear una Obra",
-                    url: "#",
-                },
-                tag: {
-                    label: "Crear un Tag",
-                    url: "#",
-                },
-                author: {
-                    label: "Crear un Autor/ra",
-                    url: "#",
-                },
-                post: {
-                    label: "Crear una Publicación",
-                    url: "#",
-                },
-            }
-        }
+                work: "Crear una obra",
+                tag: "Crear una etiqueta",
+                author: "Crear un autor o autora",
+                post: "Crear una publicación",
+            },
+        },
     },
     en: {
         help: {
             header: "Help",
-            text: "To create/edit Work entities, use this form where the only required fields are: Title, Author, Category, Medium, and Tag. If you need help creating and/or editing a work, check the attached links for creating/editing the different entities as well as how to use each interface.",
-            links: [
-                {
-                    label: "Creating/Editing a Work",
-                    url: "#"
-                },
-                {
-                    label: "Creating/Editing a Tag",
-                    url: "#"
-                },
-                {
-                    label: "Creating/Editing an Author",
-                    url: "#"
-                },
-                {
-                    label: "Creating/Editing a Publication",
-                    url: "#"
-                }
-            ]
+            text: "Use this form to create or edit a work. Its only required fields are: title, author, category, medium and tag.",
         },
         utils: {
             header: "Forms",
-            text: "We have directly attached the list of links for creating any entities you may be missing.",
+            text: "Here are the direct links to create any entries you are missing.",
             forms: {
-                work: {
-                    label: "Create a Work",
-                    url: "#",
-                },
-                tag: {
-                    label: "Create a Tag",
-                    url: "#",
-                },
-                author: {
-                    label: "Create an Author",
-                    url: "#",
-                },
-                post: {
-                    label: "Create a Post",
-                    url: "#",
-                },
-            }
-        }
-    }
+                work: "Create a work",
+                tag: "Create a tag",
+                author: "Create an author",
+                post: "Create a post",
+            },
+        },
+    },
 }
+
+/** Páginas de creación del taller, en el orden de TEXT.utils.forms */
+const FORM_ROUTES = {
+    work: "panel.works.create",
+    tag: "panel.tags.manage",
+    author: "panel.authors.create",
+    post: "panel.posts.create",
+} as const
 
 
 interface HelpFormsProps {
@@ -105,15 +58,23 @@ interface HelpFormsProps {
     lang: Lang,
     /** Texto del acordeón Ayuda propio de la página (sin indicar: el de works) */
     helpText?: string
+    /** Explicaciones cortas de los campos: van aquí, nunca bajo el campo */
+    notes?: string[]
 }
 
-export default function HelpForms({ className, lang, helpText }: HelpFormsProps) {
+export default function HelpForms({ className, lang, helpText, notes = [] }: HelpFormsProps) {
 
     const { help , utils } = TEXT[lang]
 
     const sections = [
-        { value: 'help', header: help.header, text: helpText ?? help.text, links: help.links },
-        { value: 'utils', header: utils.header, text: utils.text, links: Object.values(utils.forms) },
+        { value: 'help', header: help.header, text: helpText ?? help.text, notes, links: [] },
+        {
+            value: 'utils',
+            header: utils.header,
+            text: utils.text,
+            notes: [],
+            links: (Object.keys(FORM_ROUTES) as Array<keyof typeof FORM_ROUTES>).map((key) => ({ label: utils.forms[key], url: route(FORM_ROUTES[key]) })),
+        },
     ]
 
     return (
@@ -137,19 +98,24 @@ export default function HelpForms({ className, lang, helpText }: HelpFormsProps)
                         <Accordion.Content>
                             <div className="flex flex-col gap-3 px-3 pt-1 pb-4">
                                 <p className="text-sm leading-relaxed opacity-90">{section.text}</p>
-                                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                {section.notes.length > 0 && (
+                                    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed opacity-90">
+                                        {section.notes.map((note) => <li key={note}>{note}</li>)}
+                                    </ul>
+                                )}
+                                {section.links.length > 0 && <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                                     {section.links.map((link) => (
                                         <li key={link.label}>
-                                            <a
+                                            <Link
                                                 href={link.url}
                                                 className="flex items-center justify-between gap-2 rounded-md bg-white/10 px-3 py-2 text-sm outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
                                             >
                                                 <span>{link.label}</span>
                                                 <ArrowUpRight aria-hidden className="size-4 shrink-0 opacity-70" />
-                                            </a>
+                                            </Link>
                                         </li>
                                     ))}
-                                </ul>
+                                </ul>}
                             </div>
                         </Accordion.Content>
                     </Accordion.Item>

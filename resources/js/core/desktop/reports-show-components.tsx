@@ -3,6 +3,7 @@
  * Reutiliza las piezas de la ficha de claims (Section, PostRow, MediaTile, RemovedMediaList).
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { DATA_REPORTS_TYPE, REPORT_REASON_TEXT } from "@/constants/reports-constants"
 import { MediaTile, MUTED, PostRow, RemovedMediaList, Section } from "@/core/desktop/claims-show-components"
 import { ReportReasonBadge, ReportStatusBadge } from "@/core/desktop/reports-index-components"
@@ -51,12 +52,12 @@ export const ReportTargetsCard = ({ report, DATA }: Omit<ReportCardProps, "lang"
 
     return (
         <Section title={TEXT.posts}>
-            {report.posts.length === 0 ? <p className={MUTED}>{TEXT.noPosts}</p> : (
+            {report.posts.length === 0 ? <BlocTurtleMessage status="dead" text={TEXT.noPosts} className="p-2" imageClassName="h-20 w-20" /> : (
                 <ul className="flex flex-col gap-2">{report.posts.map((post) => <PostRow key={post.id} post={post} DATA={DATA} />)}</ul>
             )}
 
             <h3 className="mt-2 font-bold">{TEXT.media} ({mediaTotal})</h3>
-            {mediaTotal === 0 && <p className={MUTED}>{TEXT.noMedia}</p>}
+            {mediaTotal === 0 && <BlocTurtleMessage status="dead" text={TEXT.noMedia} className="p-2" imageClassName="h-20 w-20" />}
             {report.media.length > 0 && (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {report.media.map((m) => <MediaTile key={m.id} media={m} DATA={DATA} />)}

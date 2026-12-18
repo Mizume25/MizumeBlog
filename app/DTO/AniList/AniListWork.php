@@ -1,0 +1,9 @@
+<?php 
+
+/**
+ * Clase
+ */
+class AniListWork 
+{
+
+}

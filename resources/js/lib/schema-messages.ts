@@ -37,6 +37,7 @@ const es = {
     integer: 'Debe ser un número entero',
     between: (p: Params) => `Debe estar entre ${p.min} y ${p.max}`,
     accept_terms: 'Debes aceptar todas las condiciones para continuar',
+    good_faith: 'Tienes que declarar que actúas de buena fe para enviar la reclamación',
     email: 'Escribe un email válido',
     url: 'Escribe un enlace completo que empiece por http:// o https://',
 } satisfies Record<string, Message>
@@ -58,6 +59,7 @@ const en: typeof es = {
     integer: 'It must be a whole number',
     between: (p) => `It must be between ${p.min} and ${p.max}`,
     accept_terms: 'You must accept all the terms to continue',
+    good_faith: 'You must state that you act in good faith to send the claim',
     email: 'Enter a valid email',
     url: 'Enter a full link starting with http:// or https://',
 }

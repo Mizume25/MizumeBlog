@@ -168,6 +168,7 @@ return [
         'audience_prize'           => 'premio del público',
         'audience_winner'          => 'ganador del público',
         'available'                => 'disponible',
+        'birth_date'               => 'fecha de nacimiento',
         'birthday'                 => 'cumpleaños',
         'body'                     => 'contenido',
         'city'                     => 'ciudad',

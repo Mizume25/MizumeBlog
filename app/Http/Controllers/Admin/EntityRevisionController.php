@@ -55,6 +55,10 @@ class EntityRevisionController extends Controller
                 ])->values(),
                 'deleted'     => $revision->entityIsGone(),
                 'restorable'  => $revision->action === RevisionAction::Delete && $entity !== null && $revision->entityIsGone(),
+                // El ticket de creación de una obra con referencia externa es su importación
+                'imported_from' => $revision->action === RevisionAction::Create && $entity instanceof Work
+                    ? $entity->externalReference?->source->label()
+                    : null,
                 'image_url'   => match (true) {
                     $entity instanceof Media => $entity->original_url,
                     default                  => $entity?->cover_url ?? $entity?->profile_url,
@@ -104,6 +108,11 @@ class EntityRevisionController extends Controller
     {
         if ($value === null) {
             return null;
+        }
+
+        // Listas JSON (works.synonyms): «Shingeki no Kyojin · SnK», no el JSON
+        if ($field === 'synonyms') {
+            return implode(' · ', is_string($value) ? (json_decode($value, true) ?: []) : (array) $value);
         }
 
         if (isset(self::RELATIONS[$field])) {

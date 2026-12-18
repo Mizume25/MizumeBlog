@@ -8,8 +8,15 @@ import { router } from '@inertiajs/react';
 
 const GA_ID = 'G-ZFL9WHYM9D';
 
-/** Donde guarda las preferencias @whotechs/react-gdpr-cookie-banner */
+/** Donde se guardan las preferencias (components/cookie-banner; la misma clave que usaba la librería anterior) */
 const CONSENT_KEY = 'cookieConsent';
+
+/** Cuándo respondió: la elección vale 12 meses (política de cookies) y la librería no guarda la fecha */
+const CONSENT_DATE_KEY = 'cookieConsentDate';
+const CONSENT_MONTHS = 12;
+
+/** BlogLayout vuelve a mostrar el banner al recibirlo */
+export const COOKIE_SETTINGS_EVENT = 'cookies:configure';
 
 /** Rutas con un token de un solo uso en la URL: no se miden ni se envían como referrer */
 const SENSITIVE_PATHS = ['/reset-password/', '/verify-email/', '/claims/verify/'];
@@ -74,7 +81,60 @@ export function syncAnalytics(path: string = window.location.pathname) {
     if (allowed && !loaded) load(consent);
 }
 
+/** ¿Ya respondió al banner? (y no ha caducado: initAnalytics borra lo de hace más de 12 meses) */
+export function hasConsent(): boolean {
+    try {
+        return localStorage.getItem(CONSENT_KEY) !== null;
+    } catch {
+        return false;
+    }
+}
+
+/** Lo que eligió en el banner. Sin publicidad: esas claves van siempre a false */
+export function readAnalyticsConsent(): boolean {
+    return readConsent().analytics_storage === true;
+}
+
+/** Al responder al banner: guarda la elección y la aplica al momento */
+export function saveConsent(analytics: boolean) {
+    const consent: Required<Consent> = { analytics_storage: analytics, ad_storage: false, ad_user_data: false, ad_personalization: false };
+
+    try {
+        localStorage.setItem(CONSENT_KEY, JSON.stringify(consent));
+        localStorage.setItem(CONSENT_DATE_KEY, new Date().toISOString());
+    } catch {
+        // Almacenamiento bloqueado: la elección vale solo para esta página
+    }
+    syncAnalytics();
+}
+
+/** «Configurar cookies» del pie: retira el consentimiento al momento y vuelve a preguntar */
+export function openCookieSettings() {
+    clearConsent();
+    syncAnalytics();
+    window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
+}
+
+function clearConsent() {
+    localStorage.removeItem(CONSENT_KEY);
+    localStorage.removeItem(CONSENT_DATE_KEY);
+}
+
+/** Respuesta de hace más de 12 meses, o sin fecha: se vuelve a preguntar */
+function dropExpiredConsent() {
+    const limit = new Date();
+    limit.setMonth(limit.getMonth() - CONSENT_MONTHS);
+
+    try {
+        const date = new Date(localStorage.getItem(CONSENT_DATE_KEY) ?? '');
+        if (!(date > limit)) clearConsent();
+    } catch {
+        // Almacenamiento bloqueado por el navegador: no hay nada guardado
+    }
+}
+
 export function initAnalytics() {
+    dropExpiredConsent();
     syncAnalytics();
 
     // Se apaga ANTES de que cambie la URL (gtag.js escucha el historial) y se revisa al llegar

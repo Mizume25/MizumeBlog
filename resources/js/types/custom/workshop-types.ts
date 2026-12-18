@@ -39,11 +39,34 @@ export interface WorkShopPostsFilter {
     order?: WORKSHOP_POST_ORDER_TYPE
 }
 
+/** Cupo de destacados propios del usuario (PanelController::featuredSummary) */
+export interface FeaturedSummary {
+    /** Máximo que puede destacar él mismo (lo fija un admin) */
+    quota: number,
+    /** Destacados propios que consumen cupo */
+    used: number,
+}
+
+/** Post del diálogo de destacados (prop opcional `featuredPosts`) */
+export interface FeaturedPost {
+    id: number,
+    title: string,
+    /** Título de la obra */
+    subject: string | null,
+    /** ISO 8601; null = no está destacado */
+    featured_at: string | null,
+    /** "Y-m-d" */
+    publish_date: string | null,
+}
+
 /** panel/workshop/posts */
 export interface WorkShopPostsProps extends WorkShopContextProps {
     paginated: Paginated<PostRecord>,
     stats: StatsPosts,
-    filter: WorkShopPostsFilter
+    filter: WorkShopPostsFilter,
+    featured: FeaturedSummary,
+    /** Opcional: solo llega al abrir el diálogo (only: ['featuredPosts']) */
+    featuredPosts?: FeaturedPost[],
 }
 
 /** panel/workshop/media */

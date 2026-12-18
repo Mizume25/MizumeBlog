@@ -14,8 +14,6 @@ interface PostContentFieldProps {
     registration: UseFormRegisterReturn;
     /** Archivo elegido (watch('content')) */
     files?: FileList;
-    /** Edición: sin archivo nuevo se conserva el contenido actual */
-    editing?: boolean;
     error?: string;
     /** register('content_locale'): idioma en el que se guarda el .md */
     locale: UseFormRegisterReturn;
@@ -36,7 +34,7 @@ const size = (bytes: number) => bytes < 1024 * 1024
  * El input es `sr-only` (no `hidden`) para que siga siendo accesible con teclado.
  * accept limita el selector a .md; el schema (ext: 'md') lo vuelve a comprobar.
  */
-export function PostContentField({ T, registration, files, editing = false, error, locale, localeLabel, locales, children }: PostContentFieldProps) {
+export function PostContentField({ T, registration, files, error, locale, localeLabel, locales, children }: PostContentFieldProps) {
     const file = files?.[0]
 
     return (
@@ -73,7 +71,6 @@ export function PostContentField({ T, registration, files, editing = false, erro
                 </select>
             </label>
 
-            <p className="text-xs opacity-70">{T.hints.content}{editing && ` ${T.hints.contentEdit}`}</p>
             <InputError message={error} />
             {children}
         </div>

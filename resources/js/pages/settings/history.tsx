@@ -1,3 +1,4 @@
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { PROFILE_DATA } from "@/constants/profile-constants"
 import { useLangStore } from "@/store/lang-store"
 import { BlogLayout } from "@/layouts/app";
@@ -319,7 +320,7 @@ function History({ comments }: HistoryProps) {
                         </div>
                     </div>
                 ) : (
-                    <h2 className="text-card-foreground text-xl font-bold">{DATA.empty}</h2>
+                    <BlocTurtleMessage status="dead" text={DATA.empty} className="text-card-foreground" textClassName="text-xl font-bold" />
                 )}
             </SettingsLayout>
         </BlogLayout>

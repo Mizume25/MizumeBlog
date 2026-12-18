@@ -17,6 +17,10 @@ export type BackofficeUser = Pick<User, "id" | "uuid" | "name" | "email" | "avat
     /** "Y-m-d" */
     created_at: string,
     posts_count: number,
+    /** Destacados propios que puede tener a la vez (0..255; lo fija el admin) */
+    featured_quota: number,
+    /** Destacados propios puestos por él mismo: los que consumen cupo */
+    featured_count: number,
     /** Su email está en banned_users */
     banned: boolean,
 }

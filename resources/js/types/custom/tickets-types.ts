@@ -61,6 +61,8 @@ export interface TicketRecord extends Omit<TicketListItem, "fields" | "flagged" 
     restorable: boolean,
     /** Portada, foto o la propia imagen, tal como está ahora */
     image_url: string | null,
+    /** Ticket de una importación: nombre de la fuente («Hardcover»); null si no */
+    imported_from: string | null,
     /** null si la ficha está borrada */
     edit_url: string | null,
 }

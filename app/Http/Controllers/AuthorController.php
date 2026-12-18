@@ -3,22 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ArticleType;
+use App\Enums\RevisionAction;
 use App\Filters\AuthorFilter;
 use App\Http\Requests\Filters\AuthorFilterRequest;
+use App\Http\Requests\Posts\PostContentRequest;
+use App\Http\Requests\Posts\PostMediaRequest;
 use App\Models\Author;
 use App\Services\MarkdownService;
+use App\Services\PostGalleryService;
+use App\Services\RevisionService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class AuthorController extends Controller
 {
 
-    private MarkdownService $markdown;
+    public function __construct(
+        private MarkdownService $markdown,
+        private RevisionService $revisions,
+    ) {}
 
-
-    public function __construct(MarkdownService $markdown)
-    {
-        $this->markdown = $markdown;
-    }
     /**
      * Indice de Authores
      */
@@ -45,11 +50,16 @@ class AuthorController extends Controller
         ]);
     }
 
-    public function show(Author $author)
+    /**
+     * Biografía de un autor. Los editores la ven también sin publicar y la escriben aquí mismo:
+     * es de la comunidad, no de quien la creó (Post::canBeWrittenBy).
+     */
+    public function show(Request $request, Author $author)
     {
-        $post = $author->article()->publishPosts()->with('user:id,uuid,name')->first();
-        
-        if (empty($post)) {
+        $user = $request->user();
+        $post = $author->article()->with('user:id,uuid,name')->first();
+
+        if (! $post?->isVisibleTo($user)) {
             $name = $author->display_name;
 
             $msg = __('author.exceptions.withOutPost',['name' => $name]);
@@ -62,7 +72,62 @@ class AuthorController extends Controller
             'author' => $author,
             'post' => $post,
             'build' => fn() => $this->markdown->build($post, ArticleType::Author),
+            'locales' => fn() => $this->markdown->locales($post),
+            // Contenido para el editor: solo lo reciben los editores
+            'source' => fn() => $user && $post->canBeWrittenBy($user)
+                ? $this->markdown->source($post, $this->editLocale($request))
+                : null,
         ]);
+    }
+
+    /**
+     * Guarda la biografía en un idioma (PostContentRequest: cualquier editor). El cambio se ve al momento
+     * y pasa por revisión con la ficha del autor, igual que los de una obra.
+     *
+     * 409 si otro editor la ha cambiado desde que se cargó. Dentro de record(): así no queda ni ticket
+     * ni ficha verificada por un guardado que no se ha hecho.
+     */
+    public function updateContent(PostContentRequest $request, Author $author): JsonResponse
+    {
+        $data = $request->validated();
+        $post = $request->editedPost();
+        $version = null;
+
+        $this->revisions->record($author, RevisionAction::Update, function () use ($post, $data, &$version) {
+            $version = $this->markdown->save($post, $data['locale'], $data['content'], $data['version']);
+
+            abort_if($version === null, 409);
+
+            $post->touch();
+        });
+
+        return response()->json([
+            'version' => $version,
+            'message' => __('entities.posts.content', [
+                'title'    => $post->title,
+                'language' => __("entities.posts.languages.{$data['locale']}"),
+            ]),
+        ]);
+    }
+
+    /** Sube una imagen a la galería de la biografía desde el editor (también pasa por revisión) */
+    public function storeMedia(PostMediaRequest $request, Author $author, PostGalleryService $gallery): JsonResponse
+    {
+        $media = null;
+
+        $this->revisions->record($author, RevisionAction::Update, function () use ($request, $gallery, &$media) {
+            $media = $gallery->add($request->editedPost(), $request->file('image'), $request->validated());
+        });
+
+        return response()->json(['media' => $media->withoutRelations()], 201);
+    }
+
+    /** Versión que se edita (botones ES / EN). Sin ella, o si no es válida: la de la interfaz */
+    private function editLocale(Request $request): ?string
+    {
+        $locale = $request->query('edit_locale');
+
+        return in_array($locale, config('app.available_locales'), true) ? $locale : null;
     }
 
     private function message(array $filters, int $total): string

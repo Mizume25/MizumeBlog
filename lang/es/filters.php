@@ -37,6 +37,7 @@ return [
             'anime'         => 'Anime',
             'manga'         => 'Manga',
             'pelicula'      => 'Película',
+            'novela_visual' => 'Novela visual',
         ],
         'applied' => 'Filtros aplicados (:filters) — :total obra|Filtros aplicados (:filters) — :total obras',
     ],

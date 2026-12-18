@@ -16,6 +16,9 @@ Route::middleware(['auth', 'role:editor'])->prefix('panel')->name('panel.')->gro
     // Editores
      require __DIR__ . '/entities.php';
 
+    // Crear obras desde API externas (Hardcover)
+    require __DIR__ . '/external.php';
+
     /** Funciones exclusivas de administradores: /panel/backoffice */
     Route::middleware('role:admin')->group(function () {
         require __DIR__ . '/backoffice.php';

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Update;
 
+use App\Http\Requests\Concerns\KeepsImportedTexts;
 use App\Http\Requests\Concerns\NamesEntityFields;
 use App\Http\Requests\Concerns\ValidatesConsentTerms;
 use App\Http\Requests\Concerns\ValidatesAuthorForm;
@@ -13,6 +14,7 @@ class UpdateAuthor extends FormRequest
     use NamesEntityFields;
     use ValidatesConsentTerms;
     use ValidatesAuthorForm;
+    use KeepsImportedTexts;
 
     public function authorize(): bool
     {

@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasEntityStatus;
+use App\Models\Concerns\HasExternalReferences;
 use App\Models\Concerns\HasLocalizedTranslations;
 use App\Models\Concerns\Revisionable;
 use App\Models\Contracts\Moderated;
+use App\Services\MarkdownService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,6 +25,8 @@ use Spatie\Sluggable\SlugOptions;
 /**
  * Ficha neutra de una persona real: los cambios se aplican al momento y un administrador los revisa después.
  * El autor real verificado puede reclamarla mediante claims. Cada cambio queda en entity_revisions.
+ *
+ * Su biografía (article, única en toda la web) se modera con ella: mismo estado y mismos tickets.
  */
 class Author extends Model implements HasMedia, Moderated
 {
@@ -32,7 +36,10 @@ class Author extends Model implements HasMedia, Moderated
     use SoftDeletes;
     use HasLocalizedTranslations;
     use HasEntityStatus;
-    use Revisionable;
+    use HasExternalReferences;
+    use Revisionable {
+        revisionState as private ownRevisionState;
+    }
 
     /** Traducibles: {"es": ..., "en": ...}. El nombre no se traduce. */
     public array $translatable = ['description'];
@@ -69,6 +76,45 @@ class Author extends Model implements HasMedia, Moderated
     public function revisionImage(): ?string
     {
         return 'profile';
+    }
+
+    /** La ficha y su biografía: así RevisionService ve los cambios de las dos */
+    public function revisionState(): array
+    {
+        return [...$this->ownRevisionState(), ...$this->articleState()];
+    }
+
+    /**
+     * Biografía para comparar antes y después, con claves propias: "article_title.es", "article_content.en"…
+     * La galería, una línea por imagen (el # cambia al reemplazar su archivo).
+     */
+    private function articleState(): array
+    {
+        $post = $this->article()->with('media')->first();
+
+        if (! $post) {
+            return [];
+        }
+
+        $state = ['article_publish_date' => $post->publish_date];
+
+        foreach ([
+            'article_title'       => $post->getTranslations('title'),
+            'article_description' => $post->getTranslations('description'),
+            'article_content'     => app(MarkdownService::class)->raw($post),
+        ] as $field => $texts) {
+            foreach ($texts as $locale => $text) {
+                $state["{$field}.{$locale}"] = $text;
+            }
+        }
+
+        $state['article_gallery'] = $post->getMedia('gallery')->map(fn(Media $media) => implode(' · ', array_filter([
+            "{$media->name} (#{$media->id})",
+            ...array_values((array) $media->getCustomProperty(Media::ALT, [])),
+            $media->crop ? json_encode($media->crop) : null,
+        ])))->implode("\n");
+
+        return $state;
     }
 
     public function revisionName(): string

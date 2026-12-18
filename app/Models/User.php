@@ -24,6 +24,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 /**
  * @property UserRole|null $role
  * @property string|null $uuid
+ * @property \Illuminate\Support\Carbon|null $birth_date
  */
 class User extends Authenticatable implements MustVerifyEmail, HasMedia
 {
@@ -55,6 +56,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     protected $hidden = [
         'password',
         'remember_token',
+        'birth_date',   // solo se envía a la configuración de su propia cuenta (ProfileController::edit)
     ];
 
     /**
@@ -66,6 +68,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     {
         return [
             'email_verified_at' => 'datetime',
+            'birth_date' => 'date',
             'password' => 'hashed',
             'role' => UserRole::class,
             'featured_quota' => 'integer',
@@ -218,10 +221,10 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
 
     // --- Destacados ---
 
-    /** Posts propios destacados por él mismo: son los que consumen el cupo. */
+    /** Sus posts destacados: todos los elige él y consumen su límite. */
     public function featuredPosts(): HasMany
     {
-        return $this->posts()->featuredByOwner();
+        return $this->posts()->featured();
     }
 
     public function featuredQuotaUsed(): int
@@ -229,13 +232,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         return $this->featuredPosts()->count();
     }
 
-    /** Si el admin baja el cupo por debajo de lo usado, no se quita nada: solo no puede destacar más. */
-    public function hasFeaturedQuotaAvailable(): bool
-    {
-        return $this->featuredQuotaUsed() < $this->featured_quota;
-    }
-
-    /** Solo el admin cambia cupos (lo comprueba la policy/controlador). */
+    /** Solo guarda el límite. El admin lo cambia con FeaturedPostService::setQuota, que quita los que sobran. */
     public function setFeaturedQuota(int $quota): bool
     {
         return $this->forceFill(['featured_quota' => max(0, min($quota, 255))])->save();
@@ -271,6 +268,19 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     public function scopeEditors(Builder $query): Builder
     {
         return $query->where('role', UserRole::Editor);
+    }
+
+    /** Primer administrador de la web: a él se asocia el contenido del sitio (páginas, políticas, biografías) */
+    public static function primaryAdmin(): ?self
+    {
+        return static::admins()->oldest('id')->first();
+    }
+
+    /** El mismo, para los seeders: sin administrador no pueden continuar */
+    public static function primaryAdminOrFail(): self
+    {
+        return static::primaryAdmin()
+            ?? throw new \RuntimeException('No hay ningún administrador. Créalo antes con: php artisan app:create-user');
     }
 
     public function scopeAdmins(Builder $query): Builder

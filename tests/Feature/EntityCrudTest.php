@@ -105,6 +105,20 @@ class EntityCrudTest extends TestCase
         $this->assertSame(0, Work::count());
     }
 
+    public function test_novela_visual_se_crea_se_edita_y_se_filtra(): void
+    {
+        $this->post(route('panel.works.store'), $this->work(['medium' => 'novela_visual']))->assertSessionHasNoErrors();
+
+        $work = Work::sole();
+        $this->assertSame('novela_visual', $work->medium->value);
+        $this->get(route('panel.works.edit', $work))->assertOk();
+
+        foreach (['novela_visual' => 1, 'manga' => 0] as $medium => $total) {
+            $this->get(route('works.index', ['medium' => $medium]))
+                ->assertInertia(fn ($page) => $page->where('paginated.total', $total));
+        }
+    }
+
     public function test_avisa_de_un_posible_duplicado_hasta_confirmarlo(): void
     {
         $this->post(route('panel.works.store'), $this->work());
@@ -187,6 +201,27 @@ class EntityCrudTest extends TestCase
 
         $this->delete(route('panel.authors.destroy', $author))->assertRedirect(route('authors.index'));
         $this->assertSoftDeleted($author);
+    }
+
+    public function test_la_descripcion_de_un_autor_es_opcional(): void
+    {
+        $this->post(route('panel.authors.store'), $this->author(['description' => ['es' => 'corta']]))->assertSessionHasErrors('description.es');
+
+        // El formulario no envía el campo si los dos idiomas están vacíos
+        $data = $this->author();
+        unset($data['description']);
+        $this->post(route('panel.authors.store'), $data)->assertSessionHasNoErrors();
+
+        $author = Author::where('last_name', 'Isayama')->sole();
+        $this->assertSame([], $author->getTranslations('description'));
+        $this->get(route('panel.authors.edit', $author))->assertOk();
+        $this->get(route('authors.index'))->assertOk();
+
+        // Se añade y se vuelve a quitar
+        $this->put(route('panel.authors.update', $author), $this->author())->assertSessionHasNoErrors();
+        $this->assertNotEmpty($author->fresh()->getTranslations('description'));
+        $this->put(route('panel.authors.update', $author), $data)->assertSessionHasNoErrors();
+        $this->assertSame([], $author->fresh()->getTranslations('description'));
     }
 
     public function test_un_autor_necesita_una_identidad_y_avisa_de_duplicados(): void

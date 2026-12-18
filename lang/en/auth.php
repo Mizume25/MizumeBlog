@@ -8,4 +8,7 @@ return [
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
     'welcome'  => 'Welcome to MizumeBlog!',
     'registered' => 'You have signed up successfully!',
+    'google_failed' => 'We could not sign you in with Google. Please try again.',
+    'birth_date_invalid' => 'Enter a valid date of birth.',
+    'minimum_age' => 'You must be at least :age years old to have an account. If you think this is a mistake, write to the email in the legal notice.',
 ];

@@ -65,7 +65,7 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
     headerExtra: (
       <BlocSectionPage
         variant='numbers'
-        className="flex min-w-0 flex-1 h-20 items-center justify-center rounded-2xl bg-mizume-fourthary py-2 px-4 @2xl:shrink-0 @2xl:min-w-56"
+        className="flex h-20 w-full min-w-0 items-center justify-center rounded-2xl bg-mizume-fourthary p-2 @3xl:px-4"
         lang={lang}
         key={post.id}
         sections={{ min: 1, max: totalSections }}
@@ -76,13 +76,13 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
     ),
     // Idiomas con contenido: para todos. El switch de edición, solo para el autor
     headerAction: (
-      <div className="flex min-h-15 w-full flex-wrap items-center justify-center gap-3 rounded-xl bg-mizume-fourthary p-4 text-mizume-fourthary-foreground">
+      <div className="flex min-h-15 w-full flex-wrap items-center justify-center gap-3 rounded-xl bg-mizume-fourthary px-2 py-3 text-mizume-fourthary-foreground @md:px-4">
 
         <LocaleBadges locales={locales} lang={lang} />
 
         {isOwner && (
           <label className="flex cursor-pointer items-center gap-3">
-            <span className="hidden @md:inline">{DATA.editor.edit}</span>
+            <span className="hidden @md:inline @3xl:hidden @5xl:inline">{DATA.editor.edit}</span>
             <Switch checked={edit} onChange={setEdit} aria-label={DATA.editor.edit} onColor="#a79101" offColor="#454545" checkedIcon={false} uncheckedIcon={false} />
           </label>
         )}

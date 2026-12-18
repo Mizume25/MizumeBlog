@@ -7,7 +7,7 @@ export type CATEGORY_VALUE = (typeof CATEGORY_SELECT)[number]
 /** Medios que admite cada categoría: el select de medio solo ofrece los de la categoría elegida */
 export const MEDIUM_BY_CATEGORY = {
     literatura: ["libro", "poema", "novela"],
-    animemanga: ["novela_ligera", "anime", "manga", "pelicula"],
+    animemanga: ["novela_ligera", "anime", "manga", "pelicula", "novela_visual"],
 } as const satisfies Record<CATEGORY_VALUE, readonly Medium[]>
 
 /**
@@ -38,6 +38,7 @@ export const WORK_FORM_CONSTANT = {
             title: "Título",
             sinopsi: "Sinopsis",
             abbreviation: "Abreviatura",
+            synonyms: "Títulos alternativos",
             category: "Categoría",
             medium: "Medio",
             publish_date: "Fecha de publicación",
@@ -54,6 +55,7 @@ export const WORK_FORM_CONSTANT = {
             empty: "Aún no has elegido etiquetas",
             search: "Buscar etiqueta…",
             no_results: "Ninguna etiqueta coincide con la búsqueda",
+            no_tags: "Todavía no hay etiquetas",
             selected: "seleccionadas",
             remove: "Quitar",
             clear: "Limpiar",
@@ -63,6 +65,14 @@ export const WORK_FORM_CONSTANT = {
             title: "Solo títulos oficiales o conocidos; no lo traduzcas tú.",
             sinopsi: "Descripción neutra de la obra; tu opinión va en el post.",
             abbreviation: "Opcional. Siempre en inglés, la que usa la comunidad (Attack on Titan → AOT).",
+            locked: (source: string) => `Texto de ${source}: no se cambia. Escribe la sinopsis en español en su pestaña.`,
+            synonyms: "Opcional. Otros nombres con los que se conoce la obra, en cualquier idioma: el buscador la encuentra por todos. Escribe uno y pulsa Intro.",
+        },
+        synonyms: {
+            placeholder: "Shingeki no Kyojin",
+            add: "Añadir",
+            remove: "Quitar",
+            full: "Ya hay 30 títulos alternativos: quita alguno para añadir otro.",
         },
         select: {
             title: "Categoría",
@@ -81,6 +91,7 @@ export const WORK_FORM_CONSTANT = {
                 anime: "Anime",
                 manga: "Manga",
                 pelicula: "Película",
+                novela_visual: "Novela visual",
             } satisfies Record<Medium, string>,
         },
         select_author: {
@@ -184,6 +195,7 @@ export const WORK_FORM_CONSTANT = {
             title: "Title",
             sinopsi: "Synopsis",
             abbreviation: "Abbreviation",
+            synonyms: "Alternative titles",
             category: "Category",
             medium: "Medium",
             publish_date: "Publish date",
@@ -200,6 +212,7 @@ export const WORK_FORM_CONSTANT = {
             empty: "You haven't chosen any tags yet",
             search: "Search tag…",
             no_results: "No tags match your search",
+            no_tags: "There are no tags yet",
             selected: "selected",
             remove: "Remove",
             clear: "Clear",
@@ -209,6 +222,14 @@ export const WORK_FORM_CONSTANT = {
             title: "Only official or well-known titles; don't translate it yourself.",
             sinopsi: "Neutral description of the work; your opinion goes in the post.",
             abbreviation: "Optional. Always in English, the one the community uses (Attack on Titan → AOT).",
+            locked: (source: string) => `Text from ${source}: it cannot be changed. Write the Spanish synopsis in its tab.`,
+            synonyms: "Optional. Other names the work is known by, in any language: search finds it by all of them. Type one and press Enter.",
+        },
+        synonyms: {
+            placeholder: "Shingeki no Kyojin",
+            add: "Add",
+            remove: "Remove",
+            full: "There are already 30 alternative titles: remove one to add another.",
         },
         select: {
             title: "Category",
@@ -227,6 +248,7 @@ export const WORK_FORM_CONSTANT = {
                 anime: "Anime",
                 manga: "Manga",
                 pelicula: "Movie",
+                novela_visual: "Visual novel",
             } satisfies Record<Medium, string>,
         },
         select_author: {

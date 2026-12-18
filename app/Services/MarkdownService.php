@@ -338,6 +338,24 @@ class MarkdownService
         return $length;
     }
 
+    /**
+     * Markdown en bruto de cada idioma, tal como está en disco (null si no existe).
+     * Para comparar versiones (Author::revisionState); para leer o editar, build() y source().
+     *
+     * @return array<string, string|null>
+     */
+    public function raw(Post $post): array
+    {
+        $disk = Storage::disk(self::DISK);
+        $contents = [];
+
+        foreach (config('app.available_locales') as $locale) {
+            $contents[$locale] = $disk->get($this->contentPaths($post, $locale)['content']);
+        }
+
+        return $contents;
+    }
+
     /** true si el post aún no tiene contenido en ningún idioma */
     public function isEmpty(Post $post): bool
     {

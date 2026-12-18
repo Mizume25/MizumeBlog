@@ -10,7 +10,7 @@ import useWorkForm from "@/hooks/custom/forms/use-works-form";
 import { applyServerErrors } from "@/lib/form-errors";
 import { useLangStore } from "@/store/lang-store";
 import { AuthorSchema, CreateAuthorInput, CreateAuthorOutput } from "@/types";
-import { EntityStatus, WorkLocal } from "@/types/definitions";
+import { EntityStatus, ImportedTexts, WorkLocal } from "@/types/definitions";
 import ConfirmDuplicate from "@/components/confirm-duplicate";
 import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
@@ -36,6 +36,8 @@ interface AuthorFormProps {
     /** Foto ya guardada (edición) */
     profile_url?: string | null;
     status?: EntityStatus;
+    /** Solo al editar un autor importado: textos en solo lectura */
+    imported?: ImportedTexts;
 }
 
 /**
@@ -50,7 +52,7 @@ export interface AuthorFormHandler {
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works, defaultValues, onSubmit, head, submitLabel, deleteLabel, onDelete, processing = false, profile_url, status }, ref) => {
+const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works, defaultValues, onSubmit, head, submitLabel, deleteLabel, onDelete, processing = false, profile_url, status, imported = null }, ref) => {
 
     // Condiciones de la comunidad: solo si aún no ha aceptado la versión vigente
     const { terms, resolver } = useConsentTerms(AuthorSchema)
@@ -110,6 +112,7 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
                     register={register}
                     errors={errors}
                     submitCount={submitCount}
+                    imported={imported}
                 />
 
                 <ConfirmDuplicate control={control} />

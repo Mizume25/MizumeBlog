@@ -73,12 +73,11 @@ class PostFactory extends Factory
         ]);
     }
 
-    /** Destacado por su propio autor (consume su cupo). Solo tiene efecto si está publicado. */
+    /** Destacado por su autor (consume su límite). Solo tiene efecto si está publicado. */
     public function featured(): static
     {
         return $this->state(fn(array $attributes) => [
             'featured_at' => now(),
-            'featured_by' => $attributes['user_id'],
         ]);
     }
 

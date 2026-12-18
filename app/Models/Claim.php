@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ClaimStatus;
+use App\Enums\ClaimTarget;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,12 +30,16 @@ class Claim extends Model
         'email',
         'social_proof_url',
         'message',
+        'target',
+        'target_url',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => ClaimStatus::class,
+            'target' => ClaimTarget::class,
+            'good_faith_at' => 'datetime',
             'social_proof_url' => 'array',
             'verification_token_expires_at' => 'datetime',
             'email_verified_at' => 'datetime',
@@ -62,6 +67,12 @@ class Claim extends Model
     }
 
     // --- Relaciones ---
+
+    /** Obra reclamada (target = work). Con las borradas: la reclamación sigue siendo parte de la auditoría */
+    public function work(): BelongsTo
+    {
+        return $this->belongsTo(Work::class)->withTrashed();
+    }
 
     public function posts(): BelongsToMany
     {

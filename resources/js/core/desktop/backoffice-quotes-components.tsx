@@ -3,6 +3,7 @@
  * donde se listan, crean, editan y borran. Las citas son texto libre (no se ligan a works).
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -122,8 +123,8 @@ function QuotesList({ quotes, loading, selectedId, onSelect, lang, TEXT }: Quote
                 </div>
             )}
 
-            {quotes.length === 0 && <p className="py-8 text-center text-muted-foreground">{TEXT.list.empty}</p>}
-            {quotes.length > 0 && visible.length === 0 && <p className="py-8 text-center text-muted-foreground">{TEXT.list.noResults}</p>}
+            {quotes.length === 0 && <BlocTurtleMessage status="dead" text={TEXT.list.empty} />}
+            {quotes.length > 0 && visible.length === 0 && <BlocTurtleMessage status="dead" text={TEXT.list.noResults} />}
 
             <ul className="flex flex-col gap-2 overflow-y-auto pr-1 md:max-h-[60vh]">
                 {visible.map((q) => (
@@ -186,7 +187,7 @@ const QuoteForm = forwardRef<QuoteFormHandler, QuoteFormProps>(({ quote, process
             <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-bold">{editing ? T.edit : T.create}</h3>
                 {editing && (
-                    <button type="button" onClick={onNew} className={`${BTN} bg-background text-foreground`}>
+                    <button type="button" onClick={onNew} className={`${BTN} bg-secondary text-secondary-foreground`}>
                         <Plus className="size-4" /> {T.new}
                     </button>
                 )}

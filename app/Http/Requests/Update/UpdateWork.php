@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Update;
 
+use App\Http\Requests\Concerns\KeepsImportedTexts;
 use App\Http\Requests\Concerns\NamesEntityFields;
 use App\Http\Requests\Concerns\ValidatesConsentTerms;
 use App\Http\Requests\Concerns\ValidatesWorkForm;
@@ -13,6 +14,7 @@ class UpdateWork extends FormRequest
     use NamesEntityFields;
     use ValidatesConsentTerms;
     use ValidatesWorkForm;
+    use KeepsImportedTexts;
 
     public function authorize(): bool
     {

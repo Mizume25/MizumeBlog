@@ -7,17 +7,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title inertia>{{ config('app.name', 'MizumeBlog') }}</title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
     <link rel="icon" type="image/x-icon" href="{{ asset('IMG/IconApp.png') }}">
 
     @routes
     @viteReactRefresh
     @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
     @inertiaHead
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+    {{-- Las tipografías se sirven desde la propia web (app.css): así ningún tercero recibe la IP del visitante --}}
     {{-- Google Analytics se carga desde resources/js/lib/analytics.ts, solo con consentimiento --}}
 </head>
 

@@ -46,6 +46,10 @@ export const DATA_WORK_SHOW = {
             by: "por",
             none: "Aún nadie ha escrito sobre esta obra.",
             authors: { one: "Autor", many: "Autores" },
+            cover_credit: "Portada",
+            source: (name: string) => `Datos de ${name}`,
+            claim: "¿Es tuya esta portada o algo de esta ficha? Reclámalo",
+            synonyms: { title: "También conocida como", all: "Ver todos", less: "Ver menos" },
             actions: {
                 editor: { text: "¿Has leído esta obra? Comparte tu lectura.", link: "Escribir sobre esta obra" },
                 own: { text: "Ya tienes una publicación sobre esta obra.", link: "Ver tu publicación" },
@@ -84,7 +88,7 @@ export const DATA_WORK_SHOW = {
                 create: (name: string) => `Crear la versión en ${name}`,
             },
             errors: {
-                conflict: "La publicación ha cambiado en otra pestaña o dispositivo. Copia tus cambios y recarga la página antes de guardar.",
+                conflict: "La publicación ha cambiado desde que la abriste. Copia tus cambios y recarga la página antes de guardar.",
                 session: "Tu sesión ha caducado. Copia tus cambios, recarga la página e inicia sesión.",
                 generic: "No se ha podido guardar. Inténtalo de nuevo.",
             },
@@ -123,6 +127,10 @@ export const DATA_WORK_SHOW = {
             by: "by",
             none: "Nobody has written about this work yet.",
             authors: { one: "Author", many: "Authors" },
+            cover_credit: "Cover",
+            source: (name: string) => `Data from ${name}`,
+            claim: "Is this cover or something on this page yours? Claim it",
+            synonyms: { title: "Also known as", all: "Show all", less: "Show less" },
             actions: {
                 editor: { text: "Have you read this work? Share your reading.", link: "Write about this work" },
                 own: { text: "You already have a post about this work.", link: "View your post" },
@@ -161,7 +169,7 @@ export const DATA_WORK_SHOW = {
                 create: (name: string) => `Create the ${name} version`,
             },
             errors: {
-                conflict: "The post has changed in another tab or device. Copy your changes and reload the page before saving.",
+                conflict: "The post has changed since you opened it. Copy your changes and reload the page before saving.",
                 session: "Your session has expired. Copy your changes, reload the page and log in.",
                 generic: "It could not be saved. Please try again.",
             },

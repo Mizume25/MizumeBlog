@@ -5,8 +5,15 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { Button } from '@/components/animate-ui/primitives/buttons/button';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import { WorkRecord } from '@/types/definitions';
-import { router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
+import { useLangStore } from '@/store/lang-store';
+
+/** Nombres de las flechas para lectores de pantalla */
+const ARROWS = {
+  es: { prev: 'Obra anterior', next: 'Obra siguiente' },
+  en: { prev: 'Previous work', next: 'Next work' },
+};
 
 
 type PropType = {
@@ -116,6 +123,7 @@ function MotionCarousel(props: PropType) {
   }, [selectedIndex, slides, changeWork]);
 
   const FALLBACK_COVER = '/IMG/Error-App.png';
+  const T = ARROWS[useLangStore((l) => l.lang)];
 
   return (
     <div
@@ -134,22 +142,27 @@ function MotionCarousel(props: PropType) {
             return (
               <div
                 key={i}
-                className="mr-[var(--slide-spacing)] flex h-[var(--slide-height)] min-w-0 flex-none basis-[var(--slide-size)] cursor-pointer"
+                className="mr-[var(--slide-spacing)] flex h-[var(--slide-height)] min-w-0 flex-none basis-[var(--slide-size)]"
               >
                 <motion.div
-                  className="flex size-full items-center justify-center rounded-xl border-4 bg-mizume-primary border-mizume-secondary p-2 overflow-hidden"
+                  className="size-full"
                   initial={false}
                   animate={{ scale: isActive ? 1 : 0.9 }}
                   transition={transition}
-                  onClick={() => router.get(route("works.show", p.slug))}
                 >
-                  <img
-                    src={cover}
-                    alt={p.title}
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                    draggable={false}
-                    className="max-h-full max-w-full select-none rounded-2xl object-cover transition-transform duration-300 ease-in-out hover:scale-120"
-                  />
+                  {/* Enlace a la obra: con teclado, Tab llega a cada portada y Enter la abre. El nombre es el alt de la imagen */}
+                  <Link
+                    href={route("works.show", p.slug)}
+                    className="group flex size-full items-center justify-center overflow-hidden rounded-xl border-4 border-mizume-secondary bg-mizume-primary p-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-input-focus"
+                  >
+                    <img
+                      src={cover}
+                      alt={p.title}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      draggable={false}
+                      className="max-h-full max-w-full select-none rounded-2xl object-cover transition-transform duration-300 ease-in-out group-hover:scale-120 group-focus-visible:scale-110"
+                    />
+                  </Link>
                 </motion.div>
               </div>
             );
@@ -162,8 +175,9 @@ function MotionCarousel(props: PropType) {
           className="size-10 rounded-2xl hover:bg-mizume-secondary max-md:hidden"
           onClick={onPrev}
           disabled={prevDisabled}
+          aria-label={T.prev}
         >
-          <ChevronLeft className="size-9 text-mizume-fourthary-foreground cursor-pointer" />
+          <ChevronLeft className="size-9 text-mizume-fourthary-foreground cursor-pointer" aria-hidden="true" />
         </Button>
 
         <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 rounded-2xl bg-mizume-secondary px-3 py-1 text-mizume-secondary-foreground">
@@ -182,35 +196,44 @@ function MotionCarousel(props: PropType) {
           className="size-10 rounded-2xl hover:bg-mizume-secondary max-md:hidden"
           onClick={onNext}
           disabled={nextDisabled}
+          aria-label={T.next}
         >
-          <ChevronRight className="size-9 text-mizume-fourthary-foreground cursor-pointer" />
+          <ChevronRight className="size-9 text-mizume-fourthary-foreground cursor-pointer" aria-hidden="true" />
         </Button>
       </div>
     </div>
   );
 }
 
-/** Punto de una obra: el activo crece y muestra su número */
+/**
+ * Punto de una obra: el activo crece y muestra su número.
+ * La zona pulsable es el botón, de 24 px como mínimo (WCAG 2.2, 2.5.8); el punto que se ve sigue midiendo 12.
+ */
 function DotButton({ selected = false, position, title, onClick }: DotButtonProps) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
       aria-label={`${position}. ${title}`}
       aria-current={selected}
-      initial={false}
-      className={cn(
-        'flex shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-sm font-bold leading-none tabular-nums transition-colors',
-        selected ? 'bg-mizume-primary text-mizume-primary-foreground' : 'bg-current/40 hover:bg-current/70',
-      )}
-      animate={{
-        width: selected ? 28 : 12,
-        height: selected ? 28 : 12,
-      }}
-      transition={transition}
+      className="group flex min-h-6 min-w-6 shrink-0 cursor-pointer select-none items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
     >
-      {selected && position}
-    </motion.button>
+      <motion.span
+        initial={false}
+        aria-hidden="true"
+        className={cn(
+          'flex items-center justify-center rounded-full text-sm font-bold leading-none tabular-nums transition-colors',
+          selected ? 'bg-mizume-primary text-mizume-primary-foreground' : 'bg-current/40 group-hover:bg-current/70',
+        )}
+        animate={{
+          width: selected ? 28 : 12,
+          height: selected ? 28 : 12,
+        }}
+        transition={transition}
+      >
+        {selected && position}
+      </motion.span>
+    </button>
   );
 }
 

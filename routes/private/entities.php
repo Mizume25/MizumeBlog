@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthorController;
+use App\Http\Controllers\Admin\FeaturedPostController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\WorkController;
+use App\Http\Controllers\Admin\WorkImportController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -14,6 +16,17 @@ use Illuminate\Support\Facades\Route;
 /**
  * Rutas del CRUD de Work
  */
+/**
+ * Varias obras desde un CSV y, después, las imágenes de lo creado (WorkImportController).
+ * Antes que works/{work}: «import» e «images» no son ids.
+ */
+Route::prefix('works')->controller(WorkImportController::class)->name('works.')->group(function () {
+    Route::post('/import/preview', 'preview')->middleware('throttle:20,1')->name('import.preview');
+    Route::post('/import', 'store')->middleware('throttle:revisions')->name('import');
+    Route::get('/images', 'images')->name('images');
+    Route::post('/images', 'saveImages')->middleware('throttle:revisions')->name('images.save');
+});
+
 Route::prefix('works')->controller(WorkController::class)->name('works.')->group(function () {
     Route::get('/create', 'create')->name('create');
     Route::post('/', 'store')->middleware('throttle:revisions')->name('store');
@@ -42,6 +55,8 @@ Route::prefix('posts')->controller(PostController::class)->name('posts.')->group
     Route::put('/update/{post}', 'update')->name('update');
     Route::delete('/delete/{post}', 'destroy')->name('destroy');
     Route::put('/restore/{post}', 'restore')->withTrashed()->name('restore');
+    // Destacados propios: se guarda la selección completa (límite en User::featured_quota)
+    Route::put('/featured', [FeaturedPostController::class, 'update'])->name('featured.update');
 });
 
 /**

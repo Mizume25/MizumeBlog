@@ -3,6 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\ClaimStatus;
+use App\Enums\ClaimTarget;
+use App\Models\Media;
+use App\Models\Work;
+use Inertia\Testing\AssertableInertia as Assert;
 use App\Models\Claim;
 use App\Models\Post;
 use App\Models\User;
@@ -43,6 +47,7 @@ class ClaimFormTest extends TestCase
             'message' => str_repeat('Esta imagen es mía y no tiene crédito. ', 3),
             'proofs'  => ['https://www.artstation.com/hokusai'],
             'media'   => [],
+            'good_faith' => true,
             ...$overrides,
         ];
     }
@@ -168,5 +173,84 @@ class ClaimFormTest extends TestCase
         $this->get(route('claims.verify', str_repeat('x', 64)))
             ->assertRedirect(route('main'))
             ->assertSessionHas('error');
+    }
+
+    public function test_without_the_good_faith_statement_it_is_not_sent(): void
+    {
+        $this->post(route('claims.store'), $this->payload(['good_faith' => null]))->assertSessionHasErrors('good_faith');
+        $this->assertSame(0, Claim::count());
+
+        $this->post(route('claims.store'), $this->payload())->assertSessionHasNoErrors();
+        $this->assertNotNull(Claim::sole()->good_faith_at);
+    }
+
+    public function test_a_work_claim_attaches_its_cover_but_not_the_turtle(): void
+    {
+        $work = Work::factory()->create();
+        $cover = $work->addMedia(UploadedFile::fake()->image('cover.jpg'))->toMediaCollection('cover');
+
+        // Desde la ficha de la obra llega ya elegida
+        $this->get(route('claims.create', ['work' => $work->id]))
+            ->assertInertia(fn(Assert $page) => $page->where('work.id', $work->id)->where('post', null));
+
+        $this->post(route('claims.store'), $this->payload(['target' => 'work', 'work_id' => $work->id, 'post_id' => null, 'media' => [999]]))
+            ->assertSessionHasNoErrors();
+
+        $claim = Claim::sole();
+        $this->assertSame(ClaimTarget::Work, $claim->target);
+        $this->assertSame($work->id, $claim->work_id);
+        $this->assertSame([$cover->id], $claim->media->modelKeys());
+        $this->assertCount(0, $claim->posts);
+
+        // Una portada ya sustituida por la tortuga no se adjunta: esa imagen es nuestra
+        $other = Work::factory()->create();
+        $other->addMedia(public_path(Media::PLACEHOLDER))->preservingOriginal()
+            ->withCustomProperties([Media::REPLACED => ['source' => 'hardcover']])
+            ->toMediaCollection('cover');
+
+        $this->post(route('claims.store'), $this->payload(['target' => 'work', 'work_id' => $other->id]))->assertSessionHasNoErrors();
+        $this->assertCount(0, Claim::latest('id')->first()->media);
+
+        // La misma obra otra vez, con el mismo email y abierta: duplicada
+        $this->post(route('claims.store'), $this->payload(['target' => 'work', 'work_id' => $work->id]))->assertSessionHasErrors('email');
+
+        // Una obra borrada no se puede reclamar
+        $other->delete();
+        $this->post(route('claims.store'), $this->payload(['target' => 'work', 'work_id' => $other->id, 'email' => 'otra@example.com']))
+            ->assertSessionHasErrors('work_id');
+    }
+
+    public function test_a_page_claim_must_be_on_this_website(): void
+    {
+        config(['app.url' => 'https://mizumeblog.es']);
+
+        $this->post(route('claims.store'), $this->payload(['target' => 'url', 'target_url' => 'https://otra-web.com/mizumeblog.es']))
+            ->assertSessionHasErrors('target_url');
+        $this->post(route('claims.store'), $this->payload(['target' => 'url', 'target_url' => 'javascript:alert(1)']))
+            ->assertSessionHasErrors('target_url');
+        $this->post(route('claims.store'), $this->payload(['target' => 'url', 'target_url' => '']))
+            ->assertSessionHasErrors('target_url');
+
+        $this->post(route('claims.store'), $this->payload(['target' => 'url', 'target_url' => ' https://MizumeBlog.es/authors/hokusai ']))
+            ->assertSessionHasNoErrors();
+
+        $claim = Claim::sole();
+        $this->assertSame(ClaimTarget::Url, $claim->target);
+        $this->assertSame('https://MizumeBlog.es/authors/hokusai', $claim->target_url);
+        $this->assertCount(0, $claim->posts);
+    }
+
+    public function test_the_backoffice_shows_what_is_claimed(): void
+    {
+        $work = Work::factory()->create();
+        $this->post(route('claims.store'), $this->payload(['target' => 'work', 'work_id' => $work->id]))->assertSessionHasNoErrors();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('panel.backoffice.claims.show', Claim::sole()))
+            ->assertInertia(fn(Assert $page) => $page
+                ->where('claim.target', 'work')
+                ->where('claim.work.id', $work->id)
+                ->where('claim.work.deleted', false)
+                ->whereNot('claim.good_faith_at', null));
     }
 }

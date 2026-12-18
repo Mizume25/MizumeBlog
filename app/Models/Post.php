@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ArticleType;
 use App\Enums\PostFilterType;
 use App\Enums\PostType;
+use App\Enums\UserRole;
 use App\Models\Concerns\HasLocalizedTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -53,7 +54,7 @@ class Post extends Model implements HasMedia
 
     protected $appends = ['article_type'];
 
-    /** featured_at / featured_by no son asignables: se cambian con feature() / unfeature(). */
+    /** featured_at no es asignable: se cambia con feature() / unfeature(). */
     protected $fillable = [
         'title',
         'publish_date',
@@ -118,12 +119,6 @@ class Post extends Model implements HasMedia
     public function author(): BelongsTo
     {
         return $this->belongsTo(Author::class);
-    }
-
-    /** Quién lo destacó (el propio autor consume cupo; un admin no). */
-    public function featuredBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'featured_by');
     }
 
     public function comments(): HasMany
@@ -193,10 +188,15 @@ class Post extends Model implements HasMedia
         return $query->whereNotNull('featured_at');
     }
 
-    /** Destacados puestos por el propio autor: son los que consumen su cupo. */
-    public function scopeFeaturedByOwner(Builder $query): Builder
+    /**
+     * Posts que $user puede gestionar en su diálogo de destacados: todos sus artículos de obra publicados
+     * y los que ya tiene destacados. Las biografías no: son de la comunidad.
+     */
+    public function scopeFeaturableBy(Builder $query, User $user): Builder
     {
-        return $query->featured()->whereColumn('featured_by', 'user_id');
+        return $query->ownedBy($user)->ofArticleType(ArticleType::Work)->where(fn(Builder $q) => $q
+            ->where(fn(Builder $published) => $published->publishPosts())
+            ->orWhere(fn(Builder $own) => $own->featured()));
     }
 
     public function scopePublishPosts(Builder $query): Builder
@@ -239,6 +239,30 @@ class Post extends Model implements HasMedia
         return $this->user_id === $user->id;
     }
 
+    /**
+     * Artículo de un autor: su biografía. Hay una sola en toda la web y es de la comunidad: la firma un
+     * administrador (communityOwner), la escribe cualquier editor y sus cambios se revisan con la ficha
+     * del autor (Author::revisionState).
+     */
+    public function isAuthorArticle(): bool
+    {
+        return $this->author_id !== null;
+    }
+
+    /** Quién escribe el contenido: en una biografía, cualquier editor; en el resto, solo su autor */
+    public function canBeWrittenBy(User $user): bool
+    {
+        return $this->isAuthorArticle()
+            ? $user->hasRoleAtLeast(UserRole::Editor)
+            : $this->isOwnedBy($user);
+    }
+
+    /** A quién se asocia una biografía nueva: al administrador que la crea o, si es un editor, al primero de la web */
+    public static function communityOwner(User $creator): User
+    {
+        return $creator->isAdmin() ? $creator : (User::primaryAdmin() ?? $creator);
+    }
+
     public function isPublished(): bool
     {
         return $this->publish_date !== null && $this->publish_date <= now()->toDateString();
@@ -248,7 +272,7 @@ class Post extends Model implements HasMedia
      * URL pública del post ("Ver" en el taller y en su formulario), o null si aún no se puede ver.
      * - article de obra: works.posts.show, donde su autor edita el contenido. Publicados o, si quien
      *   mira ($viewer) es su autor, también sin publicar: un post nuevo se escribe antes de publicarse.
-     * - article de autor: la página del autor. Solo publicados.
+     * - article de autor: la página del autor. Sin publicar, solo para quien puede escribirlo (editores).
      * - legality / policies / community: su página fija, por su code.
      */
     public function showUrl(?User $viewer = null): ?string
@@ -260,28 +284,22 @@ class Post extends Model implements HasMedia
             PostType::Article   => match (true) {
                 $this->work_id !== null && $this->isVisibleTo($viewer)
                                             => route('works.posts.show', [$this->work, $this->id]),
-                ! $this->isPublished()      => null,
+                ! $this->isVisibleTo($viewer) => null,
                 $this->author_id !== null   => route('authors.show', $this->author),
                 default                     => null,
             },
         };
     }
 
-    /** Publicado, o su autor: el único que ve (y escribe) su post antes de publicarlo */
+    /** Publicado, o quien puede escribirlo: los únicos que ven el post antes de publicarse */
     public function isVisibleTo(?User $viewer): bool
     {
-        return $this->isPublished() || ($viewer !== null && $this->isOwnedBy($viewer));
+        return $this->isPublished() || ($viewer !== null && $this->canBeWrittenBy($viewer));
     }
 
     public function isFeatured(): bool
     {
         return $this->featured_at !== null;
-    }
-
-    /** true si el destacado lo puso el propio autor (consume su cupo). */
-    public function isFeaturedByOwner(): bool
-    {
-        return $this->isFeatured() && $this->featured_by === $this->user_id;
     }
 
     public function activePermissionFor(User $user): ?RequestPermission
@@ -296,17 +314,17 @@ class Post extends Model implements HasMedia
     // --- Destacados ---
 
     /**
-     * Marca el post como destacado. Las reglas (publicado, cupo con lockForUpdate, permisos)
-     * se comprueban antes, en la policy y en el servicio de destacados.
+     * Marca el post como destacado. Solo lo hace su autor, dentro de su límite. Las reglas (publicado, cupo con lockForUpdate, permisos)
+     * se comprueban antes, en UpdateFeaturedPosts y FeaturedPostService.
      */
-    public function feature(User $by): bool
+    public function feature(): bool
     {
-        return $this->forceFill(['featured_at' => now(), 'featured_by' => $by->id])->save();
+        return $this->forceFill(['featured_at' => now()])->save();
     }
 
     public function unfeature(): bool
     {
-        return $this->forceFill(['featured_at' => null, 'featured_by' => null])->save();
+        return $this->forceFill(['featured_at' => null])->save();
     }
 
     // --- Galería ---
@@ -396,14 +414,13 @@ class Post extends Model implements HasMedia
         static::saving(function (Post $post) {
             if ($post->isFeatured() && ! $post->isPublished()) {
                 $post->featured_at = null;
-                $post->featured_by = null;
             }
         });
 
         // Un post eliminado pierde su destacado (el soft delete solo escribe deleted_at).
         static::deleted(function (Post $post) {
             if ($post->isFeatured()) {
-                static::withTrashed()->whereKey($post->getKey())->update(['featured_at' => null, 'featured_by' => null]);
+                static::withTrashed()->whereKey($post->getKey())->update(['featured_at' => null]);
             }
         });
     }

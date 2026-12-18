@@ -2,6 +2,7 @@
  * @fileoverview Ficha de una claim del backoffice (panel/backoffice/claims/show): solo lectura + resolución
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { DATA_CLAIMS_TYPE } from "@/constants/claims-constants"
 import { ClaimStatusBadge } from "@/core/desktop/claims-index-components"
 import useClaimResolve from "@/hooks/custom/forms/use-claim-resolve"
@@ -58,7 +59,7 @@ export const ClaimMessageCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DA
         <Section title={TEXT.message}>
             <p className="whitespace-pre-line break-words">{claim.message}</p>
             <h3 className="mt-2 font-bold">{TEXT.proofs}</h3>
-            {claim.proofs.length === 0 ? <p className={MUTED}>{TEXT.noProofs}</p> : (
+            {claim.proofs.length === 0 ? <BlocTurtleMessage status="dead" text={TEXT.noProofs} className="p-2" imageClassName="h-20 w-20" /> : (
                 <ul className="flex flex-col gap-1">
                     {claim.proofs.map((url) => (
                         <li key={url}>
@@ -101,11 +102,50 @@ export const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: { show: PostRow
 
 export const ClaimPostsCard = ({ posts, DATA }: { posts: ClaimPost[], DATA: DATA_CLAIMS_TYPE }) => (
     <Section title={`${DATA.show.posts} (${posts.length})`}>
-        {posts.length === 0 ? <p className={MUTED}>{DATA.show.noPosts}</p> : (
+        {posts.length === 0 ? <BlocTurtleMessage status="dead" text={DATA.show.noPosts} className="p-2" imageClassName="h-20 w-20" /> : (
             <ul className="flex flex-col gap-2">{posts.map((post) => <PostRow key={post.id} post={post} DATA={DATA} />)}</ul>
         )}
     </Section>
 )
+
+const LINK_BUTTON = "inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+
+/**
+ * Qué se reclama: los posts (como antes), la obra con su portada (la portada va en «Imágenes»)
+ * u otra página de la web. Debajo, la declaración de buena fe.
+ */
+export const ClaimTargetCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DATA_CLAIMS_TYPE }) => {
+    const TEXT = DATA.show.target
+
+    return (
+        <>
+            {claim.target === 'post' ? <ClaimPostsCard posts={claim.posts} DATA={DATA} /> : (
+                <Section title={`${TEXT.title}: ${TEXT[claim.target]}`}>
+                    {claim.target === 'work' && claim.work && (
+                        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-mizume-primary p-3 text-mizume-primary-foreground">
+                            <span className="font-bold">{claim.work.title}</span>
+                            {claim.work.deleted && <span className={MUTED}>{TEXT.deleted}</span>}
+                            {claim.work.url && (
+                                <a href={claim.work.url} target="_blank" rel="noopener noreferrer" className={LINK_BUTTON}>
+                                    <ExternalLink aria-hidden className="size-4" />{TEXT.open}
+                                </a>
+                            )}
+                            {claim.work.edit_url && <a href={claim.work.edit_url} className={LINK_BUTTON}>{TEXT.edit}</a>}
+                        </div>
+                    )}
+                    {claim.target === 'url' && claim.target_url && (
+                        <a href={claim.target_url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2 hover:opacity-80">
+                            {claim.target_url}
+                        </a>
+                    )}
+                </Section>
+            )}
+            <p className="px-1 text-sm opacity-80">
+                {claim.good_faith_at ? `${TEXT.good_faith}: ${claim.good_faith_at}` : TEXT.no_good_faith}
+            </p>
+        </>
+    )
+}
 
 export const MediaTile = ({ media, DATA }: { media: ClaimMedia, DATA: { show: Pick<DATA_CLAIMS_TYPE["show"], "credit"> } }) => (
     <figure className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-item-border/40 bg-mizume-fourthary text-mizume-fourthary-foreground">
@@ -153,7 +193,7 @@ interface ClaimMediaCardProps {
 
 export const ClaimMediaCard = ({ media, removed, DATA }: ClaimMediaCardProps) => (
     <Section title={`${DATA.show.media} (${media.length + removed.length})`}>
-        {media.length === 0 && removed.length === 0 && <p className={MUTED}>{DATA.show.noMedia}</p>}
+        {media.length === 0 && removed.length === 0 && <BlocTurtleMessage status="dead" text={DATA.show.noMedia} className="p-2" imageClassName="h-20 w-20" />}
         {media.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {media.map((m) => <MediaTile key={m.id} media={m} DATA={DATA} />)}

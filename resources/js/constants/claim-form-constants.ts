@@ -17,21 +17,41 @@ export const CLAIM_PLACEHOLDERS = {
  */
 const es = {
     head: "Reclamar contenido",
-    intro: "¿Este post usa tu obra, tus imágenes o habla de ti sin tu permiso? Cuéntanoslo. Un administrador revisará la reclamación y te responderá por email.",
+    intro: "¿Un post, una portada o cualquier página de esta web usa tu obra, tus imágenes o habla de ti sin tu permiso? Cuéntanoslo. Un administrador revisará la reclamación y te responderá por email.",
+    good_faith: "Declaro de buena fe que la información de esta reclamación es correcta y que soy el titular de los derechos o actúo en su nombre.",
     routes: {
         claim: "Reclamaciones",
     },
     target: {
         title: "Qué reclamas",
-        post: "Post",
-        hint: "Elige el post que usa tu contenido. Si llegas desde un post, ya viene elegido.",
-        search: "Buscar por título, obra o autor…",
-        no_results: "Ningún post coincide con la búsqueda",
-        no_posts: "Todavía no hay posts publicados",
         change: "Cambiar",
-        loading: "Cargando imágenes…",
         ARTICLE_LABELS: { work: "Obra", author: "Autor" } as Record<"work" | "author", string>,
-        open: "Ver el post",
+        types: { post: "Un post", work: "Una obra o su portada", url: "Otra página" } as Record<"post" | "work" | "url", string>,
+        type_hints: {
+            post: "Un artículo publicado: su texto y, si quieres, imágenes de su galería.",
+            work: "La ficha de una obra: su portada, su sinopsis o sus datos.",
+            url: "Cualquier otra página de esta web: la ficha de un autor, una imagen suelta, una página legal…",
+        } as Record<"post" | "work" | "url", string>,
+        posts: {
+            label: "Posts",
+            hint: "Elige el post que usa tu contenido. Si llegas desde un post, ya viene elegido.",
+            search: "Buscar por título, obra o autor…",
+            no_results: "Ningún post coincide con la búsqueda",
+            none: "Todavía no hay posts publicados",
+            open: "Ver el post",
+        },
+        works: {
+            label: "Obras",
+            hint: "Elige la obra. Si reclamas la portada, se adjunta sola a la reclamación.",
+            search: "Buscar por título o abreviatura…",
+            no_results: "Ninguna obra coincide con la búsqueda",
+            none: "Todavía no hay obras",
+            open: "Ver la obra",
+        },
+        url: {
+            label: "Dirección de la página",
+            hint: "Copia la dirección de la barra del navegador. Solo páginas de esta web: lo que está en otras no lo podemos retirar.",
+        },
     },
     labels: {
         claimant: "Tus datos",
@@ -78,6 +98,7 @@ const es = {
                     "Imágenes de tu autoría usadas sin crédito o sin permiso.",
                     "Textos tuyos copiados en el post.",
                     "La ficha de un autor si eres esa persona.",
+                    "La portada de una obra si la imagen es tuya.",
                 ],
             },
             {
@@ -111,21 +132,41 @@ const es = {
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
 const en: typeof es = {
     head: "Claim content",
-    intro: "Does this post use your work, your images or talk about you without your permission? Tell us. An administrator will review the claim and reply by email.",
+    intro: "Does a post, a cover or any page on this website use your work, your images or talk about you without your permission? Tell us. An administrator will review the claim and reply by email.",
+    good_faith: "I state in good faith that the information in this claim is accurate and that I am the rights holder or act on their behalf.",
     routes: {
         claim: "Claims",
     },
     target: {
         title: "What you are claiming",
-        post: "Post",
-        hint: "Choose the post that uses your content. If you come from a post, it is already chosen.",
-        search: "Search by title, work or author…",
-        no_results: "No post matches your search",
-        no_posts: "There are no published posts yet",
         change: "Change",
-        loading: "Loading images…",
         ARTICLE_LABELS: { work: "Work", author: "Author" },
-        open: "View the post",
+        types: { post: "A post", work: "A work or its cover", url: "Another page" },
+        type_hints: {
+            post: "A published article: its text and, if you want, images from its gallery.",
+            work: "A work page: its cover, its synopsis or its details.",
+            url: "Any other page on this website: an author page, a single image, a legal page…",
+        },
+        posts: {
+            label: "Posts",
+            hint: "Choose the post that uses your content. If you come from a post, it is already chosen.",
+            search: "Search by title, work or author…",
+            no_results: "No post matches your search",
+            none: "There are no published posts yet",
+            open: "View the post",
+        },
+        works: {
+            label: "Works",
+            hint: "Choose the work. If you are claiming the cover, it is attached to the claim automatically.",
+            search: "Search by title or abbreviation…",
+            no_results: "No work matches your search",
+            none: "There are no works yet",
+            open: "View the work",
+        },
+        url: {
+            label: "Page address",
+            hint: "Copy the address from your browser bar. Only pages on this website: we cannot take down what is on other websites.",
+        },
     },
     labels: {
         claimant: "Your details",
@@ -172,6 +213,7 @@ const en: typeof es = {
                     "Images you made that are used without credit or permission.",
                     "Your texts copied into the post.",
                     "An author's entry if you are that person.",
+                    "A work's cover if the image is yours.",
                 ],
             },
             {

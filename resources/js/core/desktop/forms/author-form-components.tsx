@@ -12,7 +12,8 @@ import { WorkGuide } from "@/core/desktop/forms/work-form-components"
 import { IMAGE_TYPES } from "@/lib/schema-messages"
 import { Lang } from "@/store/lang-store"
 import { CreateAuthorInput, CreateAuthorOutput } from "@/types"
-import { WorkLocal } from "@/types/definitions"
+import { ImportedTexts, WorkLocal } from "@/types/definitions"
+import { lockedNotes } from "@/lib/imported-texts"
 import { Calendar, ImageIcon, PenTool, Pencil, User, Users } from "lucide-react"
 import { Control, FieldErrors, UseFormRegister } from "react-hook-form"
 
@@ -29,6 +30,8 @@ interface AuthorFieldsProps {
     errors: FieldErrors<CreateAuthorInput>
     /** formState.submitCount: al enviar, salta a la pestaña que tenga errores */
     submitCount: number
+    /** Textos importados en solo lectura (descripción en inglés) */
+    imported?: ImportedTexts
 }
 
 /**
@@ -37,7 +40,7 @@ interface AuthorFieldsProps {
  * - Descripción: solo ES | EN; el idioma que falte no se copia.
  * - Obras: galería con las elegidas; se eligen en un diálogo.
  */
-export const AuthorFields = ({ DATA, lang, profilePreview, works, control, ...form }: AuthorFieldsProps) => (
+export const AuthorFields = ({ DATA, lang, profilePreview, works, control, imported = null, ...form }: AuthorFieldsProps) => (
     <section className="w-full grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-start">
 
         <div className="bg-mizume-secondary border-mizume-primary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-8">
@@ -55,9 +58,8 @@ export const AuthorFields = ({ DATA, lang, profilePreview, works, control, ...fo
             className="w-full col-span-full"
             form={form}
             noDefault
-            note={DATA.hints.one_language}
             fields={[
-                { name: 'description', type: 'textarea', label: DATA.labels.description, icon: Pencil, placeholder: AUTHOR_PLACEHOLDERS.description, rows: 6, hint: DATA.hints.description },
+                { name: 'description', type: 'textarea', label: DATA.labels.description, icon: Pencil, placeholder: AUTHOR_PLACEHOLDERS.description, rows: 6, locked: lockedNotes(imported, 'description', DATA.hints.locked) },
             ]}
         />
 
@@ -66,7 +68,12 @@ export const AuthorFields = ({ DATA, lang, profilePreview, works, control, ...fo
         {/* Guía de autores + ayuda general: un solo bloque, separados por una línea (igual que en works) */}
         <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
             <WorkGuide guide={DATA.guide} />
-            <HelpForms className="border-t border-white/15 pt-2" lang={lang} helpText={DATA.help} />
+            <HelpForms
+                className="border-t border-white/15 pt-2"
+                lang={lang}
+                helpText={DATA.help}
+                notes={[DATA.hints.identity, DATA.hints.pseudonym, DATA.hints.birth_year, DATA.hints.description, DATA.hints.works]}
+            />
         </div>
     </section>
 )
@@ -75,7 +82,6 @@ type AuthorIdentityFieldsProps = Pick<AuthorFieldsProps, 'DATA' | 'register' | '
 
 const FIELD_CLASS = "flex flex-col gap-2"
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
-const HINT_CLASS = "text-xs opacity-70"
 
 /**
  * Nombre, apellidos, seudónimo y año de nacimiento.
@@ -83,10 +89,7 @@ const HINT_CLASS = "text-xs opacity-70"
  */
 const AuthorIdentityFields = ({ DATA, register, errors }: AuthorIdentityFieldsProps) => (
     <div className="bg-mizume-primary text-mizume-primary-foreground border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-4 md:p-8">
-        <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-xl italic border-b-2">{DATA.labels.identity}</h3>
-            <p className={HINT_CLASS}>{DATA.hints.identity}</p>
-        </div>
+        <h3 className="font-bold text-xl italic border-b-2">{DATA.labels.identity}</h3>
 
         <FormField
             type="input"
@@ -125,7 +128,6 @@ const AuthorIdentityFields = ({ DATA, register, errors }: AuthorIdentityFieldsPr
                 {...register('pseudonym', { deps: ['name'] })}
                 error={errors.pseudonym?.message}
             />
-            <p className={HINT_CLASS}>{DATA.hints.pseudonym}</p>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -141,7 +143,6 @@ const AuthorIdentityFields = ({ DATA, register, errors }: AuthorIdentityFieldsPr
                 {...register('birth_year')}
                 error={errors.birth_year?.message}
             />
-            <p className={HINT_CLASS}>{DATA.hints.birth_year}</p>
         </div>
     </div>
 )

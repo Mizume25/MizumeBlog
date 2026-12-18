@@ -1,0 +1,48 @@
+/**
+ * @fileoverview Textos de panel/workshop/entities/work/images, es/en
+ */
+
+export const WORK_IMAGES_CONSTANTS = {
+    es: {
+        head: "Imágenes de las fichas nuevas",
+        intro: "Elige la portada de cada obra y la foto de cada autor nuevo. No se guarda nada hasta que pulses «Aplicar cambios»: entonces se suben todas de una vez.",
+        works: "Portadas",
+        authors: "Autores nuevos",
+        choose: "Elegir imagen",
+        change: "Cambiar",
+        remove: "Quitar",
+        drop: "o suéltala aquí",
+        edit: "Editar ficha",
+        pending: "Sin guardar",
+        none: "No hay fichas que puedas editar aquí.",
+        rules: "JPG, PNG o WebP de hasta 5 MB.",
+        invalid_type: "Solo JPG, PNG o WebP.",
+        too_big: "Pesa más de 5 MB.",
+        staged: (n: number) => n === 0 ? "No hay imágenes por guardar." : `${n} ${n === 1 ? "imagen" : "imágenes"} por guardar.`,
+        apply: "Aplicar cambios",
+        applying: "Guardando…",
+        discard: "Descartar",
+        done: "Ir al taller",
+    },
+    en: {
+        head: "Images of the new entries",
+        intro: "Choose the cover of each work and the photo of each new author. Nothing is saved until you press “Apply changes”: then they are all uploaded at once.",
+        works: "Covers",
+        authors: "New authors",
+        choose: "Choose image",
+        change: "Change",
+        remove: "Remove",
+        drop: "or drop it here",
+        edit: "Edit entry",
+        pending: "Not saved",
+        none: "There are no entries you can edit here.",
+        rules: "JPG, PNG or WebP up to 5 MB.",
+        invalid_type: "Only JPG, PNG or WebP.",
+        too_big: "It is larger than 5 MB.",
+        staged: (n: number) => n === 0 ? "No images to save." : `${n} ${n === 1 ? "image" : "images"} to save.`,
+        apply: "Apply changes",
+        applying: "Saving…",
+        discard: "Discard",
+        done: "Go to the workshop",
+    },
+}

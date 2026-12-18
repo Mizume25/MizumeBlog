@@ -31,6 +31,9 @@ export const DATA_AUTHOR_INDEX = {
             show: "Ver",
             edit: "Editar",
         },
+        err: {
+            withOutAuthors: "No hay autores disponibles",
+        },
 
     },
     en: {
@@ -54,6 +57,9 @@ export const DATA_AUTHOR_INDEX = {
         actions: {
             show: "View",
             edit: "Edit",
+        },
+        err: {
+            withOutAuthors: "No authors available",
         },
 
     }

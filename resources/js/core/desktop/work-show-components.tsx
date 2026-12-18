@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { TurtleService } from '@/custom/services';
 
 /** Types */
-import { Author, Paginated, PostLocales, PostRecord, User, UserType, WorkRecord } from '@/types/definitions';
+import { Author, MediaCredit, Paginated, PostLocales, PostRecord, User, UserType, WorkRecord } from '@/types/definitions';
 import { ValueOrder } from '@/lib/order';
 import { ArticleProps, PageProgressProps, PostManageTab, WorkCommunity } from '@/types/custom/work-show-types';
 import { Nodo } from '@/services/MarkdownService';
@@ -271,24 +271,24 @@ interface PostHeaderProps {
 
 /**
  * Cabecera del post abierto (la pinta el layout, común a posts / comments / reports).
- * Grid de 3 columnas: [extra (selector de secciones) | PDF | acción (switch de edición)].
- * Sin acción (no es el dueño), el PDF ocupa las columnas 2 y 3.
+ * - Estrecho: 2 filas, [extra (selector de secciones)] y [PDF | acción (idiomas y switch de edición)].
+ * - Desde @3xl: 3 columnas en una fila. Sin acción, el PDF ocupa también su columna.
  */
 export const PostHeader = ({ post, children, action }: PostHeaderProps) => {
 
     return (
         <div className='w-full rounded-2xl bg-mizume-primary mb-5'>
             <div className='@container w-full p-4'>
-                <div className='grid grid-cols-3 items-center gap-4'>
+                <div className='grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-3 @3xl:grid-cols-3 @3xl:items-center @3xl:gap-4'>
                     {/* min-w-0: sin él, un hijo con min-width propio desbordaría su columna */}
-                    {children && <div className='min-w-0'>{children}</div>}
+                    {children && <div className='col-span-2 min-w-0 @3xl:col-span-1'>{children}</div>}
 
-                    <a href={route('post.pdf', post.id)} className={cn('col-start-2 flex w-full flex-row justify-center items-center h-15 gap-4 bg-btn-danger text-btn-danger-foreground  hover:bg-btn-danger-foreground  hover:text-btn-danger py-2 px-4 @md:px-6 rounded-xl duration-300 transform-transition', !action && 'col-span-2')}>
-                        <Download />
-                        <span className='hidden @md:inline'>PDF</span>
+                    <a href={route('post.pdf', post.id)} className={cn('@3xl:col-start-2 flex w-full flex-row justify-center items-center min-h-15 gap-2 @md:gap-4 bg-btn-danger text-btn-danger-foreground  hover:bg-btn-danger-foreground  hover:text-btn-danger py-2 px-4 @md:px-6 rounded-xl duration-300 transform-transition', !action && 'col-span-2')}>
+                        <Download aria-hidden='true' />
+                        <span>PDF</span>
                     </a>
 
-                    {action && <div className='col-start-3 min-w-0'>{action}</div>}
+                    {action && <div className='min-w-0 @3xl:col-start-3'>{action}</div>}
                 </div>
             </div>
         </div>
@@ -349,7 +349,7 @@ interface PostSidebarProps {
 /** Sidebar del show: índice del post o mensaje con tortuga cuando la página no aporta índice */
 export const PostSidebar = ({ DATA, index, onIndex }: PostSidebarProps) => {
 
-    if (index) return <BlogShowSidebarContent data={index} onSelect={(n) => onIndex?.(n.id)} />;
+    if (index?.length) return <BlogShowSidebarContent data={index} onSelect={(n) => onIndex?.(n.id)} />;
 
     return <BlocTurtleMessage status="smile" text={DATA.sidebar.empty} />;
 }
@@ -515,6 +515,16 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
                         <div className="lg:col-span-2 lg:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4">
                             {work.status === 'pending' && <UnmoderatedNotice />}
                             <FlipWork work={work} labels={WORK} />
+                            {work.cover_credit && <CoverCredit credit={work.cover_credit} label={DATA.header.cover_credit} />}
+                            {work.external_source?.url && (
+                                <a href={work.external_source.url} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-2 opacity-80 hover:opacity-100">
+                                    {DATA.header.source(work.external_source.name)} <span aria-hidden="true">↗</span>
+                                </a>
+                            )}
+                            <WorkSynonyms synonyms={work.synonyms ?? []} TEXT={DATA.header.synonyms} />
+                            <Link href={route('claims.create', { work: work.id })} className="text-xs underline underline-offset-2 opacity-80 hover:opacity-100">
+                                {DATA.header.claim}
+                            </Link>
                         </div>
 
                         {community && <WorkCommunityCard community={community} DATA={DATA} />}
@@ -530,6 +540,47 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
     );
 
 };
+
+/** «Portada: Hardcover ↗». El enlace solo si social es una URL (Media::credit ya lo comprueba) */
+const CoverCredit = ({ credit, label }: { credit: MediaCredit, label: string }) => (
+    <p className="text-xs opacity-80">
+        {label}:{" "}
+        {credit.social_url
+            ? <a href={credit.social_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-100">{credit.artist}</a>
+            : credit.artist}
+    </p>
+)
+
+const SYNONYMS_SHOWN = 4
+
+/** «También conocida como…»: los primeros y un botón para ver todos. Nada si no hay */
+const WorkSynonyms = ({ synonyms, TEXT }: { synonyms: string[], TEXT: DATA_WORK_SHOW_TYPE['header']['synonyms'] }) => {
+    const [all, setAll] = useState(false)
+
+    if (!synonyms.length) return null
+
+    const shown = all ? synonyms : synonyms.slice(0, SYNONYMS_SHOWN)
+
+    return (
+        <div className="flex flex-col gap-1 text-sm">
+            <h2 className="text-xs font-bold uppercase tracking-wide opacity-80">{TEXT.title}</h2>
+            <p id="work-synonyms">
+                {shown.map((synonym, index) => (
+                    <span key={`${synonym}-${index}`}>
+                        {index > 0 && <span aria-hidden="true" className="opacity-60"> · </span>}
+                        {/* Sin idioma: AniList y VNDB no lo dicen; mejor que lo lea la voz del navegador tal cual */}
+                        <span lang="">{synonym}</span>
+                    </span>
+                ))}
+            </p>
+            {synonyms.length > SYNONYMS_SHOWN && (
+                <button type="button" onClick={() => setAll(!all)} aria-expanded={all} aria-controls="work-synonyms" className="self-start text-xs font-bold underline underline-offset-2 hover:opacity-80">
+                    {all ? TEXT.less : `${TEXT.all} (${synonyms.length})`}
+                </button>
+            )}
+        </div>
+    )
+}
 
 const HEADER_LINK = "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 

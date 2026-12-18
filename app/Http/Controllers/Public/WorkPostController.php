@@ -13,6 +13,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Models\Work;
 use App\Services\MarkdownService;
+use App\Services\PostGalleryService;
 use App\Services\PostPdfService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -109,20 +110,9 @@ class WorkPostController extends Controller
      *
      * Responde JSON y no una visita de Inertia: recargar las props descartaría lo escrito en el editor.
      */
-    public function storeMedia(PostMediaRequest $request, Work $work, Post $post): JsonResponse
+    public function storeMedia(PostMediaRequest $request, Work $work, Post $post, PostGalleryService $gallery): JsonResponse
     {
-        $data = $request->validated();
-        $file = $request->file('image');
-
-        $name = $data['name'] ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-
-        $media = $post->addMedia($file)
-            ->usingName($post->uniqueMediaKey($name))
-            ->withCustomProperties([
-                ...Media::creditProperties($data['credit']['artist'] ?? null, $data['credit']['social'] ?? null),
-                ...Media::altProperties($data['alt'] ?? null),
-            ])
-            ->toMediaCollection('gallery');
+        $media = $gallery->add($post, $request->file('image'), $request->validated());
 
         // withoutRelations: Spatie deja cargado el post y saldría entero en el JSON
         return response()->json(['media' => $media->withoutRelations()], 201);

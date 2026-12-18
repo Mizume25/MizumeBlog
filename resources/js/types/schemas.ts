@@ -7,80 +7,7 @@ import { IMAGE_TYPES, isHttpUrl, msg, zConsent, zFile, zList, zOptionalInteger, 
  * Schema de Categoria
  */
 export const CategorySchema = z.enum(['literatura', 'animemanga']);
-export const MediumSchema = z.enum(["libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula"]);
-
-/**
- * Schema de artwork
- */
-/*
-const artworkSchema = z.object({
-    id: z.number().nullable().optional(),
-    title: z.string().min(2, 'Mínimo debe haber un nombre'),
-    code: z.string().optional(),
-});
-
-export const PostSchema = z.object({
-    works: z.array(artworkSchema).optional(),
-    title: z.string().min(2, 'Necesitas un título mínimo'),
-    web_title: z.string().optional(),
-    tags: z.array(z.string()).min(1, 'Selecciona al menos un género'),
-    category: categorySchema,
-    author: z.string().min(2, 'Necesitas Establecer a un autor'),
-    publish_date: z.string().optional(),
-    description: z.string().optional(),
-    featured: z.boolean().default(false),
-    cover: z
-        .instanceof(FileList)
-        .refine((files) => files.length === 0 || files[0]?.size <= MAX_SIZE, 'Máximo 5MB')
-        .refine((files) => files.length === 0 || VALID_TYPES.includes(files[0]?.type), 'Formato no válido')
-        .optional(),
-    cover_card: z
-        .instanceof(FileList)
-        .refine((files) => files.length === 0 || files[0]?.size <= MAX_SIZE, 'Máximo 5MB')
-        .refine((files) => files.length === 0 || VALID_TYPES.includes(files[0]?.type), 'Formato no válido')
-        .optional(),
-    content: z
-        .instanceof(FileList)
-        .optional()
-        .refine((files) => !files || files.length === 0 || files[0].name.endsWith('.md'), {
-            message: 'El archivo debe tener extensión .md',
-        })
-        .refine((files) => !files || files.length === 0 || files[0].size <= 5 * 1024 * 1024, {
-            message: 'El archivo no puede superar 5MB',
-        })
-        .refine((files) => !files || files.length === 0 || ['text/markdown', '', 'text/plain'].includes(files[0].type), {
-            message: 'Tipo de archivo no válido',
-        }),
-    images: z
-        .instanceof(FileList)
-        .refine((files) => Array.from(files).every((file) => file.size <= MAX_SIZE), 'Cada imagen debe pesar máximo 5MB')
-        .refine((files) => Array.from(files).every((file) => VALID_TYPES.includes(file.type)), 'Formato inválido en una o más imágenes')
-        .optional(),
-});
-
-export type CreatePostSchemaOutput = z.output<typeof PostSchema>;
-export type CreatePostSchemaInput = z.input<typeof PostSchema>;
-
-export const PhotoSchema = z.object({
-    num: z.number().optional(),
-    name: z.string().min(1, 'Debe tener un nombre'),
-    alt: z.string().min(5,'Debe ser descriptivo'),
-});
-
-export const ArtworkSchema = z.object({
-    title: z.string({ message: 'El título es obligatorio'}).min(3, 'Debe escribir un título'),
-    images: z
-        .instanceof(FileList)
-        .refine((files) => Array.from(files).every((file) => file.size <= MAX_SIZE), 'Cada imagen debe pesar máximo 5MB')
-        .refine((files) => Array.from(files).every((file) => VALID_TYPES.includes(file.type)), 'Formato inválido en una o más imágenes')
-        .optional(),
-    photos: z.array(PhotoSchema)
-})
-
-export type CreateArtworkSchemaOutput = z.output<typeof ArtworkSchema>;
-export type CreateArtworktSchemaInput = z.input<typeof ArtworkSchema>;
-
-*/
+export const MediumSchema = z.enum(["libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula", "novela_visual"]);
 
 /**
  * Post. Límites = StorePostRequest. Los mensajes son genéricos (lib/schema-messages):
@@ -108,6 +35,8 @@ export const WorkSchema = z.object({
     title: zTranslatableWithDefault(2, 255),
     // Un solo valor, siempre la forma inglesa (AOT): no es traducible
     abbreviation: zOptionalString(2, 15),
+    // Títulos alternativos, sin idioma: «Shingeki no Kyojin», «SnK», «進撃の巨人». El servidor quita repetidos
+    synonyms: zList(zText(1, 150), 0, 30),
     category: CategorySchema,
     publish_date: zOptionalText,
     sinopsi: zOptionalTranslatable(50),
@@ -127,6 +56,34 @@ export const WorkSchema = z.object({
 
 export type CreateWorkOutput = z.output<typeof WorkSchema>
 export type CreateWorkInput = z.input<typeof WorkSchema>
+
+/**
+ * Confirmar una obra de una API externa (ImportHardCoverWork): el resto de datos los vuelve a leer
+ * el servidor de la fuente, nunca del formulario.
+ */
+export const ExternalImportSchema = z.object({
+    id: z.number().int().positive(),
+    category: CategorySchema,
+    medium: MediumSchema,
+    confirm_duplicate: z.boolean().optional(),
+    accept_terms: zConsent(),
+})
+
+export type ExternalImportOutput = z.output<typeof ExternalImportSchema>
+export type ExternalImportInput = z.input<typeof ExternalImportSchema>
+
+/**
+ * Confirmar un CSV de obras (ImportWorkCsv): solo el token de la vista previa.
+ * Lo que se crea lo guarda el servidor; el navegador no reenvía las filas.
+ */
+export const WorkCsvImportSchema = z.object({
+    token: z.string().uuid(),
+    confirm_duplicate: z.boolean().optional(),
+    accept_terms: zConsent(),
+})
+
+export type WorkCsvImportOutput = z.output<typeof WorkCsvImportSchema>
+export type WorkCsvImportInput = z.input<typeof WorkCsvImportSchema>
 
 export const TagSchema = z.object({
     name: zTranslatableWithDefault(2, 100),
@@ -175,8 +132,8 @@ export const AuthorSchema = z.object({
     pseudonym: zOptionalString(2, 150),
     // Negativo = a. C. Mismos límites que AuthorFilterRequest
     birth_year: zOptionalInteger(-1000, new Date().getFullYear()),
-    // Obligatoria en al menos un idioma (columna JSON no nula)
-    description: zTranslatable(50),
+    // Opcional en los dos idiomas, como la sinopsis de las obras
+    description: zOptionalTranslatable(50),
     // Archivo de la foto: va a la colección de media "profile". `profile_url` es la URL ya guardada (solo lectura)
     profile: zFile({ maxMB: 5, types: IMAGE_TYPES }),
     // Ids de obras, sin repetir. Puede ir vacía: Work exige un autor, así que el autor se crea antes
@@ -223,9 +180,18 @@ export type CreateMediaInput = z.input<typeof MediaEditSchema>
  * Reclamación de un post (forms/claim). Solo se envía: no hay edición.
  * Mismos límites que StoreClaim. Con sesión el servidor usa siempre el email de la cuenta.
  */
+/** Qué se reclama (App\Enums\ClaimTarget) */
+export const CLAIM_TARGETS = ['post', 'work', 'url'] as const
+
 export const ClaimSchema = z.object({
-    // 0 = aún sin elegir
-    post_id: z.number().int().positive(msg('required')),
+    target: z.enum(CLAIM_TARGETS),
+    // 0 = aún sin elegir. Solo cuenta el del tipo elegido (superRefine)
+    post_id: z.number().int().nonnegative(),
+    work_id: z.number().int().nonnegative(),
+    // Página de esta web; el servidor comprueba que es nuestra
+    target_url: z.string().trim().max(255, msg('max_chars', { n: 255 })),
+    // Declaración de buena fe (DSA, art. 16): siempre obligatoria
+    good_faith: z.boolean().refine((v) => v, msg('good_faith')),
     name: zText(2, 150),
     email: z.string().trim().max(255, msg('max_chars', { n: 255 })).pipe(z.email(msg('email'))),
     message: zText(30, 5000),
@@ -238,6 +204,10 @@ export const ClaimSchema = z.object({
         .transform((list) => list.map((p) => p.url)),
     // Ids de imágenes de la galería del post
     media: zList(z.number().int().positive(), 0, 50),
+}).superRefine((claim, ctx) => {
+    if (claim.target === 'post' && !claim.post_id) ctx.addIssue({ code: 'custom', path: ['post_id'], message: msg('required') })
+    if (claim.target === 'work' && !claim.work_id) ctx.addIssue({ code: 'custom', path: ['work_id'], message: msg('required') })
+    if (claim.target === 'url' && !isHttpUrl(claim.target_url)) ctx.addIssue({ code: 'custom', path: ['target_url'], message: msg(claim.target_url ? 'url' : 'required') })
 })
 
 export type CreateClaimOutput = z.output<typeof ClaimSchema>

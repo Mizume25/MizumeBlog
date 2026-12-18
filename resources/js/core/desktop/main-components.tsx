@@ -4,12 +4,13 @@
  * La home muestra OBRAS destacadas por el admin (no posts): el carrusel (izquierda) elige una obra
  * y la ficha (derecha) la presenta y enlaza a su índice works/{slug}, donde se ven sus posts destacados.
  */
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import React from 'react'
 import { Link } from '@inertiajs/react'
 import { MotionCarousel } from '@/components/animate-ui/components/community/motion-carousel';
 import { EmblaOptionsType } from 'embla-carousel';
 import { Author, WorkRecord } from '@/types/definitions';
-import { ArrowRight, BookBookmark } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import UnmoderatedNotice from '@/components/unmoderated-notice';
 import { formatDate } from '@/lib/utils';
 import { BlogItems, type DATA_ENTITIES_TYPE } from '@/core/desktop/utils-components';
@@ -131,7 +132,8 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
       {/* Cabecera: título, aviso de ficha pendiente y acceso al índice de la obra */}
       <div className="flex w-full flex-col items-center justify-between gap-3 rounded-2xl bg-mizume-primary p-3 sm:p-4 @xl:flex-row @xl:gap-4">
         <div className="flex min-w-0 flex-col items-center gap-1 @xl:items-start">
-          <h2 className="title min-w-0 text-center text-xl w-full @xl:text-start">
+          {/* Sobre crema: su propio color, no el blanco con sombra de .title */}
+          <h2 className="min-w-0 w-full truncate text-center text-xl font-bold tracking-tight text-mizume-primary-foreground @xl:text-start">
             {work.title}
           </h2>
           {work.status === "pending" && <UnmoderatedNotice />}
@@ -205,8 +207,7 @@ const BlogSectionEmpty = ({ lang }: { lang: Lang }) => {
 
   return (
     <div className="flex h-full min-h-60 w-full flex-col items-center justify-center gap-3 p-6 text-center">
-      <BookBookmark size={48} className="text-mizume-tertiary" />
-      <p className="text-sm italic">{TEXT.empty}</p>
+      <BlocTurtleMessage status="dead" text={TEXT.empty} className="p-0" />
       <Link
         href={route('works.index')}
         className="flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"

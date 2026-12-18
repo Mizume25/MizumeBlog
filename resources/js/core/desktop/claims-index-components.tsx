@@ -3,6 +3,7 @@
  * Misma estructura y estilos que la tabla de usuarios (bloc-users): filtros, tabla en tablet/desktop y tarjetas en mobile.
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
 import { Button } from "@/components/animate-ui/components/buttons/button"
 import { CLAIM_TABS, ClaimStatusType, DATA_CLAIMS_TYPE } from "@/constants/claims-constants"
@@ -109,7 +110,7 @@ export function ClaimsTable({ claims, DATA, search, setSearch, onFilter, statusT
             </div>
 
             {claims.length === 0 && (
-                <p className="px-5 py-8 text-center text-sm italic text-mizume-primary-foreground">{TEXT.empty}</p>
+                <BlocTurtleMessage status="dead" text={TEXT.empty} className="text-mizume-primary-foreground" />
             )}
 
             {/* Tablet/desktop: tabla */}

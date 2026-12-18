@@ -13,11 +13,11 @@ export interface LangFieldConfig<T extends FieldValues> {
     icon?: LucideIcon
     /** Texto común o uno por pestaña: { es: 'Ataque a los Titanes', en: 'Attack on Titan' } */
     placeholder?: string | Partial<Record<LANG_TYPES, string>>
-    /** Nota bajo el campo */
-    hint?: string
     autoFocus?: boolean
     /** Alto inicial del textarea en líneas (sin indicar: 2, el del navegador) */
     rows?: number
+    /** Idiomas en solo lectura, con su nota: { en: 'Texto de Hardcover: no se cambia' } (textos importados) */
+    locked?: Partial<Record<LANG_TYPES, string>>
 }
 
 interface LangFieldsProps<T extends FieldValues> {
@@ -32,8 +32,6 @@ interface LangFieldsProps<T extends FieldValues> {
     fields: LangFieldConfig<T>[]
     /** Quita la pestaña "Por defecto": solo ES | EN */
     noDefault?: boolean
-    /** Nota común bajo el panel, visible en cualquier pestaña */
-    note?: string
     /** Ancho de la pestaña en escritorio (clase completa de Tailwind) */
     tabsWidth?: string
     className?: string
@@ -47,11 +45,13 @@ const LABEL_CLASS = 'flex flex-row items-center gap-2 text-secondary font-bold'
  * Los valores de la pestaña oculta se conservan (react-hook-form no desregistra).
  *
  * @example
- * <LangFields form={form} note="Al menos un idioma" fields={[
- *     { name: 'title', label: 'Título', icon: Book, placeholder: 'Naruto', hint: 'Título oficial' },
+ * <LangFields form={form} fields={[
+ *     { name: 'title', label: 'Título', icon: Book, placeholder: 'Naruto' },
  * ]} />
+ *
+ * Sin textos de ayuda bajo los campos: van en el acordeón Ayuda del formulario (HelpForms `notes`).
  */
-function LangFields<T extends FieldValues>({ form, fields, noDefault = false, note, tabsWidth, className }: LangFieldsProps<T>) {
+function LangFields<T extends FieldValues>({ form, fields, noDefault = false, tabsWidth, className }: LangFieldsProps<T>) {
 
     const { register, errors, submitCount } = form
     const uiLang = useLangStore((l) => l.lang)
@@ -86,8 +86,9 @@ function LangFields<T extends FieldValues>({ form, fields, noDefault = false, no
             </div>
 
             <div className="w-full h-auto p-3 md:p-4 flex flex-col gap-3 bg-mizume-fourthary rounded-b-xl md:rounded-tr-xl">
-                {fields.map(({ name, label, type = 'input', icon, placeholder, hint, autoFocus, rows }) => {
+                {fields.map(({ name, label, type = 'input', icon, placeholder, autoFocus, rows, locked }) => {
                     const path = pathOf(name, tab)
+                    const lockedNote = locked?.[tab]
                     const control = {
                         className: 'flex flex-col gap-1',
                         labelClass: LABEL_CLASS,
@@ -101,6 +102,10 @@ function LangFields<T extends FieldValues>({ form, fields, noDefault = false, no
                         // Error del idioma o, si no, el de grupo (ningún idioma tiene valor)
                         error: get(errors, path)?.message ?? get(errors, name)?.message,
                         ...register(path),
+                        // readOnly y no disabled: el valor se sigue enviando y el servidor comprueba que no cambia
+                        readOnly: !!lockedNote,
+                        'aria-readonly': !!lockedNote || undefined,
+                        'aria-describedby': lockedNote ? `${name}-${tab}-locked` : undefined,
                     }
 
                     return (
@@ -108,12 +113,11 @@ function LangFields<T extends FieldValues>({ form, fields, noDefault = false, no
                             {type === 'textarea'
                                 ? <FormField key={path} type="textarea" rows={rows} {...control} />
                                 : <FormField key={path} type="input" {...control} />}
-                            {hint && <p className="text-xs text-btn-danger opacity-70">{hint}</p>}
+                            {lockedNote && <p id={`${name}-${tab}-locked`} className="text-xs font-bold text-secondary">{lockedNote}</p>}
                         </div>
                     )
                 })}
 
-                {note && <p className="text-xs text-secondary-foreground">* {note}</p>}
             </div>
         </div>
     )

@@ -11,9 +11,9 @@ import { ORDER_TEXT, orderOptions } from "@/lib/order"
  * por eso no se traducen. Solo se traducen las etiquetas.
  */
 const NAV_VALUES: NAV_VALUES_TYPE[] = ['todos', 'literatura', 'animemanga']
-const SELECT_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula"]
+const SELECT_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula", "novela_visual"]
 const LITERATURA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela"]
-const ANIMEMANGA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "novela_ligera", "anime", "manga", "pelicula"]
+const ANIMEMANGA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "novela_ligera", "anime", "manga", "pelicula", "novela_visual"]
 
 /**
  * Meta Objeto aglomerado
@@ -41,6 +41,7 @@ export const DATA_WORK_INDEX = {
             anime: "anime",
             manga: "manga",
             pelicula: "película",
+            novela_visual: "novela visual",
         } as Record<MEDIUM_VALUES_TYPE, string>,
         filter: {
             tag: "Tags",
@@ -63,7 +64,8 @@ export const DATA_WORK_INDEX = {
             tags: []
         },
         err:{
-            withOutWorks: "No hay obras disponibles"
+            withOutWorks: "No hay obras disponibles",
+            withOutTags: "No hay etiquetas disponibles"
         }
     },
     en: {
@@ -87,6 +89,7 @@ export const DATA_WORK_INDEX = {
             anime: "anime",
             manga: "manga",
             pelicula: "movie",
+            novela_visual: "visual novel",
         } as Record<MEDIUM_VALUES_TYPE, string>,
         filter: {
             tag: "Tags",
@@ -109,7 +112,8 @@ export const DATA_WORK_INDEX = {
             tags: []
         },
         err:{
-            withOutWorks: "No works available"
+            withOutWorks: "No works available",
+            withOutTags: "No tags available"
         }
 
     }

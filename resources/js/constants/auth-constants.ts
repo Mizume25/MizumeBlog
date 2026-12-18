@@ -17,6 +17,8 @@ const es = {
         email: "Correo electrónico",
         password: "Contraseña",
         password_confirmation: "Confirmar contraseña",
+        birth_date: "Fecha de nacimiento",
+        birth_date_hint: "La usamos para comprobar la edad mínima y adaptar el contenido.",
     },
     login: {
         title: "Iniciar sesión",
@@ -35,6 +37,12 @@ const es = {
         submit: "Crear cuenta",
         has_account: "¿Ya tienes cuenta?",
         login: "Inicia sesión",
+    },
+    birth_date: {
+        title: "Tu fecha de nacimiento",
+        description: "Nos falta este dato para completar tu cuenta",
+        submit: "Continuar",
+        skip: "Más tarde",
     },
     forgot: {
         title: "Recuperar contraseña",
@@ -71,6 +79,8 @@ const en: typeof es = {
         email: "Email address",
         password: "Password",
         password_confirmation: "Confirm password",
+        birth_date: "Date of birth",
+        birth_date_hint: "We use it to check the minimum age and adapt the content.",
     },
     login: {
         title: "Log in",
@@ -89,6 +99,12 @@ const en: typeof es = {
         submit: "Create account",
         has_account: "Already have an account?",
         login: "Log in",
+    },
+    birth_date: {
+        title: "Your date of birth",
+        description: "We need this to complete your account",
+        submit: "Continue",
+        skip: "Later",
     },
     forgot: {
         title: "Forgot password",

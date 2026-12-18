@@ -4,11 +4,12 @@
  */
 
 import { Head } from "@inertiajs/react"
-import { DATA_WORKSHOP } from "@/constants/workshop-constants"
+import { DATA_WORKSHOP, DATA_WORKSHOP_FEATURED } from "@/constants/workshop-constants"
 import WorkShopLayout from "@/layouts/app/workshop-layout"
 import { useLangStore } from "@/store/lang-store"
 import { WorkShopPostsProps } from "@/types/custom/workshop-types"
 import { WorkShopPostActions, WorkShopPostsMain } from "@/core/desktop/workshop-components"
+import { FeaturedPostsPanel } from "@/core/desktop/workshop-featured-components"
 import { InfoPanel, InfoTable } from "@/blocs/bloc-info"
 import { Pagination } from "@/components/paginator"
 import { PaginatedText } from "@/lib/utils"
@@ -17,7 +18,7 @@ import WorkShopPostHok from "@/hooks/custom/use-workshoppost"
 
 
 
-function WorkShopPosts({ paginated , stats, filter }: WorkShopPostsProps) {
+function WorkShopPosts({ paginated , stats, filter, featured, featuredPosts }: WorkShopPostsProps) {
 
     const lang = useLangStore((l) => l.lang)
 
@@ -40,6 +41,8 @@ function WorkShopPosts({ paginated , stats, filter }: WorkShopPostsProps) {
                         <WorkShopPostActions lang={lang} />
                     </div>
                 </div>
+
+                <FeaturedPostsPanel summary={featured} posts={featuredPosts} TEXT={DATA_WORKSHOP_FEATURED[lang]} />
 
                 <div className="w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
                     <InfoTable lang={lang} posts={paginated.data} TEXT={DATA}  onFilter={onFilter} search={search} setSearch={setSearch} postTab={postTab} setPostTab={setPostTab} order={order} setOrder={setOrder} onReset={onReset} trash={stats.trash} />

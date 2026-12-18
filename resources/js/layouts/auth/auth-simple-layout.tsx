@@ -13,12 +13,15 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
             <div className="w-full max-w-sm">
                 <div className="flex flex-col gap-8 items-center justify-center">
-                    <div className="flex flex-col gap-4 bg-white text-neutral-900 rounded-2xl p-1 w-full">
-                        <Link href="#" className="flex flex-col items-center gap-2 font-medium">
+                    {/* Abajo con aire: el texto no queda pegado al borde */}
+                    <div className="flex flex-col gap-4 bg-white text-neutral-900 rounded-2xl px-4 pt-1 pb-6 w-full">
+                        <Link href={route('main')} className="flex flex-col items-center gap-2 rounded-md font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
                             <div className="mb-1 flex h-28 w-28 items-center justify-center rounded-md ">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
+                                {/* La tarjeta es blanca en los dos modos: el logo, del color de su texto */}
+                                <AppLogoIcon className="size-9 fill-current text-neutral-900" />
                             </div>
-                            <h2 className="sr-only tracking-tight drop-shadow-[2px_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_2px_2px_4px_rgba(0,0,0,0.8),_0_0_10px_rgba(0,0,0,0.5)]">{title}</h2>
+                            {/* Nombre del enlace (lleva a la portada); el título de la página ya es el h1 */}
+                            <span className="sr-only">MizumeBlog</span>
                         </Link>
 
                         <div className="space-y-2 text-center">

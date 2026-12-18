@@ -46,7 +46,8 @@ export default function AuthorCard({
         last_name: author.last_name,
         birth_year: author.birth_year,
         pseudonym: author.pseudonym,
-        description: author.description,
+        // Opcional: sin descripción no se pinta la fila
+        ...(author.description ? { description: author.description } : {}),
     }
 
     return (

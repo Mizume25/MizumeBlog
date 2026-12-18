@@ -37,12 +37,17 @@ interface PostArticleFieldProps {
     /** En edición: lo que ya tenía el post, para pintarlo sin abrir el diálogo */
     initialWork?: WorkRecord | null
     initialAuthor?: Author | null
+    /** En edición el tema no cambia de tipo: una biografía es siempre la de su autor y un post de obra no pasa a serlo */
+    editing?: boolean
 }
 
-export const PostArticleField = ({ T, control, initialWork = null, initialAuthor = null }: PostArticleFieldProps) => {
+export const PostArticleField = ({ T, control, initialWork = null, initialAuthor = null, editing = false }: PostArticleFieldProps) => {
 
     const { field: workField, fieldState } = useController({ control, name: 'work_id' })
     const { field: authorField } = useController({ control, name: 'author_id' })
+
+    /** Biografía ya creada: es de la comunidad y su autor no se puede cambiar */
+    const fixed = editing && initialAuthor !== null
 
     // El formulario solo guarda ids; el objeto se guarda aquí para pintar la tarjeta
     const [work, setWork] = useState<WorkRecord | null>(initialWork)
@@ -70,18 +75,18 @@ export const PostArticleField = ({ T, control, initialWork = null, initialAuthor
                         <Feather className="size-5" aria-hidden="true" />
                         {T.title}
                     </h3>
-                    <div className="flex flex-wrap gap-2">
+                    {!fixed && <div className="flex flex-wrap gap-2">
                         <WorkPickerDialog T={T} selected={work} onChoose={chooseWork}>
                             <BookOpen className="size-4" aria-hidden="true" />
                             {work ? T.change : T.work}
                         </WorkPickerDialog>
-                        <AuthorPickerDialog T={T} selected={author} onChoose={chooseAuthor}>
+                        {!editing && <AuthorPickerDialog T={T} selected={author} onChoose={chooseAuthor}>
                             <UserRound className="size-4" aria-hidden="true" />
                             {author ? T.change : T.author}
-                        </AuthorPickerDialog>
-                    </div>
+                        </AuthorPickerDialog>}
+                    </div>}
                 </div>
-                <p className="text-xs opacity-70">{T.hint}</p>
+                {author && <p role="status" className="text-sm font-bold">{T.community}</p>}
             </div>
 
             {work || author ? (
@@ -98,14 +103,14 @@ export const PostArticleField = ({ T, control, initialWork = null, initialAuthor
                             <span className="w-fit rounded-full bg-btn-danger px-2 text-xs font-bold text-btn-danger-foreground">{T.pending}</span>
                         )}
                     </div>
-                    <button
+                    {!fixed && <button
                         type="button"
                         onClick={clear}
                         aria-label={T.remove}
                         className={`rounded-full bg-black/70 p-1.5 text-white cursor-pointer transition-colors hover:bg-btn-danger ${FOCUS_RING}`}
                     >
                         <X className="size-4" aria-hidden="true" />
-                    </button>
+                    </button>}
                 </div>
             ) : (
                 <p className="rounded-lg border-2 border-dashed border-current/30 px-4 py-6 text-center text-sm opacity-70">{T.empty}</p>

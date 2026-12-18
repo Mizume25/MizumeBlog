@@ -21,11 +21,16 @@ return [
         'not_reviewable' => 'This claim is no longer under review: nothing has changed.',
         'sent'           => 'Claim sent. An administrator will review it.',
         'sent_verify'    => 'Claim sent. We have emailed :email: confirm it from the link (it expires in 24 hours).',
-        'duplicate'      => 'You already have an open claim about this post with this email.',
+        'duplicate'      => 'You already have an open claim about this with this email.',
+        'own_site'       => 'It must be a page on this website (:site). We cannot take down what is on other websites.',
         'verified'       => 'Email confirmed: your claim is now under review.',
         'verify_failed'  => 'The link is invalid or has expired. If needed, send the claim again.',
         'fields'         => [
-            'post'    => 'post',
+            'target'     => 'what you are claiming',
+            'post'       => 'post',
+            'work'       => 'work',
+            'target_url' => 'page address',
+            'good_faith' => 'good faith statement',
             'name'    => 'name',
             'email'   => 'email',
             'message' => 'message',
@@ -51,6 +56,34 @@ return [
         'not_pending'    => 'This ticket was already resolved.',
         'not_restorable' => 'It cannot be restored: it is no longer in the trash.',
     ],
+    // Create works from an external API (Hardcover): HardCoverApiController and ImportHardCoverWork
+    'import' => [
+        'created'     => 'The work “:name” was added from :source. Check the details and write the Spanish synopsis.',
+        'unavailable' => ':source is not responding right now. Try again later or create the work by hand.',
+        'unauthorized' => ':source rejected the access key (expired or missing permission). Tell an administrator; meanwhile, create the work by hand.',
+        'rate_limited' => ':source asks us to wait a little. Try again in :minutes min or create the work by hand.',
+        'already'     => 'This work is already on MizumeBlog: “:name”.',
+        'already_trashed' => '“:name” was already imported and is in the trash. An administrator can restore it from its ticket.',
+        'locked'      => 'This text came from :source and cannot be changed. Add your Spanish version.',
+        'not_found'   => 'That book is no longer available. Search for it again.',
+    ],
+
+    'csv' => [
+        'file'            => 'CSV file',
+        'unreadable'      => 'The file could not be read. Save it as CSV (UTF-8) and upload it again.',
+        'empty'           => 'The file has no works: only headers or empty rows.',
+        'too_many'        => 'At most :max works per file. Split it into several.',
+        'missing_columns' => 'Required columns are missing: :columns. Download the template to see them.',
+        'repeated'        => 'This work is already in row :row.',
+        'medium_category' => 'The medium “:medium” does not belong to the category “:category”.',
+        'expired'         => 'The preview has expired. Upload the file again.',
+        'created'         => '{1} 1 work has been created. You can now upload its cover.|[2,*] :count works have been created. You can now upload their covers.',
+    ],
+    'images' => [
+        'none'  => 'Choose at least one image.',
+        'saved' => '{0} No image has been saved.|{1} 1 image has been saved.|[2,*] :count images have been saved.',
+    ],
+
     'works' => [
         'create'    => 'The work “:name” was created successfully.',
         'edit'      => 'The work “:name” was saved successfully.',
@@ -59,6 +92,7 @@ return [
         'fields'    => [
             'title'        => 'title',
             'abbreviation' => 'abbreviation',
+            'synonyms'     => 'alternative titles',
             'category'     => 'category',
             'medium'       => 'medium',
             'publish_date' => 'publish date',
@@ -72,7 +106,7 @@ return [
         'create'      => 'The entry for “:name” was created successfully.',
         'edit'        => 'The entry for “:name” was saved successfully.',
         'delete'      => 'The entry for “:name” was deleted successfully.',
-        'has_article' => '“:name” cannot be deleted: it has a written article.',
+        'has_article' => '“:name” cannot be deleted: it has a written biography.',
         'fields'      => [
             'name'        => 'name',
             'last_name'   => 'last name',
@@ -144,5 +178,15 @@ return [
         'created' => 'The quote by :author has been added.',
         'updated' => 'The quote by :author has been saved.',
         'deleted' => 'The quote by :author has been deleted.',
+    ],
+    'featured' => [
+        'saved'   => 'Your featured posts have been saved.',
+        'limit'   => 'No changes were applied: your limit is :limit featured posts.',
+        'invalid' => 'One of the posts can no longer be featured. No changes were applied: reload the page.',
+    ],
+    'users' => [
+        'updated'  => 'User ":name" has been saved.',
+        'unfeatured' => '{1} 1 featured post was removed to fit the new limit.|[2,*] :count featured posts were removed to fit the new limit.',
+        'own_role' => 'You cannot change your own role: ask another administrator.',
     ],
 ];

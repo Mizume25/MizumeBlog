@@ -2,13 +2,14 @@
  * @fileoverview Componentes del formulario público de reclamaciones (forms/claim)
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import FormField from "@/components/form-label"
 import InputError from "@/components/input-error"
 import { CLAIM_FORM_TYPE, CLAIM_PLACEHOLDERS } from "@/constants/claim-form-constants"
 import { GalleryPicker } from "@/core/desktop/forms/gallery-picker"
 import { WorkGuide } from "@/core/desktop/forms/work-form-components"
 import { cn } from "@/lib/utils"
-import { CreateClaimInput, CreateClaimOutput } from "@/types"
+import { CLAIM_TARGETS, CreateClaimInput, CreateClaimOutput } from "@/types"
 import { ClaimLimits, ClaimMedia, ClaimTarget } from "@/types/custom/claims-types"
 import { router } from "@inertiajs/react"
 import { ExternalLink, FileText, ImageIcon, Link2, Mail, MessageSquare, Pencil, Plus, Search, Trash2, User } from "lucide-react"
@@ -30,6 +31,11 @@ interface ClaimFieldsProps {
     posts: ClaimTarget[]
     /** Post cargado en la página (su galería es `media`); null si aún no se ha elegido */
     post: ClaimTarget | null
+    /** Obras que se pueden reclamar, y la que llega elegida (?work=) */
+    works: ClaimTarget[]
+    work: ClaimTarget | null
+    /** URL de esta web, para el ejemplo del campo de página */
+    site: string
     media: ClaimMedia[]
     /** Al cambiar de post: las imágenes marcadas eran del anterior */
     onPostChange: () => void
@@ -46,10 +52,33 @@ interface ClaimFieldsProps {
  * - Qué se reclama: el post (se elige aquí o llega elegido con ?post=) y, opcional, imágenes de su galería.
  * - Datos de quien reclama, mensaje y enlaces de prueba.
  */
-export const ClaimFields = ({ DATA, posts, post, media, onPostChange, emailLocked, limits, control, register, errors }: ClaimFieldsProps) => (
+export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPostChange, emailLocked, limits, control, register, errors }: ClaimFieldsProps) => {
+    const target = useWatch({ control, name: 'target' })
+
+    return (
     <section className="w-full grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-start">
 
-        <ClaimPostField DATA={DATA} posts={posts} post={post} control={control} onPostChange={onPostChange} />
+        <div className={cn(CARD_CLASS, "h-full")}>
+            <ClaimTargetSwitch DATA={DATA} control={control} />
+            {target === 'post' && (
+                <ClaimPicker
+                    key="post"
+                    name="post_id"
+                    DATA={DATA}
+                    TEXT={DATA.target.posts}
+                    items={posts}
+                    initial={post}
+                    control={control}
+                    onChosen={(id) => {
+                        onPostChange()
+                        router.reload({ data: { post: id }, only: ['post', 'media'] })
+                    }}
+                />
+            )}
+            {target === 'work' && <ClaimPicker key="work" name="work_id" DATA={DATA} TEXT={DATA.target.works} items={works} initial={work} control={control} />}
+            {target === 'url' && <ClaimUrlField DATA={DATA} site={site} register={register} error={errors.target_url?.message} />}
+            <p className={HINT_CLASS}>{DATA.notice}</p>
+        </div>
 
         <div className={cn(CARD_CLASS, "h-full")}>
             <h3 className={CARD_TITLE}>
@@ -98,35 +127,104 @@ export const ClaimFields = ({ DATA, posts, post, media, onPostChange, emailLocke
 
         <ClaimProofsField DATA={DATA} limits={limits} control={control} register={register} errors={errors} />
 
-        <ClaimMediaField DATA={DATA} hasPost={post !== null} media={media} control={control} />
+        {target === 'post' && <ClaimMediaField DATA={DATA} hasPost={post !== null} media={media} control={control} />}
+
+        <ClaimGoodFaithField DATA={DATA} register={register} error={errors.good_faith?.message} />
 
         <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
             <WorkGuide guide={DATA.guide} />
         </div>
     </section>
+    )
+}
+
+/** Post, obra u otra página: radios con aspecto de pestañas (se cambian con las flechas) */
+const ClaimTargetSwitch = ({ DATA, control }: { DATA: CLAIM_FORM_TYPE, control: ClaimControl }) => {
+    const { field } = useController({ control, name: 'target' })
+
+    return (
+        <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 w-full border-b-2 pb-1 font-bold text-xl italic flex items-center gap-2">
+                <FileText className="size-5" aria-hidden="true" />
+                {DATA.target.title}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+                {CLAIM_TARGETS.map((value) => (
+                    <label key={value} className={cn(
+                        "cursor-pointer rounded-md px-3 py-1.5 text-sm font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus",
+                        field.value === value ? "bg-mizume-secondary text-mizume-secondary-foreground" : "bg-white/10 hover:bg-white/20",
+                    )}>
+                        <input type="radio" name={field.name} value={value} checked={field.value === value} onChange={() => field.onChange(value)} className="sr-only" />
+                        {DATA.target.types[value]}
+                    </label>
+                ))}
+            </div>
+            <p className={HINT_CLASS}>{DATA.target.type_hints[field.value]}</p>
+        </fieldset>
+    )
+}
+
+/** Otra página de la web: su dirección */
+const ClaimUrlField = ({ DATA, site, register, error }: { DATA: CLAIM_FORM_TYPE, site: string, register: UseFormRegister<CreateClaimInput>, error?: string }) => (
+    <div className="flex flex-col gap-2">
+        <FormField
+            type="input"
+            id="target_url"
+            label={DATA.target.url.label}
+            icon={Link2}
+            placeholder={`${site.replace(/\/$/, '')}/…`}
+            inputMode="url"
+            maxLength={255}
+            className={FIELD_CLASS}
+            labelClass={LABEL_CLASS}
+            {...register('target_url')}
+            error={error}
+        />
+        <p className={HINT_CLASS}>{DATA.target.url.hint}</p>
+    </div>
+)
+
+/** Declaración de buena fe (DSA, art. 16): obligatoria en todas */
+const ClaimGoodFaithField = ({ DATA, register, error }: { DATA: CLAIM_FORM_TYPE, register: UseFormRegister<CreateClaimInput>, error?: string }) => (
+    <div className={cn(CARD_CLASS, "col-span-full")}>
+        <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" {...register('good_faith')} aria-invalid={!!error} aria-describedby={error ? 'good_faith-error' : undefined} className="mt-1 size-4 shrink-0 accent-mizume-tertiary" />
+            <span className="text-sm">{DATA.good_faith}</span>
+        </label>
+        <div id="good_faith-error"><InputError message={error} /></div>
+    </div>
 )
 
 /** Minúsculas y sin tildes: "corazon" encuentra "Corazón" */
 const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim()
 
-type ClaimPostFieldProps = Pick<ClaimFieldsProps, 'DATA' | 'posts' | 'post' | 'control' | 'onPostChange'>
+interface ClaimPickerProps {
+    DATA: CLAIM_FORM_TYPE
+    /** Textos del tipo: posts u obras */
+    TEXT: CLAIM_FORM_TYPE['target']['posts']
+    name: 'post_id' | 'work_id'
+    items: ClaimTarget[]
+    /** Elegido al cargar la página (?post= / ?work=) */
+    initial: ClaimTarget | null
+    control: ClaimControl
+    /** Tras elegir otro: los posts recargan su galería */
+    onChosen?: (id: number) => void
+}
 
 /**
- * Post reclamado. Elegido: se muestra con "Cambiar". Sin elegir (o cambiando): buscador + lista.
- * Al elegir, la página recarga solo `post` y `media` (?post={id}) para traer su galería.
+ * Post u obra reclamados. Elegido: se muestra con "Cambiar". Sin elegir (o cambiando): buscador + lista.
  */
-const ClaimPostField = ({ DATA, posts, post, control, onPostChange }: ClaimPostFieldProps) => {
-    const { field, fieldState } = useController({ control, name: 'post_id' })
-    const [picking, setPicking] = useState(post === null)
+const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: ClaimPickerProps) => {
+    const { field, fieldState } = useController({ control, name })
+    const [picking, setPicking] = useState(!items.some((item) => item.id === field.value) && initial === null)
     const [query, setQuery] = useState('')
-    const [loading, setLoading] = useState(false)
 
-    const selected = posts.find((p) => p.id === field.value) ?? null
+    const selected = items.find((item) => item.id === field.value) ?? null
 
     const results = useMemo(() => {
         const term = normalize(query)
-        return term ? posts.filter((p) => normalize(`${p.title} ${p.subject ?? ''}`).includes(term)) : posts
-    }, [posts, query])
+        return term ? items.filter((item) => normalize(`${item.title} ${item.subject ?? ''}`).includes(term)) : items
+    }, [items, query])
 
     const choose = (id: number) => {
         setPicking(false)
@@ -134,35 +232,23 @@ const ClaimPostField = ({ DATA, posts, post, control, onPostChange }: ClaimPostF
         if (id === field.value) return
 
         field.onChange(id)
-        onPostChange()
-        router.reload({
-            data: { post: id },
-            only: ['post', 'media'],
-            onStart: () => setLoading(true),
-            onFinish: () => setLoading(false),
-        })
+        onChosen?.(id)
     }
 
     return (
-        <div className={cn(CARD_CLASS, "h-full")}>
-            <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 pb-1">
-                    <h3 className="font-bold text-xl italic flex items-center gap-2">
-                        <FileText className="size-5" aria-hidden="true" />
-                        {DATA.target.title}
-                    </h3>
-                    {selected && !picking && (
-                        <button
-                            type="button"
-                            onClick={() => setPicking(true)}
-                            className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80", FOCUS_RING)}
-                        >
-                            <Pencil className="size-4" aria-hidden="true" />
-                            {DATA.target.change}
-                        </button>
-                    )}
-                </div>
-                <p className={HINT_CLASS}>{DATA.target.hint}</p>
+        <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className={HINT_CLASS}>{TEXT.hint}</p>
+                {selected && !picking && (
+                    <button
+                        type="button"
+                        onClick={() => setPicking(true)}
+                        className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80", FOCUS_RING)}
+                    >
+                        <Pencil className="size-4" aria-hidden="true" />
+                        {DATA.target.change}
+                    </button>
+                )}
             </div>
 
             {selected && !picking ? (
@@ -176,52 +262,50 @@ const ClaimPostField = ({ DATA, posts, post, control, onPostChange }: ClaimPostF
                             className={cn("self-start flex items-center gap-1.5 rounded-md bg-mizume-secondary px-3 py-1.5 text-sm font-bold text-mizume-secondary-foreground transition-opacity hover:opacity-80", FOCUS_RING)}
                         >
                             <ExternalLink className="size-4" aria-hidden="true" />
-                            {DATA.target.open}
+                            {TEXT.open}
                         </a>
                     )}
-                    {loading && <p className={HINT_CLASS} aria-live="polite">{DATA.target.loading}</p>}
                 </div>
             ) : (
                 <div className="flex flex-col gap-2">
                     <label className="relative block">
-                        <span className="sr-only">{DATA.target.search}</span>
+                        <span className="sr-only">{TEXT.search}</span>
                         <Search className="pointer-events-none absolute left-2 top-1/2 size-4 -translate-y-1/2 text-mizume-secondary-foreground/60" aria-hidden="true" />
                         <input
                             type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder={DATA.target.search}
+                            placeholder={TEXT.search}
                             className="w-full rounded-md border-mizume-primary/20 bg-mizume-secondary p-2 pl-8 text-mizume-secondary-foreground placeholder:text-mizume-secondary-foreground/40"
                         />
                     </label>
 
                     {results.length ? (
-                        <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto pr-1" aria-label={DATA.target.title}>
-                            {results.map((p) => (
-                                <li key={p.id}>
+                        <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto pr-1" aria-label={TEXT.label}>
+                            {results.map((item) => (
+                                <li key={item.id}>
                                     <button
                                         type="button"
-                                        onClick={() => choose(p.id)}
-                                        aria-pressed={p.id === field.value}
+                                        onClick={() => choose(item.id)}
+                                        aria-pressed={item.id === field.value}
                                         className={cn(
                                             "w-full rounded-md p-2 text-left cursor-pointer transition-colors hover:bg-white/10",
-                                            p.id === field.value && "bg-white/15",
+                                            item.id === field.value && "bg-white/15",
                                             FOCUS_RING,
                                         )}
                                     >
-                                        <ClaimPostSummary DATA={DATA} post={p} compact />
+                                        <ClaimPostSummary DATA={DATA} post={item} compact />
                                     </button>
                                 </li>
                             ))}
                         </ul>
                     ) : (
-                        <p className="text-sm opacity-80">{posts.length ? DATA.target.no_results : DATA.target.no_posts}</p>
+                        <BlocTurtleMessage status="dead" text={items.length ? TEXT.no_results : TEXT.none} className="p-2" imageClassName="h-20 w-20" />
                     )}
                 </div>
             )}
 
             <InputError message={fieldState.error?.message} />
-            <p className={HINT_CLASS}>{DATA.notice}</p>
         </div>
     )
 }

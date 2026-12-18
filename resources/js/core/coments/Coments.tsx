@@ -1,3 +1,4 @@
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { COMMENTS_DATA } from '@/constants/comments-constants'
 import { useLangStore } from '@/store/lang-store'
 import { type CommentRecord } from '@/types/definitions';
@@ -68,7 +69,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
                         </div>
                     ) : (
                         <div className="flex justify-center gap-4 p-4 rounded-md bg-mizume-fourthary hover:bg-item-active transition-colors duration-300 border border-card-border/50">
-                            <span>{DATA.empty}</span>
+                            <BlocTurtleMessage status="welcome" text={DATA.empty} className="p-0" imageClassName="h-20 w-20" />
                         </div>
                     )}
 

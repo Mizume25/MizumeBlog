@@ -3,6 +3,7 @@ import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 import { AUTH_CONSTANTS, AUTH_PLACEHOLDERS } from '@/constants/auth-constants';
+import GoogleIcon from '@/components/google-icon';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -131,7 +132,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     href="/auth/google"
                                     className="bg-white flex items-center justify-center gap-2 border px-4 py-2 rounded-xl hover:bg-gray-100 text-black w-full pt-3 pb-3"
                                 >
-                                    <img src="https://www.google.com/favicon.ico" className="w-5 h-5" alt="Google" />
+                                    <GoogleIcon className="size-5" />
                                     <span className="leading-none">{DATA.google}</span>
                                 </a>
                             </div>

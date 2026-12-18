@@ -48,6 +48,7 @@ export const POST_CONSTANTS_DATA = {
                 loading: "Cargando...",
                 kind_work: "Obra",
                 kind_author: "Autor",
+                community: "La biografía de un autor es de la comunidad: se asocia a la administración, puede editarla cualquier editor y los cambios se revisan.",
                 pending: "Ficha sin moderar",
                 work_dialog: {
                     title: "Elegir obra",
@@ -69,7 +70,7 @@ export const POST_CONSTANTS_DATA = {
                         items: [
                             "Un artículo trata sobre una obra o sobre un autor, nunca sobre los dos.",
                             "Solo puedes escribir un artículo por obra.",
-                            "Cada autor tiene una única biografía: si ya la tiene, no aparece en la lista.",
+                            "Cada autor tiene una única biografía: si ya la tiene, no aparece en la lista. Edítala desde su página.",
                             "Si la obra o el autor no existen, crea antes su ficha. Una ficha sin moderar ya se puede usar.",
                         ],
                     },
@@ -154,6 +155,7 @@ export const POST_CONSTANTS_DATA = {
                 loading: "Loading...",
                 kind_work: "Work",
                 kind_author: "Author",
+                community: "An author's biography belongs to the community: it is linked to the administration, any editor can edit it and changes are reviewed.",
                 pending: "Unmoderated entry",
                 work_dialog: {
                     title: "Choose work",
@@ -175,7 +177,7 @@ export const POST_CONSTANTS_DATA = {
                         items: [
                             "An article is about a work or about an author, never both.",
                             "You can only write one article per work.",
-                            "Each author has a single biography: if they already have one, they don't appear in the list.",
+                            "Each author has a single biography: if they already have one, they don't appear in the list. Edit it from their page.",
                             "If the work or the author doesn't exist, create its entry first. An unmoderated entry can already be used.",
                         ],
                     },

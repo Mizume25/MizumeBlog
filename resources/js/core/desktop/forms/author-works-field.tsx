@@ -2,6 +2,7 @@
  * @fileoverview Campo de obras del autor: galería con las elegidas + diálogo para elegirlas
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import InputError from "@/components/input-error"
 import { AUTHOR_FORM_TYPE } from "@/constants/author-form-constants"
 import { WORK_FORM_CONSTANT } from "@/constants/work-form-constants"
@@ -61,7 +62,6 @@ export const AuthorWorksField = ({ DATA, lang, works, control }: AuthorWorksFiel
                             {selected.length ? T.edit : T.add}
                         </Dialog.Trigger>
                     </div>
-                    <p className="text-xs opacity-70">{DATA.hints.works}</p>
                 </div>
 
                 {selected.length ? (
@@ -117,7 +117,7 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear }
     const [query, setQuery] = useState('')
     const q = normalize(query)
     const visible = q
-        ? works.filter((work) => normalize(`${work.title} ${work.abbreviation ?? ''}`).includes(q))
+        ? works.filter((work) => normalize([work.title, work.abbreviation, ...(work.synonyms ?? [])].filter(Boolean).join(' ')).includes(q))
         : works
 
     return (
@@ -180,7 +180,7 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear }
                             })}
                         </div>
                     ) : (
-                        <p className="py-6 text-center text-sm opacity-60">{works.length ? T.no_results : T.no_works}</p>
+                        <BlocTurtleMessage status="dead" text={works.length ? T.no_results : T.no_works} />
                     )}
                 </div>
 

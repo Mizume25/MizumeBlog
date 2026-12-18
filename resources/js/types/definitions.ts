@@ -14,7 +14,7 @@ export type Category = 'literatura' | 'animemanga';
  * @enum Medium
  * Medios de cada obra
  */
-export type Medium = "libro" | "poema" | "novela_ligera" | "novela" | "anime" | "manga" | "pelicula"
+export type Medium = "libro" | "poema" | "novela_ligera" | "novela" | "anime" | "manga" | "pelicula" | "novela_visual"
 
 
 /**
@@ -196,6 +196,8 @@ export type Work = Field & SoftDeletes & {
     title: string,
     slug: string,
     abbreviation: string | null,
+    /** Títulos alternativos, sin idioma («Shingeki no Kyojin», «SnK»). [] si no tiene */
+    synonyms: string[],
     category: Category,
     publish_date: string | null,
     sinopsi: string,
@@ -214,7 +216,7 @@ export type Work = Field & SoftDeletes & {
 /**
  * @type Author
  * interfaz de Autor (ficha neutra de una persona real)
- * description: traducible, llega ya resuelta al idioma actual
+ * description: traducible y opcional, llega ya resuelta al idioma actual (vacía si no tiene)
  */
 export type Author = Field & SoftDeletes & {
     name: string | null,
@@ -262,8 +264,6 @@ export type Post = Field & SoftDeletes & {
     article_type: ArticleType | null,
     /** Destacado si no es null */
     featured_at: string | null,
-    /** Quién lo destacó: el propio autor (consume cupo) o un admin */
-    featured_by: number | null,
 }
 
 /**
@@ -378,6 +378,10 @@ export type WorkRecord = Work & {
     media: Media[]
     tags: Tag[],
     authors: Author[]
+    /** Solo en la ficha pública (works.show): crédito de la portada, p. ej. la fuente de la que se importó */
+    cover_credit?: MediaCredit | null
+    /** Solo en la ficha pública: la fuente de la que se importó, con enlace a su ficha */
+    external_source?: { name: string, url: string | null } | null
 }
 
 /** Work para el formulario de edición: title y sinopsi llegan con todas sus traducciones. */
@@ -388,7 +392,18 @@ export type WorkEditRecord = Omit<WorkRecord, 'title' | 'sinopsi'> & {
 
 
 /** Obra para la galería del formulario de autores: solo lo que se pinta */
-export type WorkLocal = Pick<Work, 'id' | 'title' | 'medium' | 'cover_url'> & {
+/**
+ * Textos importados que el editor no cambia (ExternalReference::locked_fields): ["sinopsi.en"].
+ * null si la ficha no se importó o quien edita es administrador.
+ */
+export type ImportedTexts = {
+    fields: string[]
+    /** «Hardcover» */
+    source: string
+    url: string | null
+} | null
+
+export type WorkLocal = Pick<Work, 'id' | 'title' | 'medium' | 'cover_url' | 'synonyms'> & {
     abbreviation: string | null
 }
 

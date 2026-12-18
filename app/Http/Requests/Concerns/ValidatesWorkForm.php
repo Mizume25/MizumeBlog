@@ -22,6 +22,10 @@ trait ValidatesWorkForm
             'title.en'     => ['nullable', 'required_without:title.es', 'string', 'min:2', 'max:255'],
             // Un solo valor, siempre la forma inglesa (AOT)
             'abbreviation' => ['nullable', 'string', 'min:2', 'max:15'],
+            // Títulos alternativos, sin idioma. Repetidos y vacíos los limpia Work al guardar
+            'synonyms'     => ['nullable', 'array', 'max:' . Work::MAX_SYNONYMS],
+            // nullable: los vacíos llegan como null (ConvertEmptyStringsToNull) y el cast los descarta
+            'synonyms.*'   => ['nullable', 'string', 'max:150'],
             'category'     => ['required', Rule::enum(WorkCategory::class)],
             'medium'       => ['required', Rule::enum(WorkMedium::class)],
             'publish_date' => ['nullable', 'date_format:Y-m-d'],
@@ -46,7 +50,7 @@ trait ValidatesWorkForm
     {
         return collect($this->input('title'))
             ->filter(fn($title) => is_string($title) && filled($title))
-            ->flatMap(fn(string $title) => Work::possibleDuplicates($title, $this->input('abbreviation'))->limit(5)->get())
+            ->flatMap(fn(string $title) => Work::possibleDuplicates($title, $this->input('abbreviation'), (array) $this->input('synonyms', []))->limit(5)->get())
             ->unique('id')
             ->map(fn(Work $work) => $this->duplicateName($work))
             ->values()

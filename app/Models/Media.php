@@ -46,11 +46,45 @@ class Media extends BaseMedia implements Moderated
     /** También es el nombre de la conversión */
     public const CROP = 'crop';
     public const MODERATED = 'moderated';
+    /** Fuente de la que se copió al importar una obra ('hardcover'). Ningún formulario la cambia: sirve para retirarlas todas */
+    public const IMPORTED_FROM = 'imported_from';
+    /**
+     * Sustituto de una portada retirada: { source: 'hardcover', at: fecha }. Es la tortuga invisible (PLACEHOLDER):
+     * la obra no se queda sin portada y se sabe por qué la tiene. Un editor puede subir otra encima.
+     */
+    public const REPLACED = 'replaced';
+    /** Imagen del sustituto, dentro de public/ */
+    public const PLACEHOLDER = 'Icons/turtle/missing.png';
 
     private const ARTIST_MAX = 120;
     private const SOCIAL_MAX = 255;
 
     protected $appends = ['original_url', 'preview_url', 'credit', 'moderated'];
+
+    // --- Importadas de una API ---
+
+    /**
+     * Portadas copiadas de una fuente externa al importar obras. Por la marca IMPORTED_FROM o, en las copiadas
+     * antes de existir la marca, por el enlace del crédito a la fuente (que un editor sí puede cambiar).
+     */
+    public function scopeImportedFrom(Builder $query, string $source, string $creditUrlPrefix): Builder
+    {
+        return $query->where(function (Builder $q) use ($source, $creditUrlPrefix) {
+            $q->where('custom_properties->' . self::IMPORTED_FROM, $source)
+                ->orWhere('custom_properties->' . self::CREDIT . '->social', 'like', addcslashes($creditUrlPrefix, '%_\\') . '%');
+        });
+    }
+
+    /** Sustitutos (tortuga invisible) de las portadas retiradas de una fuente */
+    public function scopeReplacedFrom(Builder $query, string $source): Builder
+    {
+        return $query->where('custom_properties->' . self::REPLACED . '->source', $source);
+    }
+
+    public function isPlaceholder(): bool
+    {
+        return $this->hasCustomProperty(self::REPLACED);
+    }
 
     // --- Créditos ---
 

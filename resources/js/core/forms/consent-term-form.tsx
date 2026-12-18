@@ -119,9 +119,8 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                     className="mt-6 w-full"
                     form={{ register, errors, submitCount }}
                     noDefault
-                    note={DATA.note}
                     fields={[
-                        { name: 'body', label: DATA.labels.body, type: 'textarea', rows: 6, icon: ScrollText, placeholder: DATA.placeholders.body, hint: DATA.hints.body },
+                        { name: 'body', label: DATA.labels.body, type: 'textarea', rows: 6, icon: ScrollText, placeholder: DATA.placeholders.body },
                     ]}
                 />
 

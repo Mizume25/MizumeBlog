@@ -2,6 +2,7 @@
  * @fileoverview Componentes de manage de tags
  */
 
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { createPortal } from "react-dom";
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
@@ -62,7 +63,12 @@ export const ManageMain = ({ paginated, lang, ...props }: ManageProps) => {
                 {/* Guía de tags + ayuda general: un solo bloque, separados por una línea (igual que en works) */}
                 <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-secondary text-mizume-secondary-foreground rounded-2xl">
                     <WorkGuide guide={props.DATA.guide} />
-                    <HelpForms className="border-t border-white/15 pt-2" lang={lang} helpText={props.DATA.help} />
+                    <HelpForms
+                        className="border-t border-white/15 pt-2"
+                        lang={lang}
+                        helpText={props.DATA.help}
+                        notes={[props.DATA.form.note, props.DATA.form.name.hint]}
+                    />
                 </div>
 
                 {/* Condiciones del formulario activo (crear / editar); empty:hidden evita el hueco si ya las aceptó */}
@@ -90,6 +96,7 @@ const ManageIndex = ({ ...props }: ManageProps) => {
 
             {/* Sección de etiquetas */}
             <section className="flex-1 p-4 bg-secondary rounded-2xl ">
+                {paginated.data.length === 0 && <BlocTurtleMessage status="dead" text={props.DATA.list.empty} />}
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
 
 
@@ -325,9 +332,8 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
 
                  <LangFields
                     form={form}
-                    note={DATA.note}
                     fields={[
-                        { name: 'name', label: DATA.name.label, icon: TagIcon, placeholder: DATA.name.placeholder, hint: DATA.name.hint, autoFocus: true },
+                        { name: 'name', label: DATA.name.label, icon: TagIcon, placeholder: DATA.name.placeholder, autoFocus: true },
                     ]}
                 />
 

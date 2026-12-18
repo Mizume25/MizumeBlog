@@ -1,6 +1,7 @@
 ﻿/**
  * @fileoverview Bloque de metricas he informacion
  */
+import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { Lang } from "@/store/lang-store";
 import { PostRecord } from "@/types/definitions";
 import { Link } from '@inertiajs/react';
@@ -26,10 +27,12 @@ const InfoCurrentActivitytext = {
     es: {
         title: "Actividad Reciente",
         draft: "Borrador",
+        empty: "Aún no hay actividad.",
     },
     en: {
         title: "Recent activity",
-        draft: "Draft"
+        draft: "Draft",
+        empty: "No activity yet.",
     }
 }
 
@@ -44,6 +47,7 @@ export function InfoCurrentActivity({ posts, lang }: InfoCurrentActivityProps) {
             <div className="border-b border-card-foreground px-5 py-4">
                 <h3 className="text-card-foreground">{DATA.title}</h3>
             </div>
+            {POSTS.length === 0 && <BlocTurtleMessage status="dead" text={DATA.empty} className="text-card-foreground" imageClassName="h-20 w-20" />}
             <div className="p-1 capitalize">
                 {POSTS.map((act, i) => (
                     <div key={i} className="flex gap-3 border-b border-card-foreground/40 p-3 last:border-0 text-card-foreground cursor-pointer hover:bg-card-muted hover:text-card-muted-foreground">
@@ -183,7 +187,7 @@ export function InfoTagsContent({ posts, lang, limit = 8 }: InfoTagsContentProps
             <p className="text-[10px] italic text-card-muted-foreground mb-4">{DATA.subtitle}</p>
 
             {TAGS.length === 0 ? (
-                <p className="text-xs italic text-card-muted-foreground">{DATA.empty}</p>
+                <BlocTurtleMessage status="dead" text={DATA.empty} className="p-2 text-card-muted-foreground" imageClassName="h-20 w-20" />
             ) : (
                 <div className="flex flex-wrap gap-2">
                     {TAGS.map((tag, i) => {
@@ -477,6 +481,7 @@ interface InfoTableProps {
 const InfoTableText = {
     es: {
         title: "Tabla de Publicaciones",
+        empty: "No hay publicaciones que coincidan con el filtro.",
         header: ["Título", "Estado", "Fecha Publi.", "Destacado", "Acciones"],
         status: {
             publish: "Publicado",
@@ -485,6 +490,7 @@ const InfoTableText = {
     },
     en: {
         title: "Posts Table",
+        empty: "No posts match the filter.",
         header: ["Title", "Status", "Publish Date", "Featured", "Actions"],
         status: {
             publish: "Published",
@@ -706,8 +712,10 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
 
             </div>
 
+            {posts.length === 0 && <BlocTurtleMessage status="dead" text={DATA.empty} className="text-mizume-primary-foreground" />}
+
             {/* Vista tablet/desktop: tabla (md–xl: Fecha y Destacado pasan bajo el título) */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className={`hidden overflow-x-auto ${posts.length > 0 ? 'md:block' : ''}`}>
                 <table className="w-full text-left border-collapse">
                     <thead className="bg-accent/20 text-[10px] uppercase tracking-widest text-muted-foreground border-b border-border">
                         <tr>

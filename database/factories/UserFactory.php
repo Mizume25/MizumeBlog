@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'birth_date' => fake()->dateTimeBetween('-60 years', '-19 years')->format('Y-m-d'),
             'password' => static::$password ??= Hash::make('password'),
             'role' => UserRole::User,
             'google_id' => null,
@@ -41,6 +42,14 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /** Cuenta anterior a la fecha de nacimiento */
+    public function withoutBirthDate(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'birth_date' => null,
         ]);
     }
 

@@ -168,6 +168,7 @@ return [
         'audience_prize'           => 'audience prize',
         'audience_winner'          => 'audience winner',
         'available'                => 'available',
+        'birth_date'               => 'date of birth',
         'birthday'                 => 'birthday',
         'body'                     => 'body',
         'city'                     => 'city',

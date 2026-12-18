@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PostType;
+use App\Enums\RevisionAction;
 use App\Filters\AuthorFilter;
 use App\Filters\WorkFilters;
 use App\Http\Controllers\Concerns\SharesConsentTerms;
@@ -18,6 +19,8 @@ use App\Models\Tag;
 use App\Models\Work;
 use App\Services\MarkdownService;
 use App\Services\PostGalleryService;
+use App\Services\RevisionService;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -33,6 +36,7 @@ class PostController extends Controller
     public function __construct(
         private MarkdownService $markdown,
         private PostGalleryService $gallery,
+        private RevisionService $revisions,
     ) {}
 
     /**
@@ -75,12 +79,16 @@ class PostController extends Controller
      * Orden: primero la galería (gestor de imágenes, en el orden recibido) y después el .md,
      * para que sus imágenes del ordenador (![x](foto.png)) encuentren las subidas en esta petición.
      * Sin .md se empieza de cero: se crea el archivo del idioma elegido con el título como sección.
+     *
+     * La biografía de un autor no es de quien la escribe: se asocia a un administrador (Post::communityOwner).
      */
     public function store(StorePost $request): RedirectResponse
     {
         $data = $request->validated();
 
-        [$post, $removed] = DB::transaction(function () use ($request, $data) {
+        $author = isset($data['author_id']) ? Author::findOrFail($data['author_id']) : null;
+
+        [$post, $removed] = $this->moderated($author, function () use ($request, $data, $author) {
             $post = new Post([
                 'title'        => array_filter($data['title']),
                 'description'  => array_filter($data['description'] ?? []),
@@ -88,7 +96,7 @@ class PostController extends Controller
                 'type'         => PostType::Article,
                 'work_id'      => $data['work_id'] ?? null,
                 'author_id'    => $data['author_id'] ?? null,
-                'user_id'      => Auth::id(),
+                'user_id'      => $author ? Post::communityOwner($request->user())->id : Auth::id(),
             ]);
 
 
@@ -113,6 +121,7 @@ class PostController extends Controller
     /**
      * Editar post: carga sus datos en PostForm.
      * - legality (contenido legal de la web): solo administradores.
+     * - Biografía de un autor: cualquier editor.
      * - El resto: su autor o un administrador.
      */
     public function edit(Request $request, Post $post)
@@ -163,7 +172,7 @@ class PostController extends Controller
     {
         $data = $request->validated();
 
-        $removed = DB::transaction(function () use ($request, $data, $post) {
+        $removed = $this->moderated($post->author, function () use ($request, $data, $post) {
             // replace: un idioma que se vacía en el formulario deja de existir (setTranslations lo conservaría)
             $post->replaceTranslations('title', array_filter($data['title']));
             $post->replaceTranslations('description', array_filter($data['description'] ?? []));
@@ -218,6 +227,29 @@ class PostController extends Controller
         $post->restore();
 
         return back()->with('success', __('entities.posts.restore', ['title' => $post->title]));
+    }
+
+    /**
+     * Ejecuta $save en una transacción. Si el post es la biografía de un autor, a través de RevisionService:
+     * el cambio queda en un ticket de ese autor y su ficha, «sin moderar» si no lo hace un administrador.
+     *
+     * @template T
+     * @param Closure(): T $save
+     * @return T
+     */
+    private function moderated(?Author $author, Closure $save): mixed
+    {
+        if ($author === null) {
+            return DB::transaction($save);
+        }
+
+        $result = null;
+
+        $this->revisions->record($author, RevisionAction::Update, function () use ($save, &$result) {
+            $result = $save();
+        });
+
+        return $result;
     }
 
     /**

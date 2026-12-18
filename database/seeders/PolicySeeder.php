@@ -22,6 +22,8 @@ use RuntimeException;
  *   policies/{code}/content_en.md + index_en.json  (en)
  *
  * Las políticas que ya no están en la receta se eliminan (su contenido ya no existe en disco).
+ * Necesita un administrador (php artisan app:create-user): las políticas se asocian al primero.
+ * El user_id de la receta no se usa: es el de la base de datos de la que se exportó.
  * Idempotente: se puede relanzar.
  */
 class PolicySeeder extends Seeder
@@ -41,12 +43,8 @@ class PolicySeeder extends Seeder
     public function run(): void
     {
         $recipe = $this->recipe();
-        $admin = User::admins()->first();
-
-        if (! $admin) {
-            $this->command?->warn('PolicySeeder: no hay admin, políticas omitidas');
-            return;
-        }
+        // Antes de borrar nada del disco
+        $admin = User::primaryAdminOrFail();
 
         $disk = Storage::disk(self::DISK);
         $disk->deleteDirectory(self::ROOT);
@@ -90,7 +88,7 @@ class PolicySeeder extends Seeder
         $post = Post::withTrashed()->firstOrNew(['code' => $row['code']]);
 
         $post->type = PostType::from($row['type'] ?? PostType::Policy->value);
-        $post->user_id = User::whereKey($row['user_id'] ?? null)->exists() ? (int) $row['user_id'] : $admin->id;
+        $post->user_id = $admin->id;
         $post->publish_date = $row['publish_date'] ?? now();
         $post->deleted_at = null;
         $post->setTranslations('title', $this->translations($row['title'] ?? null));

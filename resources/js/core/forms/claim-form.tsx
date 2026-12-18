@@ -28,7 +28,7 @@ export interface ClaimFormHandler {
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const ClaimForm = forwardRef<ClaimFormHandler, ClaimFormProps>(({ DATA, posts, post, media, claimant, limits, onSubmit, processing = false }, ref) => {
+const ClaimForm = forwardRef<ClaimFormHandler, ClaimFormProps>(({ DATA, posts, post, works, work, site, media, claimant, limits, onSubmit, processing = false }, ref) => {
 
     const {
         register,
@@ -42,7 +42,12 @@ const ClaimForm = forwardRef<ClaimFormHandler, ClaimFormProps>(({ DATA, posts, p
     } = useForm<CreateClaimInput, unknown, CreateClaimOutput>({
         resolver: zodResolver(ClaimSchema),
         defaultValues: {
+            // Desde una obra (?work=) se reclama la obra; si no, un post
+            target: work && !post ? 'work' : 'post',
             post_id: post?.id ?? 0,
+            work_id: work?.id ?? 0,
+            target_url: '',
+            good_faith: false,
             name: claimant?.name ?? '',
             email: claimant?.email ?? '',
             message: '',
@@ -52,11 +57,13 @@ const ClaimForm = forwardRef<ClaimFormHandler, ClaimFormProps>(({ DATA, posts, p
     });
 
     useImperativeHandle(ref, () => ({
-        // Se mantiene el post elegido: lo normal es reclamar otra cosa del mismo post o salir
+        // Se mantiene lo elegido: lo normal es reclamar otra cosa de lo mismo o salir
         resetForm: () => {
-            const postId = getValues('post_id')
+            const { target, post_id, work_id } = getValues()
             reset()
-            setValue('post_id', postId)
+            setValue('target', target)
+            setValue('post_id', post_id)
+            setValue('work_id', work_id)
         },
         setServerErrors: (serverErrors) => applyServerErrors(serverErrors, setError),
     }), [reset, setError, getValues, setValue]);
@@ -73,6 +80,9 @@ const ClaimForm = forwardRef<ClaimFormHandler, ClaimFormProps>(({ DATA, posts, p
                     DATA={DATA}
                     posts={posts}
                     post={post}
+                    works={works}
+                    work={work}
+                    site={site}
                     media={media}
                     onPostChange={() => setValue('media', [])}
                     emailLocked={claimant !== null}

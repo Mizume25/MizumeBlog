@@ -5,8 +5,8 @@ import useAuthorEdit from "@/hooks/custom/forms/use-author-edit"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
-import { AuthorEditRecord, WorkLocal } from "@/types/definitions"
-import { Head } from "@inertiajs/react"
+import { AuthorEditRecord, ImportedTexts, WorkLocal } from "@/types/definitions"
+import { Head, Link } from "@inertiajs/react"
 
 
 interface AuthorEditProps {
@@ -14,10 +14,13 @@ interface AuthorEditProps {
   works: WorkLocal[],
   /** Seudónimo o, si no tiene, nombre y apellidos */
   displayName: string,
+  /** Su biografía; null si aún no la tiene */
+  articleId: number | null,
+  imported: ImportedTexts,
 }
 
 
-function AuthorEdit({ author, works, displayName }: AuthorEditProps) {
+function AuthorEdit({ author, works, displayName, articleId, imported }: AuthorEditProps) {
 
   // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
   const { formRef, processing, handleUpdate } = useAuthorEdit(author.slug)
@@ -48,10 +51,21 @@ function AuthorEdit({ author, works, displayName }: AuthorEditProps) {
   return (
     <BlogLayout routes={routes}>
       <Head title={head} />
+      {/* Biografía: un único post por autor, de la comunidad. Se edita en el formulario de posts */}
+      <div className="mx-auto mb-4 flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-lg bg-mizume-primary px-4 py-3 text-mizume-primary-foreground">
+        <p className="min-w-60 flex-1 text-sm">{articleId ? PAGE.article.edit.text : PAGE.article.create.text}</p>
+        <Link
+          href={articleId ? route("panel.posts.edit", articleId) : route("panel.posts.create")}
+          className="rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+        >
+          {articleId ? PAGE.article.edit.link : PAGE.article.create.link}
+        </Link>
+      </div>
       {/* La key monta un formulario nuevo por autor: así useForm aplica sus defaultValues */}
       <AuthorForm key={author.id} ref={formRef} DATA={DATA} works={works} onSubmit={handleUpdate} processing={processing || deleting}
         head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete} onDelete={() => handleDelete(PAGE.confirm.title, PAGE.confirm.text)}
         profile_url={author.profile_url}
+        imported={imported}
         status={author.status}
         defaultValues={{
           name: author.name ?? '',

@@ -45,6 +45,7 @@ import { Route, SharedData, Terms } from '@/types';
 import BlogToggler from '@/components/ui/blog-toggler-';
 import { useLangStore } from '@/store/lang-store';
 import { ROUTE } from '@/constants/routes';
+import { openCookieSettings } from '@/lib/analytics';
 
 const NETWORKS = [
   {
@@ -85,6 +86,7 @@ export const DATA = {
     title: "MizumeBlog",
     subtitle: "comunidad",
     toggle: "Mostrar u ocultar el menú",
+    cookies: "Configurar cookies",
     sidebar: {
       header: "Contenido Principal",
       items: [
@@ -150,6 +152,7 @@ export const DATA = {
     title: "MizumeBlog",
     subtitle: "community",
     toggle: "Show or hide the menu",
+    cookies: "Cookie settings",
 
     sidebar: {
       header: "Main Content",
@@ -270,12 +273,16 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
           </div>
         </div>
 
+        {/* Siempre se pinta: las cookies deben poder configurarse aunque no haya enlaces legales */}
         <ul className="list-none mt-4  pt-4 border-t border-current/40 grid grid-cols-2 sm:grid-cols-3 lg:flex lg:justify-center gap-x-6 py-4">
           {terms.map((p, i) => (
             <li key={i} className="text-xs opacity-80">
               <a href={route("legality.show", p.code)}>{p.title}</a>
             </li>
           ))}
+          <li className="text-xs opacity-80">
+            <button type="button" onClick={openCookieSettings} className="cursor-pointer text-start">{content.cookies}</button>
+          </li>
         </ul>
       </footer>
     );

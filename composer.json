@@ -21,9 +21,11 @@
         "laravel/socialite": "^5.26",
         "laravel/tinker": "^3.0",
         "league/commonmark": "^2.8",
+        "maatwebsite/excel": "^4.0",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-sluggable": "^4.0",
         "spatie/laravel-translatable": "^6",
+        "symfony/http-client": "^8.2",
         "tightenco/ziggy": "^2.4"
     },
     "require-dev": {

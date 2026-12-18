@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\ArticleType;
 use App\Models\Author;
 use App\Models\Comment;
 use App\Models\Post;
@@ -13,6 +12,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Datos de prueba para la estructura actual.
+ * El administrador no se crea aquí (su contraseña quedaría en el código): antes, php artisan app:create-user.
  *
  * Orden: usuarios → fichas neutras (tags, authors, works) → posts → comentarios
  *        → pivotes (works_tags, works_authors) → contenido en disco → imágenes.
@@ -35,7 +35,6 @@ class DatabaseSeeder extends Seeder
 
     private function createUsers(): void
     {
-        User::factory()->admin()->create();
         User::factory(self::EDITORS)->editor()->create();
         User::factory(self::USERS)->create();
     }
@@ -73,7 +72,7 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Artículos de works: un usuario escribe como máximo un post por work (unique user_id + work_id).
-     * Artículos de authors: un único artículo por author (unique author_id).
+     * Artículos de authors: un único artículo por author (unique author_id), siempre del administrador.
      * Cada editor destaca uno de sus posts publicados (cupo por defecto = 1) y deja uno en borrador.
      */
     private function createPosts(): void
@@ -89,18 +88,13 @@ class DatabaseSeeder extends Seeder
                 ($i === 0 ? $factory->draft() : $factory)->create();
             }
 
-            $editor->posts()->publishPosts()->inRandomOrder()->first()?->feature($editor);
+            $editor->posts()->publishPosts()->inRandomOrder()->first()?->feature();
         }
 
-        // Un destacado puesto por el admin: no consume el cupo del autor
-        $admin = User::admins()->first();
-        Post::ofArticleType(ArticleType::Work)->publishPosts()->whereNull('featured_at')
-            ->inRandomOrder()->first()?->feature($admin);
-
-        $editors = User::editors()->pluck('id');
+        $admin = User::primaryAdminOrFail();
 
         foreach (Author::all() as $author) {
-            Post::factory()->forAuthor($author)->create(['user_id' => $editors->random()]);
+            Post::factory()->forAuthor($author)->create(['user_id' => $admin->id]);
         }
     }
 
@@ -111,6 +105,9 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Antes de crear nada: el administrador no es un dato de prueba
+        User::primaryAdminOrFail();
+
         $this->createUsers();
         $this->createTags();
         $this->createAuthors();

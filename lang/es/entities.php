@@ -21,11 +21,16 @@ return [
         'not_reviewable' => 'Esta reclamación ya no está en revisión: no se ha cambiado nada.',
         'sent'           => 'Reclamación enviada. Un administrador la revisará.',
         'sent_verify'    => 'Reclamación enviada. Te hemos mandado un email a :email: confírmala desde el enlace (caduca en 24 horas).',
-        'duplicate'      => 'Ya tienes una reclamación abierta sobre este post con este email.',
+        'duplicate'      => 'Ya tienes una reclamación abierta sobre esto con este email.',
+        'own_site'       => 'Tiene que ser una página de esta web (:site). Lo que está en otras webs no lo podemos retirar.',
         'verified'       => 'Email confirmado: tu reclamación ya está en revisión.',
         'verify_failed'  => 'El enlace no es válido o ha caducado. Si hace falta, envía la reclamación de nuevo.',
         'fields'         => [
-            'post'    => 'post',
+            'target'     => 'qué reclamas',
+            'post'       => 'post',
+            'work'       => 'obra',
+            'target_url' => 'dirección de la página',
+            'good_faith' => 'declaración de buena fe',
             'name'    => 'nombre',
             'email'   => 'email',
             'message' => 'mensaje',
@@ -51,6 +56,34 @@ return [
         'not_pending'    => 'Este ticket ya estaba resuelto.',
         'not_restorable' => 'No se puede restaurar: ya no está en la papelera.',
     ],
+    // Crear obras desde una API externa (Hardcover): HardCoverApiController e ImportHardCoverWork
+    'import' => [
+        'created'     => 'La obra «:name» se ha añadido desde :source. Revisa los datos y escribe la sinopsis en español.',
+        'unavailable' => ':source no responde ahora mismo. Inténtalo más tarde o crea la obra a mano.',
+        'unauthorized' => ':source ha rechazado la clave de acceso (caducada o sin permiso). Avisa a un administrador; mientras tanto, crea la obra a mano.',
+        'rate_limited' => ':source nos pide esperar un poco. Vuelve a intentarlo en :minutes min o crea la obra a mano.',
+        'already'     => 'Esta obra ya está en MizumeBlog: «:name».',
+        'already_trashed' => '«:name» ya se importó y está en la papelera. Un administrador puede restaurarla desde su ticket.',
+        'locked'      => 'Este texto llegó de :source y no se cambia. Añade tu versión en español.',
+        'not_found'   => 'Ese libro ya no está disponible. Vuelve a buscarlo.',
+    ],
+
+    'csv' => [
+        'file'            => 'archivo CSV',
+        'unreadable'      => 'No se ha podido leer el archivo. Guárdalo como CSV (UTF-8) y vuelve a subirlo.',
+        'empty'           => 'El archivo no tiene obras: solo cabeceras o filas vacías.',
+        'too_many'        => 'Como mucho :max obras por archivo. Divídelo en varios.',
+        'missing_columns' => 'Faltan columnas obligatorias: :columns. Descarga la plantilla para ver cuáles son.',
+        'repeated'        => 'Esta obra ya está en la fila :row.',
+        'medium_category' => 'El medio «:medium» no es de la categoría «:category».',
+        'expired'         => 'La vista previa ha caducado. Vuelve a subir el archivo.',
+        'created'         => '{1} Se ha creado 1 obra. Ahora puedes subir su portada.|[2,*] Se han creado :count obras. Ahora puedes subir sus portadas.',
+    ],
+    'images' => [
+        'none'  => 'Elige al menos una imagen.',
+        'saved' => '{0} No se ha guardado ninguna imagen.|{1} Se ha guardado 1 imagen.|[2,*] Se han guardado :count imágenes.',
+    ],
+
     'works' => [
         'create'    => 'La obra «:name» se ha creado correctamente.',
         'edit'      => 'La obra «:name» se ha guardado correctamente.',
@@ -59,6 +92,7 @@ return [
         'fields'    => [
             'title'        => 'título',
             'abbreviation' => 'abreviatura',
+            'synonyms'     => 'títulos alternativos',
             'category'     => 'categoría',
             'medium'       => 'medio',
             'publish_date' => 'fecha de publicación',
@@ -72,7 +106,7 @@ return [
         'create'      => 'La ficha de «:name» se ha creado correctamente.',
         'edit'        => 'La ficha de «:name» se ha guardado correctamente.',
         'delete'      => 'La ficha de «:name» se ha borrado correctamente.',
-        'has_article' => 'No se puede borrar «:name»: tiene un artículo escrito.',
+        'has_article' => 'No se puede borrar «:name»: tiene una biografía escrita.',
         'fields'      => [
             'name'        => 'nombre',
             'last_name'   => 'apellidos',
@@ -144,5 +178,15 @@ return [
         'created' => 'Se ha añadido la cita de :author.',
         'updated' => 'Se ha guardado la cita de :author.',
         'deleted' => 'Se ha borrado la cita de :author.',
+    ],
+    'featured' => [
+        'saved'   => 'Se han guardado tus posts destacados.',
+        'limit'   => 'No se ha aplicado ningún cambio: tu límite es de :limit destacados.',
+        'invalid' => 'Algún post ya no se puede destacar. No se ha aplicado ningún cambio: vuelve a cargar la página.',
+    ],
+    'users' => [
+        'updated'  => 'Se ha guardado el usuario «:name».',
+        'unfeatured' => '{1} Se ha quitado 1 destacado para ajustarse al nuevo límite.|[2,*] Se han quitado :count destacados para ajustarse al nuevo límite.',
+        'own_role' => 'No puedes cambiar tu propio rol: pídeselo a otro administrador.',
     ],
 ];

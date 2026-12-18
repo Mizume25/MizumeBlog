@@ -43,7 +43,7 @@ function HomeActions({ TEXT, dirty, locked, saving, toggling, onSave, onReset, o
             <button type="button" disabled={locked || !dirty || saving} onClick={onSave} className={`${BTN} bg-mizume-secondary text-mizume-secondary-foreground`}>
                 <Save className="size-4" /> {saving ? TEXT.saving : TEXT.save}
             </button>
-            <button type="button" disabled={locked || !dirty || saving} onClick={onReset} className={`${BTN} bg-background text-foreground`}>
+            <button type="button" disabled={locked || !dirty || saving} onClick={onReset} className={`${BTN} bg-secondary text-secondary-foreground`}>
                 <RotateCcw className="size-4" /> {TEXT.reset}
             </button>
             <button

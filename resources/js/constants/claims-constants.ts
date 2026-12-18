@@ -48,6 +48,7 @@ export const DATA_CLAIMS = {
             message: "Mensaje",
             proofs: "Pruebas aportadas",
             noProofs: "No hay enlaces válidos (solo se muestran http/https).",
+            target: { title: "Qué se reclama", post: "Un post", work: "Una obra y su portada", url: "Otra página", open: "Abrir", edit: "Editar la ficha", deleted: "Obra borrada", good_faith: "Declaró actuar de buena fe", no_good_faith: "Sin declaración de buena fe (enviada antes de pedirla)" },
             posts: "Posts reclamados",
             noPosts: "No reclama ningún post.",
             media: "Imágenes reclamadas",
@@ -109,6 +110,7 @@ export const DATA_CLAIMS = {
             view: "View",
         },
         show: {
+            target: { title: "What is claimed", post: "A post", work: "A work and its cover", url: "Another page", open: "Open", edit: "Edit the work", deleted: "Work deleted", good_faith: "Stated good faith", no_good_faith: "No good faith statement (sent before it was required)" },
             back: "Back to claims",
             claimant: "Claimant",
             account: "Site account",

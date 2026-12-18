@@ -1,7 +1,7 @@
 import { COMMENTS_DATA } from '@/constants/comments-constants'
 import { useLangStore } from '@/store/lang-store'
 import { SharedData } from '@/types';
-import { router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
 import ComentProfile from './ComentProfile';
 
@@ -41,6 +41,7 @@ function ComentForm({ onCreate }: ComentFormProps) {
                         <ComentProfile avatar={auth.user.avatar} />
                         <div className="flex-grow space-y-3">
                             <textarea
+                                aria-label={DATA.title}
                                 value={body} // Vinculamos el valor
                                 onChange={(e) => setBody(e.target.value)} // Actualizamos el estado
                                 placeholder={DATA.placeholder(auth.user.name)}
@@ -65,12 +66,13 @@ function ComentForm({ onCreate }: ComentFormProps) {
             ) : (
                 <div className="flex items-start gap-4 opacity-80">
                     <div className="flex-grow rounded-md border border-dashed border-card-border bg-input/50 p-6 text-center">
-                        <button
-                            onClick={() => router.get(route('register'))}
-                            className="cursor-pointer rounded-md bg-card-header px-8 py-2 font-bold text-card-header-foreground shadow-lg transition-all hover:bg-card-muted"
+                        {/* Navega: es un enlace, no un botón */}
+                        <Link
+                            href={route('register')}
+                            className="inline-block cursor-pointer rounded-md bg-card-header px-8 py-2 font-bold text-card-header-foreground shadow-lg transition-all hover:bg-card-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                         >
                             {DATA.register}
-                        </button>
+                        </Link>
                     </div>
                 </div>
             )}

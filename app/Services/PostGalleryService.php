@@ -98,6 +98,24 @@ class PostGalleryService
         return $deleted->count();
     }
 
+    /**
+     * Añade una imagen al final de la galería desde el editor de contenido (PostMediaRequest).
+     *
+     * @param array{name?: ?string, alt?: ?array, credit?: ?array} $data
+     */
+    public function add(Post $post, UploadedFile $file, array $data): Media
+    {
+        $name = $data['name'] ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+
+        return $post->addMedia($file)
+            ->usingName($post->uniqueMediaKey($name))
+            ->withCustomProperties([
+                ...Media::creditProperties($data['credit']['artist'] ?? null, $data['credit']['social'] ?? null),
+                ...Media::altProperties($data['alt'] ?? null),
+            ])
+            ->toMediaCollection('gallery');
+    }
+
     /** Imagen subida desde el ordenador del autor */
     private function upload(Post $post, UploadedFile $file, string $key, array $alt): Media
     {

@@ -58,6 +58,18 @@ export type ClaimMedia = Pick<Media, "id" | "name" | "collection_name" | "origin
     credit: MediaCredit | null,
 }
 
+/** Qué se reclama: un post (y su galería), una obra (y su portada) u otra página de la web */
+export type ClaimTargetType = "post" | "work" | "url"
+
+/** Obra reclamada, en la ficha del backoffice */
+export interface ClaimWork {
+    id: number,
+    title: string,
+    deleted: boolean,
+    url: string | null,
+    edit_url: string | null,
+}
+
 /** Ficha completa (fechas "Y-m-d H:i") */
 export interface ClaimRecord extends Omit<ClaimListItem, "posts_count" | "media_count" | "reviewed_at"> {
     message: string,
@@ -71,6 +83,11 @@ export interface ClaimRecord extends Omit<ClaimListItem, "posts_count" | "media_
     resolution_notes: string | null,
     user: UserRef | null,
     reviewer: UserRef | null,
+    target: ClaimTargetType,
+    work: ClaimWork | null,
+    target_url: string | null,
+    /** Cuándo declaró que actúa de buena fe. null en las anteriores a la declaración */
+    good_faith_at: string | null,
     posts: ClaimPost[],
     media: ClaimMedia[],
     /** Imágenes reclamadas que ya se han borrado: solo queda su copia */
@@ -108,6 +125,12 @@ export interface ClaimCreateProps {
     posts: ClaimTarget[],
     /** Post elegido (?post={id}); null al entrar desde el sidebar */
     post: ClaimTarget | null,
+    /** Obras que se pueden reclamar (la ficha y su portada) */
+    works: ClaimTarget[],
+    /** Obra elegida (?work={id}, desde su ficha) */
+    work: ClaimTarget | null,
+    /** URL de esta web: las páginas reclamadas tienen que ser suyas */
+    site: string,
     /** Galería del post elegido: imágenes que se pueden reclamar */
     media: ClaimMedia[],
     /** Con sesión: nombre propuesto y email fijo de la cuenta */

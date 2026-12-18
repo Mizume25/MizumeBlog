@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Settings;
 
 use App\Models\User;
+use App\Rules\BirthDate;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,14 @@ class ProfileUpdateRequest extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
+            ],
+
+            // Puede cambiarla, pero no dejarla vacía si ya la tiene
+            'birth_date' => [
+                'sometimes',
+                'bail',
+                $this->user()->birth_date ? 'required' : 'nullable',
+                new BirthDate,
             ],
         ];
     }

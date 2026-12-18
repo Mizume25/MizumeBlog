@@ -22,6 +22,7 @@ const es = {
     FIELD_LABELS: {
         title: "Título",
         abbreviation: "Abreviatura",
+        synonyms: "Títulos alternativos",
         category: "Categoría",
         medium: "Medio",
         publish_date: "Fecha de publicación",
@@ -40,6 +41,12 @@ const es = {
         "credit.artist": "Artista",
         "credit.social": "Red social o web",
         image: "Imagen",
+        // Biografía del autor: se revisa con su ficha (Author::revisionState)
+        article_title: "Título de la biografía",
+        article_description: "Descripción de la biografía",
+        article_publish_date: "Publicación de la biografía",
+        article_content: "Contenido de la biografía",
+        article_gallery: "Imágenes de la biografía",
     } as Record<string, string>,
     noName: "Ficha no disponible",
     noUser: "Cuenta borrada o sistema",
@@ -71,6 +78,7 @@ const es = {
         source: "Origen",
         reviewed: "Aceptado por",
         deleted: "La ficha está borrada.",
+        imported: (source: string) => `Contenido añadido desde ${source}: la obra y lo que se creó con ella. Los textos en inglés llegan tal cual de la fuente.`,
         currentImage: "Imagen actual",
         alerts: "Alertas",
         flags: {
@@ -107,6 +115,7 @@ const en: typeof es = {
     FIELD_LABELS: {
         title: "Title",
         abbreviation: "Abbreviation",
+        synonyms: "Alternative titles",
         category: "Category",
         medium: "Medium",
         publish_date: "Publish date",
@@ -125,6 +134,11 @@ const en: typeof es = {
         "credit.artist": "Artist",
         "credit.social": "Social media or website",
         image: "Image",
+        article_title: "Biography title",
+        article_description: "Biography description",
+        article_publish_date: "Biography publication",
+        article_content: "Biography content",
+        article_gallery: "Biography images",
     },
     noName: "Entry not available",
     noUser: "Deleted account or system",
@@ -156,6 +170,7 @@ const en: typeof es = {
         source: "Origin",
         reviewed: "Accepted by",
         deleted: "The entry is deleted.",
+        imported: (source: string) => `Content added from ${source}: the work and what was created with it. The English texts come unchanged from the source.`,
         currentImage: "Current image",
         alerts: "Alerts",
         flags: {

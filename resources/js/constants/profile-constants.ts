@@ -29,7 +29,8 @@ export const PROFILE_DATA = {
             subtitle: "Actualiza tu correo electrónico aquí",
             labels: {
                 name: "Nombre",
-                email: "Correo electrónico"
+                email: "Correo electrónico",
+                birth_date: "Fecha de nacimiento"
             },
             actions: {
                 save: "Guardar Cambios",
@@ -103,7 +104,8 @@ export const PROFILE_DATA = {
             subtitle: "Update your email here",
             labels: {
                 name: "Name",
-                email: "Email"
+                email: "Email",
+                birth_date: "Date of birth"
             },
             actions: {
                 save: "Save Changes",

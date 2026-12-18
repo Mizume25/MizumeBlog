@@ -20,30 +20,30 @@ import { PostBuild, PostRecord } from "@/types/definitions"
 
 /**
  * Estado de lectura + piezas listas para colocar donde se quiera.
- * `headerExtra` se añade al final de la cabecera, tras el selector de secciones.
+ * `headerExtra` se añade al final de la cabecera, tras el selector de secciones; `action`, en su columna
+ * (interruptor de edición). Con `edit` no hay índice ni selector de secciones: manda el editor.
  */
-export function usePostReader(post: PostRecord, build: PostBuild, headerExtra?: React.ReactNode) {
+export function usePostReader(post: PostRecord, build: PostBuild, headerExtra?: React.ReactNode, action?: React.ReactNode, edit = false) {
 
     const lang = useLangStore((l) => l.lang)
 
     const DATA = DATA_WORK_SHOW[lang]
 
     const { section, setSection, direction, onIndex, totalSections, body } = usePostSections(build)
-    const edit = false
     return {
         section,
         setSection,
         totalSections,
 
         /** Índice del post (clic = saltar a su sección) */
-        aside: <PostSidebar DATA={DATA} index={build.index} onIndex={onIndex} />,
+        aside: <PostSidebar DATA={DATA} index={edit ? undefined : build.index} onIndex={onIndex} />,
 
         /** Barra de progreso sticky */
         progress: totalSections > 0 && <PageProgress section={section} total={totalSections} />,
 
         /** title · publish_date · user.name · selector de secciones */
         header: (
-            <PostHeader post={post}>
+            <PostHeader post={post} action={action}>
                 <BlocSectionPage
                     variant='numbers'
                     className="flex h-20 items-center justify-center rounded-2xl bg-mizume-fourthary py-2 px-4 min-w-90"
@@ -74,14 +74,18 @@ interface BlocPostReaderProps {
     asideTitle?: string,
     /** Extra al final de la cabecera del post */
     headerExtra?: React.ReactNode,
+    /** Acción de la cabecera: idiomas e interruptor de edición */
+    action?: React.ReactNode,
+    /** Editor abierto: sustituye al contenido por secciones */
+    editor?: React.ReactNode,
     /** Clases del contenedor principal */
     className?: string,
 }
 
 /** Lector de post completo: aside con índice + progreso + cabecera + secciones */
-export const BlocPostReader = ({ post, build, header, asideHeader, asideTitle, headerExtra, className }: BlocPostReaderProps) => {
+export const BlocPostReader = ({ post, build, header, asideHeader, asideTitle, headerExtra, action, editor, className }: BlocPostReaderProps) => {
 
-    const reader = usePostReader(post, build, headerExtra)
+    const reader = usePostReader(post, build, headerExtra, action, Boolean(editor))
 
     return (
         <BlogShow
@@ -94,7 +98,7 @@ export const BlocPostReader = ({ post, build, header, asideHeader, asideTitle, h
 
             <div className={cn("bg-mizume-secondary relative min-h-screen w-full rounded-xl p-6", className)}>
                 {reader.header}
-                {reader.content}
+                {editor || reader.content}
             </div>
         </BlogShow>
     )

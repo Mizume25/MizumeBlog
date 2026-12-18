@@ -2,52 +2,66 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\UserRole;
 use App\Models\User;
+use App\Rules\BirthDate;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 
+/**
+ * Crea un usuario desde la consola. En una instalación nueva, el primero debe ser el administrador:
+ * los seeders le asocian el contenido de la web (User::primaryAdmin) y no arrancan sin él.
+ *
+ *   php artisan migrate → php artisan app:create-user → php artisan db:seed …
+ *
+ * La contraseña solo se pide de forma oculta: no hay opción para pasarla, quedaría en el historial.
+ */
 class CreateAdminUser extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'app:create-user';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Comando para crear un usuario';
+    protected $description = 'Crea un usuario (por defecto, administrador) pidiendo sus datos';
 
-
-    /**
-     * Execute the console command.
-     */
-    public function handle()
+    public function handle(): int
     {
+        if (! $this->input->isInteractive()) {
+            $this->error('Este comando pide la contraseña: ejecútalo en una terminal interactiva.');
 
-        $name = $this->ask('¿Name User?');
-        $email = $this->ask('¿Email User?');
-        $password = $this->secret('¿Password User?');
-        $role = $this->askWithCompletion(
-            'Select  rol',
-            ['admin', 'user', 'editor']
-        );
+            return self::FAILURE;
+        }
 
-        $user = User::create([
-            'name' => $name,
-            'email' => $email,
-            'password' => Hash::make($password),
-            'role' => $role,
+        $data = [
+            'name'                  => $this->ask('Nombre'),
+            'email'                 => mb_strtolower(trim((string) $this->ask('Correo'))),
+            'birth_date'            => $this->ask('Fecha de nacimiento (AAAA-MM-DD)'),
+            'password'              => $this->secret('Contraseña (no se muestra)'),
+            'password_confirmation' => $this->secret('Repite la contraseña'),
+            'role'                  => $this->choice('Rol', array_column(UserRole::cases(), 'value'), UserRole::Admin->value),
+        ];
+
+        // Mismas reglas que el registro de la web
+        $validator = Validator::make($data, [
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'email', 'max:255', 'unique:' . User::class],
+            'birth_date' => ['bail', 'required', new BirthDate],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
-        $user->email_verified_at = now();
-        $user->save();
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $error) {
+                $this->error($error);
+            }
 
-        $this->info('Correo Verificado');
-        $this->info('Administrador creado con éxito.');
+            return self::FAILURE;
+        }
+
+        // role, birth_date y email_verified_at no son asignables en masa. La contraseña la cifra el cast 'hashed'
+        $user = new User(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password']]);
+        $user->forceFill(['role' => UserRole::from($data['role']), 'birth_date' => $data['birth_date'], 'email_verified_at' => now()])->save();
+
+        $this->info("Usuario «{$user->name}» creado con el rol {$user->role->value} y el correo verificado.");
+
+        return self::SUCCESS;
     }
 }

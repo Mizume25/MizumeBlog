@@ -7,7 +7,7 @@ import { Head, Link } from "@inertiajs/react"
 import { ArrowLeft } from "lucide-react"
 import { DATA_BACKOFFICE } from "@/constants/backoffice-constants"
 import { DATA_CLAIMS } from "@/constants/claims-constants"
-import { ClaimantCard, ClaimMediaCard, ClaimMessageCard, ClaimPostsCard, ClaimResolutionCard } from "@/core/desktop/claims-show-components"
+import { ClaimantCard, ClaimMediaCard, ClaimMessageCard, ClaimResolutionCard, ClaimTargetCard } from "@/core/desktop/claims-show-components"
 import { WorkShopMain } from "@/core/desktop/workshop-components"
 import BackofficeLayout from "@/layouts/app/backoffice-layout"
 import { useLangStore } from "@/store/lang-store"
@@ -32,7 +32,7 @@ function BackofficeClaimShow({ claim, notesMax }: BackofficeClaimShowProps) {
 
                 <ClaimantCard claim={claim} DATA={DATA} />
                 <ClaimMessageCard claim={claim} DATA={DATA} />
-                <ClaimPostsCard posts={claim.posts} DATA={DATA} />
+                <ClaimTargetCard claim={claim} DATA={DATA} />
                 <ClaimMediaCard media={claim.media} removed={claim.removed_media} DATA={DATA} />
                 <ClaimResolutionCard claim={claim} notesMax={notesMax} DATA={DATA} />
             </WorkShopMain>

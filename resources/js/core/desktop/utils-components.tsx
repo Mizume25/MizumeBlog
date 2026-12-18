@@ -3,6 +3,7 @@ import React, { ReactNode, useMemo } from "react";
 import { Fragment } from 'react'
 import { Highlight } from '@/components/animate-ui/primitives/effects/highlight';
 import { OrderOption, ValueOrder } from '@/lib/order';
+import { useLangStore } from "@/store/lang-store";
 interface AvatarProps {
     name?: string;
     /** Identificador estable (p. ej. user.uuid) usado para calcular el color */
@@ -134,10 +135,14 @@ interface BlogTopUtilProps {
     children: ReactNode
 }
 
+const FILTER_TITLE = { es: "Opciones de filtrado", en: "Filter options" }
+
 export const BlogTopUtil = ({ children }: BlogTopUtilProps) => {
+    const lang = useLangStore((l) => l.lang)
+
     return (
         <>
-            <h2 className="title">Opciones de Filtrado</h2>
+            <h2 className="title">{FILTER_TITLE[lang]}</h2>
             <div className="mx-auto w-full max-w-7xl rounded-2xl bg-mizume-primary text-mizume-primary-foreground p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 *:min-w-0">
                 {children}
             </div>

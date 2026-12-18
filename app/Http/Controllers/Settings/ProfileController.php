@@ -24,6 +24,7 @@ class ProfileController extends Controller
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'birthDate' => $request->user()->birth_date?->toDateString(),
         ]);
     }
 
@@ -32,7 +33,12 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $request->user()->fill($request->safe()->except('birth_date'));
+
+        // No es asignable en masa
+        if ($birthDate = $request->validated('birth_date')) {
+            $request->user()->forceFill(['birth_date' => $birthDate]);
+        }
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;

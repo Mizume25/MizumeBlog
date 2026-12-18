@@ -83,6 +83,47 @@ trait HasLocalizedTranslations
         });
     }
 
+    // --- Listas de textos en JSON (cast StringList: guardadas sin escapar) ---
+
+    /**
+     * LIKE parcial dentro de una lista: ["Shingeki no Kyojin", "SnK"]. Ignora mayúsculas y tildes en MariaDB.
+     * Los signos del JSON (" , [ ] \) se quitan del término: buscar «"» o «,» no encuentra todas las obras.
+     */
+    public function scopeWhereListLike(Builder $query, string $column, string $term): Builder
+    {
+        $term = trim(str_replace(['"', ',', '[', ']', '\\'], '', $term));
+
+        if ($term === '') {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereRaw(static::listSql($query, $column) . ' LIKE ?', ['%' . addcslashes($term, '%_\\') . '%']);
+    }
+
+    /** Algún elemento de la lista es exactamente $value (ignora mayúsculas y tildes en MariaDB). Para duplicados. */
+    public function scopeWhereListHas(Builder $query, string $column, string $value): Builder
+    {
+        $value = trim($value);
+
+        // Con comillas o barras invertidas el texto guardado va escapado: no se puede comparar así
+        if ($value === '' || str_contains($value, '"') || str_contains($value, '\\')) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereRaw(static::listSql($query, $column) . ' LIKE ?', ['%"' . addcslashes($value, '%_\\') . '"%']);
+    }
+
+    /** Columna JSON como texto comparable */
+    protected static function listSql(Builder $query, string $column): string
+    {
+        $wrapped = $query->getQuery()->getGrammar()->wrap($query->qualifyColumn($column));
+
+        return match ($query->getConnection()->getDriverName()) {
+            'mysql', 'mariadb' => "CAST({$wrapped} AS CHAR) COLLATE utf8mb4_unicode_ci",
+            default            => $wrapped,
+        };
+    }
+
     /** Ordena por el idioma actual; si falta, por el idioma base. */
     public function scopeOrderByTranslation(Builder $query, string $column, string $direction = 'asc'): Builder
     {

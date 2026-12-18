@@ -97,7 +97,45 @@ class PanelController extends Controller
             'paginated' => $paginated,
             'stats'     => fn() => $this->stats(),
             'filter'    => (object) $filters,
+            // Destacados propios: límite (lo pone un admin) y usados
+            'featured'  => fn() => $this->featuredSummary(),
+            // Lista del diálogo: solo al abrirlo (only: ['featuredPosts'])
+            'featuredPosts' => Inertia::optional(fn() => $this->featuredPosts()),
         ]);
+    }
+
+    /** @return array{quota: int, used: int} */
+    private function featuredSummary(): array
+    {
+        $user = Auth::user();
+
+        return [
+            'quota' => (int) $user->featured_quota,
+            'used'  => $user->featuredQuotaUsed(),
+        ];
+    }
+
+    /**
+     * Posts del diálogo de destacados, los más recientes primero: todos los artículos de obra
+     * publicados del usuario y los que ya tenga destacados (Post::scopeFeaturableBy).
+     *
+     * @return Collection<int, array{id: int, title: string, subject: string|null, featured_at: string|null, publish_date: string|null}>
+     */
+    private function featuredPosts(): Collection
+    {
+        return Post::query()->featurableBy(Auth::user())
+            ->with('work:id,title')
+            ->latest('publish_date')
+            ->latest('id')
+            ->get()
+            ->map(fn(Post $post) => [
+                'id'           => $post->id,
+                'title'        => $post->title,
+                'subject'      => $post->work?->title,
+                'featured_at'  => $post->featured_at?->toIso8601String(),
+                'publish_date' => $post->publish_date,
+            ])
+            ->toBase();
     }
 
     /**

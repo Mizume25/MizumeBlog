@@ -8,7 +8,7 @@ import { LayoutGrid, Library } from 'lucide-react';
 const mainNavItems: NavItem[] = [
     {
         title: 'Home 🐢',
-        url: '/dashboard',
+        url: '/',
         icon: LayoutGrid,
     },
     {

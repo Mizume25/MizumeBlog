@@ -16,6 +16,7 @@ import { BlogLayout } from '@/layouts/app';
 type RegisterForm = {
     name: string;
     email: string;
+    birth_date: string;
     password: string;
     password_confirmation: string;
 };
@@ -28,6 +29,7 @@ export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
         name: '',
         email: '',
+        birth_date: '',
         password: '',
         password_confirmation: '',
     });
@@ -81,6 +83,24 @@ export default function Register() {
                                     className="rounded-xl border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
                                 <InputError message={errors.email} className="text-red-200" />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="birth_date">{FIELDS.birth_date}</Label>
+                                <Input
+                                    id="birth_date"
+                                    type="date"
+                                    required
+                                    tabIndex={2}
+                                    autoComplete="bday"
+                                    aria-describedby="birth_date_hint"
+                                    value={data.birth_date}
+                                    onChange={(e) => setData('birth_date', e.target.value)}
+                                    disabled={processing}
+                                    className="rounded-xl border-white/20 bg-white/10 text-white scheme-dark focus:bg-white/20"
+                                />
+                                <p id="birth_date_hint" className="text-sm text-white/80">{FIELDS.birth_date_hint}</p>
+                                <InputError message={errors.birth_date} className="text-red-200" />
                             </div>
 
                             <div className="grid gap-2">
