@@ -8,6 +8,7 @@ use App\Http\Requests\Update\UpdateUser;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\FeaturedPostService;
+use App\Services\StrikeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class UserController extends Controller
 {
-    public function update(UpdateUser $request, User $user, FeaturedPostService $featured): RedirectResponse
+    public function update(UpdateUser $request, User $user, FeaturedPostService $featured, StrikeService $strikes): RedirectResponse
     {
         // role no es asignable en masa: forceFill
         $removed = DB::transaction(function () use ($request, $user, $featured) {
@@ -30,6 +31,10 @@ class UserController extends Controller
             // Si baja de lo que usa, quita los destacados que sobran
             return $featured->setQuota($user, (int) $request->validated('featured_quota'));
         });
+
+        if ($request->boolean('unban')) {
+            $strikes->lift($user);
+        }
 
         $message = __('entities.users.updated', ['name' => $user->name]);
 

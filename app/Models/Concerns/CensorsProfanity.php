@@ -2,42 +2,53 @@
 
 namespace App\Models\Concerns;
 
+use Blaspsoft\Blasp\Core\Result;
+
 /**
- * Tapa con asteriscos las palabras malsonantes al guardar (Blasp), en español e inglés a la vez.
+ * Detecta palabras malsonantes con Blasp, en español e inglés a la vez.
  *
  * Sustituye al trait Blaspable de la librería, que solo admite un idioma y no permite
- * palabras permitidas por modelo. Campos: propiedad $censored del modelo.
- * Palabras permitidas: config('blasp.comments.allow').
+ * palabras permitidas por modelo. Palabras permitidas: config('blasp.comments.allow').
  *
- * El texto original se pierde a propósito: no se guarda en ningún sitio.
+ * - profanity(): para rechazar un texto antes de guardarlo (CommentsController).
+ * - censor(): para tapar lo ya guardado (comando comments:censor).
  */
 trait CensorsProfanity
 {
-    /** Palabras tapadas en el último guardado */
-    private int $censoredWords = 0;
-
-    public static function bootCensorsProfanity(): void
-    {
-        static::saving(fn(self $model) => $model->censorDirtyAttributes());
-    }
-
-    public function censoredWords(): int
-    {
-        return $this->censoredWords;
-    }
-
     /** Sustituye a los asteriscos que no son una letra tapada mientras se comprueba el texto (uso privado de Unicode) */
     private const ASTERISK = "\u{E000}";
 
     /**
-     * Texto censurado y número de palabras tapadas.
+     * Palabras malsonantes del texto, tal como están escritas y sin repetir. Vacío = se puede publicar.
      *
-     * Para la librería un * vale por cualquier letra: así detecta «m*erda», pero también taparía
-     * **negritas** y lo ya censurado al volver a guardarlo. Solo se dejan los que van entre dos letras.
+     * @return string[]
+     */
+    public static function profanity(string $text): array
+    {
+        return self::checkProfanity($text)->words()
+            ->map(fn($word) => trim(str_replace(self::ASTERISK, '*', $word->text)))
+            ->unique(fn(string $word) => mb_strtolower($word))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Texto censurado y número de palabras tapadas.
      *
      * @return array{0: string, 1: int}
      */
     public static function censor(string $text): array
+    {
+        $result = self::checkProfanity($text);
+
+        return [str_replace(self::ASTERISK, '*', $result->clean()), $result->count()];
+    }
+
+    /**
+     * Para la librería un * vale por cualquier letra: así detecta «m*erda», pero también marcaría
+     * **negritas** y lo ya censurado. Solo se dejan los que van entre dos letras.
+     */
+    private static function checkProfanity(string $text): Result
     {
         $plain = preg_replace_callback(
             '/(?<![\pL*])\*+|\*+(?![\pL*])/u',
@@ -45,29 +56,9 @@ trait CensorsProfanity
             $text
         ) ?? $text;
 
-        $result = app('blasp')->newPendingCheck()
+        return app('blasp')->newPendingCheck()
             ->in(...config('blasp.comments.languages'))
             ->allow(...config('blasp.comments.allow'))
             ->check($plain);
-
-        return [str_replace(self::ASTERISK, '*', $result->clean()), $result->count()];
-    }
-
-    private function censorDirtyAttributes(): void
-    {
-        $this->censoredWords = 0;
-
-        foreach ($this->censored ?? [] as $attribute) {
-            $text = $this->getAttribute($attribute);
-
-            if (! $this->isDirty($attribute) || ! is_string($text)) {
-                continue;
-            }
-
-            [$clean, $count] = self::censor($text);
-
-            $this->setAttribute($attribute, $clean);
-            $this->censoredWords += $count;
-        }
     }
 }

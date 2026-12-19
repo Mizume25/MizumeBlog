@@ -10,6 +10,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 use App\Models\Claim;
 use App\Models\Post;
 use App\Models\User;
+use App\Notifications\ClaimReceivedNotification;
+use App\Notifications\ClaimResolvedNotification;
 use App\Notifications\ClaimVerificationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -112,9 +114,55 @@ class ClaimFormTest extends TestCase
             fn($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'hokusai@example.com',
         );
 
+        // Sin verificar no se avisa a la administración
+        Notification::assertNotSentTo(new AnonymousNotifiable, ClaimReceivedNotification::class);
+
         // El enlace del email la pasa a revisión, y solo sirve una vez
         $this->get(route('claims.verify', $claim->verification_token))->assertSessionHas('success');
         $this->assertSame(ClaimStatus::UnderReview, $claim->fresh()->status);
+        $this->get(route('claims.verify', $claim->verification_token))->assertSessionHas('error');
+
+        $this->assertAdminNotifiedOnce();
+    }
+
+    private function assertAdminNotifiedOnce(): void
+    {
+        Notification::assertSentToTimes(new AnonymousNotifiable, ClaimReceivedNotification::class, 1);
+        Notification::assertSentTo(
+            new AnonymousNotifiable,
+            ClaimReceivedNotification::class,
+            fn($n, $channels, $notifiable) => $notifiable->routes['mail'] === config('mail.claims')
+                && str_contains(implode(' ', $n->toMail($notifiable)->introLines), $this->post->title),
+        );
+    }
+
+    public function test_the_claimant_gets_the_answer_by_email_in_their_language(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        foreach (['approve' => ['en', 'accepted'], 'reject' => ['es', 'rechazado']] as $action => [$locale, $expected]) {
+            Notification::fake();
+            $claim = Claim::factory()->underReview()->create();
+            $claim->forceFill(['locale' => $locale])->save();
+
+            $this->actingAs($admin)
+                ->put(route("panel.backoffice.claims.{$action}", $claim), ['notes' => "Primera línea\nSegunda línea"])
+                ->assertSessionHas('success');
+
+            Notification::assertSentTo(new AnonymousNotifiable, ClaimResolvedNotification::class, function ($n, $channels, $notifiable, $sentLocale) use ($claim, $locale, $expected) {
+                app()->setLocale($locale);
+                $lines = implode('|', $n->toMail($notifiable)->introLines);
+
+                return $notifiable->routes['mail'] === $claim->email
+                    && $sentLocale === $locale
+                    && str_contains($lines, $expected)
+                    && str_contains($lines, 'Primera línea|Segunda línea');
+            });
+
+            // Resolverla otra vez no manda un segundo email
+            $this->put(route("panel.backoffice.claims.{$action}", $claim), ['notes' => 'Otra vez'])->assertSessionHas('error');
+            Notification::assertSentToTimes(new AnonymousNotifiable, ClaimResolvedNotification::class, 1);
+        }
     }
 
     public function test_verified_user_skips_verification_and_uses_the_account_email(): void
@@ -129,7 +177,8 @@ class ClaimFormTest extends TestCase
         $this->assertSame($user->email, $claim->email);
         $this->assertSame($user->id, $claim->user_id);
         $this->assertSame(ClaimStatus::UnderReview, $claim->status);
-        Notification::assertNothingSent();
+        Notification::assertNotSentTo(new AnonymousNotifiable, ClaimVerificationNotification::class);
+        $this->assertAdminNotifiedOnce();
     }
 
     public function test_only_images_of_the_post_gallery_can_be_claimed(): void

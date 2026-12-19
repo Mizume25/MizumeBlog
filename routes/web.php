@@ -18,6 +18,15 @@ Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
 
 
 
+/** Cuenta suspendida: a donde lleva EnsureNotBanned (los datos del baneo viajan en la sesión) */
+Route::get('/banned', function () {
+    $ban = session('ban');
+
+    return $ban
+        ? Inertia::render('auth/banned', ['ban' => $ban, 'contact' => config('mail.claims')])
+        : redirect()->route('main');
+})->name('banned');
+
 /** Ruta Principal al Home */
 Route::get('/', [HomeController::class, 'home'])->name('main');
 

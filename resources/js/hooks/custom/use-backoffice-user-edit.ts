@@ -13,12 +13,14 @@ const ONLY = ["users", "userFilter", "flash"]
 /**
  * - Al abrir se reinician los valores con los del usuario (la tabla pudo cambiar entre aperturas).
  * - quota es texto para que el <input> admita estar vacío; se envía como número y el servidor valida (0..255).
+ * - unban (casilla "Quitar el bloqueo") se reinicia al abrir y viaja al pulsar Guardar.
  * - Tras un error de validación el diálogo sigue abierto con los errores ({ role?, featured_quota? }).
  */
 export default function useBackofficeUserEdit(user: BackofficeUser) {
     const [open, setOpen] = useState(false)
     const [role, setRole] = useState<UserRoleType>(user.role)
     const [quota, setQuota] = useState<string>(String(user.featured_quota))
+    const [unban, setUnban] = useState(false)
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [processing, setProcessing] = useState(false)
 
@@ -26,6 +28,7 @@ export default function useBackofficeUserEdit(user: BackofficeUser) {
         if (next) {
             setRole(user.role)
             setQuota(String(user.featured_quota))
+            setUnban(false)
             setErrors({})
         }
         setOpen(next)
@@ -37,6 +40,8 @@ export default function useBackofficeUserEdit(user: BackofficeUser) {
         handleRequest("update", route("panel.backoffice.users.update", user.uuid), {
             role,
             featured_quota: quota.trim() === "" ? "" : Number(quota),
+            // Solo se envía al pulsar Guardar y si está bloqueado
+            ...(user.banned && unban ? { unban: true } : {}),
         }, {
             only: ONLY,
             preserveState: true,
@@ -48,5 +53,5 @@ export default function useBackofficeUserEdit(user: BackofficeUser) {
         })
     }
 
-    return { open, onOpenChange, role, setRole, quota, setQuota, errors, processing, onSubmit }
+    return { open, onOpenChange, role, setRole, quota, setQuota, unban, setUnban, errors, processing, onSubmit }
 }

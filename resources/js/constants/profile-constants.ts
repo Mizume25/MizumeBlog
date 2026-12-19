@@ -20,6 +20,10 @@ export const PROFILE_DATA = {
                 url: '/settings/history'
             },
             {
+                title: 'Mis faltas',
+                url: '/settings/strikes'
+            },
+            {
                 title: 'Google Drive',
                 url: '/settings/drive'
             }
@@ -93,6 +97,10 @@ export const PROFILE_DATA = {
             {
                 title: 'History',
                 url: '/settings/history'
+            },
+            {
+                title: 'My strikes',
+                url: '/settings/strikes'
             },
             {
                 title: 'Google Drive',

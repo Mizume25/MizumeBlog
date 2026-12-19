@@ -24,6 +24,7 @@ class UpdateUser extends FormRequest
         return [
             'role'           => ['required', Rule::enum(UserRole::class)],
             'featured_quota' => ['required', 'integer', 'between:0,255'],
+            'unban'          => ['sometimes', 'boolean'],   // levanta el baneo y caduca las faltas
         ];
     }
 

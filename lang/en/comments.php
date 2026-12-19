@@ -1,9 +1,9 @@
 <?php
 
-/** Avisos (flash) de CommentsController */
+/** Avisos de CommentsController: flash, y `profanity` como error del campo */
 return [
     'created'         => 'Comment posted!',
-    'censored'        => 'Comment saved. We have masked the offensive words with asterisks.',
+    'profanity'       => 'Not posted: it contains words that are not allowed (:words). Change them and send it again.',
     'updated'         => 'Comment updated.',
     'deleted'         => 'Comment deleted.',
     'deleted_by_post' => 'Your comments on this post were deleted.',

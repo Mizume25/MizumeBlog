@@ -6,9 +6,12 @@ use App\Enums\PostType;
 use App\Http\Controllers\Concerns\SharesBackofficeContext;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Update\ResolveReport;
+use App\Enums\ReportReason;
+use App\Enums\ViolationType;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\Report;
+use App\Services\StrikeService;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,18 +78,18 @@ class ReportController extends Controller
         ]);
     }
 
-    public function resolve(ResolveReport $request, Report $report): RedirectResponse
+    public function resolve(ResolveReport $request, Report $report, StrikeService $strikes): RedirectResponse
     {
-        return $this->close($request, $report, founded: true);
+        return $this->close($request, $report, true, $strikes);
     }
 
-    public function reject(ResolveReport $request, Report $report): RedirectResponse
+    public function reject(ResolveReport $request, Report $report, StrikeService $strikes): RedirectResponse
     {
-        return $this->close($request, $report, founded: false);
+        return $this->close($request, $report, false, $strikes);
     }
 
     /** Bloquea la fila: si dos administradores lo cierran a la vez, el segundo recibe un aviso */
-    private function close(ResolveReport $request, Report $report, bool $founded): RedirectResponse
+    private function close(ResolveReport $request, Report $report, bool $founded, StrikeService $strikes): RedirectResponse
     {
         $notes = $request->validated('notes');
 
@@ -106,6 +109,19 @@ class ReportController extends Controller
 
         if (! $closed) {
             return back()->with('error', __('entities.reports.not_reviewable'));
+        }
+
+        // Reporte fundado: falta al dueño de cada post (también los de la papelera), una por post
+        if ($founded) {
+            $type = match ($report->reason) {
+                ReportReason::Spam      => ViolationType::Spam,
+                ReportReason::Offensive => ViolationType::OffensiveContent,
+                default                 => ViolationType::ReportMinor,
+            };
+
+            foreach ($report->posts()->withTrashed()->with('user')->get() as $post) {
+                $post->user && $strikes->record($post->user, $type, $post);
+            }
         }
 
         return back()->with('success', __($founded ? 'entities.reports.resolved' : 'entities.reports.rejected'));

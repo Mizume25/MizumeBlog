@@ -6,7 +6,7 @@ use App\Models\Comment;
 use Illuminate\Console\Command;
 
 /**
- * Censura los comentarios guardados antes de que existiera CensorsProfanity (o tras ampliar la lista).
+ * Censura los comentarios ya guardados: los anteriores a CommentsController::rejectProfanity o tras ampliar la lista.
  * No se puede deshacer: el texto original no se conserva. Probar antes con --dry-run.
  */
 class CensorComments extends Command

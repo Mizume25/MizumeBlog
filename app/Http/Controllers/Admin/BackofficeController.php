@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ClaimStatus;
 use App\Enums\PostType;
 use App\Enums\ReportStatus;
+use App\Enums\ViolationSeverity;
 use App\Filters\ClaimFilter;
 use App\Filters\ReportFilter;
 use App\Filters\RevisionFilter;
@@ -67,7 +68,7 @@ class BackofficeController extends Controller
 
     /**
      * Tabla de usuarios: paginada en servidor, filtrable por nombre / email (?search=) y rol (?role=).
-     * Solo lo que pinta la tabla; banned se calcula con una subconsulta (el baneo va por email).
+     * Solo lo que pinta la tabla; banned (solo baneos en vigor) se calcula con una subconsulta (el baneo va por email).
      */
     private function users(array $filters): LengthAwarePaginator
     {
@@ -80,9 +81,13 @@ class BackofficeController extends Controller
                 'posts',
                 // Destacados que consumen cupo: los puestos por el propio autor (una sola consulta para toda la página)
                 'posts as featured_count' => fn(Builder $q) => $q->featured(),
+                // Faltas activas por gravedad (en la misma consulta)
+                'violationLogs as light_strikes'  => fn(Builder $q) => $q->active()->where('severity', ViolationSeverity::Light),
+                'violationLogs as medium_strikes' => fn(Builder $q) => $q->active()->where('severity', ViolationSeverity::Medium),
+                'violationLogs as severe_strikes' => fn(Builder $q) => $q->active()->where('severity', ViolationSeverity::Severe),
             ])
             ->selectSub(
-                BannedUser::query()->selectRaw('count(*) > 0')->whereColumn('banned_users.email', 'users.email'),
+                BannedUser::query()->active()->selectRaw('count(*) > 0')->whereColumn('banned_users.email', 'users.email'),
                 'banned'
             )
             ->when(filled($search), function (Builder $query) use ($search) {
@@ -106,6 +111,11 @@ class BackofficeController extends Controller
                 'created_at'        => $user->created_at?->format('Y-m-d'),
                 'posts_count'       => $user->posts_count,
                 'banned'            => (bool) $user->banned,
+                'strikes'           => [
+                    'light'  => $user->light_strikes,
+                    'medium' => $user->medium_strikes,
+                    'severe' => $user->severe_strikes,
+                ],
             ]);
     }
 

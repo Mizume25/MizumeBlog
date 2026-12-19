@@ -8,6 +8,7 @@ use App\Enums\RevisionStatus;
 use App\Jobs\AnalyzeRevision;
 use App\Models\Contracts\Moderated;
 use App\Models\EntityRevision;
+use App\Enums\ViolationType;
 use App\Models\Media;
 use App\Models\User;
 use App\Models\Work;
@@ -55,7 +56,14 @@ class RevisionService
             EntityRevision::withoutRecording(fn() => $changes($entity));
 
             if ($action === RevisionAction::Delete) {
+                // Antes de cerrar los tickets: un administrador que descarta una ficha aún sin aprobar
+                $creator = $this->unapprovedCreator($entity);
                 $this->closeIfAdmin($entity);
+
+                if ($creator) {
+                    app(StrikeService::class)->record($creator, ViolationType::DiscardedEntry);
+                }
+
                 $this->ticket($entity, $action, $snapshot ? ['image' => ['old' => $snapshot, 'new' => null]] : []);
 
                 return $entity;
@@ -253,6 +261,25 @@ class RevisionService
         if ($image = $this->imageOf($entity)) {
             $this->verify($image, $admin);
         }
+    }
+
+    /**
+     * Quien creó una ficha cuyo ticket de creación sigue pendiente (nunca se aprobó), si la descarta un
+     * administrador que no es ese mismo usuario. Las imágenes no cuentan.
+     */
+    private function unapprovedCreator(Model&Moderated $entity): ?User
+    {
+        if (! $this->admin() || $entity instanceof Media) {
+            return null;
+        }
+
+        $creation = $this->ticketsOf($entity->getMorphClass(), $entity->getKey())
+            ->where('action', RevisionAction::Create)
+            ->whereNotNull('user_id')
+            ->latest('id')
+            ->first();
+
+        return $creation && $creation->user_id !== auth()->id() ? $creation->user : null;
     }
 
     private function closeIfAdmin(Model&Moderated $entity): void

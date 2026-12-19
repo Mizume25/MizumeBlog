@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ViolationType;
 use App\Models\Post;
 use App\Models\User;
 use App\Models\ViolationLog;
@@ -12,13 +13,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ViolationLogFactory extends Factory
 {
-    private const ACTIONS = [
-        'unauthorized_update',
-        'unauthorized_delete',
-        'expired_permission_use',
-        'rate_limit_exceeded',
-    ];
-
     /**
      * Define the model's default state.
      *
@@ -26,12 +20,33 @@ class ViolationLogFactory extends Factory
      */
     public function definition(): array
     {
+        $type = fake()->randomElement(ViolationType::cases());
+
         return [
-            'action' => fake()->randomElement(self::ACTIONS),
+            'action' => $type,
+            'severity' => $type->severity(),
             'attempts_count' => fake()->numberBetween(1, 5),
             'post_id' => Post::factory(),
             'user_id' => User::factory()->editor(),
+            'expires_at' => now()->addMonths((int) config('strikes.expires_months')),
         ];
+    }
+
+    /** Falta de un tipo concreto (la gravedad sale del tipo). */
+    public function ofType(ViolationType $type): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'action' => $type,
+            'severity' => $type->severity(),
+        ]);
+    }
+
+    /** Falta ya caducada. */
+    public function expired(int $daysAgo = 1): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'expires_at' => now()->subDays($daysAgo),
+        ]);
     }
 
     /** Violación sin post asociado (post_id es nullable). */

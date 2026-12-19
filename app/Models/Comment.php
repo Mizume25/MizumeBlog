@@ -26,9 +26,6 @@ class Comment extends Model
     /** Longitud máxima del texto (validación de crear y editar) */
     public const MAX_LENGTH = 2000;
 
-    /** Campos que se censuran al guardar (CensorsProfanity) */
-    protected array $censored = ['description'];
-
 
     /**
      * Comentarios Respuesta Relacionado

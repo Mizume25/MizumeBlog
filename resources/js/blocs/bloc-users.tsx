@@ -131,6 +131,20 @@ const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA
                         <InputError message={edit.errors.featured_quota} />
                     </div>
 
+                    <p className="text-sm font-semibold">{T.strikes(user.strikes.light, user.strikes.medium, user.strikes.severe)}</p>
+
+                    {user.banned && (
+                        <label className="flex items-center gap-2 text-sm font-bold">
+                            <input
+                                type="checkbox"
+                                checked={edit.unban}
+                                onChange={(e) => edit.setUnban(e.target.checked)}
+                                className="size-4 shrink-0 cursor-pointer"
+                            />
+                            {T.unban}
+                        </label>
+                    )}
+
                     <div className="flex flex-wrap justify-end gap-2">
                         <button type="button" onClick={() => edit.onOpenChange(false)} disabled={edit.processing} className={`${DIALOG_BTN} bg-secondary text-secondary-foreground`}>
                             {T.cancel}

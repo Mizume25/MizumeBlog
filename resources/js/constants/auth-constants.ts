@@ -69,6 +69,16 @@ const es = {
         submit: "Reenviar correo de verificación",
         logout: "Cerrar sesión",
     },
+    banned: {
+        title: "Cuenta bloqueada",
+        heading: "Tu cuenta está bloqueada",
+        temporary: (date: string) => `El bloqueo es temporal y termina el ${date}.`,
+        permanent: "El bloqueo es permanente.",
+        reason: "Es un bloqueo automático por acumular faltas.",
+        appeal: "Si crees que es un error, una persona lo revisará: escribe a",
+        home: "Ir al inicio",
+        homeNote: "Puedes seguir leyendo el blog sin cuenta.",
+    },
 }
 
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
@@ -130,6 +140,16 @@ const en: typeof es = {
         sent: "We have sent a new link to the email address you signed up with!",
         submit: "Resend verification email",
         logout: "Log out",
+    },
+    banned: {
+        title: "Account blocked",
+        heading: "Your account is blocked",
+        temporary: (date: string) => `The block is temporary and ends on ${date}.`,
+        permanent: "The block is permanent.",
+        reason: "It is an automatic block for accumulating strikes.",
+        appeal: "If you think this is a mistake, a person will review it: write to",
+        home: "Go to home",
+        homeNote: "You can still read the blog without an account.",
     },
 }
 

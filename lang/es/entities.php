@@ -15,7 +15,7 @@ return [
         ],
     ],
     'claims' => [
-        'notes'          => 'notas de resolución',
+        'notes'          => 'respuesta',
         'approved'       => 'La reclamación de «:name» se ha aceptado.',
         'rejected'       => 'La reclamación de «:name» se ha rechazado.',
         'not_reviewable' => 'Esta reclamación ya no está en revisión: no se ha cambiado nada.',
@@ -45,6 +45,20 @@ return [
             'action'   => 'Confirmar reclamación',
             'expires'  => 'El enlace caduca en :hours horas y solo se puede usar una vez.',
             'ignore'   => 'Si no has enviado ninguna reclamación, ignora este email.',
+        ],
+        'mail_received'  => [
+            'subject'  => 'Nueva reclamación por revisar (n.º :id)',
+            'greeting' => 'Nueva reclamación',
+            'intro'    => 'Hay una reclamación esperando revisión sobre: :target',
+            'action'   => 'Ver reclamación',
+        ],
+        'mail_resolved'  => [
+            'subject_approved' => 'Hemos aceptado tu reclamación (n.º :id)',
+            'subject_rejected' => 'Hemos rechazado tu reclamación (n.º :id)',
+            'approved'         => 'Hemos revisado la reclamación que enviaste el :date y la hemos aceptado.',
+            'rejected'         => 'Hemos revisado la reclamación que enviaste el :date y la hemos rechazado.',
+            'notes'            => 'Respuesta del administrador:',
+            'contact'          => 'Si no estás de acuerdo o quieres añadir algo, escríbenos a :email.',
         ],
     ],
     // Errores de los formularios de fichas (obras, autores)

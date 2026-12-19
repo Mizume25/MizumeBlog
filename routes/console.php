@@ -4,6 +4,7 @@ use Illuminate\Foundation\Inspiring;
 use App\Models\EntityRevision;
 use App\Models\Media;
 use App\Models\ScheduledTask;
+use App\Models\ViolationLog;
 use App\Services\HomeCurationService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -18,6 +19,11 @@ Artisan::command('inspire', function () {
  * Sin el scheduler (cron en producción), entity_revisions crece sin límite.
  */
 Schedule::command('model:prune', ['--model' => [EntityRevision::class]])->hourly()->withoutOverlapping();
+
+/**
+ * Faltas caducadas hace más de 12 meses (la política de privacidad promete conservarlas ese tiempo).
+ */
+Schedule::command('model:prune', ['--model' => [ViolationLog::class]])->daily()->withoutOverlapping();
 
 /**
  * Imágenes sin ficha ni post (registro y archivos). Las de la papelera se conservan: restaurar una obra

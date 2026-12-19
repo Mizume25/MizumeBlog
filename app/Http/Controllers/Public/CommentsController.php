@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Comments\CommentsRequest;
 use App\Http\Requests\Update\UpdateComment;
 use App\Models\Comment;
-use App\Models\ViolationLog;
-use Illuminate\Http\RedirectResponse;
+use App\Models\Post;
+use App\Services\StrikeService;
+use App\Enums\ViolationType;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class CommentsController extends Controller
 {
@@ -26,18 +28,18 @@ class CommentsController extends Controller
      */
     public function store(CommentsRequest $request)
     {
-
-
         $request->validated();
 
-        $comment = Comment::create([
+        $this->rejectProfanity($request->body, Post::find($request->post_id));
+
+        Comment::create([
             'description' => $request->body,
             'post_id' => $request->post_id,
             'parent_id' => $request->parent_id,
             'user_id'   => Auth::id(),
         ]);
 
-        return $this->saved($comment, 'created');
+        return back()->with('success', __('comments.created'));
     }
 
     /**
@@ -61,27 +63,39 @@ class CommentsController extends Controller
      */
     public function update(UpdateComment $request, Comment $comment)
     {
-        $comment->update(['description' => $request->validated('body')]);
+        $body = $request->validated('body');
 
-        return $this->saved($comment, 'updated');
+        $this->rejectProfanity($body, $comment->post);
+
+        $comment->update(['description' => $body]);
+
+        return back()->with('success', __('comments.updated'));
     }
 
     /**
-     * Respuesta tras guardar. Si se ha censurado algo: aviso al autor y queda registrado
-     * en violation_logs (no se banea a nadie automáticamente).
+     * Censura (Blasp): un texto con palabras malsonantes no se guarda. El aviso dice cuáles son y sale bajo
+     * el campo, con el texto intacto para corregirlo. Cuenta como falta leve (StrikeService, sin guardar el
+     * texto) y el aviso dice cuántas lleva. Los administradores no reciben faltas.
+     *
+     * @throws ValidationException
      */
-    private function saved(Comment $comment, string $message): RedirectResponse
+    private function rejectProfanity(string $body, ?Post $post): void
     {
-        $censored = $comment->censoredWords();
+        $words = Comment::profanity($body);
 
-        if ($censored === 0) {
-            return back()->with('success', __("comments.{$message}"));
+        if ($words === []) {
+            return;
         }
 
-        ViolationLog::record(Auth::user(), ViolationLog::COMMENT_PROFANITY, $comment->post, $censored);
+        $strikes = app(StrikeService::class);
+        $user = Auth::user();
+        $log = $strikes->record($user, ViolationType::CommentProfanity, $post, count($words));
 
-        // Sin `success`: FlashHandler muestra un solo aviso y ese tiene prioridad
-        return back()->with('warning', __('comments.censored'));
+        $message = __('comments.profanity', ['words' => implode(', ', $words)]);
+
+        throw ValidationException::withMessages([
+            'body' => $log ? "{$message} " . $strikes->notice($user, $log) : $message,
+        ]);
     }
 
     /**

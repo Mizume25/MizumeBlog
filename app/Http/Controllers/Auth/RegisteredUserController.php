@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\BannedUser;
 use App\Models\User;
 use App\Rules\BirthDate;
 use Illuminate\Auth\Events\Registered;
@@ -33,7 +34,10 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class,
+                // Un correo con baneo en vigor no vuelve a registrarse
+                fn(string $attribute, mixed $value, $fail) => BannedUser::isBanned((string) $value)
+                    && $fail(__('strikes.banned_email', ['contact' => config('mail.claims')]))],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'birth_date' => ['bail', 'required', new BirthDate],
         ]);

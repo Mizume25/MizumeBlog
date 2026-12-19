@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\BannedUser;
 use App\Models\User;
 use App\Rules\BirthDate;
 use Illuminate\Http\RedirectResponse;
@@ -65,6 +66,11 @@ class BirthDateController extends Controller
         // Se registró con ese correo mientras tanto: que entre de nuevo y se vinculará
         if (User::where('email', $google['email'])->exists()) {
             return to_route('login');
+        }
+
+        // Baneado entre medias
+        if (BannedUser::isBanned($google['email'])) {
+            return to_route('login')->with('error', __('strikes.banned_email', ['contact' => config('mail.claims')]));
         }
 
         // Entra con Google. Si quiere una contraseña propia, puede pedirla con «¿Olvidaste tu contraseña?»

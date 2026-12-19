@@ -113,4 +113,7 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    // Recibe el aviso de cada reclamación (ClaimReceivedNotification) y es el contacto que se da a quien reclama
+    'claims' => env('MAIL_CLAIMS_ADDRESS', 'contacto@mizumeblog.es'),
+
 ];

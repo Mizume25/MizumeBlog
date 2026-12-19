@@ -4,6 +4,7 @@
 
 import type { PinnedWork } from "@/components/pinedlist"
 import type { ConsentTermRecord, Paginated, User } from "../definitions"
+import type { StrikeCounts } from "./strikes-types"
 import type { UserRoleType } from "@/constants/backoffice-constants"
 
 /** Pestañas del backoffice: valores fijos, no se traducen (solo sus labels) */
@@ -23,6 +24,8 @@ export type BackofficeUser = Pick<User, "id" | "uuid" | "name" | "email" | "avat
     featured_count: number,
     /** Su email está en banned_users */
     banned: boolean,
+    /** Faltas activas por gravedad */
+    strikes: StrikeCounts,
 }
 
 /** Filtro de la tabla de usuarios. Ausente cuando no se filtra (el backend manda {}) */

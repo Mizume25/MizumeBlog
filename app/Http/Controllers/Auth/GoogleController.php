@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\BannedUser;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,11 @@ class GoogleController extends Controller
         $user = User::firstWhere('email', $googleUser->getEmail());
 
         if (! $user) {
+            // Un correo con baneo en vigor no crea cuenta nueva (quien ya la tiene lo para EnsureNotBanned)
+            if (BannedUser::isBanned($googleUser->getEmail())) {
+                return to_route('login')->with('error', __('strikes.banned_email', ['contact' => config('mail.claims')]));
+            }
+
             $request->session()->put(self::PENDING, [
                 'google_id' => $googleUser->getId(),
                 'name'      => $googleUser->getName() ?? Str::before($googleUser->getEmail(), '@'),

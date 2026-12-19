@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\RevisionAction;
+use App\Enums\ViolationType;
 use App\Http\Controllers\Concerns\SharesBackofficeContext;
 use App\Http\Controllers\Controller;
 use App\Models\Author;
@@ -11,6 +12,7 @@ use App\Models\Media;
 use App\Models\Tag;
 use App\Models\Work;
 use App\Services\RevisionService;
+use App\Services\StrikeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -96,11 +98,18 @@ class EntityRevisionController extends Controller
             : back()->with('error', __('entities.tickets.not_pending'));
     }
 
-    public function restore(Request $request, EntityRevision $revision, RevisionService $revisions): RedirectResponse
+    public function restore(Request $request, EntityRevision $revision, RevisionService $revisions, StrikeService $strikes): RedirectResponse
     {
-        return $revisions->restore($revision, $request->user())
-            ? back()->with('success', __('entities.tickets.restored', ['name' => $revision->entityName()]))
-            : back()->with('error', __('entities.tickets.not_restorable'));
+        if (! $revisions->restore($revision, $request->user())) {
+            return back()->with('error', __('entities.tickets.not_restorable'));
+        }
+
+        // Quien borró lo que había que restaurar: vandalismo
+        if ($revision->user) {
+            $strikes->record($revision->user, ViolationType::Vandalism);
+        }
+
+        return back()->with('success', __('entities.tickets.restored', ['name' => $revision->entityName()]));
     }
 
     /** Valor del diff listo para leer: ids → nombres, imagen → su nombre */

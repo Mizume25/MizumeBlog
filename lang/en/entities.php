@@ -15,7 +15,7 @@ return [
         ],
     ],
     'claims' => [
-        'notes'          => 'resolution notes',
+        'notes'          => 'reply',
         'approved'       => 'The claim from ":name" has been accepted.',
         'rejected'       => 'The claim from ":name" has been rejected.',
         'not_reviewable' => 'This claim is no longer under review: nothing has changed.',
@@ -45,6 +45,20 @@ return [
             'action'   => 'Confirm claim',
             'expires'  => 'The link expires in :hours hours and can only be used once.',
             'ignore'   => 'If you did not send any claim, ignore this email.',
+        ],
+        'mail_received'  => [
+            'subject'  => 'New claim to review (no. :id)',
+            'greeting' => 'New claim',
+            'intro'    => 'A claim is waiting for review about: :target',
+            'action'   => 'View claim',
+        ],
+        'mail_resolved'  => [
+            'subject_approved' => 'We have accepted your claim (no. :id)',
+            'subject_rejected' => 'We have rejected your claim (no. :id)',
+            'approved'         => 'We have reviewed the claim you sent on :date and accepted it.',
+            'rejected'         => 'We have reviewed the claim you sent on :date and rejected it.',
+            'notes'            => 'Reply from the administrator:',
+            'contact'          => 'If you disagree or want to add something, write to us at :email.',
         ],
     ],
     // Entry form errors (works, authors)

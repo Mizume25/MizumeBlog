@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ClaimTarget;
 use App\Enums\PostType;
+use App\Enums\ViolationType;
 use App\Http\Controllers\Concerns\SharesBackofficeContext;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Update\ResolveClaim;
 use App\Models\Claim;
 use App\Models\Media;
 use App\Models\Post;
+use App\Notifications\ClaimResolvedNotification;
+use App\Services\StrikeService;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,7 +26,8 @@ use Inertia\Response;
  *
  * Una claim no se edita ni se reabre. Es solo un canal entre quien reclama (sin cuenta, o con ella)
  * y el administrador: aceptarla o rechazarla deja constancia (estado, quién, cuándo y notas),
- * pero NO toca los posts ni las imágenes reclamados. Si hay que actuar, el admin lo hace a mano.
+ * y la respuesta sale por email con las notas, pero NO toca los posts ni las imágenes reclamados.
+ * Si hay que actuar, el admin lo hace a mano.
  */
 class ClaimController extends Controller
 {
@@ -95,21 +101,21 @@ class ClaimController extends Controller
         ]);
     }
 
-    public function approve(ResolveClaim $request, Claim $claim): RedirectResponse
+    public function approve(ResolveClaim $request, Claim $claim, StrikeService $strikes): RedirectResponse
     {
-        return $this->resolve($request, $claim, approve: true);
+        return $this->resolve($request, $claim, true, $strikes);
     }
 
-    public function reject(ResolveClaim $request, Claim $claim): RedirectResponse
+    public function reject(ResolveClaim $request, Claim $claim, StrikeService $strikes): RedirectResponse
     {
-        return $this->resolve($request, $claim, approve: false);
+        return $this->resolve($request, $claim, false, $strikes);
     }
 
     /**
      * Bloquea la fila: si dos administradores la resuelven a la vez, el segundo ve que ya no está
      * en revisión y recibe un aviso en lugar de sobrescribir la primera resolución.
      */
-    private function resolve(ResolveClaim $request, Claim $claim, bool $approve): RedirectResponse
+    private function resolve(ResolveClaim $request, Claim $claim, bool $approve, StrikeService $strikes): RedirectResponse
     {
         $notes = $request->validated('notes');
 
@@ -130,6 +136,16 @@ class ClaimController extends Controller
         if (! $resolved) {
             return back()->with('error', __('entities.claims.not_reviewable'));
         }
+
+        // Reclamación de un post aceptada: el contenido era de otra persona. Falta al dueño de cada post
+        if ($approve && $claim->target === ClaimTarget::Post) {
+            foreach ($claim->posts()->withTrashed()->with('user')->get() as $post) {
+                $post->user && $strikes->record($post->user, ViolationType::Copyright, $post);
+            }
+        }
+
+        Notification::route('mail', $claim->email)
+            ->notify((new ClaimResolvedNotification($claim->fresh()))->locale($claim->locale));
 
         return back()->with('success', __($approve ? 'entities.claims.approved' : 'entities.claims.rejected', ['name' => $claim->name]));
     }

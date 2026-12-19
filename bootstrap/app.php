@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureNotBanned;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -9,6 +10,7 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
+use App\Services\StrikeService;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -59,6 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             HandleInertiaRequests::class,
+            EnsureNotBanned::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
@@ -75,6 +78,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash(['birth_date']);
 
         $exceptions->respond(function (Response $response, Throwable $exceptions, Request $request) {
+            // Faltas automáticas: exceso de peticiones y accesos sin permiso. No cambia la respuesta
+            if (in_array($response->getStatusCode(), [403, 429], true)) {
+                app(StrikeService::class)->blockedRequest($request, $exceptions, $response->getStatusCode());
+            }
+
             if (!app()->environment(['local', 'testing']) && in_array($response->getStatusCode(), [403, 404, 419, 429, 500, 503])) {
                 return Inertia::render('Error', ['status' => $response->getStatusCode()])
                     ->toResponse($request)

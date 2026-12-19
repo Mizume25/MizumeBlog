@@ -10,6 +10,7 @@ use App\Models\Claim;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\Work;
+use App\Notifications\ClaimReceivedNotification;
 use App\Notifications\ClaimVerificationNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -91,6 +92,7 @@ class ClaimController extends Controller
             $claim->user_id = $request->user()?->id;
             $claim->work_id = $data['work_id'] ?? null;
             $claim->good_faith_at = now();
+            $claim->locale = app()->getLocale();
             $claim->save();
 
             match ($target) {
@@ -111,6 +113,11 @@ class ClaimController extends Controller
             return $claim;
         });
 
+        // Con la cuenta verificada entra directa en revisión
+        if ($claim->isReviewable()) {
+            $this->notifyAdmin($claim);
+        }
+
         return back()->with('success', $claim->status === ClaimStatus::PendingVerification
             ? __('entities.claims.sent_verify', ['email' => $claim->email])
             : __('entities.claims.sent'));
@@ -125,7 +132,16 @@ class ClaimController extends Controller
             return redirect()->route('main')->with('error', __('entities.claims.verify_failed'));
         }
 
+        $this->notifyAdmin($claim);
+
         return redirect()->route('main')->with('success', __('entities.claims.verified'));
+    }
+
+    /** Email a la administración: hay una reclamación por revisar. En español, el idioma por defecto del sitio */
+    private function notifyAdmin(Claim $claim): void
+    {
+        Notification::route('mail', config('mail.claims'))
+            ->notify((new ClaimReceivedNotification($claim))->locale('es'));
     }
 
     /** Obra en el mismo formato que los posts (ClaimTarget): subject = abreviatura */

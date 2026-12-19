@@ -38,7 +38,7 @@ class CommentCensorTest extends TestCase
         return Comment::create(['description' => 'Un comentario normal', 'post_id' => $this->post->id, 'user_id' => $user->id, ...$extra]);
     }
 
-    public function test_censura_en_espanol_ingles_y_mezcla(): void
+    public function test_rechaza_en_espanol_ingles_y_mezcla(): void
     {
         foreach ([
             'vaya puta mierda de final'   => ['puta', 'mierda'],
@@ -46,18 +46,22 @@ class CommentCensorTest extends TestCase
             'this is fucking shit'        => ['fucking', 'shit'],
             'menuda mierda, you bitch'    => ['mierda', 'bitch'],
             'el negro de mierda'          => ['mierda'],
+            'una m*erda de libro'         => ['m*erda'],
         ] as $text => $banned) {
-            $this->publish($text)->assertSessionHas('warning')->assertSessionMissing('success');
+            $this->publish($text)->assertSessionHasErrors('body')->assertSessionMissing('success');
 
-            $saved = Comment::latest('id')->first()->description;
+            // El aviso dice qué hay que cambiar
+            $message = session('errors')->first('body');
             foreach ($banned as $word) {
-                $this->assertStringNotContainsString($word, $saved);
+                $this->assertStringContainsString($word, $message);
             }
+            $this->assertStringNotContainsString('negro', $message);
         }
 
-        $this->assertStringContainsString('negro', $saved);
-        $this->assertSame(5, ViolationLog::where('action', 'comment_profanity')->where('user_id', $this->reader->id)->count());
-        $this->assertSame(2, ViolationLog::first()->attempts_count);
+        $this->assertSame(0, Comment::count());
+        $this->assertSame(1, ViolationLog::where('action', 'comment_profanity')->where('user_id', $this->reader->id)->count());
+        $this->assertSame(10, ViolationLog::first()->attempts_count);
+        $this->assertSame($this->post->id, ViolationLog::first()->post_id);
     }
 
     public function test_no_censura_palabras_corrientes_ni_titulos(): void
@@ -74,21 +78,25 @@ class CommentCensorTest extends TestCase
         $this->assertSame(0, ViolationLog::count());
     }
 
-    public function test_censura_al_editar_y_en_respuestas(): void
+    public function test_rechaza_al_editar_y_en_respuestas(): void
     {
         $parent = $this->comment($this->reader);
 
-        $this->publish('eres un gilipollas', $parent->id)->assertSessionHas('warning');
-        $this->assertStringNotContainsString('gilipollas', $parent->replies()->sole()->description);
+        $this->publish('eres un gilipollas', $parent->id)->assertSessionHasErrors('body');
+        $this->assertSame(0, $parent->replies()->count());
 
-        $this->put(route('comments.update', $parent), ['body' => 'vaya mierda de libro'])->assertSessionHas('warning');
-        $censored = $parent->fresh()->description;
-        $this->assertSame('vaya ****** de libro', $censored);
+        // Al editar se conserva el texto anterior
+        $this->put(route('comments.update', $parent), ['body' => 'vaya mierda de libro'])->assertSessionHasErrors('body');
+        $this->assertSame('Un comentario normal', $parent->fresh()->description);
+        $this->assertSame(1, ViolationLog::count());
 
-        // Volver a guardar el texto ya censurado no cuenta como otra infracción
-        $this->put(route('comments.update', $parent), ['body' => "{$censored} largo"])->assertSessionHas('success');
-        $this->assertSame("{$censored} largo", $parent->fresh()->description);
-        $this->assertSame(2, ViolationLog::count());
+        // Corregido, entra
+        $this->put(route('comments.update', $parent), ['body' => 'vaya libro más flojo'])->assertSessionHas('success');
+        $this->assertSame('vaya libro más flojo', $parent->fresh()->description);
+
+        // Un comentario antiguo ya tapado se puede editar
+        $this->put(route('comments.update', $parent), ['body' => 'vaya ****** de libro'])->assertSessionHas('success');
+        $this->assertSame(1, ViolationLog::count());
     }
 
     public function test_limites_del_texto(): void

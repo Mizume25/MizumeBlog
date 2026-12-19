@@ -239,7 +239,7 @@ return [
     | languages: se comprueban los dos a la vez.
     | allow: palabras que la librería trae como malas y no lo son por sí mismas (la lista española
     | incluye «adiós», «triste» o «perro») o que salen en nombres y títulos (Moby Dick, Hell Girl).
-    | Añadir aquí las que aparezcan mal censuradas.
+    | Añadir aquí las que se rechacen por error.
     |
     */
     'comments' => [

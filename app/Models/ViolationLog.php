@@ -2,24 +2,48 @@
 
 namespace App\Models;
 
+use App\Enums\ViolationSeverity;
+use App\Enums\ViolationType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Una falta de un usuario. Las crea StrikeService: nadie las pone a mano.
+ * Caduca a los config('strikes.expires_months') meses (expires_at) y se conserva 12 meses más (model:prune).
+ */
 class ViolationLog extends Model
-{   
-    use HasFactory;
-    
-    /** Comentario con palabras censuradas (attempts_count = cuántas) */
-    public const COMMENT_PROFANITY = 'comment_profanity';
+{
+    use HasFactory, MassPrunable;
+
+    /** Meses que se conserva una falta ya caducada (política de privacidad) */
+    public const KEEP_MONTHS = 12;
 
     protected $fillable = [
         'action',
+        'severity',
         'attempts_count',
         'post_id',
-        'user_id'
+        'user_id',
+        'expires_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'action'     => ViolationType::class,
+            'severity'   => ViolationSeverity::class,
+            'expires_at' => 'datetime',
+        ];
+    }
+
+    /** Faltas caducadas hace más de KEEP_MONTHS meses (model:prune) */
+    public function prunable(): Builder
+    {
+        return static::query()->where('expires_at', '<', now()->subMonths(self::KEEP_MONTHS));
+    }
 
     // --- Relaciones ---
 
@@ -45,15 +69,9 @@ class ViolationLog extends Model
         return $query->where('created_at', '>=', now()->subHours($hours));
     }
 
-    // --- Escritura ---
-
-    public static function record(User $user, string $action, ?Post $post, int $attempts): self
+    /** Las que aún no han caducado */
+    public function scopeActive(Builder $query): Builder
     {
-        return static::create([
-            'user_id' => $user->id,
-            'post_id' => $post?->id,
-            'action' => $action,
-            'attempts_count' => $attempts,
-        ]);
+        return $query->where('expires_at', '>', now());
     }
 }

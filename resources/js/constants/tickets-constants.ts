@@ -101,7 +101,7 @@ const es = {
         fix: "Corregir",
         restore: "Restaurar",
         cancel: "Cancelar",
-        confirmRestore: { title: "¿Restaurar la ficha?", text: "Saldrá de la papelera y volverá a verse en la web." },
+        confirmRestore: { title: "¿Restaurar la ficha?", text: "Saldrá de la papelera y volverá a verse en la web. Quien la borró recibirá una falta media automática." },
         resolved: "Este ticket ya está resuelto. Se borra a las 24 horas.",
     },
 }
@@ -193,7 +193,7 @@ const en: typeof es = {
         fix: "Fix",
         restore: "Restore",
         cancel: "Cancel",
-        confirmRestore: { title: "Restore the entry?", text: "It will leave the trash and be shown on the site again." },
+        confirmRestore: { title: "Restore the entry?", text: "It will leave the trash and be shown on the site again. Whoever deleted it will get an automatic medium strike." },
         resolved: "This ticket is already resolved. It is deleted after 24 hours.",
     },
 }
