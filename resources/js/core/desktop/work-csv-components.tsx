@@ -24,9 +24,9 @@ type UploadState = ReturnType<typeof useWorkCsv>["upload"]
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
-const PRIMARY = `${BUTTON} bg-mizume-tertiary text-tertiary-foreground`
+const PRIMARY = `${BUTTON} bg-mizume-tertiary text-mizume-tertiary-foreground`
 const SECONDARY = `${BUTTON} border border-border bg-secondary text-secondary-foreground`
-const LABEL = "text-xs font-bold uppercase tracking-wide opacity-70"
+const LABEL = "text-xs font-bold uppercase tracking-wide opacity-85"
 
 /** Botón de la página de crear obra. El diálogo no llama a nada hasta que se pulsa Revisar */
 export function WorkCsvButton({ lang, maxRows, template }: { lang: Lang, maxRows: number, template: string }) {
@@ -66,7 +66,7 @@ function WorkCsvDialog({ lang, maxRows, template, onClose }: { lang: Lang, maxRo
                 <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
                     <div className="flex items-center justify-between gap-4">
                         <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
-                        <button type="button" onClick={onClose} disabled={busy} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-70 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
+                        <button type="button" onClick={onClose} disabled={busy} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
                             <X className="size-5" aria-hidden="true" />
                         </button>
                     </div>
@@ -100,7 +100,7 @@ function UploadStep({ T, upload, maxRows, template }: { T: Texts, upload: Upload
                     htmlFor="csv-file"
                     className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-6 text-center transition-colors hover:bg-secondary/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus"
                 >
-                    <Upload className="size-6 opacity-70" aria-hidden="true" />
+                    <Upload className="size-6 opacity-85" aria-hidden="true" />
                     <span className="text-sm font-bold">{upload.file?.name ?? T.upload.choose}</span>
                     <input
                         id="csv-file"
@@ -175,7 +175,7 @@ function PreviewStep({ T, lang, preview, confirm }: { T: Texts, lang: Lang, prev
 
             {preview.valid && (
                 <>
-                    <p className="text-xs opacity-70">{T.preview.tickets}</p>
+                    <p className="text-xs opacity-85">{T.preview.tickets}</p>
                     <ConfirmDuplicate control={control} />
                     <ConsentTerms terms={confirm.terms} control={control} />
                     <div className="flex justify-end">
@@ -263,7 +263,7 @@ function Chips({ label, children }: { label: string, children: ReactNode }) {
 /** Nuevo = se creará con la obra; si no, se reutiliza la ficha que ya existe */
 function Chip({ isNew, newLabel, T, children }: { isNew: boolean, newLabel: string, T: Texts, children: ReactNode }) {
     return (
-        <li className={cn("rounded-full px-2 py-0.5 text-xs font-bold", isNew ? "bg-mizume-tertiary text-tertiary-foreground" : "border border-border")}>
+        <li className={cn("rounded-full px-2 py-0.5 text-xs font-bold", isNew ? "bg-mizume-tertiary text-mizume-tertiary-foreground" : "border border-border")}>
             {children}
             <span className="sr-only"> ({isNew ? newLabel : T.preview.existing})</span>
             {isNew && <span aria-hidden="true"> · {newLabel}</span>}

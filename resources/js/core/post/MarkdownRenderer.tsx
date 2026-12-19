@@ -22,6 +22,15 @@ const ALIGN_CLASSES = {
   right: 'text-right [&_img]:mr-0',
 };
 
+/** Salto a un apartado: a mano, porque el del navegador falla si el id lleva tildes («#24-notificación») */
+const goToHeading = (e: React.MouseEvent, href: string) => {
+  const heading = document.getElementById(decodeURIComponent(href.slice(1)));
+  if (!heading) return;
+
+  e.preventDefault();
+  heading.scrollIntoView({ block: 'start' });
+};
+
 const components: Components = {
   // ── Headings ──────────────────────────────────────────────────────────────
   h1: ({ children }) => (
@@ -33,20 +42,21 @@ const components: Components = {
   h2: ({ children, ...props }) => (
     <h2
       {...props}
-      className="text-sm sm:text-base md:text-lg font-bold text-mizume-secondary-foreground mb-2 mx-2 sm:mx-4 md:mx-7 my-4 sm:my-6 md:my-7 px-3 sm:px-5 uppercase tracking-wide drop-shadow-[2px_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_2px_2px_4px_rgba(0,0,0,0.8),_0_0_10px_rgba(0,0,0,0.5)] border-b-2 border-md-accent/60"
+      className="scroll-mt-24 text-sm sm:text-base md:text-lg font-bold text-mizume-secondary-foreground mb-2 mx-2 sm:mx-4 md:mx-7 my-4 sm:my-6 md:my-7 px-3 sm:px-5 uppercase tracking-wide drop-shadow-[2px_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_2px_2px_4px_rgba(0,0,0,0.8),_0_0_10px_rgba(0,0,0,0.5)] border-b-2 border-md-accent/60"
     >
       {children}
     </h2>
   ),
 
-  h3: ({ children }) => (
-    <h3 className="text-sm sm:text-base md:text-lg font-bold text-md-accent mb-2 mx-2 sm:mx-4 md:mx-7 my-4 sm:my-6 md:my-7 px-3 sm:px-5 uppercase tracking-wide drop-shadow-[2px_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_2px_2px_4px_rgba(0,0,0,0.8),_0_0_10px_rgba(0,0,0,0.5)] border-b-2 border-md-accent/60">
+  // id de rehype-slug: destino de los enlaces internos ([texto](#24-título))
+  h3: ({ id, children }) => (
+    <h3 id={id} className="scroll-mt-24 text-sm sm:text-base md:text-lg font-bold text-md-accent mb-2 mx-2 sm:mx-4 md:mx-7 my-4 sm:my-6 md:my-7 px-3 sm:px-5 uppercase tracking-wide drop-shadow-[2px_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_2px_2px_4px_rgba(0,0,0,0.8),_0_0_10px_rgba(0,0,0,0.5)] border-b-2 border-md-accent/60">
       - {children}
     </h3>
   ),
 
-  h4: ({ children }) => (
-    <h4 className="text-base font-semibold text-md-muted mb-2 mt-6 px-5 uppercase tracking-wider">
+  h4: ({ id, children }) => (
+    <h4 id={id} className="scroll-mt-24 text-base font-semibold text-md-muted mb-2 mt-6 px-5 uppercase tracking-wider">
       {children}
     </h4>
   ),
@@ -196,8 +206,8 @@ const components: Components = {
   a: ({ href, children }) => (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      // Un enlace a otro apartado de esta página no abre pestaña nueva
+      {...(href?.startsWith('#') ? { onClick: (e: React.MouseEvent) => goToHeading(e, href) } : { target: '_blank', rel: 'noopener noreferrer' })}
       className="text-md-accent underline underline-offset-2 hover:text-mizume-secondary-foreground transition-colors"
     >
       {children}

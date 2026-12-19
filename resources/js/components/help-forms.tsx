@@ -60,21 +60,23 @@ interface HelpFormsProps {
     helpText?: string
     /** Explicaciones cortas de los campos: van aquí, nunca bajo el campo */
     notes?: string[]
+    /** Sección «Formularios»: solo para editores. Los formularios públicos la quitan */
+    links?: boolean
 }
 
-export default function HelpForms({ className, lang, helpText, notes = [] }: HelpFormsProps) {
+export default function HelpForms({ className, lang, helpText, notes = [], links = true }: HelpFormsProps) {
 
     const { help , utils } = TEXT[lang]
 
     const sections = [
         { value: 'help', header: help.header, text: helpText ?? help.text, notes, links: [] },
-        {
+        ...(links ? [{
             value: 'utils',
             header: utils.header,
             text: utils.text,
             notes: [],
             links: (Object.keys(FORM_ROUTES) as Array<keyof typeof FORM_ROUTES>).map((key) => ({ label: utils.forms[key], url: route(FORM_ROUTES[key]) })),
-        },
+        }] : []),
     ]
 
     return (

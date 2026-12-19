@@ -47,7 +47,7 @@ export function InfoCurrentActivity({ posts, lang }: InfoCurrentActivityProps) {
             <div className="border-b border-card-foreground px-5 py-4">
                 <h3 className="text-card-foreground">{DATA.title}</h3>
             </div>
-            {POSTS.length === 0 && <BlocTurtleMessage status="dead" text={DATA.empty} className="text-card-foreground" imageClassName="h-20 w-20" />}
+            {POSTS.length === 0 && <BlocTurtleMessage status="dead" text={DATA.empty} className="text-card-foreground" textClassName="opacity-100" imageClassName="h-20 w-20" />}
             <div className="p-1 capitalize">
                 {POSTS.map((act, i) => (
                     <div key={i} className="flex gap-3 border-b border-card-foreground/40 p-3 last:border-0 text-card-foreground cursor-pointer hover:bg-card-muted hover:text-card-muted-foreground">
@@ -66,7 +66,7 @@ export function InfoCurrentActivity({ posts, lang }: InfoCurrentActivityProps) {
 
                         <div>
                             <p className="text-xs leading-snug text-inherit">{act.title}</p>
-                            <p className="text-[10px] text-card-muted-foreground italic">{act.publish_date ?? DATA.draft}</p>
+                            <p className="text-[10px] text-card-foreground italic">{act.publish_date ?? DATA.draft}</p>
                         </div>
                     </div>
                 ))}
@@ -179,15 +179,15 @@ export function InfoTagsContent({ posts, lang, limit = 8 }: InfoTagsContentProps
             <div className="flex items-baseline justify-between mb-1">
                 <h3 className="text-card-foreground">{DATA.title}</h3>
                 {counts.size > 0 && (
-                    <span className="text-[10px] italic text-card-muted-foreground">
+                    <span className="text-[10px] italic text-card-foreground">
                         {counts.size} {DATA.unique}
                     </span>
                 )}
             </div>
-            <p className="text-[10px] italic text-card-muted-foreground mb-4">{DATA.subtitle}</p>
+            <p className="text-[10px] italic text-card-foreground mb-4">{DATA.subtitle}</p>
 
             {TAGS.length === 0 ? (
-                <BlocTurtleMessage status="dead" text={DATA.empty} className="p-2 text-card-muted-foreground" imageClassName="h-20 w-20" />
+                <BlocTurtleMessage status="dead" text={DATA.empty} className="p-2 text-card-foreground" textClassName="opacity-100" imageClassName="h-20 w-20" />
             ) : (
                 <div className="flex flex-wrap gap-2">
                     {TAGS.map((tag, i) => {
@@ -296,11 +296,11 @@ export function InfoWritingRhythm({ posts, lang, months = 6 }: InfoWritingRhythm
         <div className="bg-card border-card border rounded-xl p-5 shadow-card-foreground shadow-2xl w-full">
             <div className="flex items-baseline justify-between mb-1">
                 <h3 className="text-card-foreground">{DATA.title}</h3>
-                <span className="text-[10px] italic text-card-muted-foreground">
+                <span className="text-[10px] italic text-card-foreground">
                     <span className="font-bold not-italic text-card-foreground">{total}</span> {DATA.total}
                 </span>
             </div>
-            <p className="text-[10px] italic text-card-muted-foreground mb-4">{DATA.subtitle(months)}</p>
+            <p className="text-[10px] italic text-card-foreground mb-4">{DATA.subtitle(months)}</p>
 
             {/* Barras */}
             <div className="flex items-end gap-2 h-24">
@@ -320,7 +320,7 @@ export function InfoWritingRhythm({ posts, lang, months = 6 }: InfoWritingRhythm
                                 ></div>
                             </div>
                             <span className={`text-[10px] italic capitalize
-                                ${m.current ? 'text-card-foreground font-bold' : 'text-card-muted-foreground'}`}>
+                                ${m.current ? 'text-card-foreground font-bold' : 'text-card-foreground'}`}>
                                 {m.label}
                             </span>
                         </div>
@@ -335,7 +335,7 @@ export function InfoWritingRhythm({ posts, lang, months = 6 }: InfoWritingRhythm
                     <span>{streak > 0 ? DATA.streak(streak) : DATA.noStreak}</span>
                 </div>
                 {best && (
-                    <span className="text-[10px] text-card-muted-foreground whitespace-nowrap">
+                    <span className="text-[10px] text-card-foreground whitespace-nowrap">
                         {DATA.best}: <span className="font-bold not-italic text-card-foreground capitalize">{best.label}</span>
                     </span>
                 )}
@@ -531,15 +531,15 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
     const BadgeStatus = {
         publish: {
             text: DATA.publish,
-            css: "text-btn-success bg-btn-success/10 border-btn-success/30"
+            css: "text-btn-success-foreground bg-btn-success border-btn-success"
         },
         draft: {
             text: DATA.draft,
-            css: "text-btn-danger bg-btn-danger/10 border-btn-danger/30"
+            css: "text-btn-danger-foreground bg-btn-danger border-btn-danger"
         },
         pending: {
             text: DATA.pending,
-            css: "text-secondary-foreground bg-accent/40 border-accent"
+            css: "text-accent-foreground bg-accent border-accent"
         },
         trash: {
             text: DATA.trash,

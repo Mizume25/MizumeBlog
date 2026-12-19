@@ -33,7 +33,7 @@ export function ImageSection({ T, title, kind, entities, images }: ImageSectionP
     return (
         <section className="flex flex-col gap-3" aria-labelledby={`images-${kind}`}>
             <h2 id={`images-${kind}`} className="border-b-2 border-mizume-primary pb-1 text-xl font-bold italic">
-                {title} <span className="text-base font-normal opacity-70">({entities.length})</span>
+                {title} <span className="text-base font-normal opacity-85">({entities.length})</span>
             </h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {entities.map((entity) => <ImageCard key={entity.id} T={T} kind={kind} entity={entity} images={images} />)}
@@ -74,7 +74,7 @@ function ImageCard({ T, kind, entity, images }: { T: Texts, kind: ImageKind, ent
                     ? <img src={src} alt="" className="h-full w-full object-cover" />
                     : <div className="flex h-full items-center justify-center" aria-hidden="true"><ImageIcon className="size-8 opacity-40" /></div>}
                 {staged && (
-                    <span className="absolute left-2 top-2 rounded-full bg-mizume-tertiary px-2 py-0.5 text-xs font-bold text-tertiary-foreground">
+                    <span className="absolute left-2 top-2 rounded-full bg-mizume-tertiary px-2 py-0.5 text-xs font-bold text-mizume-tertiary-foreground">
                         {T.pending}
                     </span>
                 )}
@@ -136,7 +136,7 @@ export function ImagesApplyBar({ T, images }: { T: Texts, images: ImagesState })
                     onClick={images.apply}
                     disabled={images.count === 0 || images.processing}
                     aria-busy={images.processing}
-                    className={cn(BUTTON, "bg-mizume-tertiary px-5 py-2 text-tertiary-foreground")}
+                    className={cn(BUTTON, "bg-mizume-tertiary px-5 py-2 text-mizume-tertiary-foreground")}
                 >
                     {images.processing ? T.applying : T.apply}
                 </button>

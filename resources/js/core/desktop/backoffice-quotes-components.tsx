@@ -118,7 +118,7 @@ function QuotesList({ quotes, loading, selectedId, onSelect, lang, TEXT }: Quote
         <div className="flex min-h-0 flex-col gap-3">
             {quotes.length > 0 && (
                 <div className="relative">
-                    <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60" />
+                    <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-85" />
                     <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={TEXT.list.search} aria-label={TEXT.list.search} className={`${FIELD} pl-9`} />
                 </div>
             )}
@@ -138,7 +138,7 @@ function QuotesList({ quotes, loading, selectedId, onSelect, lang, TEXT }: Quote
                                 q.id === selectedId ? "border-black bg-mizume-fourthary text-mizume-fourthary-foreground" : "border-transparent bg-muted hover:border-black/40"
                             )}
                         >
-                            <Pencil aria-hidden className="mt-1 size-4 shrink-0 opacity-60" />
+                            <Pencil aria-hidden className="mt-1 size-4 shrink-0 opacity-85" />
                             <span className="min-w-0">
                                 <span className="line-clamp-2 italic">«{quoteText(q, lang)}»</span>
                                 <span className="mt-1 block text-xs opacity-80">{q.source_author} · {q.source_title}</span>
@@ -194,7 +194,7 @@ const QuoteForm = forwardRef<QuoteFormHandler, QuoteFormProps>(({ quote, process
             </div>
 
             <fieldset className="flex flex-col gap-3">
-                <legend className="mb-1 text-sm font-bold">{T.quote.label} <span className="font-normal opacity-70">· {T.quote.hint}</span></legend>
+                <legend className="mb-1 text-sm font-bold">{T.quote.label} <span className="font-normal opacity-85">· {T.quote.hint}</span></legend>
                 {(["es", "en"] as const).map((locale) => (
                     <div key={locale} className="flex flex-col gap-1">
                         <label htmlFor={`quote-${locale}`} className="text-xs font-bold uppercase tracking-wide opacity-80">{T.quote[locale]}</label>

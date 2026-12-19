@@ -59,7 +59,7 @@ export const BlocSection = ({ title, titleStyles, children, icon: Icon }: BlocSe
                 <Icon className="size-5 shrink-0 text-mizume-fourthary-foreground" aria-hidden="true" />
                 <h2 className={`${titleStyles}`}>{title}</h2>
             </div>
-            <div className={`bg-item rounded-md p-2 flex flex-row`}>
+            <div className={`bg-item rounded-md p-2 flex flex-row flex-wrap`}>
                 {children}
             </div>
         </div>

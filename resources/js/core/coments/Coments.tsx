@@ -34,7 +34,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
         <section id='comentarios' className="mt-12 lg:col-start-4 lg:col-span-6 bg-header text-header-foreground p-8 rounded-lg shadow-2xl border border-card-border mx-auto max-w w-full">
 
             {/*** Titulo de la Seccción */}
-            <h3 className="flex items-center justify-between gap-4 text-2xl font-semibold mb-8 border-b border-card-border pb-2  text-card-header">
+            <h3 className="flex items-center justify-between gap-4 text-2xl font-semibold mb-8 border-b border-card-border pb-2 text-header-foreground">
                 <span>{DATA.title} {auth?.user ? (coments.length) : ("")}</span>
 
                 {auth?.user && onRefresh && (

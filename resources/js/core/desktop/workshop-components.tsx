@@ -27,7 +27,7 @@ export const WorkShopHeader = ({ labels, value, onChange, counts }: WorkShopHead
     return (
         <div className="h-20 w-full bg-mizume-primary p-4 rounded-2xl ">
             <BlocTabs
-                className="hidden md:block h-full bg-card rounded-sm font-bold "
+                className="hidden lg:block h-full bg-card rounded-sm font-bold "
                 tabClassName="text-card-foreground"
                 indicatorClassName="bg-card-foreground"
                 tabs={WORKSHOP_TABS}
@@ -38,7 +38,7 @@ export const WorkShopHeader = ({ labels, value, onChange, counts }: WorkShopHead
             />
 
             <BlocSelectTabs
-                className="md:hidden h-full flex items-center"
+                className="lg:hidden h-full flex items-center"
                 tabs={WORKSHOP_TABS}
                 labels={labels}
                 value={value}
@@ -135,7 +135,7 @@ export const WorkShopPostActions = ({ lang }: WorkShopPostActions) => {
             key={i}
             variant="default"
             onClick={() => router.get(a.url)}
-            className="h-full min-h-15 w-full whitespace-normal cursor-pointer bg-mizume-secondary text-mizume-tertiary hover:bg-mizume-fourthary"
+            className="h-full min-h-15 w-full whitespace-normal cursor-pointer bg-mizume-secondary text-mizume-secondary-foreground hover:bg-mizume-fourthary"
         >
             {a.label}
         </Button>

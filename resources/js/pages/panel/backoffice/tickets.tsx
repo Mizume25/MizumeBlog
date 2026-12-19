@@ -41,7 +41,7 @@ function BackofficeTickets({ paginated, filters }: BackofficeTicketsProps) {
                         current={paginated.current_page}
                         last={paginated.last_page}
                         labels={PaginatedText[lang]}
-                        spanClass='text-sm font-bold text-mizume-secondary-foreground'
+                        spanClass='text-sm font-bold text-mizume-primary-foreground'
                     />
                 </div>
             </WorkShopMain>

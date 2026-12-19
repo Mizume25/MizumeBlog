@@ -15,7 +15,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * Títulos alternativos de las obras (work-synonyms.md).
+ * Títulos alternativos de las obras.
  * Tildes y mayúsculas en MariaDB se probaron a mano (SQLite no las trata igual): aquí, ASCII y kanji.
  */
 class WorkSynonymsTest extends TestCase

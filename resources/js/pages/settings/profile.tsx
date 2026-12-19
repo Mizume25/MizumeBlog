@@ -51,7 +51,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
             <Head title={DATA.profile.title} />
 
             <SettingsLayout>
-                <div className="space-y-6 p-4 bg-mizume-fourthary rounded-xl">
+                <div className="space-y-6 p-4 bg-mizume-fourthary text-mizume-fourthary-foreground rounded-xl">
                     <HeadingSmall title={DATA.profile.title} description={DATA.profile.subtitle}/>
 
                     <form onSubmit={submit} className="space-y-6">
@@ -60,7 +60,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
 
                             <Input
                                 id="name"
-                                className="mt-1 block w-full bg-white"
+                                className="mt-1 block w-full bg-input text-input-foreground"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 required
@@ -77,7 +77,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
                             <Input
                                 id="email"
                                 type="email"
-                                className="mt-1 block w-full bg-white"
+                                className="mt-1 block w-full bg-input text-input-foreground"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 required
@@ -94,7 +94,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
                             <Input
                                 id="birth_date"
                                 type="date"
-                                className="mt-1 block w-full bg-white"
+                                className="mt-1 block w-full bg-input text-input-foreground"
                                 value={data.birth_date}
                                 onChange={(e) => setData('birth_date', e.target.value)}
                                 required={birthDate !== null}
@@ -106,20 +106,20 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
 
                         {mustVerifyEmail === null && (
                             <div>
-                                <p className="mt-2 text-sm text-neutral-800">
+                                <p className="mt-2 text-sm text-header-foreground">
                                     Your email address is unverified.
                                     <Link
                                         href={route('verification.send')}
                                         method="post"
                                         as="button"
-                                        className="rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
+                                        className="rounded-md text-sm text-header-foreground underline hover:text-white focus:ring-2 focus:ring-offset-2 focus:outline-hidden"
                                     >
                                         Click here to re-send the verification email.
                                     </Link>
                                 </p>
 
                                 {status === 'verification-link-sent' && (
-                                    <div className="mt-2 text-sm font-medium text-green-600">
+                                    <div className="mt-2 text-sm font-medium text-green-300">
                                         A new verification link has been sent to your email address.
                                     </div>
                                 )}
@@ -128,7 +128,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
 
                         <div className="flex items-center gap-4">
                             <Button type="submit" disabled={processing}
-                            className='bg-amber-600 rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-amber-700'
+                            className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-mizume-tertiary/85'
                             >{DATA.profile.actions.save}</Button>
 
                             <Transition
@@ -138,7 +138,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
                                 leave="transition ease-in-out"
                                 leaveTo="opacity-0"
                             >
-                                <p className="text-sm text-neutral-600">{lang === "es" ? "Guardado" : "Saved"}</p>
+                                <p className="text-sm text-header-muted">{lang === "es" ? "Guardado" : "Saved"}</p>
                             </Transition>
                         </div>
                     </form>

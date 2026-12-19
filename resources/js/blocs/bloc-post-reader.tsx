@@ -2,7 +2,7 @@
  * @fileoverview Lector de post reutilizable (sin pestañas ni contexto de works/show).
  *
  * Cabecera (title · publish_date · user.name · selector de secciones), contenido
- * iterable por secciones con transición lateral, índice en el aside que salta a la
+ * iterable por secciones con transición lateral (en móvil, todo en cascada y sin selector), índice en el aside que salta a la
  * sección y barra de progreso.
  *
  * - `usePostReader`: devuelve las piezas ya conectadas, para layouts con slots propios.
@@ -29,7 +29,7 @@ export function usePostReader(post: PostRecord, build: PostBuild, headerExtra?: 
 
     const DATA = DATA_WORK_SHOW[lang]
 
-    const { section, setSection, direction, onIndex, totalSections, body } = usePostSections(build)
+    const { isMobile, section, setSection, direction, onIndex, totalSections, body } = usePostSections(build)
     return {
         section,
         setSection,
@@ -39,21 +39,22 @@ export function usePostReader(post: PostRecord, build: PostBuild, headerExtra?: 
         aside: <PostSidebar DATA={DATA} index={edit ? undefined : build.index} onIndex={onIndex} />,
 
         /** Barra de progreso sticky */
-        progress: totalSections > 0 && <PageProgress section={section} total={totalSections} />,
+        progress: !isMobile && totalSections > 0 && <PageProgress section={section} total={totalSections} />,
 
         /** title · publish_date · user.name · selector de secciones */
         header: (
             <PostHeader post={post} action={action}>
-                <BlocSectionPage
+                {/* max-md:hidden: no se ve ni un instante en móvil, antes de que el hook mida la ventana */}
+                {!isMobile && <BlocSectionPage
                     variant='numbers'
-                    className="flex h-20 items-center justify-center rounded-2xl bg-mizume-fourthary py-2 px-4 min-w-90"
+                    className="max-md:hidden flex h-20 w-full min-w-0 items-center justify-center rounded-2xl bg-mizume-fourthary p-2 @3xl:px-4"
                     lang={lang}
                     key={post.id}
                     sections={{ min: 1, max: totalSections }}
                     value={section + 1}
                     onChange={(n) => setSection(n - 1)}
                     edit={edit}
-                />
+                />}
                 {headerExtra}
             </PostHeader>
         ),

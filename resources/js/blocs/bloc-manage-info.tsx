@@ -105,11 +105,11 @@ export const BlocSectionPage = <T,>(props: BlocSectionPageProps<T>) => {
                 </div>
 
                 <div className="p-2 flex flex-col items-center min-w-0">
-                    <span className="title truncate">
+                    <span className="truncate font-bold text-mizume-primary-foreground">
                         {label}
                     </span>
                     {props.variant === "names" && total > 0 && (
-                        <span className="text-xs opacity-70">
+                        <span className="text-xs opacity-85">
                             {index + 1} / {total}
                         </span>
                     )}
@@ -145,7 +145,7 @@ interface BlocTabsProps<T extends string> {
     badgeClassName?: string;
 }
 
-const BADGE_CLASS = 'min-w-5 h-5 px-1.5 rounded-full bg-mizume-tertiary text-mizume-primary text-xs font-bold inline-flex items-center justify-center';
+const BADGE_CLASS = 'min-w-5 h-5 px-1.5 rounded-full bg-mizume-tertiary text-mizume-tertiary-foreground text-xs font-bold inline-flex items-center justify-center';
 
 /** Insignia de una pestaña: no se pinta si no hay valor */
 const TabBadge = ({ value, className }: { value?: number, className?: string }) =>
@@ -168,7 +168,7 @@ export const BlocTabs = <T extends string>({ tabs, labels, value, onChange, clas
                         onClick={() => onChange(t)}
                         className={cn(
                             'flex-1 text-mizume-tertiary flex flex-row gap-2 items-center justify-center cursor-pointer transition-opacity duration-300 ease-out mb-3',
-                            value === t ? 'opacity-100' : 'opacity-60 hover:opacity-90',
+                            value === t ? 'opacity-100' : 'opacity-85 hover:opacity-100',
                             tabClassName,
                         )}
                     >

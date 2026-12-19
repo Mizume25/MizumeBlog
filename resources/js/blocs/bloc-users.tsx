@@ -23,9 +23,9 @@ import { BlocSelectTabs, BlocTabs } from "./bloc-manage-info";
 const badge = "text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap"
 
 const ROLE_CSS: Record<UserRoleType, string> = {
-    admin: "text-mizume-tertiary bg-mizume-tertiary/10 border-mizume-tertiary/30",
-    editor: "text-btn-info bg-btn-info/10 border-btn-info/30",
-    user: "text-secondary-foreground bg-accent/40 border-accent",
+    admin: "text-mizume-tertiary-foreground bg-mizume-tertiary border-mizume-tertiary",
+    editor: "text-btn-info-foreground bg-btn-info border-btn-info",
+    user: "text-accent-foreground bg-accent border-accent",
 }
 
 /** Badge de rol: admin / editor / usuario */
@@ -38,11 +38,11 @@ const RoleBadge = ({ user, DATA }: { user: BackofficeUser, DATA: DATA_USERS_TABL
 /** Badge de verificación del email */
 const VerifiedBadge = ({ user, DATA }: { user: BackofficeUser, DATA: DATA_USERS_TABLE_TYPE }) => (
     user.email_verified_at ? (
-        <span title={user.email_verified_at} className={`${badge} text-btn-success bg-btn-success/10 border-btn-success/30`}>
+        <span title={user.email_verified_at} className={`${badge} text-btn-success-foreground bg-btn-success border-btn-success`}>
             {DATA.verified}
         </span>
     ) : (
-        <span className={`${badge} text-btn-danger bg-btn-danger/10 border-btn-danger/30`}>
+        <span className={`${badge} text-btn-danger-foreground bg-btn-danger border-btn-danger`}>
             {DATA.unverified}
         </span>
     )

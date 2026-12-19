@@ -96,15 +96,15 @@
     --btn-tertiary: var(--pure-color);
     --btn-tertiary-foreground: hsl(30, 55%, 30%);
 
-    --btn-danger: hsl(0, 72%, 55%);
-    --btn-success: hsl(142, 100%, 39%);
-    --btn-info: hsl(213, 94%, 52%);
+    --btn-danger: hsl(0, 72%, 48%);
+    --btn-success: hsl(142, 76%, 27%);
+    --btn-info: hsl(213, 94%, 42%);
     --btn-warning: hsl(59, 100%, 50%);
 
     --btn-danger-foreground: var(--pure-color);
     --btn-success-foreground: var(--pure-color);
     --btn-info-foreground: var(--pure-color);
-    --btn-warning-foreground: var(--pure-color);
+    --btn-warning-foreground: hsl(23, 40%, 12%);
 
     --background: var(--app-bg);
     --foreground: oklch(0.145 0 0);
@@ -142,7 +142,7 @@
     --tag: hsl(28, 55%, 32%);
     --tag-foreground: hsl(46, 80%, 92%);
     --tag-accent: hsl(52, 90%, 38%);
-    --tag-accent-foreground: hsl(48, 100%, 97%);
+    --tag-accent-foreground: hsl(23, 40%, 12%);
 
     /* Inputs y triggers de select */
     --input: hsl(30, 45%, 26%);
@@ -200,7 +200,7 @@
     --mizume-secondary-foreground: var(--pure-color);
 
     --mizume-tertiary: hsl(53, 100%, 35%);
-    --mizume-tertiary-foreground: var(--pure-color);
+    --mizume-tertiary-foreground: hsl(23, 40%, 12%);
 
     --mizume-fourthary: var(--mizume-primary-foreground);
     --mizume-fourthary-foreground: var(--pure-color);
@@ -315,12 +315,12 @@
     --btn-danger:  hsl(0, 65%, 40%);
     --btn-success: hsl(142, 70%, 25%);
     --btn-info:    hsl(213, 80%, 38%);
-    --btn-warning: hsl(38, 90%, 30%);
+    --btn-warning: hsl(38, 90%, 55%);
 
     --btn-danger-foreground: var(--pure-color);
     --btn-success-foreground: var(--pure-color);
     --btn-info-foreground: var(--pure-color);
-    --btn-warning-foreground: var(--pure-color);
+    --btn-warning-foreground: hsl(250, 30%, 8%);
 
     /* Paleta nocturna: las capas suben en luminosidad (fondo < fourthary < secondary < primary) */
     --app-bg: hsl(250, 30%, 5%);

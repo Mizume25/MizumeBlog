@@ -165,8 +165,8 @@ const AuthorProfileField = ({ label, preview, register, error }: AuthorProfileFi
                 <img src={preview} alt={label} className="absolute inset-0 h-full w-full object-cover" />
             ) : (
                 <>
-                    <span className="text-white/50">{label}</span>
-                    <ImageIcon className="text-white/50" aria-hidden="true" />
+                    <span className="font-bold text-mizume-primary-foreground">{label}</span>
+                    <ImageIcon className="font-bold text-mizume-primary-foreground" aria-hidden="true" />
                 </>
             )}
             <input type="file" accept={IMAGE_TYPES.join(',')} className="sr-only" {...register('profile')} />

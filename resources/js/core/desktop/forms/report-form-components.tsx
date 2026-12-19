@@ -19,7 +19,7 @@ import { Control, FieldErrors, UseFormRegister, useController, useWatch } from "
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const CARD_CLASS = "bg-mizume-primary text-mizume-primary-foreground w-full rounded-xl flex flex-col gap-4 p-4 md:p-6"
 const CARD_TITLE = "font-bold text-lg italic border-b-2 flex items-center gap-2"
-const HINT_CLASS = "text-xs opacity-70"
+const HINT_CLASS = "text-xs opacity-85"
 const LINK_CLASS = cn("inline-flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground transition-opacity hover:opacity-80", FOCUS_RING)
 
 type ReportControl = Control<CreateReportInput, unknown, CreateReportOutput>
@@ -97,9 +97,8 @@ export const ReportMessageField = ({ DATA, limits, control, register, errors }: 
                 {...register('message')}
                 error={errors.message?.message}
             />
-            <div id="report-message-hint" className="flex flex-wrap justify-between gap-2">
-                <p className={HINT_CLASS}>{DATA.hints.message}</p>
-                <p className={cn(HINT_CLASS, "tabular-nums", length < limits.messageMin && "text-amber-300 opacity-100")} aria-live="polite">
+            <div id="report-message-hint" className="flex justify-end">
+                <p className={cn(HINT_CLASS, "tabular-nums", length < limits.messageMin && "font-bold opacity-100")} aria-live="polite">
                     {length} / {limits.messageMin}–{limits.messageMax} {DATA.chars}
                 </p>
             </div>
@@ -120,7 +119,6 @@ export const ReportMediaField = ({ DATA, media, control }: { DATA: REPORT_FORM_T
                     <ImageIcon className="size-5" aria-hidden="true" />
                     {DATA.labels.media}
                 </h3>
-                <p className={HINT_CLASS}>{DATA.hints.media}</p>
             </div>
             <GalleryPicker media={media} value={field.value ?? []} onChange={field.onChange} labels={DATA.media} />
             <InputError message={fieldState.error?.message} />

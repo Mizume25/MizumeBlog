@@ -31,7 +31,7 @@ function WorkImages({ works, authors }: WorkImagesProps) {
                 <div className="flex flex-col gap-3">
                     <h1 className="form_title">{T.head}</h1>
                     <p className="max-w-3xl text-sm opacity-80">{T.intro}</p>
-                    <p className="text-xs opacity-70">{T.rules}</p>
+                    <p className="text-xs opacity-85">{T.rules}</p>
                 </div>
 
                 {works.length + authors.length === 0

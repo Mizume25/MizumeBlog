@@ -299,7 +299,7 @@ class CsvWorkImportService
             ->all();
     }
 
-    /** Solo el nombre, entero (api-tickets.md, punto 7). Sin descripción: vacía, no NULL (la columna no lo admite) */
+    /** Solo el nombre, entero. Sin descripción: vacía, no NULL (la columna no lo admite) */
     private function createAuthor(string $name): Author
     {
         $author = new Author(['name' => $name]);

@@ -16,10 +16,10 @@ import { Eye, Filter, Images, NotebookText, RotateCcwIcon } from "lucide-react"
 const badge = "text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap"
 
 const STATUS_CSS: Record<ClaimStatusType, string> = {
-    under_review: "text-btn-warning bg-btn-warning/10 border-btn-warning/30",
-    pending_verification: "text-secondary-foreground bg-accent/40 border-accent",
-    approved: "text-btn-success bg-btn-success/10 border-btn-success/30",
-    rejected: "text-btn-danger bg-btn-danger/10 border-btn-danger/30",
+    under_review: "text-btn-warning-foreground bg-btn-warning border-btn-warning",
+    pending_verification: "text-accent-foreground bg-accent border-accent",
+    approved: "text-btn-success-foreground bg-btn-success border-btn-success",
+    rejected: "text-btn-danger-foreground bg-btn-danger border-btn-danger",
 }
 
 interface ClaimStatusBadgeProps {
@@ -32,7 +32,7 @@ interface ClaimStatusBadgeProps {
 export const ClaimStatusBadge = ({ status, expired = false, DATA }: ClaimStatusBadgeProps) => (
     <span className="inline-flex flex-wrap gap-1">
         <span className={`${badge} ${STATUS_CSS[status]}`}>{DATA.STATUS_LABELS[status]}</span>
-        {expired && <span className={`${badge} text-btn-danger bg-btn-danger/10 border-btn-danger/30`}>{DATA.expired}</span>}
+        {expired && <span className={`${badge} text-btn-danger-foreground bg-btn-danger border-btn-danger`}>{DATA.expired}</span>}
     </span>
 )
 

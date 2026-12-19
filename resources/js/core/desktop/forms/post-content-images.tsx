@@ -34,7 +34,7 @@ export function PostContentImages({ T, file, items }: PostContentImagesProps) {
     }, [file])
 
     if (!file) return null
-    if (text === null) return <p role="status" className="text-xs opacity-70">{T.md.reading}</p>
+    if (text === null) return <p role="status" className="text-xs opacity-85">{T.md.reading}</p>
 
     // Las de la web (http, /ruta del sitio) no dependen del gestor
     const refs = imageRefs(text, items).filter((ref) => ref.state !== "web")

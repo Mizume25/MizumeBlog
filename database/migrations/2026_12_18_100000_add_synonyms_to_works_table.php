@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Títulos alternativos de una obra («Shingeki no Kyojin», «SnK», «進撃の巨人»): lista sin idioma,
- * hasta 30. El buscador y el aviso de duplicados la miran (work-synonyms.md).
+ * hasta 30. El buscador y el aviso de duplicados la miran.
  */
 return new class extends Migration
 {

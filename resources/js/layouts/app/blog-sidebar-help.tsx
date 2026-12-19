@@ -35,7 +35,7 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
-import { goBack } from '@/lib/utils';
+import { cn, goBack } from '@/lib/utils';
 
 interface RenderProfileProps {
     isMobile: boolean
@@ -206,13 +206,19 @@ export const BlogNavigation = ({ routes, isMobile }: BlogNavigationProps) => {
 
     const LAST_ITEM = ROUTES.length - 1
 
+    /** Pasos intermedios: en tablet (poco ancho junto al sidebar) se ocultan; después ceden hueco al último */
+    const isMiddle = (index: number) => index > 0 && index < LAST_ITEM
+    const crumbClass = (index: number) => isMiddle(index)
+        ? "md:min-w-20 md:max-lg:hidden"
+        : index === LAST_ITEM ? "min-w-0" : "shrink-0"
+
     return ROUTES.map((r, index) => (
         <React.Fragment key={r.url || index}>
-            <BreadcrumbItem className="text-header-muted text-sm">
-                <BreadcrumbPage className="text-header-muted text-sm">
+            <BreadcrumbItem className={cn("text-header-muted text-sm", crumbClass(index))}>
+                <BreadcrumbPage className="flex min-w-0 items-center text-header-muted text-sm">
                     <Button
                         variant="link"
-                        className="max-w-[40vw] text-header-muted md:max-w-none text-sm m-0 px-3"
+                        className="min-w-0 max-w-[40vw] shrink text-header-muted md:max-w-full text-sm m-0 px-3"
                         onClick={() => r.label === "..." ? goBack() : router.get(r.url)}
                     >
                         <span className="truncate">{r.label}</span>
@@ -225,7 +231,7 @@ export const BlogNavigation = ({ routes, isMobile }: BlogNavigationProps) => {
                 </BreadcrumbPage>
             </BreadcrumbItem>
             {LAST_ITEM != index && (
-                <BreadcrumbSeparator className="text-header-muted" />
+                <BreadcrumbSeparator className={cn("text-header-muted", isMiddle(index) && "md:max-lg:hidden")} />
             )}
 
         </React.Fragment>

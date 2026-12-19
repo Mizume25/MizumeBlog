@@ -1,15 +1,21 @@
 import MarkdownService from "@/services/MarkdownService"
 import { PostBuild } from "@/types/definitions"
 import { useMemo, useState } from "react"
+import { useIsMobile } from "@/hooks/use-mobile"
+
+/** Encabezados del lector */
+const HEADINGS = ["h2", "h3", "h4", "h5", "h6"].map((h) => `[data-post-content] ${h}`).join(",")
 
 /**
- * Lectura por secciones del post (página works/show/post).
+ * Lectura del post: por secciones en escritorio; en móvil, todo el contenido en cascada.
  * La página se monta de nuevo con cada post, así que la sección siempre empieza en 0.
  */
 export default function usePostSections(build: PostBuild) {
 
     /** Servicio de markdown: se crea una vez por build */
     const markdown = useMemo(() => new MarkdownService(build.content, build.index), [build])
+
+    const isMobile = useIsMobile()
 
     const [selected, setSection] = useState(0)
 
@@ -26,17 +32,24 @@ export default function usePostSections(build: PostBuild) {
         setSection(next)
     }
 
-    /** Clic en un nodo del índice: salta a la sección ## a la que pertenece */
-    const onIndex = (id: string) => changeSection(markdown.sectionOf(id))
+    /** Clic en un nodo del índice: salta a su sección ## o, en cascada, baja hasta su encabezado */
+    const onIndex = (id: string) => {
+        if (!isMobile) return changeSection(markdown.sectionOf(id))
+
+        const headings = Array.from(document.querySelectorAll<HTMLElement>(HEADINGS))
+        markdown.headingOf(id, headings)?.scrollIntoView({ block: "start" })
+    }
 
     return {
+        /** Contenido en cascada: sin selector de secciones ni barra de progreso */
+        isMobile,
         section,
         setSection: changeSection,
         direction,
         onIndex,
         /** Total de secciones del post */
         totalSections: markdown.total(),
-        /** Trozo de markdown a renderizar: la sección actual */
-        body: markdown.section(section),
+        /** Markdown a renderizar: la sección actual o, en móvil, todas */
+        body: isMobile ? markdown.all() : markdown.section(section),
     }
 }

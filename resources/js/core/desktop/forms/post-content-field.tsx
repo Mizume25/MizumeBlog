@@ -51,10 +51,10 @@ export function PostContentField({ T, registration, files, error, locale, locale
                     {file ? (
                         <>
                             <span className="block truncate font-semibold">{file.name}</span>
-                            <span className="block text-xs opacity-70">{size(file.size)} · {T.hints.change}</span>
+                            <span className="block text-xs opacity-85">{size(file.size)} · {T.hints.change}</span>
                         </>
                     ) : (
-                        <span className="block font-semibold opacity-80">{T.hints.drop}</span>
+                        <span className="block font-semibold">{T.hints.drop}</span>
                     )}
                 </span>
                 <input type="file" accept=".md,text/markdown" className="sr-only" {...registration} />

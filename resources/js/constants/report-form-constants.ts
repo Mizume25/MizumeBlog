@@ -13,6 +13,7 @@ const es = {
         message: "Qué ocurre",
         media: "Imágenes",
     },
+    help: "Elige un motivo y explica qué pasa. Un administrador lo revisará.",
     hints: {
         message: "Indica dónde está el problema (sección, frase, imagen…) para que se pueda comprobar rápido.",
         media: "Opcional. Marca las imágenes del post que incumplen las normas.",
@@ -49,6 +50,7 @@ const en: typeof es = {
         message: "What is wrong",
         media: "Images",
     },
+    help: "Choose a reason and explain what is wrong. An administrator will review it.",
     hints: {
         message: "Point out where the problem is (section, sentence, image…) so it can be checked quickly.",
         media: "Optional. Tick the post images that break the rules.",

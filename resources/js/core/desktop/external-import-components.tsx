@@ -27,10 +27,10 @@ type Texts = (typeof EXTERNAL_IMPORT_CONSTANTS)[Lang]
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
-const PRIMARY = `${BUTTON} bg-mizume-tertiary text-tertiary-foreground`
+const PRIMARY = `${BUTTON} bg-mizume-tertiary text-mizume-tertiary-foreground`
 const SECONDARY = `${BUTTON} border border-border bg-secondary text-secondary-foreground`
 const FIELD = `w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-input-foreground placeholder:text-input-foreground/50 ${FOCUS_RING}`
-const LABEL = "text-xs font-bold uppercase tracking-wide opacity-70"
+const LABEL = "text-xs font-bold uppercase tracking-wide opacity-85"
 
 /** Botón de la página de crear obra. Abre el diálogo; el diálogo no llama a nada hasta que se busca */
 export function ExternalImportButton({ lang }: { lang: Lang }) {
@@ -66,7 +66,7 @@ function ExternalImportDialog({ lang, onClose }: { lang: Lang, onClose: () => vo
                 <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
                     <div className="flex items-center justify-between gap-4">
                         <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
-                        <button type="button" onClick={onClose} disabled={confirm.processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-70 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
+                        <button type="button" onClick={onClose} disabled={confirm.processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
                             <X className="size-5" aria-hidden="true" />
                         </button>
                     </div>
@@ -83,6 +83,11 @@ function ExternalImportDialog({ lang, onClose }: { lang: Lang, onClose: () => vo
                             ? <SearchStep T={T} search={search} choose={choose} />
                             : <ConfirmStep T={T} lang={lang} preview={confirm.preview} form={confirm.form} terms={confirm.terms} processing={confirm.processing} onBack={confirm.onBack} onImport={confirm.onImport} />}
                     </div>
+
+                    {/* En otra pestaña: salir de la página descartaría los pasos a medias */}
+                    <a href={route("legality.show", "service-api")} target="_blank" rel="noopener" className={`self-start rounded text-xs underline underline-offset-2 opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
+                        {T.service_terms} <span aria-hidden="true">↗</span>
+                    </a>
                 </Dialog>
             </Modal>
         </ModalOverlay>
@@ -241,7 +246,7 @@ function ConfirmStep({ T, lang, preview, form, terms, processing, onBack, onImpo
                 <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
                     <div className="flex flex-col gap-2">
                         <Cover src={preview.cover} className="h-44 w-32" />
-                        <p className="text-xs opacity-70">
+                        <p className="text-xs opacity-85">
                             {!preview.cover ? T.confirm.missing_cover : preview.copy_cover ? T.confirm.copy_cover : T.confirm.no_cover}
                         </p>
                     </div>
@@ -287,7 +292,7 @@ function ConfirmStep({ T, lang, preview, form, terms, processing, onBack, onImpo
                             {preview.authors.map((author) => (
                                 <li key={author.external_id} className="flex flex-wrap items-center gap-2 text-sm">
                                     <span className="font-bold">{author.existing?.display_name ?? author.name}</span>
-                                    {author.birth_year && <span className="opacity-70">({author.birth_year})</span>}
+                                    {author.birth_year && <span className="opacity-85">({author.birth_year})</span>}
                                     <Badge tone={author.existing ? "neutral" : "new"}>{author.existing ? T.confirm.existing : T.confirm.new}</Badge>
                                 </li>
                             ))}
@@ -318,7 +323,7 @@ function ConfirmStep({ T, lang, preview, form, terms, processing, onBack, onImpo
 
             {preview.content_warnings.length > 0 && (
                 <Section title={T.confirm.warnings}>
-                    <p className="text-xs opacity-70">{T.confirm.warnings_hint}</p>
+                    <p className="text-xs opacity-85">{T.confirm.warnings_hint}</p>
                     <ul lang="en" className="flex flex-wrap gap-2">
                         {preview.content_warnings.map((warning) => (
                             <li key={warning}><Badge tone="warning">{warning}</Badge></li>
@@ -362,7 +367,7 @@ function Field({ label, children, className }: { label: string, children: ReactN
 }
 
 const BADGE_TONES = {
-    new: "bg-mizume-tertiary text-tertiary-foreground",
+    new: "bg-mizume-tertiary text-mizume-tertiary-foreground",
     neutral: "border border-border opacity-80",
     warning: "bg-yellow-500/20 text-popover-foreground",
 } as const

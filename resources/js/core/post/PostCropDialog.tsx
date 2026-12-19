@@ -86,7 +86,7 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
         <>
             <div className="flex items-center justify-between gap-4">
                 <Heading slot="title" className="min-w-0 truncate text-lg font-bold">{T.title(name)}</Heading>
-                <button type="button" onClick={onClose} aria-label={T.cancel} className={`rounded-md p-1 cursor-pointer opacity-70 hover:opacity-100 ${FOCUS_RING}`}>
+                <button type="button" onClick={onClose} aria-label={T.cancel} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
                     <X className="size-5" aria-hidden="true" />
                 </button>
             </div>

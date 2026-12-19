@@ -94,7 +94,7 @@ function getColorFromSeed(seed: string): string {
     }
     const hue = Math.abs(hash) % 360;
     const saturation = 50 + (Math.abs(hash >> 8) % 20); // 50–69 %
-    const lightness = 30 + (Math.abs(hash >> 16) % 10); // 30–39 %
+    const lightness = 23 + (Math.abs(hash >> 16) % 6); // 23–28 %: el blanco encima llega siempre a 4,5:1
     return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 

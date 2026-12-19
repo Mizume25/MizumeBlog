@@ -90,7 +90,7 @@ interface WorkFilterCategoryProps {
 
 export const WorkFilterCategory = ({ category, onCategory, DATA }: WorkFilterCategoryProps) => {
     return (
-        <div className="bg-item rounded-md p-2 flex flex-row">
+        <div className="bg-item rounded-md p-2 flex flex-row flex-wrap">
             <Highlight
                 value={category}
                 onValueChange={(v) => onCategory(v as CategorySelect)}

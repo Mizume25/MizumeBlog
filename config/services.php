@@ -36,7 +36,7 @@ return [
     ],
     'hard_cover' => [
         'key'         => env('HARD_COVER_KEY'),
-        // Copiar la portada a la mediateca al importar. Apagado hasta que Hardcover lo permita (hardcover.md, punto 3)
+        // Copiar la portada a la mediateca al importar. Apagarlo deja de copiar las nuevas; las ya copiadas se retiran con hardcover:covers --replace
         'copy_covers' => (bool) env('HARD_COVER_COPY_COVERS', false),
     ],
     // Correo de contacto en el User-Agent de las API externas (ApiSource). Uno del dominio, no el personal

@@ -19,9 +19,9 @@ import { ReactNode } from "react"
 const badge = "text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap"
 
 const STATUS_CSS: Record<RevisionStatus, string> = {
-    pending: "text-black bg-btn-warning border-btn-warning",
-    approved: "text-btn-success bg-btn-success/10 border-btn-success/30",
-    rejected: "text-btn-danger bg-btn-danger/10 border-btn-danger/30",
+    pending: "text-btn-warning-foreground bg-btn-warning border-btn-warning",
+    approved: "text-btn-success-foreground bg-btn-success border-btn-success",
+    rejected: "text-btn-danger-foreground bg-btn-danger border-btn-danger",
 }
 
 export const TicketStatusBadge = ({ status, DATA }: { status: RevisionStatus, DATA: DATA_TICKETS_TYPE }) => (
@@ -29,7 +29,7 @@ export const TicketStatusBadge = ({ status, DATA }: { status: RevisionStatus, DA
 )
 
 export const TicketBadge = ({ children }: { children: ReactNode }) => (
-    <span className={`${badge} w-fit text-secondary-foreground bg-accent/40 border-accent`}>{children}</span>
+    <span className={`${badge} w-fit text-accent-foreground bg-accent border-accent`}>{children}</span>
 )
 
 const ICON_BTN = "size-9 md:size-8 shrink-0 flex items-center justify-center border border-border rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"

@@ -28,7 +28,7 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
 
   const DATA = DATA_WORK_SHOW[lang]
 
-  const { section, setSection, direction, onIndex, totalSections, body } = usePostSections(build)
+  const { isMobile, section, setSection, direction, onIndex, totalSections, body } = usePostSections(build)
 
   const { editorKey, content, setContent, dirty, saving, save } =
     usePostEditor(source, post.id, route("works.posts.content.update", [work.slug, post.id]), DATA.editor)
@@ -61,11 +61,12 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
 
   useWorkShowSlots({
     aside: <PostSidebar DATA={DATA} index={edit ? undefined : build.index} onIndex={onIndex} />,
-    top: totalSections > 0 && <PageProgress section={section} total={totalSections} />,
-    headerExtra: (
+    top: !isMobile && totalSections > 0 && <PageProgress section={section} total={totalSections} />,
+    // En móvil no hay selector: el contenido va en cascada (max-md:hidden evita el parpadeo inicial)
+    headerExtra: !isMobile && (
       <BlocSectionPage
         variant='numbers'
-        className="flex h-20 w-full min-w-0 items-center justify-center rounded-2xl bg-mizume-fourthary p-2 @3xl:px-4"
+        className="max-md:hidden flex h-20 w-full min-w-0 items-center justify-center rounded-2xl bg-mizume-fourthary p-2 @3xl:px-4"
         lang={lang}
         key={post.id}
         sections={{ min: 1, max: totalSections }}
@@ -93,7 +94,7 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
         )}
       </div>
     ),
-  }, [build, section, lang, edit, isOwner, dirty, locales])
+  }, [build, section, isMobile, lang, edit, isOwner, dirty, locales])
 
   return (
     <>

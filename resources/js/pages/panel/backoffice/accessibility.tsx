@@ -135,7 +135,7 @@ function BackofficeAccessibility({ legalities, termsList }: BackofficeAccessibil
                                 {post.description || TEXT.noDescription}
                             </p>
                             {post.updated_at && (
-                                <p className="mt-2 text-[11px] italic opacity-60">{TEXT.updated}: {post.updated_at}</p>
+                                <p className="mt-2 text-[11px] italic opacity-85">{TEXT.updated}: {post.updated_at}</p>
                             )}
                         </LinkCard>
                     ))}
@@ -169,22 +169,22 @@ function BackofficeAccessibility({ legalities, termsList }: BackofficeAccessibil
                             }
                         >
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className={`${BADGE} text-btn-info bg-btn-info/10 border-btn-info/30`}>
+                                <span className={`${BADGE} text-btn-info-foreground bg-btn-info border-btn-info`}>
                                     {CONTEXTS[term.context]}
                                 </span>
                                 <span className={`${BADGE} ${term.active
-                                    ? 'text-btn-success bg-btn-success/10 border-btn-success/30'
-                                    : 'text-btn-danger bg-btn-danger/10 border-btn-danger/30'}`}
+                                    ? 'text-btn-success-foreground bg-btn-success border-btn-success'
+                                    : 'text-btn-danger-foreground bg-btn-danger border-btn-danger'}`}
                                 >
                                     {term.active ? TEXT.terms.active : TEXT.terms.inactive}
                                 </span>
-                                <span className="text-[11px] italic opacity-60">{TEXT.terms.position}: {term.position}</span>
+                                <span className="text-[11px] italic opacity-85">{TEXT.terms.position}: {term.position}</span>
                             </div>
-                            <p className={`mt-2 line-clamp-2 text-sm font-light ${term.active ? 'opacity-90' : 'opacity-50'}`}>
+                            <p className={`mt-2 line-clamp-2 text-sm font-light ${term.active ? 'opacity-100' : 'opacity-85'}`}>
                                 {term.body}
                             </p>
                             {term.updated_at && (
-                                <p className="mt-2 text-[11px] italic opacity-60">{TEXT.updated}: {term.updated_at}</p>
+                                <p className="mt-2 text-[11px] italic opacity-85">{TEXT.updated}: {term.updated_at}</p>
                             )}
                         </LinkCard>
                     ))}

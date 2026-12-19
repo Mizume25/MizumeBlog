@@ -5,10 +5,12 @@
 import { Button } from "@/components/animate-ui/components/buttons/button";
 import { Checkbox, CheckboxIndicator } from "@/components/animate-ui/primitives/radix/checkbox";
 import FormField from "@/components/form-label";
+import HelpForms from "@/components/help-forms";
 import InputError from "@/components/input-error";
 import LangFields from "@/components/lang-fields";
 import { CONSENT_CONTEXTS, CONSENT_TERM_TYPE } from "@/constants/consent-term-constants";
 import { applyServerErrors } from "@/lib/form-errors";
+import { useLangStore } from "@/store/lang-store";
 import { ConsentTermSchema, CreateConsentTermInput, CreateConsentTermOutput } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ListOrdered, ScrollText } from "lucide-react";
@@ -45,6 +47,8 @@ export interface ConsentTermFormHandler {
 
 const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, onDelete, processing = false }, ref) => {
 
+    const lang = useLangStore((l) => l.lang);
+
     const {
         register,
         control,
@@ -80,6 +84,16 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                     </h2>
                 </div>
 
+                <div className="mb-4 w-full rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+                    <HelpForms
+                        className=""
+                        lang={lang}
+                        links={false}
+                        helpText={DATA.note}
+                        notes={[DATA.hints.context, DATA.hints.position, DATA.hints.body, DATA.hints.active]}
+                    />
+                </div>
+
                 {/* Formulario + posición en una fila (en móvil, apilados) */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     <div className={BLOCK_CLASS}>
@@ -94,7 +108,6 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                             {...register('context')}
                             error={errors.context?.message}
                         />
-                        <p className="text-xs opacity-70">{DATA.hints.context}</p>
                     </div>
 
                     <div className={BLOCK_CLASS}>
@@ -110,7 +123,6 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                             {...register('position')}
                             error={errors.position?.message}
                         />
-                        <p className="text-xs opacity-70">{DATA.hints.position}</p>
                     </div>
                 </div>
 
@@ -143,7 +155,6 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                                 </Checkbox>
                                 <label htmlFor="active" className="font-bold cursor-pointer">{DATA.labels.active}</label>
                             </div>
-                            <p className="text-xs opacity-70">{DATA.hints.active}</p>
                             <InputError message={fieldState.error?.message} />
                         </div>
                     )}
@@ -155,7 +166,7 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary-foreground px-6 py-2 font-bold text-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary/85 px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -165,7 +176,7 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                             onClick={onDelete}
                             disabled={processing}
                             aria-busy={processing}
-                            className="rounded-md bg-btn-danger hover:bg-btn-danger-foreground px-6 py-2 font-bold text-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover:bg-btn-danger/85 px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {DATA.delete.label}
                         </Button>

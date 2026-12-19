@@ -21,7 +21,7 @@ use Illuminate\Http\Request;
 use RuntimeException;
 
 /**
- * Crear obras desde Hardcover (hardcover.md). Tres pasos, cada uno tras un clic del editor:
+ * Crear obras desde Hardcover. Tres pasos, cada uno tras un clic del editor:
  *
  * 1. search: «Buscar»  → libros para elegir (JSON)
  * 2. show:   «Elegir»  → el libro ya convertido a nuestras fichas, para confirmarlo (JSON)

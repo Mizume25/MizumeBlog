@@ -70,7 +70,7 @@ final class HardCoverMapper
         ];
     }
 
-    /** Tipo de Hardcover → categoría y medio. Los que no encajan los elige el editor (hardcover.md, punto 7) */
+    /** Tipo de Hardcover → categoría y medio. Los que no encajan los elige el editor */
     private static function medium(?HardCoverCategory $category): array
     {
         return match ($category) {

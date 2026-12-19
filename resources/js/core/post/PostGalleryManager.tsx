@@ -119,7 +119,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
             <div className="flex flex-row flex-wrap items-center justify-between gap-3">
                 <h3 id={headingId} className="font-bold flex flex-row items-center gap-2">
                     <Images size={20} aria-hidden="true" /> {T.title}
-                    <span className="text-xs font-normal opacity-70">{T.count(value.length, GALLERY_MAX_IMAGES)}</span>
+                    <span className="text-xs font-normal opacity-85">{T.count(value.length, GALLERY_MAX_IMAGES)}</span>
                 </h3>
 
                 <div className="flex flex-row flex-wrap gap-2">
@@ -132,7 +132,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
                 </div>
             </div>
 
-            <p className="text-xs opacity-70">{T.hint}</p>
+            <p className="text-xs opacity-85">{T.hint}</p>
 
             {/* Zona de subida: el recuadro entero es el <label> (igual que el .md); también admite soltar archivos */}
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -147,7 +147,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
                     </span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{T.add.files}</span>
-                        <span className="block text-xs opacity-70">{T.add.drop}</span>
+                        <span className="block text-xs opacity-85">{T.add.drop}</span>
                     </span>
                     <input
                         type="file"
@@ -205,7 +205,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
             )}
 
             <p aria-live="polite" className="sr-only">{announce}</p>
-            {initial.length > 0 && <p className="text-xs opacity-70">{T.removeNote}</p>}
+            {initial.length > 0 && <p className="text-xs opacity-85">{T.removeNote}</p>}
 
             <GalleryLibraryDialog
                 lang={lang}
@@ -270,7 +270,7 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
                 <button type="button" aria-label={`${T.item.down}: ${name}`} title={T.item.down} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} className={ICON_BUTTON}>
                     <ArrowDown size={16} aria-hidden="true" />
                 </button>
-                <span className="text-xs font-bold opacity-70 sm:mt-1" aria-label={T.item.position(index + 1, total)}>{index + 1}</span>
+                <span className="text-xs font-bold opacity-85 sm:mt-1" aria-label={T.item.position(index + 1, total)}>{index + 1}</span>
             </div>
 
             {/* Con recorte, siempre sobre la original; sin él basta la vista previa de la mediateca */}
@@ -279,7 +279,7 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-row flex-wrap items-center gap-2">
                     <span className="min-w-0 truncate text-sm font-bold" title={name}>
-                        <span className="font-normal opacity-70">{T.item.ref}: </span>{name}
+                        <span className="font-normal opacity-85">{T.item.ref}: </span>{name}
                     </span>
                     {item.current === null && <Badge>{T.item.badges.new}</Badge>}
                     {replaced && <Badge>{T.item.badges.replaced}</Badge>}
@@ -291,7 +291,7 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
                     <legend className="mb-1 text-xs font-bold">{T.item.alt}</legend>
                     {(["es", "en"] as const).map((locale) => (
                         <label key={locale} className="flex flex-col gap-1 text-xs">
-                            <span className="opacity-70">{locale === "es" ? T.item.alt_es : T.item.alt_en}</span>
+                            <span className="opacity-85">{locale === "es" ? T.item.alt_es : T.item.alt_en}</span>
                             <input
                                 type="text"
                                 value={item.alt[locale]}
@@ -413,7 +413,7 @@ const GalleryLibraryDialog = ({ lang, T, target, onClose, onPick }: GalleryLibra
             <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
                 <div className="flex items-center justify-between gap-4">
                     <Heading slot="title" className="text-lg font-bold">{T.library.title}</Heading>
-                    <button type="button" onClick={onClose} aria-label={T.library.close} className={`rounded-md p-1 cursor-pointer opacity-70 hover:opacity-100 ${FOCUS_RING}`}>
+                    <button type="button" onClick={onClose} aria-label={T.library.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
                         <X className="size-5" aria-hidden="true" />
                     </button>
                 </div>

@@ -6,9 +6,11 @@ import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import FormField from "@/components/form-label"
 import InputError from "@/components/input-error"
 import { CLAIM_FORM_TYPE, CLAIM_PLACEHOLDERS } from "@/constants/claim-form-constants"
+import HelpForms from "@/components/help-forms"
 import { GalleryPicker } from "@/core/desktop/forms/gallery-picker"
 import { WorkGuide } from "@/core/desktop/forms/work-form-components"
 import { cn } from "@/lib/utils"
+import { useLangStore } from "@/store/lang-store"
 import { CLAIM_TARGETS, CreateClaimInput, CreateClaimOutput } from "@/types"
 import { ClaimLimits, ClaimMedia, ClaimTarget } from "@/types/custom/claims-types"
 import { router } from "@inertiajs/react"
@@ -19,7 +21,7 @@ import { Control, FieldErrors, UseFormRegister, useController, useFieldArray, us
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const FIELD_CLASS = "flex flex-col gap-2"
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
-const HINT_CLASS = "text-xs opacity-70"
+const HINT_CLASS = "text-xs opacity-85"
 const CARD_CLASS = "bg-mizume-primary text-mizume-primary-foreground border-mizume-secondary border-2 w-full rounded-xl flex flex-col gap-4 p-4 md:p-8"
 const CARD_TITLE = "font-bold text-xl italic border-b-2 flex items-center gap-2"
 
@@ -54,6 +56,7 @@ interface ClaimFieldsProps {
  */
 export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPostChange, emailLocked, limits, control, register, errors }: ClaimFieldsProps) => {
     const target = useWatch({ control, name: 'target' })
+    const lang = useLangStore((l) => l.lang)
 
     return (
     <section className="w-full grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4 items-start">
@@ -77,7 +80,6 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
             )}
             {target === 'work' && <ClaimPicker key="work" name="work_id" DATA={DATA} TEXT={DATA.target.works} items={works} initial={work} control={control} />}
             {target === 'url' && <ClaimUrlField DATA={DATA} site={site} register={register} error={errors.target_url?.message} />}
-            <p className={HINT_CLASS}>{DATA.notice}</p>
         </div>
 
         <div className={cn(CARD_CLASS, "h-full")}>
@@ -100,7 +102,6 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
                     {...register('name')}
                     error={errors.name?.message}
                 />
-                <p className={HINT_CLASS}>{DATA.hints.name}</p>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -119,7 +120,6 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
                     {...register('email')}
                     error={errors.email?.message}
                 />
-                <p className={HINT_CLASS}>{emailLocked ? DATA.hints.email_account : DATA.hints.email}</p>
             </div>
         </div>
 
@@ -133,6 +133,22 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
 
         <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
             <WorkGuide guide={DATA.guide} />
+            <HelpForms
+                className="border-t border-white/15 pt-2"
+                lang={lang}
+                links={false}
+                helpText={DATA.help}
+                notes={[
+                    DATA.target.type_hints[target],
+                    target === 'post' ? DATA.target.posts.hint : target === 'work' ? DATA.target.works.hint : DATA.target.url.hint,
+                    DATA.hints.name,
+                    emailLocked ? DATA.hints.email_account : DATA.hints.email,
+                    DATA.hints.message,
+                    DATA.hints.proofs,
+                    ...(target === 'post' ? [DATA.hints.media] : []),
+                    DATA.notice,
+                ]}
+            />
         </div>
     </section>
     )
@@ -159,7 +175,6 @@ const ClaimTargetSwitch = ({ DATA, control }: { DATA: CLAIM_FORM_TYPE, control: 
                     </label>
                 ))}
             </div>
-            <p className={HINT_CLASS}>{DATA.target.type_hints[field.value]}</p>
         </fieldset>
     )
 }
@@ -180,7 +195,6 @@ const ClaimUrlField = ({ DATA, site, register, error }: { DATA: CLAIM_FORM_TYPE,
             {...register('target_url')}
             error={error}
         />
-        <p className={HINT_CLASS}>{DATA.target.url.hint}</p>
     </div>
 )
 
@@ -237,8 +251,7 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className={HINT_CLASS}>{TEXT.hint}</p>
+            <div className="flex justify-end empty:hidden">
                 {selected && !picking && (
                     <button
                         type="button"
@@ -350,9 +363,8 @@ const ClaimMessageField = ({ DATA, limits, control, register, error }: ClaimMess
                 {...register('message')}
                 error={error}
             />
-            <div id="message-hint" className="flex flex-wrap justify-between gap-2">
-                <p className={HINT_CLASS}>{DATA.hints.message}</p>
-                <p className={cn(HINT_CLASS, "tabular-nums", length < limits.messageMin && "text-amber-300 opacity-100")} aria-live="polite">
+            <div id="message-hint" className="flex justify-end">
+                <p className={cn(HINT_CLASS, "tabular-nums", length < limits.messageMin && "font-bold opacity-100")} aria-live="polite">
                     {length} / {limits.messageMin}–{limits.messageMax} {DATA.chars}
                 </p>
             </div>
@@ -390,7 +402,6 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
                         {DATA.proofs.add}
                     </button>
                 </div>
-                <p className={HINT_CLASS}>{DATA.hints.proofs}</p>
             </div>
 
             <ul className="flex flex-col gap-3">
@@ -414,7 +425,7 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
                                 disabled={fields.length <= 1}
                                 aria-label={`${DATA.proofs.remove} ${i + 1}`}
                                 title={DATA.proofs.remove}
-                                className={cn("shrink-0 rounded-md bg-btn-danger p-2 text-tertiary-foreground cursor-pointer transition-opacity hover:bg-btn-danger-foreground disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
+                                className={cn("shrink-0 rounded-md bg-btn-danger p-2 text-mizume-tertiary-foreground cursor-pointer transition-opacity hover:bg-btn-danger-foreground disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
                             >
                                 <Trash2 className="size-4" aria-hidden="true" />
                             </button>
@@ -449,7 +460,8 @@ const ClaimMediaField = ({ DATA, hasPost, media, control }: ClaimMediaFieldProps
                         </span>
                     )}
                 </h3>
-                <p className={HINT_CLASS}>{!hasPost ? DATA.hints.no_post : media.length ? DATA.hints.media : DATA.hints.no_media}</p>
+                {/* Estado, no ayuda: por qué no hay imágenes que marcar */}
+                {media.length === 0 && <p className={HINT_CLASS}>{hasPost ? DATA.hints.no_media : DATA.hints.no_post}</p>}
             </div>
 
             {media.length > 0 && <GalleryPicker media={media} value={value} onChange={field.onChange} labels={DATA.media} />}

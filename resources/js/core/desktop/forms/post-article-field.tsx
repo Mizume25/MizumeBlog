@@ -97,7 +97,7 @@ export const PostArticleField = ({ T, control, initialWork = null, initialAuthor
                         )}
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span className="text-xs font-bold uppercase opacity-70">{work ? T.kind_work : T.kind_author}</span>
+                        <span className="text-xs font-bold uppercase opacity-85">{work ? T.kind_work : T.kind_author}</span>
                         <span className="truncate text-lg font-bold">{work ? work.title : authorName(author!)}</span>
                         {(work ?? author)!.status === "pending" && (
                             <span className="w-fit rounded-full bg-btn-danger px-2 text-xs font-bold text-btn-danger-foreground">{T.pending}</span>
@@ -113,7 +113,7 @@ export const PostArticleField = ({ T, control, initialWork = null, initialAuthor
                     </button>}
                 </div>
             ) : (
-                <p className="rounded-lg border-2 border-dashed border-current/30 px-4 py-6 text-center text-sm opacity-70">{T.empty}</p>
+                <p className="rounded-lg border-2 border-dashed border-current/30 px-4 py-6 text-center text-sm opacity-85">{T.empty}</p>
             )}
 
             <InputError message={fieldState.error?.message} />
@@ -173,7 +173,7 @@ const WorkPickerDialog = ({ T, selected, onChoose, children }: PickerDialogProps
                             </Button>
                         )}
                     />
-                ) : <p className="py-10 text-center opacity-70">{T.loading}</p>}
+                ) : <p className="py-10 text-center opacity-85">{T.loading}</p>}
             </PickerContent>
         </Dialog.Root>
     )
@@ -207,7 +207,7 @@ const AuthorPickerDialog = ({ T, selected, onChoose, children }: PickerDialogPro
                             </button>
                         )}
                     />
-                ) : <p className="py-10 text-center opacity-70">{T.loading}</p>}
+                ) : <p className="py-10 text-center opacity-85">{T.loading}</p>}
             </PickerContent>
         </Dialog.Root>
     )
@@ -228,7 +228,7 @@ const PickerContent = ({ title, description, children }: PickerContentProps) => 
             <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-1.5">
                     <Dialog.Title className="text-lg font-bold">{title}</Dialog.Title>
-                    <Dialog.Description className="text-sm opacity-70">{description}</Dialog.Description>
+                    <Dialog.Description className="text-sm opacity-85">{description}</Dialog.Description>
                 </div>
                 <Dialog.Close className={`rounded-full p-1.5 cursor-pointer transition-opacity hover:opacity-70 ${FOCUS_RING}`}>
                     <X className="size-5" aria-hidden="true" />

@@ -61,6 +61,7 @@ const es = {
         proofs: "Pruebas",
         media: "Imágenes",
     },
+    help: "Elige qué reclamas, deja tus datos y añade al menos un enlace que demuestre que es tuyo.",
     hints: {
         name: "Tu nombre o el nombre con el que firmas tu trabajo.",
         email: "Te enviaremos un enlace para confirmar la reclamación (caduca en 24 horas).",
@@ -176,6 +177,7 @@ const en: typeof es = {
         proofs: "Evidence",
         media: "Images",
     },
+    help: "Choose what you are claiming, leave your details and add at least one link showing it is yours.",
     hints: {
         name: "Your name or the name you sign your work with.",
         email: "We will send you a link to confirm the claim (it expires in 24 hours).",

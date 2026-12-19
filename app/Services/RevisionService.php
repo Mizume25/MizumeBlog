@@ -82,7 +82,7 @@ class RevisionService
 
     /**
      * Crea una obra importada de una API con sus autores y etiquetas nuevos, y deja UN solo ticket:
-     * el de la obra, que ya lista sus autores y etiquetas (api-tickets.md, punto 3).
+     * el de la obra, que ya lista sus autores y etiquetas.
      *
      * $create recibe la obra sin guardar, la rellena y devuelve las fichas que ha CREADO (no las reutilizadas).
      * Se ejecuta sin registro, así que esas fichas no tienen ticket propio: quedan «sin moderar» y

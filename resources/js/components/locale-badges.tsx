@@ -47,7 +47,7 @@ export default function LocaleBadges({ locales, lang, className }: LocaleBadgesP
                             "flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none",
                             has
                                 ? "border-btn-success bg-btn-success text-btn-success-foreground"
-                                : "border-current/30 bg-transparent opacity-60 line-through",
+                                : "border-current/30 bg-transparent line-through",
                         )}
                     >
                         <span className="sr-only">{label}</span>

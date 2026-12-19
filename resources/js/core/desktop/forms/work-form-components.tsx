@@ -359,7 +359,7 @@ export const WorkTagsField = ({ DATA, tags, selectedTagIds, refreshTags }: WorkT
                                     type="button"
                                     onClick={() => refreshTags(tag)}
                                     aria-label={`${T.remove} ${tag.name}`}
-                                    className={`rounded-full p-0.5 cursor-pointer opacity-70 transition hover:bg-black/15 hover:opacity-100 ${FOCUS_RING}`}
+                                    className={`rounded-full p-0.5 cursor-pointer opacity-85 transition hover:bg-black/15 hover:opacity-100 ${FOCUS_RING}`}
                                 >
                                     <X className="size-3.5" aria-hidden="true" />
                                 </button>
@@ -367,7 +367,7 @@ export const WorkTagsField = ({ DATA, tags, selectedTagIds, refreshTags }: WorkT
                         ))}
                     </ul>
                 ) : (
-                    <Dialog.Trigger type="button" className={`w-full rounded-lg border-2 border-dashed border-current/30 px-4 py-5 text-sm opacity-70 cursor-pointer transition hover:opacity-100 ${FOCUS_RING}`}>
+                    <Dialog.Trigger type="button" className={`w-full rounded-lg border-2 border-dashed border-current/30 px-4 py-5 text-sm opacity-85 cursor-pointer transition hover:opacity-100 ${FOCUS_RING}`}>
                         {T.empty}
                     </Dialog.Trigger>
                 )}
@@ -398,13 +398,13 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
             >
                 <div className="flex flex-col gap-1.5 pr-8">
                     <Dialog.Title className="text-lg font-bold">{T.title}</Dialog.Title>
-                    <Dialog.Description className="text-sm opacity-70">{T.description}</Dialog.Description>
+                    <Dialog.Description className="text-sm opacity-85">{T.description}</Dialog.Description>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <div className={`${FIELD_FRAME} flex-1`}>
                         <div className="relative">
-                            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60" aria-hidden="true" />
+                            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-85" aria-hidden="true" />
                             <input
                                 type="search"
                                 value={query}
@@ -415,7 +415,7 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                             />
                         </div>
                     </div>
-                    <span className="shrink-0 text-sm opacity-70" aria-live="polite">
+                    <span className="shrink-0 text-sm opacity-85" aria-live="polite">
                         {selectedTagIds.size} {T.selected}
                     </span>
                 </div>
@@ -438,7 +438,7 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                                     >
                                         {checked
                                             ? <Check className="size-4 shrink-0" aria-hidden="true" />
-                                            : <Tags className="size-4 shrink-0 opacity-60" aria-hidden="true" />}
+                                            : <Tags className="size-4 shrink-0 opacity-85" aria-hidden="true" />}
                                         <span className="truncate">{tag.name}</span>
                                     </button>
                                 )
@@ -454,7 +454,7 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                         type="button"
                         onClick={clear}
                         disabled={!selectedTagIds.size}
-                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-70 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
+                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
                     >
                         {T.clear}
                     </button>
@@ -463,7 +463,7 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                     </Dialog.Close>
                 </div>
 
-                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-70 hover:opacity-100 ${FOCUS_RING}`}>
+                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
                     <XIcon className="size-4" aria-hidden="true" />
                 </Dialog.Close>
             </Dialog.Content>
@@ -491,8 +491,8 @@ export const WorkCoverField = ({ label, preview, register, error }: WorkCoverFie
                 <img src={preview} alt={label} className="absolute inset-0 h-full w-full object-cover" />
             ) : (
                 <>
-                    <span className="text-white/50">{label}</span>
-                    <ImageIcon className="text-white/50" aria-hidden="true" />
+                    <span className="font-bold text-mizume-primary-foreground">{label}</span>
+                    <ImageIcon className="font-bold text-mizume-primary-foreground" aria-hidden="true" />
                 </>
             )}
             <input type="file" accept={IMAGE_TYPES.join(',')} className="sr-only" {...register('cover')} />
@@ -640,7 +640,7 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
                             aria-label={DATA.select_author.remove}
                             title={DATA.select_author.remove}
                             onClick={() => update(selected.filter((_, i) => i !== index))}
-                            className="h-12 w-12 shrink-0 flex items-center justify-center rounded-md bg-input-border text-input-foreground cursor-pointer hover:opacity-80"
+                            className="h-12 w-12 shrink-0 flex items-center justify-center rounded-md bg-input text-input-foreground cursor-pointer hover:opacity-80"
                         >
                             <X className="size-4" aria-hidden="true" />
                         </button>
@@ -652,7 +652,7 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
                 type="button"
                 disabled={!canAdd}
                 onClick={() => nextFree && update([...selected, nextFree.id])}
-                className="self-start flex items-center gap-2 px-3 py-2 rounded-md bg-input-border text-input-foreground cursor-pointer hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+                className="self-start flex items-center gap-2 px-3 py-2 rounded-md bg-input text-input-foreground cursor-pointer hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 <Plus className="size-4" aria-hidden="true" />
                 {DATA.select_author.add}

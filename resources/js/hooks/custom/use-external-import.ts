@@ -1,7 +1,7 @@
 /**
  * @fileoverview Lógica del diálogo «Buscar en Hardcover»: Buscar → Elegir → Confirmar → Añadir.
  *
- * Cada paso es un clic: nunca se llama a la API al escribir ni al abrir el diálogo (hardcover.md, punto 5).
+ * Cada paso es un clic: nunca se llama a la API al escribir ni al abrir el diálogo.
  * Buscar y Elegir piden JSON; Añadir es un envío de Inertia que redirige a la edición de la obra creada.
  */
 

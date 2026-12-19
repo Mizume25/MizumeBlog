@@ -16,7 +16,7 @@ final readonly class ImportedWork
     /**
      * @param ImportedAuthor[] $authors
      * @param string[] $tags
-     * @param string[] $synonyms Sin columna todavía (work-synonyms.md): solo se enseñan
+     * @param string[] $synonyms Títulos alternativos (Work::$synonyms)
      */
     public function __construct(
         /** Nombre de la fuente: «Hardcover» */

@@ -73,7 +73,7 @@ type MediaDetailsFieldsProps = Pick<MediaFieldsProps, 'DATA' | 'register' | 'err
 
 const FIELD_CLASS = "flex flex-col gap-2"
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
-const HINT_CLASS = "text-xs opacity-70"
+const HINT_CLASS = "text-xs opacity-85"
 
 /** Nombre, artista y red social o web: todos opcionales */
 const MediaDetailsFields = ({ DATA, register, errors, isGallery }: MediaDetailsFieldsProps) => (
@@ -144,8 +144,8 @@ const MediaImageField = ({ label, preview, register, error }: MediaImageFieldPro
                 <img src={preview} alt={label} className="absolute inset-0 h-full w-full object-contain" />
             ) : (
                 <>
-                    <span className="text-white/50">{label}</span>
-                    <ImageIcon className="text-white/50" aria-hidden="true" />
+                    <span className="font-bold text-mizume-primary-foreground">{label}</span>
+                    <ImageIcon className="font-bold text-mizume-primary-foreground" aria-hidden="true" />
                 </>
             )}
             <input type="file" accept={IMAGE_TYPES.join(',')} className="sr-only" {...register('image')} />

@@ -133,7 +133,7 @@ export const AuthorsBrowser = ({ paginated, filters, options, canEdit = false, c
                         current={paginated.current_page}
                         last={paginated.last_page}
                         labels={PaginatedText[lang]}
-                        spanClass='text-sm font-bold text-mizume-secondary-foreground'
+                        spanClass='text-sm font-bold text-mizume-primary-foreground'
                         only={options?.only}
                         preserveState={preserveState}
                     />

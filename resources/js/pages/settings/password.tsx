@@ -75,7 +75,7 @@ export default function Password() {
                                 value={data.current_password}
                                 onChange={(e) => setData('current_password', e.target.value)}
                                 type="password"
-                                className="mt-1 block w-full bg-mizume-fourthary-foreground text-mizume-fourthary"
+                                className="mt-1 block w-full bg-input text-input-foreground"
                                 autoComplete="current-password"
                                 placeholder={DATA.password.labels.current}
                             />
@@ -92,7 +92,7 @@ export default function Password() {
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 type="password"
-                                className="mt-1 block w-full bg-mizume-fourthary-foreground text-mizume-fourthary"
+                                className="mt-1 block w-full bg-input text-input-foreground"
                                 autoComplete="new-password"
                                 placeholder={DATA.password.labels.new}
                             />
@@ -108,7 +108,7 @@ export default function Password() {
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 type="password"
-                                className="mt-1 block w-full bg-mizume-fourthary-foreground text-mizume-secondary"
+                                className="mt-1 block w-full bg-input text-input-foreground"
                                 autoComplete="new-password"
                                 placeholder={DATA.password.labels.confirm}
                             />
@@ -118,7 +118,7 @@ export default function Password() {
 
                         <div className="flex items-center gap-4">
                             <Button type="submit" disabled={processing}
-                                className='bg-amber-600 rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-amber-700'
+                                className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-mizume-tertiary/85'
                             >{DATA.password.actions.save}</Button>
 
                             <Transition
@@ -128,7 +128,7 @@ export default function Password() {
                                 leave="transition ease-in-out"
                                 leaveTo="opacity-0"
                             >
-                                <p className="text-sm text-neutral-600">{lang === "es" ? "Guardado" : "Saved" }</p>
+                                <p className="text-sm text-header-muted">{lang === "es" ? "Guardado" : "Saved" }</p>
                             </Transition>
                         </div>
                     </form>

@@ -213,11 +213,11 @@ interface PostsFilterHeaderProps {
 /** Cabecera de filtros del listado: búsqueda por usuario, orden y acciones */
 export const PostsFilterHeader = ({ search, setSearch, onFilter, onReset, orderBy, setOrderBy, onRevert, DATA }: PostsFilterHeaderProps) => {
     return (
-        <div className='w-full rounded-2xl bg-mizume-primary mb-5'>
-            <div className='p-4 grid grid-cols-1 md:grid-cols-12 gap-4 *:min-w-0'>
+        <div className='@container w-full rounded-2xl bg-mizume-primary mb-5'>
+            <div className='p-4 grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-12 gap-4 *:min-w-0'>
                 {/* Búsqueda por usuario */}
                 <BlocLabel
-                    className='md:col-span-6 '
+                    className='@5xl:col-span-6'
                     icon={Search}
                     title={DATA.search.label}
                     titleStyles='title ms-2'
@@ -234,7 +234,7 @@ export const PostsFilterHeader = ({ search, setSearch, onFilter, onReset, orderB
 
                 {/* Orden */}
                 <BlocLabel
-                    className='md:col-span-3'
+                    className='@5xl:col-span-3'
                     icon={Calendar}
                     title={DATA.orderBy.title}
                     titleStyles='title mx-2'
@@ -244,7 +244,7 @@ export const PostsFilterHeader = ({ search, setSearch, onFilter, onReset, orderB
                 </BlocLabel>
 
                 {/* Acciones */}
-                <div className='md:col-span-3 flex flex-col gap-2 justify-center'>
+                <div className='@xl:col-span-2 @5xl:col-span-3 flex flex-col @md:flex-row @5xl:flex-col gap-2 justify-center *:min-w-0 @md:*:flex-1 @5xl:*:flex-none'>
                     <UIButton className="bg-btn-success text-btn-success-foreground cursor-pointer text-md py-6" onClick={onFilter}>
                         <FilterIcon />
                         {DATA.apply}
@@ -271,6 +271,7 @@ interface PostHeaderProps {
 
 /**
  * Cabecera del post abierto (la pinta el layout, común a posts / comments / reports).
+ * - Móvil: una columna, la acción (idiomas y switch de edición) arriba y el PDF debajo.
  * - Estrecho: 2 filas, [extra (selector de secciones)] y [PDF | acción (idiomas y switch de edición)].
  * - Desde @3xl: 3 columnas en una fila. Sin acción, el PDF ocupa también su columna.
  */
@@ -279,11 +280,11 @@ export const PostHeader = ({ post, children, action }: PostHeaderProps) => {
     return (
         <div className='w-full rounded-2xl bg-mizume-primary mb-5'>
             <div className='@container w-full p-4'>
-                <div className='grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-3 @3xl:grid-cols-3 @3xl:items-center @3xl:gap-4'>
+                <div className='grid grid-cols-[auto_minmax(0,1fr)] max-md:grid-cols-1 items-stretch gap-3 @3xl:grid-cols-3 @3xl:items-center @3xl:gap-4'>
                     {/* min-w-0: sin él, un hijo con min-width propio desbordaría su columna */}
-                    {children && <div className='col-span-2 min-w-0 @3xl:col-span-1'>{children}</div>}
+                    {children && <div className='col-span-2 max-md:col-span-1 min-w-0 empty:hidden @3xl:col-span-1'>{children}</div>}
 
-                    <a href={route('post.pdf', post.id)} className={cn('@3xl:col-start-2 flex w-full flex-row justify-center items-center min-h-15 gap-2 @md:gap-4 bg-btn-danger text-btn-danger-foreground  hover:bg-btn-danger-foreground  hover:text-btn-danger py-2 px-4 @md:px-6 rounded-xl duration-300 transform-transition', !action && 'col-span-2')}>
+                    <a href={route('post.pdf', post.id)} className={cn('@3xl:col-start-2 max-md:order-last flex w-full flex-row justify-center items-center min-h-15 gap-2 @md:gap-4 bg-btn-danger text-btn-danger-foreground  hover:bg-btn-danger-foreground  hover:text-btn-danger py-2 px-4 @md:px-6 rounded-xl duration-300 transform-transition', !action && 'col-span-2 max-md:col-span-1')}>
                         <Download aria-hidden='true' />
                         <span>PDF</span>
                     </a>
@@ -320,7 +321,7 @@ export const PostSections = ({ postId, body, section, direction }: PostSectionsP
     const reduce = useReducedMotion();
 
     return (
-        <div className='w-full h-full overflow-x-hidden'>
+        <div data-post-content className='w-full h-full overflow-x-hidden'>
             <AnimatePresence mode="wait" initial={false} custom={direction}>
                 <motion.div
                     key={`${postId}-${section}`}
@@ -349,7 +350,15 @@ interface PostSidebarProps {
 /** Sidebar del show: índice del post o mensaje con tortuga cuando la página no aporta índice */
 export const PostSidebar = ({ DATA, index, onIndex }: PostSidebarProps) => {
 
-    if (index?.length) return <BlogShowSidebarContent data={index} onSelect={(n) => onIndex?.(n.id)} />;
+    const { setOpenMobile } = useBlogShowContext();
+
+    /** En móvil el índice tapa el contenido: se cierra al elegir */
+    const onSelect = (n: Nodo) => {
+        setOpenMobile(false);
+        onIndex?.(n.id);
+    }
+
+    if (index?.length) return <BlogShowSidebarContent data={index} onSelect={onSelect} />;
 
     return <BlocTurtleMessage status="smile" text={DATA.sidebar.empty} />;
 }
@@ -412,12 +421,12 @@ const PostTabsInfo = ({ post }: { post: PostRecord }) => {
             {/* truncate + title: los títulos largos no rompen el layout y se leen al pasar el ratón */}
             <h1 className="title truncate text-base" title={post.title}>{post.title}</h1>
 
-            <div className="flex min-w-0 flex-row items-center gap-3 text-mizume-secondary">
+            <div className="flex min-w-0 flex-row items-center gap-3 text-header-muted">
                 <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
                     <Calendar className="size-3.5" />
                     {post.publish_date}
                 </span>
-                <span className="flex min-w-0 items-center gap-1 text-mizume-secondary">
+                <span className="flex min-w-0 items-center gap-1">
                     <UserCircle2 className="size-3.5 shrink-0" />
                     <span className="truncate" title={post.user.name}>{post.user.name}</span>
                 </span>
@@ -510,26 +519,26 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
         <>
             <div className={`grid transition-[grid-template-rows] duration-700 ease-in-out ${collapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
                 <div className="overflow-hidden">
-                    <div className={`grid min-h-45 w-full grid-cols-1 gap-4 rounded-xl bg-mizume-secondary/80 p-4 lg:grid-cols-4 lg:grid-rows-2 transition-all duration-700 ease-in-out ${collapsed ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"}`}>
+                    <div className={`grid min-h-45 w-full grid-cols-1 gap-4 rounded-xl bg-mizume-secondary/80 p-4 xl:grid-cols-4 xl:grid-rows-2 transition-all duration-700 ease-in-out ${collapsed ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"}`}>
 
-                        <div className="lg:col-span-2 lg:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4">
+                        <div className="xl:col-span-2 xl:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4">
                             {work.status === 'pending' && <UnmoderatedNotice />}
                             <FlipWork work={work} labels={WORK} />
                             {work.cover_credit && <CoverCredit credit={work.cover_credit} label={DATA.header.cover_credit} />}
                             {work.external_source?.url && (
-                                <a href={work.external_source.url} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-2 opacity-80 hover:opacity-100">
+                                <a href={work.external_source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100">
                                     {DATA.header.source(work.external_source.name)} <span aria-hidden="true">↗</span>
                                 </a>
                             )}
                             <WorkSynonyms synonyms={work.synonyms ?? []} TEXT={DATA.header.synonyms} />
-                            <Link href={route('claims.create', { work: work.id })} className="text-xs underline underline-offset-2 opacity-80 hover:opacity-100">
+                            <Link href={route('claims.create', { work: work.id })} className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100">
                                 {DATA.header.claim}
                             </Link>
                         </div>
 
                         {community && <WorkCommunityCard community={community} DATA={DATA} />}
 
-                        <div className="lg:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+                        <div className="xl:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
                             <WorkAuthorsLinks work={work} DATA={DATA} />
                             <WorkContextAction role={role} ownPost={community?.ownPost ?? null} DATA={DATA} />
                         </div>
@@ -543,7 +552,7 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
 
 /** «Portada: Hardcover ↗». El enlace solo si social es una URL (Media::credit ya lo comprueba) */
 const CoverCredit = ({ credit, label }: { credit: MediaCredit, label: string }) => (
-    <p className="text-xs opacity-80">
+    <p className="text-xs text-mizume-secondary-foreground opacity-90">
         {label}:{" "}
         {credit.social_url
             ? <a href={credit.social_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-100">{credit.artist}</a>
@@ -567,7 +576,7 @@ const WorkSynonyms = ({ synonyms, TEXT }: { synonyms: string[], TEXT: DATA_WORK_
             <p id="work-synonyms">
                 {shown.map((synonym, index) => (
                     <span key={`${synonym}-${index}`}>
-                        {index > 0 && <span aria-hidden="true" className="opacity-60"> · </span>}
+                        {index > 0 && <span aria-hidden="true" className="opacity-85"> · </span>}
                         {/* Sin idioma: AniList y VNDB no lo dicen; mejor que lo lea la voz del navegador tal cual */}
                         <span lang="">{synonym}</span>
                     </span>
@@ -594,7 +603,7 @@ const WorkCommunityCard = ({ community, DATA }: { community: WorkCommunity, DATA
     ]
 
     return (
-        <section aria-label={TEXT.community} className="lg:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+        <section aria-label={TEXT.community} className="xl:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
             <h2 className="text-lg font-bold italic border-b-2">{TEXT.community}</h2>
             <dl className="grid grid-cols-2 gap-3">
                 {stats.map(({ label, value, icon: Icon }) => (

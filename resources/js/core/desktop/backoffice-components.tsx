@@ -18,7 +18,7 @@ export const BackofficeHeader = ({ labels, value, onChange, counts }: Backoffice
     return (
         <div className="h-20 w-full bg-mizume-primary p-4 rounded-2xl ">
             <BlocTabs
-                className="hidden md:block h-full bg-card rounded-sm font-bold "
+                className="hidden lg:block h-full bg-card rounded-sm font-bold "
                 tabClassName="text-card-foreground"
                 indicatorClassName="bg-card-foreground"
                 tabs={BACKOFFICE_TABS}
@@ -29,7 +29,7 @@ export const BackofficeHeader = ({ labels, value, onChange, counts }: Backoffice
             />
 
             <BlocSelectTabs
-                className="md:hidden h-full flex items-center"
+                className="lg:hidden h-full flex items-center"
                 tabs={BACKOFFICE_TABS}
                 labels={labels}
                 value={value}

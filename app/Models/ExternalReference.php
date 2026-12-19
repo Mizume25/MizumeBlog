@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * Una obra o autor importado y su ficha en la fuente (api-tickets.md, punto 2).
+ * Una obra o autor importado y su ficha en la fuente.
  *
  * @property ExternalSource $source
  * @property string $external_id

@@ -24,7 +24,7 @@ function WorkShowReports({ work, post, reportForm }: WorkShowReportsProps) {
   return (
     <>
       <Head title={DATA_WORK_SHOW[lang].heads.reports} />
-      <section className="flex flex-col gap-4" aria-labelledby="report-title">
+      <section className="flex flex-col gap-4 text-mizume-secondary-foreground" aria-labelledby="report-title">
         <header className="flex flex-col gap-1">
           <h2 id="report-title" className="text-2xl font-bold">{DATA.title}</h2>
           <p className="text-sm opacity-80">{DATA.intro}</p>

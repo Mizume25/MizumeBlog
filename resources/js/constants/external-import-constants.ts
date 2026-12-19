@@ -8,6 +8,7 @@ export const EXTERNAL_IMPORT_CONSTANTS = {
         open_hint: "Rellena la obra, sus autores y etiquetas con los datos de Hardcover.",
         title: "Añadir libro desde Hardcover",
         close: "Cerrar",
+        service_terms: "Cómo usamos los servicios externos",
         search: {
             label: "Título, autor o ISBN",
             placeholder: "Dune, Frank Herbert, 9780441172719…",
@@ -68,6 +69,7 @@ export const EXTERNAL_IMPORT_CONSTANTS = {
         open_hint: "Fill in the work, its authors and tags with data from Hardcover.",
         title: "Add a book from Hardcover",
         close: "Close",
+        service_terms: "How we use external services",
         search: {
             label: "Title, author or ISBN",
             placeholder: "Dune, Frank Herbert, 9780441172719…",

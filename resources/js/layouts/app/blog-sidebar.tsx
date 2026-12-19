@@ -363,9 +363,9 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
         <header className="bg-header text-header-foreground flex min-h-16 shrink-0 items-center transition-[width,height] ease-linear md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
           <div className="flex w-full min-w-0 flex-col gap-2 px-4 py-2 md:flex-row md:items-center md:py-0">
             {/* Móvil: fila superior con trigger + navegación */}
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <SidebarTrigger aria-label={content.toggle} title={content.toggle} className="-ml-1 shrink-0" />
-              <Breadcrumb className="min-w-0 text-header-muted">
+              <Breadcrumb className="min-w-0 flex-1 text-header-muted">
                 <BreadcrumbList className="flex-nowrap">
                   <BreadcrumbItem className="hidden md:block text-header-muted">
                     <BreadcrumbLink href="#">

@@ -3,6 +3,7 @@
  */
 
 import { Button } from "@/components/animate-ui/components/buttons/button";
+import HelpForms from "@/components/help-forms";
 import { REPORT_FORM_TYPE } from "@/constants/report-form-constants";
 import { ReportMediaField, ReportMessageField, ReportReasonField } from "@/core/desktop/forms/report-form-components";
 import { applyServerErrors } from "@/lib/form-errors";
@@ -53,6 +54,10 @@ const ReportForm = forwardRef<ReportFormHandler, ReportFormComponentProps>(({ DA
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+            <div className="rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+                <HelpForms className="" lang={lang} links={false} helpText={DATA.help} notes={[DATA.hints.message, ...(media.length > 0 ? [DATA.hints.media] : [])]} />
+            </div>
+
             <ReportReasonField DATA={DATA} lang={lang} control={control} />
             <ReportMessageField DATA={DATA} limits={limits} control={control} register={register} errors={errors} />
             <ReportMediaField DATA={DATA} media={media} control={control} />
@@ -62,7 +67,7 @@ const ReportForm = forwardRef<ReportFormHandler, ReportFormComponentProps>(({ DA
                     type="submit"
                     disabled={processing}
                     aria-busy={processing}
-                    className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary-foreground px-6 py-2 font-bold text-tertiary-foreground cursor-pointer transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                    className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary/85 px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                 >
                     {processing ? DATA.submit.processing : DATA.submit.label}
                 </Button>

@@ -68,6 +68,31 @@ export default class MarkdownService {
         return this.chunks[clamped] ?? "";
     }
 
+    /** Todas las secciones seguidas, para leer en cascada (móvil) */
+    public all(): string {
+        return this.chunks.join('\n\n');
+    }
+
+    /**
+     * Encabezado de un nodo del índice entre los ya pintados. Por título y no por posición: el contenido
+     * puede tener encabezados que el índice no recoge. Si el título se repite, el que toca por orden.
+     */
+    public headingOf(id: string, headings: HTMLElement[]): HTMLElement | undefined {
+        const flat = (nodes: Nodo[]): Nodo[] => nodes.flatMap((n) => [n, ...flat(n.children ?? [])]);
+        // Sin marcas de markdown ni el guion que pinta el lector: "**Uno**" y "- Uno" son "uno"
+        const plain = (text: string) => text.replace(/[*_`~]/g, '').replace(/^\s*-\s+/, '').trim().toLowerCase();
+
+        const nodes = flat(this.index);
+        const at = nodes.findIndex((n) => n.id === id);
+        if (at < 0) return undefined;
+
+        const title = plain(nodes[at].title);
+        const repeated = nodes.slice(0, at).filter((n) => plain(n.title) === title).length;
+        const matches = headings.filter((h) => plain(h.textContent ?? '') === title);
+
+        return matches[repeated] ?? matches[0];
+    }
+
     /**
      * Sección (base 0) a la que pertenece un nodo del índice.
      * El primer número del id es la sección `##`: "2.1.3" → 1.

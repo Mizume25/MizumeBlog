@@ -65,7 +65,7 @@ export const GalleryPicker = ({ media, value, onChange, labels }: GalleryPickerP
                             <span className="flex flex-col gap-0.5 p-2 text-xs text-mizume-secondary-foreground">
                                 <span className="truncate font-bold">{image.name}</span>
                                 {image.credit?.artist && (
-                                    <span className="truncate opacity-70">{labels.credit} {image.credit.artist}</span>
+                                    <span className="truncate opacity-85">{labels.credit} {image.credit.artist}</span>
                                 )}
                             </span>
                         </button>

@@ -42,7 +42,7 @@ export default function DeleteUser({ DATA , lang} : DeleteUserPorps) {
         <div className="space-y-6 bg-mizume-fourthary p-4 rounded-xl">
             <HeadingSmall title={DATA.profile.delete.title} description={DATA.profile.delete.subtitle} />
             <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
+                <div className="relative space-y-0.5 text-red-700 dark:text-red-100">
                     <p className="font-medium">{lang === "es" ? "Advertencia" : "Warning"}</p>
                     <p className="text-sm">{lang === "es" ? "El proceso es definitivo" : "The process is definitive."}</p>
                 </div>
@@ -50,7 +50,7 @@ export default function DeleteUser({ DATA , lang} : DeleteUserPorps) {
                 <Dialog>
                     <DialogTrigger>
                         <Button variant="destructive"
-                        className='bg-red-400 text-white rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-red-500'
+                        className='bg-btn-danger text-btn-danger-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-btn-danger/85'
                         >{DATA.profile.delete.title}</Button>
                     </DialogTrigger>
                     <DialogContent className="bg-mizume-secondary text-mizume-secondary-foreground ring-card-border [&_[data-slot=dialog-close]]:bg-mizume-fourthary [&_[data-slot=dialog-close]]:text-mizume-fourthary-foreground [&_[data-slot=dialog-close]]:hover:bg-item-active">

@@ -82,7 +82,7 @@ export const AuthorWorksField = ({ DATA, lang, works, control }: AuthorWorksFiel
                         ))}
                     </ul>
                 ) : (
-                    <Dialog.Trigger type="button" className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-current/30 px-4 py-8 text-sm opacity-70 cursor-pointer transition hover:opacity-100 ${FOCUS_RING}`}>
+                    <Dialog.Trigger type="button" className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-current/30 px-4 py-8 text-sm opacity-85 cursor-pointer transition hover:opacity-100 ${FOCUS_RING}`}>
                         <BookOpen className="size-6" aria-hidden="true" />
                         {T.empty}
                     </Dialog.Trigger>
@@ -130,13 +130,13 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear }
             >
                 <div className="flex flex-col gap-1.5 pr-8">
                     <Dialog.Title className="text-lg font-bold">{T.title}</Dialog.Title>
-                    <Dialog.Description className="text-sm opacity-70">{T.description}</Dialog.Description>
+                    <Dialog.Description className="text-sm opacity-85">{T.description}</Dialog.Description>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <div className="flex-1 rounded-md bg-input-border p-1">
                         <div className="relative">
-                            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60" aria-hidden="true" />
+                            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-85" aria-hidden="true" />
                             <input
                                 type="search"
                                 value={query}
@@ -147,7 +147,7 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear }
                             />
                         </div>
                     </div>
-                    <span className="shrink-0 text-sm opacity-70" aria-live="polite">
+                    <span className="shrink-0 text-sm opacity-85" aria-live="polite">
                         {selectedIds.size} {T.selected}
                     </span>
                 </div>
@@ -189,7 +189,7 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear }
                         type="button"
                         onClick={onClear}
                         disabled={!selectedIds.size}
-                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-70 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
+                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
                     >
                         {T.clear}
                     </button>
@@ -198,7 +198,7 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear }
                     </Dialog.Close>
                 </div>
 
-                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-70 hover:opacity-100 ${FOCUS_RING}`}>
+                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
                     <X className="size-4" aria-hidden="true" />
                 </Dialog.Close>
             </Dialog.Content>
@@ -220,6 +220,6 @@ const WorkCover = ({ work }: { work: WorkLocal }) => (
 const WorkCaption = ({ work, medium }: { work: WorkLocal, medium: string }) => (
     <span className="flex min-w-0 flex-col">
         <span className="line-clamp-2 text-sm font-bold" title={work.title}>{work.title}</span>
-        <span className="text-xs opacity-70">{medium}</span>
+        <span className="text-xs opacity-85">{medium}</span>
     </span>
 )

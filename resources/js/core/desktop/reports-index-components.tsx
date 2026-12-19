@@ -17,9 +17,9 @@ import { Eye, Filter, Images, RotateCcwIcon } from "lucide-react"
 const badge = "text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap"
 
 const STATUS_CSS: Record<ReportStatusType, string> = {
-    pending: "text-btn-warning bg-btn-warning/10 border-btn-warning/30",
-    resolved: "text-btn-success bg-btn-success/10 border-btn-success/30",
-    rejected: "text-btn-danger bg-btn-danger/10 border-btn-danger/30",
+    pending: "text-btn-warning-foreground bg-btn-warning border-btn-warning",
+    resolved: "text-btn-success-foreground bg-btn-success border-btn-success",
+    rejected: "text-btn-danger-foreground bg-btn-danger border-btn-danger",
 }
 
 export const ReportStatusBadge = ({ status, DATA }: { status: ReportStatusType, DATA: DATA_REPORTS_TYPE }) => (
@@ -27,7 +27,7 @@ export const ReportStatusBadge = ({ status, DATA }: { status: ReportStatusType, 
 )
 
 export const ReportReasonBadge = ({ reason, lang }: { reason: ReportReasonType, lang: Lang }) => (
-    <span className={`${badge} text-secondary-foreground bg-accent/40 border-accent`}>{REPORT_REASON_TEXT[lang][reason].label}</span>
+    <span className={`${badge} text-accent-foreground bg-accent border-accent`}>{REPORT_REASON_TEXT[lang][reason].label}</span>
 )
 
 const ReportView = ({ report, DATA }: { report: ReportListItem, DATA: DATA_REPORTS_TYPE }) => (

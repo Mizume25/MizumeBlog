@@ -220,7 +220,7 @@ function ReplyItem({ reply }: { reply: Reply }) {
         <div className="ml-6 flex flex-col gap-0.5 rounded-lg border-l-2 border-item-border bg-card-muted px-3 py-2 text-card-muted-foreground">
             <div className="flex justify-between gap-2 text-[11px]">
                 <span className="font-bold">{reply.user?.name ?? DATA.user}</span>
-                <span className="opacity-70">{reply.publish_date}</span>
+                <span className="opacity-85">{reply.publish_date}</span>
             </div>
             <p className="text-xs break-words">{reply.description}</p>
         </div>
@@ -320,7 +320,7 @@ function History({ comments }: HistoryProps) {
                         </div>
                     </div>
                 ) : (
-                    <BlocTurtleMessage status="dead" text={DATA.empty} className="text-card-foreground" textClassName="text-xl font-bold" />
+                    <BlocTurtleMessage status="dead" text={DATA.empty} className="text-mizume-primary-foreground" textClassName="text-xl font-bold" />
                 )}
             </SettingsLayout>
         </BlogLayout>
