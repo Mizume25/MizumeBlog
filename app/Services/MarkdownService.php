@@ -703,22 +703,22 @@ class MarkdownService
     /**
      * Resuelve las rutas (content + index) según el tipo del post.
      *
-     * - Contenido del sitio (community, legality, policies): estricto, debe existir
+     * - Contenido del sitio (community, legality): estricto, debe existir
      *   en el idioma activo.
-     * - Contenido de usuario (article): si no existe en el idioma activo se muestra
+     * - Artículos y políticas: si no existe en el idioma activo se muestra
      *   en castellano.
      *
      * @return array{content: string, index: string}
      */
     /**
-     * Los article recurren a otro idioma si falta el activo; el contenido del sitio
-     * (community, legality, policies) debe existir en todos (strict).
+     * Los article y las políticas (creadas desde el backoffice) recurren a otro idioma si falta el activo;
+     * el resto del contenido del sitio (community, legality) debe existir en todos (strict).
      */
     private function resolvePaths(Post $post, ?ArticleType $article): array
     {
         [$content, $index] = $this->basePaths($post, $article);
 
-        return $this->localized($content, $index, strict: $post->type !== PostType::Article);
+        return $this->localized($content, $index, strict: ! in_array($post->type, [PostType::Article, PostType::Policy], true));
     }
 
     /**

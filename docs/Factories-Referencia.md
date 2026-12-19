@@ -14,7 +14,6 @@
 | [AuthorFactory](#authorfactory) | `Author` | ✅ Implementado | `definition`, `pseudonymous` |
 | [TagFactory](#tagfactory) | `Tag` | ✅ Implementado | `definition` |
 | [CommentFactory](#commentfactory) | `Comment` | ✅ Implementado | `definition`, `replyTo` |
-| [RequestPermissionFactory](#requestpermissionfactory) | `RequestPermission` | ✅ Implementado | `definition`, `accepted`, `denied`, `used`, `expired`, `windowClosed`, `stale` |
 | [ReportFactory](#reportfactory) | `Report` | ✅ Implementado | `definition`, `resolved`, `rejected`, `forPost`, `forMedia` |
 | [BannedUserFactory](#banneduserfactory) | `BannedUser` | ✅ Implementado | `definition`, `forUser`, `ipv6` |
 | [ViolationLogFactory](#violationlogfactory) | `ViolationLog` | ✅ Implementado | `definition`, `withoutPost`, `old` |
@@ -211,42 +210,6 @@ Comment::factory(3)->replyTo($root)->create();
 
 ---
 
-## RequestPermissionFactory
-
-Genera solicitudes de permiso para `requests_permissions`. Los states reproducen cada estado del enum `PermissionStatus` y las transiciones del modelo.
-
-### `definition()`
-
-| Campo | Valor generado | Nota |
-|---|---|---|
-| `message` | `fake()->sentence(12)` | — |
-| `status` | `PermissionStatus::Pending` | El hook `creating` haría lo mismo |
-| `requested_at` | `now()` | — |
-| `granted_at` | `null` | — |
-| `access_expires_at` | `null` | — |
-| `granted_by` | `User::factory()->admin()` | ⚠️ Se rellena siempre porque la columna es **NOT NULL** en la migración |
-| `user_id` | `User::factory()->editor()` | Solicitante |
-| `post_id` | `Post::factory()` | Post sobre el que se pide permiso |
-
-### States
-
-| Función | `status` | Fechas | `isActive()` | Equivale a… |
-|---|---|---|---|---|
-| *(definition)* | `Pending` | `requested_at = now` | `false` | Solicitud recién creada |
-| `accepted()` | `Accepted` | `granted_at = now`, `access_expires_at = +24h` | `true` | `accept($admin)` |
-| `denied()` | `Denied` | `granted_at = now` | `false` | `deny($admin)` |
-| `used()` | `Used` | Igual que `accepted()` (encadena `accepted()`) | `true` | `accept()` + `markUsed()` |
-| `expired()` | `Expired` | `requested_at = -8 días` | `false` | `expire()` tras el job de expiración |
-| `windowClosed()` | `Accepted` | `granted_at = -2 días`, `access_expires_at = -1 día` | `false` | Aceptada, pero la ventana de 24 h ya pasó sin usarse |
-| `stale()` | `Pending` | `requested_at = -8 días` | `false` | Candidata para `scopeStaleForExpiry()` (más de 7 días) |
-
-```php
-RequestPermission::factory()->accepted()->for($post)->for($editor)->create();
-RequestPermission::factory(3)->stale()->create();   // para probar el job de expiración
-```
-
----
-
 ## ReportFactory
 
 Genera reportes para `reports`. Por defecto: **pendiente y sin vincular** a nada.
@@ -389,7 +352,6 @@ Qué otros modelos crea cada factory si no le pasas uno existente (usa `for()` u
 | `AuthorFactory` | — |
 | `TagFactory` | — |
 | `CommentFactory` | 1 `User` + 1 `Post` (→ +1 editor) |
-| `RequestPermissionFactory` | 1 admin + 1 editor + 1 `Post` (→ +1 editor) |
 | `ReportFactory` | — (`resolved`/`rejected`: 1 admin; `forPost()`: 1 `Post`) |
 | `BannedUserFactory` | 1 admin |
 | `ViolationLogFactory` | 1 editor + 1 `Post` (→ +1 editor) |
@@ -398,8 +360,6 @@ Qué otros modelos crea cada factory si no le pasas uno existente (usa `for()` u
 
 ```php
 // ❌ Crea 3 posts y 6 usuarios de más
-RequestPermission::factory(3)->create();
 
 // ✅ Reutiliza los existentes
-RequestPermission::factory(3)->for($post)->for($editor)->create(['granted_by' => $admin->id]);
 ```

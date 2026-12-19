@@ -14,7 +14,6 @@ use App\Models\Media;
 use App\Models\Post;
 use App\Services\MarkdownService;
 use App\Models\Report;
-use App\Models\RequestPermission;
 use App\Models\Work;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
@@ -146,13 +145,6 @@ class PanelController extends Controller
         return Inertia::render('panel/workshop/reports', $this->context());
     }
 
-    /**
-     * Pestaña de solicitudes (pendiente de implementar)
-     */
-    public function requests(): Response
-    {
-        return Inertia::render('panel/workshop/requests', $this->context());
-    }
 
     /**
      * Pestaña de mediateca: imágenes paginadas, filtrables por nombre, artista, obra y tipo
@@ -226,11 +218,10 @@ class PanelController extends Controller
      * Props que necesita el layout: un número representativo por pestaña.
      * El usuario no va aquí: ya lo comparte HandleInertiaRequests (auth.user).
      *
-     * manage   → pendientes totales (reportes + solicitudes)
+     * manage   → pendientes totales (reportes)
      * posts    → artículos de works del usuario
      * media    → todas las imágenes de la mediateca (no solo las del usuario)
      * reports  → reportes pendientes sobre sus posts
-     * requests → solicitudes pendientes sobre sus posts
      */
     private function context(): array
     {
@@ -241,14 +232,12 @@ class PanelController extends Controller
                 $ownPost = fn($q) => $q->where('user_id', $user->id);
 
                 $reports  = Report::pending()->whereHas('posts', $ownPost)->count();
-                $requests = RequestPermission::pending()->whereHas('post', $ownPost)->count();
 
                 return [
-                    'manage'   => $reports + $requests,
+                    'manage'   => $reports,
                     'posts'    => $this->content()->count(),
                     'media'    => Media::count(),
                     'reports'  => $reports,
-                    'requests' => $requests,
                 ];
             },
         ];

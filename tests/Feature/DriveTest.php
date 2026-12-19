@@ -125,6 +125,25 @@ class DriveTest extends TestCase
         $this->post(route('drive.backup'))->assertRedirect(route('login'));
     }
 
+    public function test_solo_para_quien_publica_y_al_dejar_de_ser_editor_se_retira(): void
+    {
+        $this->connection(['folder_id' => 'vieja']);
+
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get(route('drive.show'))->assertOk();
+        $this->put(route('panel.backoffice.users.update', $this->user), ['role' => 'user', 'featured_quota' => 0])->assertSessionHas('success');
+
+        $this->assertSame([self::TOKEN], $this->drive->revoked);
+        $this->assertSame([], $this->drive->deleted);
+        $this->assertSame(0, DriveConnection::count());
+
+        $this->actingAs($this->user->fresh());
+        foreach (['show', 'connect', 'picker'] as $name) {
+            $this->get(route("drive.{$name}"))->assertRedirect(route('forms.request'));
+        }
+        $this->post(route('drive.backup'))->assertRedirect(route('forms.request'));
+    }
+
     public function test_desconectar_revoca_el_permiso_y_conserva_la_copia(): void
     {
         $this->connection(['folder_id' => 'vieja']);

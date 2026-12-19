@@ -46,6 +46,9 @@ interface RenderProfileProps {
 
 export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfileProps) => {
 
+    /** Taller: editores y administradores. Los demás van al formulario para solicitar ser editor */
+    const canWrite = role === "editor" || role === "admin"
+
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -101,13 +104,13 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                             <DropdownMenuItem>
-                                {role === "editor" || role == "admin" ? (
+                                {canWrite ? (
                                     <Toolbox className='text-sidebar-accent' />
                                 ) : (
                                     <X className='text-sidebar-accent' />
                                 )
                                 }
-                                <Link href={route("panel.workshop",)} method="get" as="button">
+                                <Link href={route(canWrite ? "panel.workshop" : "forms.request")} method="get" as="button">
                                     {content.sidebar.profile.workshop.content}
                                 </Link>
 

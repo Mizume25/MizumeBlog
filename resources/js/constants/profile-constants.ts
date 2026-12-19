@@ -25,7 +25,8 @@ export const PROFILE_DATA = {
             },
             {
                 title: 'Google Drive',
-                url: '/settings/drive'
+                url: '/settings/drive',
+                editorOnly: true
             }
         ],
         profile: {
@@ -104,7 +105,8 @@ export const PROFILE_DATA = {
             },
             {
                 title: 'Google Drive',
-                url: '/settings/drive'
+                url: '/settings/drive',
+                editorOnly: true
             }
         ],
         profile: {

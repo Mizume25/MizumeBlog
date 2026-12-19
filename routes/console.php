@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Inspiring;
+use App\Models\EditorRequest;
 use App\Models\EntityRevision;
 use App\Models\Media;
 use App\Models\ScheduledTask;
@@ -21,9 +22,9 @@ Artisan::command('inspire', function () {
 Schedule::command('model:prune', ['--model' => [EntityRevision::class]])->hourly()->withoutOverlapping();
 
 /**
- * Faltas caducadas hace más de 12 meses (la política de privacidad promete conservarlas ese tiempo).
+ * Faltas caducadas y solicitudes de editor resueltas hace más de 12 meses (la política de privacidad promete conservarlas ese tiempo).
  */
-Schedule::command('model:prune', ['--model' => [ViolationLog::class]])->daily()->withoutOverlapping();
+Schedule::command('model:prune', ['--model' => [ViolationLog::class, EditorRequest::class]])->daily()->withoutOverlapping();
 
 /**
  * Imágenes sin ficha ni post (registro y archivos). Las de la papelera se conservan: restaurar una obra

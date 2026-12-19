@@ -1,7 +1,7 @@
 /**
  * @fileoverview Layout persistente del taller (workshop).
  *
- * Las páginas panel/workshop/{manage,posts,media,reports,requests} lo declaran con
+ * Las páginas panel/workshop/{manage,posts,media,reports} lo declaran con
  * `Page.layout = WorkShopLayout`. Inertia lo mantiene montado mientras se navega
  * entre ellas: la cabecera de pestañas y su indicador no se reinician;
  * solo cambia {children} (la vista de la pestaña).
@@ -30,7 +30,6 @@ const COMPONENT_TAB: Record<string, WorkShopTab> = {
     'panel/workshop/posts': 'posts',
     'panel/workshop/media': 'media',
     'panel/workshop/reports': 'reports',
-    'panel/workshop/requests': 'requests',
 };
 
 /** Pestaña → ruta de Laravel */
@@ -39,7 +38,6 @@ const TAB_ROUTE: Record<WorkShopTab, string> = {
     posts: 'panel.workshop.posts',
     media: 'panel.workshop.media',
     reports: 'panel.workshop.reports',
-    requests: 'panel.workshop.requests',
 };
 
 /* ───────────────────────────── Layout ───────────────────────────── */

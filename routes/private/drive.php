@@ -4,9 +4,10 @@ use App\Http\Controllers\Drive\DriveController;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Google Drive del usuario: conexión y copia de seguridad (la página está en la configuración de la cuenta)
+ * Google Drive de editores y administradores: conexión y copia de sus posts (la página está en la configuración de la cuenta).
+ * Quien no publica no tiene nada que guardar ni subir.
  */
-Route::middleware(['auth', 'verified'])->controller(DriveController::class)->name('drive.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:editor'])->controller(DriveController::class)->name('drive.')->group(function () {
     Route::get('/settings/drive', 'show')->name('show');
 
     Route::get('/drive/connect', 'connect')->middleware('throttle:10,1')->name('connect');

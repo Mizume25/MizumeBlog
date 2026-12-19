@@ -74,7 +74,6 @@ Abuso reiterado → registrar en `violation_logs` (ya existe).
 
 - Habla de una persona real: toda propuesta pasa por revisión, **nunca** auto-aprobación.
 - El autor real verificado reclama su ficha mediante `claims` (ya existe) y puede gestionarla.
-- `RequestPermission` se mantiene para permisos sobre posts; no mezclarlo con la ficha de autor.
 
 ### 1.6 Niveles de confianza (fase posterior)
 

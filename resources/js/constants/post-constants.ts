@@ -6,6 +6,23 @@ export const POST_CONSTANTS_DATA = {
     es: {
         head: "Crear Publicación",
         editHead: "Editar Publicación",
+        /** Políticas (backoffice): el mismo formulario, sin tema. `form` sustituye los textos que hablan de artículos */
+        policy: {
+            head: "Crear Política",
+            editHead: "Editar Política",
+            form: {
+                placeholders: {
+                    title: "Normas de los comentarios",
+                    description: "Resumen breve que se muestra en la lista de políticas.",
+                },
+                show: {
+                    label: "Ver política",
+                    hint: "Abre la página de la política.",
+                    unpublished: "",
+                },
+                help: "Este formulario sirve para crear y editar las políticas de la web. El contenido se sube como archivo .md, uno por idioma: si falta un idioma, se muestra el otro. La dirección de la página sale del título al crearla y no cambia después.",
+            },
+        },
         form: {
             labels: {
                 title: "Título",
@@ -108,11 +125,29 @@ export const POST_CONSTANTS_DATA = {
             head: "Publicación",
             backoffice: "Backoffice",
             accessibility: "Accesibilidad web",
+            policies: "Políticas",
         }
     },
     en: {
         head: "Create Post",
         editHead: "Edit Post",
+        /** Políticas (backoffice): el mismo formulario, sin tema. `form` sustituye los textos que hablan de artículos */
+        policy: {
+            head: "Create Policy",
+            editHead: "Edit Policy",
+            form: {
+                placeholders: {
+                    title: "Comment rules",
+                    description: "Short summary shown in the list of policies.",
+                },
+                show: {
+                    label: "View policy",
+                    hint: "Opens the policy page.",
+                    unpublished: "",
+                },
+                help: "This form is used to create and edit the site policies. The content is uploaded as a .md file, one per language: if a language is missing, the other one is shown. The page address comes from the title when it is created and does not change afterwards.",
+            },
+        },
         form: {
             labels: {
                 title: "Title",
@@ -215,6 +250,7 @@ export const POST_CONSTANTS_DATA = {
             head: "Post",
             backoffice: "Backoffice",
             accessibility: "Web accessibility",
+            policies: "Policies",
         }
     }
 }

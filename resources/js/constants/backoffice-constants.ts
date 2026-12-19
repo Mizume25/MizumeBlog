@@ -3,13 +3,13 @@
  */
 
 import { Lang } from "@/store/lang-store";
-import { BackofficeTab } from "@/types/custom/backoffice-types";
+import { BackofficePolicy, BackofficeTab } from "@/types/custom/backoffice-types";
 
 /**
  * Valores de las pestañas: compartidos entre idiomas para que el estado
  * no entre en conflicto al cambiar de idioma. Solo se traducen las etiquetas.
  */
-export const BACKOFFICE_TABS: readonly BackofficeTab[] = ["admin", "tickets", "reports", "claims", "accessibility", "policies"]
+export const BACKOFFICE_TABS: readonly BackofficeTab[] = ["admin", "tickets", "reports", "claims", "requests", "accessibility", "policies"]
 
 import type { PinnedListLabels } from "@/components/pinedlist";
 
@@ -106,8 +106,6 @@ export const DATA_BACKOFFICE: Record<Lang, {
     root: string,
     heads: Record<BackofficeTab, string>,
     TAB_LABELS: Record<BackofficeTab, string>,
-    /** Aviso de las pestañas aún sin contenido */
-    pending: string,
 }> = {
     es: {
         root: "Backoffice",
@@ -116,6 +114,7 @@ export const DATA_BACKOFFICE: Record<Lang, {
             tickets: "Backoffice · Tickets",
             reports: "Backoffice · Reportes",
             claims: "Backoffice · Claims",
+            requests: "Backoffice · Solicitudes de editor",
             accessibility: "Backoffice · Accesibilidad web",
             policies: "Backoffice · Políticas",
         },
@@ -124,10 +123,10 @@ export const DATA_BACKOFFICE: Record<Lang, {
             tickets: "Tickets",
             reports: "Reportes",
             claims: "Claims",
-            accessibility: "Accesibilidad web",
+            requests: "Solicitudes",
+            accessibility: "Accesibilidad",
             policies: "Políticas",
         },
-        pending: "Sección en construcción.",
     },
     en: {
         root: "Backoffice",
@@ -136,6 +135,7 @@ export const DATA_BACKOFFICE: Record<Lang, {
             tickets: "Backoffice · Tickets",
             reports: "Backoffice · Reports",
             claims: "Backoffice · Claims",
+            requests: "Backoffice · Editor requests",
             accessibility: "Backoffice · Web accessibility",
             policies: "Backoffice · Policies",
         },
@@ -144,10 +144,10 @@ export const DATA_BACKOFFICE: Record<Lang, {
             tickets: "Tickets",
             reports: "Reports",
             claims: "Claims",
-            accessibility: "Web accessibility",
+            requests: "Requests",
+            accessibility: "Accessibility",
             policies: "Policies",
         },
-        pending: "Section under construction.",
     },
 }
 
@@ -292,5 +292,44 @@ export const DATA_LEGALITIES = {
             inactive: "Inactive",
             position: "Position",
         },
+    },
+}
+
+/* ───────────── Políticas de la web (panel/backoffice/policies) ───────────── */
+
+export const DATA_BACKOFFICE_POLICIES = {
+    es: {
+        title: "Políticas",
+        subtitle: "Pulsa una política para editarla.",
+        empty: "No hay políticas.",
+        create: "Nueva política",
+        edit: "Editar",
+        view: "Ver",
+        noDescription: "Sin descripción",
+        updated: "Actualizado",
+        status: { published: "Publicada", scheduled: "Programada", draft: "Borrador" } as Record<BackofficePolicy["status"], string>,
+        delete: {
+            label: "Borrar",
+            title: "¿Borrar esta política?",
+            text: "Dejará de verse en la web. Podrás restaurarla desde la papelera.",
+        },
+        trash: { title: "Papelera", subtitle: "Estas políticas no se ven en la web.", deleted: "Borrada", restore: "Restaurar" },
+    },
+    en: {
+        title: "Policies",
+        subtitle: "Click a policy to edit it.",
+        empty: "There are no policies.",
+        create: "New policy",
+        edit: "Edit",
+        view: "View",
+        noDescription: "No description",
+        updated: "Updated",
+        status: { published: "Published", scheduled: "Scheduled", draft: "Draft" } as Record<BackofficePolicy["status"], string>,
+        delete: {
+            label: "Delete",
+            title: "Delete this policy?",
+            text: "It will no longer be visible on the site. You can restore it from the trash.",
+        },
+        trash: { title: "Trash", subtitle: "These policies are not visible on the site.", deleted: "Deleted", restore: "Restore" },
     },
 }

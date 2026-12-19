@@ -54,13 +54,13 @@ const ReportForm = forwardRef<ReportFormHandler, ReportFormComponentProps>(({ DA
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-            <div className="rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
-                <HelpForms className="" lang={lang} links={false} helpText={DATA.help} notes={[DATA.hints.message, ...(media.length > 0 ? [DATA.hints.media] : [])]} />
-            </div>
-
             <ReportReasonField DATA={DATA} lang={lang} control={control} />
             <ReportMessageField DATA={DATA} limits={limits} control={control} register={register} errors={errors} />
             <ReportMediaField DATA={DATA} media={media} control={control} />
+
+            <div className="rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+                <HelpForms className="" lang={lang} links={false} helpText={DATA.help} notes={[DATA.hints.message, ...(media.length > 0 ? [DATA.hints.media] : [])]} />
+            </div>
 
             <div className="flex justify-end">
                 <Button

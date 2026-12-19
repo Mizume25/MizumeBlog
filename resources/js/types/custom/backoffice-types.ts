@@ -3,12 +3,12 @@
  */
 
 import type { PinnedWork } from "@/components/pinedlist"
-import type { ConsentTermRecord, Paginated, User } from "../definitions"
+import type { ConsentTermRecord, Paginated, PostLocales, User } from "../definitions"
 import type { StrikeCounts } from "./strikes-types"
 import type { UserRoleType } from "@/constants/backoffice-constants"
 
 /** Pestañas del backoffice: valores fijos, no se traducen (solo sus labels) */
-export type BackofficeTab = "admin" | "tickets" | "reports" | "claims" | "accessibility" | "policies"
+export type BackofficeTab = "admin" | "tickets" | "reports" | "claims" | "requests" | "accessibility" | "policies"
 
 /** Fila de la tabla de usuarios (BackofficeController::users) */
 export type BackofficeUser = Pick<User, "id" | "uuid" | "name" | "email" | "avatar"> & {
@@ -81,6 +81,8 @@ export interface BackofficeAdminProps extends BackofficeContextProps {
 
 /* panel/backoffice/claims y claims/show: ver claims-types.ts */
 
+/* panel/backoffice/requests: ver editor-request-types.ts */
+
 /** Post legality en la lista de accesibilidad (BackofficeController::legalities) */
 export interface BackofficeLegality {
     id: number,
@@ -98,5 +100,18 @@ export interface BackofficeAccessibilityProps extends BackofficeContextProps {
     termsList: ConsentTermRecord[],
 }
 
+/** Política en la lista del backoffice (BackofficeController::policies) */
+export interface BackofficePolicy extends BackofficeLegality {
+    status: "published" | "scheduled" | "draft",
+    /** "Y-m-d"; null = borrador */
+    publish_date: string | null,
+    /** Idiomas con contenido */
+    locales: PostLocales,
+    url: string | null,
+}
+
 /** panel/backoffice/policies */
-export type BackofficePoliciesProps = BackofficeContextProps
+export interface BackofficePoliciesProps extends BackofficeContextProps {
+    policies: BackofficePolicy[],
+    trash: { id: number, title: string, deleted_at: string }[],
+}

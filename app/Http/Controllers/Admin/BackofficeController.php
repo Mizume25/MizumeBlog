@@ -18,6 +18,8 @@ use App\Http\Requests\Filters\UserFilterRequest;
 use App\Models\BannedUser;
 use App\Models\Claim;
 use App\Models\ConsentTerm;
+use App\Enums\EditorRequestStatus;
+use App\Models\EditorRequest;
 use App\Models\EntityRevision;
 use App\Models\Post;
 use App\Models\Report;
@@ -25,9 +27,11 @@ use App\Models\User;
 use App\Models\Quote;
 use App\Models\ScheduledTask;
 use App\Models\Work;
+use App\Services\MarkdownService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -40,7 +44,8 @@ use Inertia\Response;
  * los datos de SU vista.
  *
  * admin → resumen · tickets → cambios en las fichas · reports → reportes · claims → reclamaciones
- * accessibility → accesibilidad web (pendiente) · policies → políticas (pendiente)
+ * requests → solicitudes de editor
+ * accessibility → accesibilidad web · policies → políticas de la web
  */
 class BackofficeController extends Controller
 {
@@ -267,6 +272,54 @@ class BackofficeController extends Controller
     }
 
     /**
+     * Pestaña de solicitudes de editor: pendientes por orden de llegada y, después, las resueltas.
+     * Con lo que ayuda a decidir: antigüedad, comentarios y faltas activas.
+     */
+    public function requests(): Response|RedirectResponse
+    {
+        $pending = EditorRequestStatus::Pending->value;
+
+        $paginated = EditorRequest::query()
+            ->with([
+                'reviewer:id,name',
+                'user' => fn($q) => $q->withCount([
+                    'comments',
+                    'violationLogs as strikes_count' => fn(Builder $q) => $q->active(),
+                ]),
+            ])
+            ->orderByRaw('status = ? desc', [$pending])
+            ->orderByRaw('case when status = ? then id end', [$pending])
+            ->latest('reviewed_at')
+            ->paginate(10);
+
+        // Al resolver la última de la última página, esa página puede dejar de existir
+        if ($paginated->currentPage() > $paginated->lastPage()) {
+            return redirect($paginated->url($paginated->lastPage()));
+        }
+
+        return Inertia::render('panel/backoffice/requests', [
+            'paginated' => $paginated->through(fn(EditorRequest $request) => [
+                'id'          => $request->id,
+                'status'      => $request->status,
+                'message'     => $request->message,
+                'reply'       => $request->reply,
+                'created_at'  => $request->created_at->format('Y-m-d'),
+                'reviewed_at' => $request->reviewed_at?->format('Y-m-d'),
+                'reviewer'    => $request->reviewer?->name,
+                'user'        => [
+                    'name'           => $request->user->name,
+                    'email'          => $request->user->email,
+                    'since'          => $request->user->created_at?->format('Y-m-d'),
+                    'comments_count' => $request->user->comments_count,
+                    'strikes_count'  => $request->user->strikes_count,
+                ],
+            ]),
+            'replyMax' => EditorRequest::REPLY_MAX,
+            ...$this->context(),
+        ]);
+    }
+
+    /**
      * Pestaña de accesibilidad web (pendiente de implementar)
      */
     public function accessibility(): Response
@@ -320,10 +373,34 @@ class BackofficeController extends Controller
     }
 
     /**
-     * Pestaña de políticas (pendiente de implementar)
+     * Pestaña de políticas: todas las de la web (publicadas, programadas y borradores) y las de la papelera.
+     * Se editan en panel.posts.edit, como el contenido legal.
      */
-    public function policies(): Response
+    public function policies(Request $request, MarkdownService $markdown): Response
     {
-        return Inertia::render('panel/backoffice/policies', $this->context());
+        $policies = Post::withTrashed()->policies()->latest('updated_at')->latest('id')->get();
+
+        return Inertia::render('panel/backoffice/policies', [
+            'policies' => $policies->reject->trashed()->values()->map(fn(Post $post) => [
+                'id'           => $post->id,
+                'title'        => $post->title,
+                'description'  => $post->description,
+                'status'       => match (true) {
+                    $post->isPublished()         => 'published',
+                    $post->publish_date !== null => 'scheduled',
+                    default                      => 'draft',
+                },
+                'publish_date' => $post->publish_date,
+                'updated_at'   => $post->updated_at?->format('Y-m-d'),
+                'locales'      => $markdown->locales($post),
+                'url'          => $post->showUrl($request->user()),
+            ])->toBase(),
+            'trash' => $policies->filter->trashed()->values()->map(fn(Post $post) => [
+                'id'         => $post->id,
+                'title'      => $post->title,
+                'deleted_at' => $post->deleted_at->format('Y-m-d'),
+            ])->toBase(),
+            ...$this->context(),
+        ]);
     }
 }

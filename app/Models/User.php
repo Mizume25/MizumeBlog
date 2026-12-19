@@ -129,18 +129,6 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         return $this->hasOne(DriveConnection::class);
     }
 
-    /** Solicitudes que este usuario ha hecho. */
-    public function permissionRequests(): HasMany
-    {
-        return $this->hasMany(RequestPermission::class);
-    }
-
-    /** Permisos que este usuario ha concedido a otros. */
-    public function grantedPermissions(): HasMany
-    {
-        return $this->hasMany(RequestPermission::class, 'granted_by');
-    }
-
     public function violationLogs(): HasMany
     {
         return $this->hasMany(ViolationLog::class);

@@ -31,10 +31,18 @@ trait ValidatesPostForm
     /** El post que se edita; null al crear */
     abstract protected function editingPost(): ?Post;
 
+    /** Con tema (obra o autor). Al crear, todos menos las políticas (StorePolicy) */
+    protected function isArticle(): bool
+    {
+        $post = $this->editingPost();
+
+        return $post === null || $post->type === PostType::Article;
+    }
+
     protected function postRules(): array
     {
         $post = $this->editingPost();
-        $article = $post === null || $post->type === PostType::Article;
+        $article = $this->isArticle();
         // unique(user_id, work_id): el del autor del post (un admin puede editar el de otro)
         $owner = $post?->user_id ?? $this->user()->id;
         $biography = $post?->isAuthorArticle() ?? false;

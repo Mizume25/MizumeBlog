@@ -84,16 +84,6 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                     </h2>
                 </div>
 
-                <div className="mb-4 w-full rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
-                    <HelpForms
-                        className=""
-                        lang={lang}
-                        links={false}
-                        helpText={DATA.note}
-                        notes={[DATA.hints.context, DATA.hints.position, DATA.hints.body, DATA.hints.active]}
-                    />
-                </div>
-
                 {/* Formulario + posición en una fila (en móvil, apilados) */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     <div className={BLOCK_CLASS}>
@@ -159,6 +149,16 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                         </div>
                     )}
                 />
+
+                <div className="mt-6 w-full rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+                    <HelpForms
+                        className=""
+                        lang={lang}
+                        links={false}
+                        helpText={DATA.note}
+                        notes={[DATA.hints.context, DATA.hints.position, DATA.hints.body, DATA.hints.active]}
+                    />
+                </div>
 
                 {/* Enviar: deshabilitado mientras la petición está en curso (evita doble envío) */}
                 <div className="mt-8 flex flex-row gap-4 justify-end items-end p-3">

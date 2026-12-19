@@ -1,7 +1,7 @@
 /**
  * panel/workshop/entities/post/edit: edita un post con el mismo PostForm que crear.
  * - article: con selector de obra / autor (tema actual precargado).
- * - legality y demás tipos sin tema: sin selector. Se llega desde Backoffice › Accesibilidad web.
+ * - legality y demás tipos sin tema: sin selector. Se llega desde Backoffice › Accesibilidad web o › Políticas.
  * - Gestor de imágenes: parte de la galería del post; "Restablecer" vuelve a ella.
  */
 
@@ -39,11 +39,17 @@ function PostEdit({ post, minPublishLength }: PostEditProps) {
         onSaved: () => setSaved((n) => n + 1),
     })
 
-    // Miga de pan: los legality viven en el backoffice; el resto, en el taller
-    const parents: Route[] = post.type === "legality"
+    const policy = post.type === "policies"
+    const head = policy ? DATA.policy.editHead : DATA.editHead
+    const form = policy ? { ...DATA.form, ...DATA.policy.form } : DATA.form
+
+    // Miga de pan: los legality y las políticas viven en el backoffice; el resto, en el taller
+    const parents: Route[] = policy || post.type === "legality"
         ? [
             { label: DATA.routes.backoffice, url: route("panel.backoffice") },
-            { label: DATA.routes.accessibility, url: route("panel.backoffice.accessibility") },
+            policy
+                ? { label: DATA.routes.policies, url: route("panel.backoffice.policies") }
+                : { label: DATA.routes.accessibility, url: route("panel.backoffice.accessibility") },
         ]
         : [
             { label: DATA.routes.workshop, url: route("panel.workshop") },
@@ -52,19 +58,19 @@ function PostEdit({ post, minPublishLength }: PostEditProps) {
 
     const routes: Route[] = [
         ...parents,
-        { label: DATA.editHead, url: route("panel.posts.edit", post.id) },
+        { label: head, url: route("panel.posts.edit", post.id) },
     ]
 
     return (
         <BlogLayout routes={routes}>
-            <Head title={DATA.editHead} />
+            <Head title={head} />
             <PostForm
                 key={saved}
                 ref={formRef}
-                DATA={DATA.form}
+                DATA={form}
                 onSubmit={handleSubmit}
                 processing={processing}
-                head={DATA.editHead}
+                head={head}
                 submitLabel={DATA.form.submit.edit}
                 article={article}
                 editing

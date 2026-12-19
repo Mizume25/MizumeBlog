@@ -4,14 +4,21 @@ import { Separator } from '@/components/ui/separator';
 import { PROFILE_DATA } from '@/constants/profile-constants';
 import { cn } from '@/lib/utils';
 import { useLangStore } from '@/store/lang-store';
-import { Link } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
     const currentPath = window.location.pathname;
 
+    const { auth } = usePage<SharedData>().props;
+
     const lang = useLangStore((l) => l.lang)
 
      const DATA = PROFILE_DATA[lang];
+
+    /** Google Drive: solo para quien publica (la ruta lo exige igualmente) */
+    const canWrite = auth.user?.role === 'editor' || auth.user?.role === 'admin';
+    const items = DATA.sidebar.filter((item) => canWrite || !('editorOnly' in item));
 
     return (
         <div className="px-4 py-6 bg-mizume-primary rounded-2xl">
@@ -20,7 +27,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48 ">
                     <nav className="flex flex-col space-y-1 space-x-0">
-                        {DATA.sidebar.map((item) => (
+                        {items.map((item) => (
                             <Button
                                 key={item.url}
                                 size="sm"

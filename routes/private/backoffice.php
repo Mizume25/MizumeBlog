@@ -3,7 +3,9 @@
 use App\Http\Controllers\Admin\BackofficeController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsentTermController;
+use App\Http\Controllers\Admin\EditorRequestController;
 use App\Http\Controllers\Admin\EntityRevisionController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\HomeWorkController;
 use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\ScheduleController;
@@ -17,6 +19,7 @@ Route::prefix('backoffice')->controller(BackofficeController::class)->name('back
     Route::get('/tickets', 'tickets')->name('.tickets');
     Route::get('/reports', 'reports')->name('.reports');
     Route::get('/claims', 'claims')->name('.claims');
+    Route::get('/requests', 'requests')->name('.requests');
     Route::get('/accessibility', 'accessibility')->name('.accessibility');
     Route::get('/policies', 'policies')->name('.policies');
 });
@@ -32,6 +35,17 @@ Route::put('backoffice/schedule/home-works', [ScheduleController::class, 'homeWo
  * Usuarios (pestaña admin): rol y cupo de destacados
  */
 Route::put('backoffice/users/{user}', [UserController::class, 'update'])->name('backoffice.users.update');
+
+/**
+ * Solicitudes de editor: la lista es la pestaña backoffice.requests, y se resuelven en ella
+ */
+Route::put('backoffice/requests/{editorRequest}', [EditorRequestController::class, 'resolve'])->name('backoffice.requests.resolve');
+
+/**
+ * Políticas: la lista es la pestaña backoffice.policies. Editar, borrar y restaurar van por panel.posts.*
+ */
+Route::get('backoffice/policies/create', [PostController::class, 'createPolicy'])->name('backoffice.policies.create');
+Route::post('backoffice/policies', [PostController::class, 'storePolicy'])->name('backoffice.policies.store');
 
 /**
  * Citas: se gestionan en un diálogo de la pestaña admin (la lista es su prop opcional `quotes`)

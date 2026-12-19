@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\EditorRequestController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\AuthorController;
@@ -69,10 +70,11 @@ require __DIR__ . '/public/work.php';
 
 
 
-// Ruta de Fomrulario de peticion para convertirse en editor
-Route::get('forms/request', function () {
-    return Inertia::render('forms/request-role');
-})->name('forms.request');
+// Solicitar ser editor: la página la ve cualquiera; enviar, con cuenta verificada
+Route::get('forms/request', [EditorRequestController::class, 'create'])->name('forms.request');
+Route::post('forms/request', [EditorRequestController::class, 'store'])
+    ->middleware(['auth', 'verified', 'throttle:5,60'])
+    ->name('forms.request.store');
 
 
 /**

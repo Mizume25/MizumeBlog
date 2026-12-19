@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\PolicyFilterRequest;
 use App\Models\Post;
 use App\Services\MarkdownService;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 /**
@@ -41,13 +42,18 @@ class PolicyController extends Controller
         ]);
     }
 
-    /** Mismo lector que legality: el contenido vive en storage/app/private/policies/{code}/. */
-    public function show(string $code)
+    /**
+     * Mismo lector que legality: el contenido vive en storage/app/private/policies/{code}/.
+     * Sin publicar (borrador o programada), solo la ve un administrador.
+     */
+    public function show(Request $request, string $code)
     {
         $post = Post::with('user')
             ->policies()
             ->where('code', $code)
             ->firstOrFail();
+
+        abort_unless($post->isVisibleTo($request->user()), 404);
 
         return Inertia::render('policies/show', [
             'post'  => $post,

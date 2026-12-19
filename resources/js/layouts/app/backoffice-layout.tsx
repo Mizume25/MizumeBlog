@@ -1,7 +1,7 @@
 /**
  * @fileoverview Layout persistente del backoffice (solo administradores).
  *
- * Igual que WorkShopLayout: las páginas panel/backoffice/{admin,tickets,reports,claims,accessibility,policies} lo declaran
+ * Igual que WorkShopLayout: las páginas panel/backoffice/{admin,tickets,reports,claims,requests,accessibility,policies} lo declaran
  * con `Page.layout = BackofficeLayout`. Inertia lo mantiene montado mientras se navega entre ellas:
  * la cabecera de pestañas y su indicador no se reinician; solo cambia {children}.
  *
@@ -31,6 +31,7 @@ const COMPONENT_TAB: Record<string, BackofficeTab> = {
     'panel/backoffice/reports/show': 'reports',
     'panel/backoffice/claims': 'claims',
     'panel/backoffice/claims/show': 'claims',
+    'panel/backoffice/requests': 'requests',
     'panel/backoffice/accessibility': 'accessibility',
     'panel/backoffice/policies': 'policies',
 };
@@ -41,6 +42,7 @@ const TAB_ROUTE: Record<BackofficeTab, string> = {
     tickets: 'panel.backoffice.tickets',
     reports: 'panel.backoffice.reports',
     claims: 'panel.backoffice.claims',
+    requests: 'panel.backoffice.requests',
     accessibility: 'panel.backoffice.accessibility',
     policies: 'panel.backoffice.policies',
 };

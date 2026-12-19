@@ -10,6 +10,7 @@ use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\AuthorFilterRequest;
 use App\Http\Requests\Filters\WorkFilterRequest;
+use App\Http\Requests\Store\StorePolicy;
 use App\Http\Requests\Store\StorePost;
 use App\Http\Requests\Update\UpdatePost;
 use App\Models\Author;
@@ -89,38 +90,70 @@ class PostController extends Controller
         $author = isset($data['author_id']) ? Author::findOrFail($data['author_id']) : null;
 
         [$post, $removed] = $this->moderated($author, function () use ($request, $data, $author) {
-            $post = new Post([
-                'title'        => array_filter($data['title']),
-                'description'  => array_filter($data['description'] ?? []),
-                'publish_date' => $data['publish_date'] ?? null,
-                'type'         => PostType::Article,
-                'work_id'      => $data['work_id'] ?? null,
-                'author_id'    => $data['author_id'] ?? null,
-                'user_id'      => $author ? Post::communityOwner($request->user())->id : Auth::id(),
+            $post = $this->draft($data, PostType::Article)->fill([
+                'work_id'   => $data['work_id'] ?? null,
+                'author_id' => $data['author_id'] ?? null,
+                'user_id'   => $author ? Post::communityOwner($request->user())->id : Auth::id(),
             ]);
-
 
             $post->forceFill([
                 'code'              => $this->code($post->title),
                 'terms_accepted_at' => now(),
             ])->save();
 
-            $this->gallery->sync($post, $data['images'] ?? []);
-
-            $removed = $this->content($post, $request->contentLocale(), $request->file('content'));
-
-            
-            $this->markdown->arrangeImages($post);
-
-            return [$post, $removed];
+            return [$post, $this->fillNew($post, $request, $data)];
         });
 
         return to_route('panel.posts.edit', $post)->with(...$this->message('create', $post, $removed));
     }
 
+    /** Crear una política: el mismo formulario, sin obra ni autor (backoffice → Políticas) */
+    public function createPolicy()
+    {
+        return Inertia::render('panel/backoffice/policies/create', ['minPublishLength' => Post::MIN_PUBLISH_LENGTH]);
+    }
+
+    /** Crea una política. Su code sale del título: es su dirección pública (/politicas/{code}) y no cambia al editarla. */
+    public function storePolicy(StorePolicy $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        [$post, $removed] = DB::transaction(function () use ($request, $data) {
+            $post = $this->draft($data, PostType::Policy)->fill(['user_id' => Auth::id()]);
+            $post->forceFill(['code' => $this->policyCode($data['title'])])->save();
+
+            return [$post, $this->fillNew($post, $request, $data)];
+        });
+
+        return to_route('panel.posts.edit', $post)->with(...$this->message('create', $post, $removed));
+    }
+
+    /** Post sin guardar con los datos comunes del formulario */
+    private function draft(array $data, PostType $type): Post
+    {
+        return new Post([
+            'title'        => array_filter($data['title']),
+            'description'  => array_filter($data['description'] ?? []),
+            'publish_date' => $data['publish_date'] ?? null,
+            'type'         => $type,
+        ]);
+    }
+
+    /** Galería y contenido de un post recién creado, en ese orden. Devuelve las imágenes quitadas del .md */
+    private function fillNew(Post $post, StorePost|StorePolicy $request, array $data): int
+    {
+        $this->gallery->sync($post, $data['images'] ?? []);
+
+        $removed = $this->content($post, $request->contentLocale(), $request->file('content'));
+
+        $this->markdown->arrangeImages($post);
+
+        return $removed;
+    }
+
     /**
      * Editar post: carga sus datos en PostForm.
-     * - legality (contenido legal de la web): solo administradores.
+     * - legality y políticas (contenido de la web): solo administradores.
      * - Biografía de un autor: cualquier editor.
      * - El resto: su autor o un administrador.
      */
@@ -211,7 +244,9 @@ class PostController extends Controller
 
         $post->delete();
 
-        return back()->with('success', __('entities.posts.delete', ['title' => $post->title]));
+        $key = $post->type === PostType::Policy ? 'delete_policy' : 'delete';
+
+        return back()->with('success', __("entities.posts.{$key}", ['title' => $post->title]));
     }
 
     /** Vuelve como estaba: publicado, programado o borrador, según su fecha */
@@ -279,6 +314,18 @@ class PostController extends Controller
         do {
             $code = $prefix . '-' . Str::random(6);
         } while (Post::withTrashed()->where('code', $code)->exists());
+
+        return $code;
+    }
+
+    /** Dirección de una política: su título como slug, sin repetir (tampoco con las de la papelera) */
+    private function policyCode(array $title): string
+    {
+        $base = Str::slug(Str::limit($title['es'] ?? $title['en'], 200, '')) ?: 'politica';
+
+        for ($code = $base, $i = 2; Post::withTrashed()->where('code', $code)->exists(); $i++) {
+            $code = "{$base}-{$i}";
+        }
 
         return $code;
     }

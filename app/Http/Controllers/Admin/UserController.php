@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Update\UpdateUser;
 use App\Models\Post;
 use App\Models\User;
+use App\Services\Drive\DriveBackupService;
 use App\Services\FeaturedPostService;
 use App\Services\StrikeService;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 class UserController extends Controller
 {
-    public function update(UpdateUser $request, User $user, FeaturedPostService $featured, StrikeService $strikes): RedirectResponse
+    public function update(UpdateUser $request, User $user, FeaturedPostService $featured, StrikeService $strikes, DriveBackupService $drive): RedirectResponse
     {
         // role no es asignable en masa: forceFill
         $removed = DB::transaction(function () use ($request, $user, $featured) {
@@ -31,6 +32,11 @@ class UserController extends Controller
             // Si baja de lo que usa, quita los destacados que sobran
             return $featured->setQuota($user, (int) $request->validated('featured_quota'));
         });
+
+        // Drive es solo para quien publica: si deja de ser editor, se retira el permiso (su copia se conserva)
+        if (! $user->hasRoleAtLeast(UserRole::Editor) && $user->driveConnection) {
+            $drive->disconnect($user->driveConnection);
+        }
 
         if ($request->boolean('unban')) {
             $strikes->lift($user);

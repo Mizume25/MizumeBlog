@@ -30,6 +30,8 @@ const toRequest = (data: PostOutput) => ({
 interface PostFormRequest {
     /** Edición: id del post y su galería inicial (para no tocarla si no cambia) */
     post?: { id: number, initialImages: GalleryItem[] }
+    /** Crear: a dónde se envía (por defecto, un artículo: panel.posts.store) */
+    storeUrl?: string
     /** Tras guardar (editar): la página vuelve a montar el formulario con la galería nueva */
     onSaved?: () => void
 }
@@ -38,12 +40,12 @@ interface PostFormRequest {
  * Conecta PostForm con el servidor:
  * - `formRef`: acciones del formulario (errores del servidor por campo).
  * - `processing`: petición en curso; deshabilita el botón de enviar.
- * - `handleSubmit`: crear (POST panel.posts.store) o editar (PUT panel.posts.update).
+ * - `handleSubmit`: crear (POST panel.posts.store o `storeUrl`) o editar (PUT panel.posts.update).
  *
  * Siempre multipart (archivos: .md e imágenes) y con índices (images[0][file]): con el formato
  * por defecto de Inertia (images[][file]) PHP separaría cada campo en una imagen distinta.
  */
-export default function usePostForm({ post, onSaved }: PostFormRequest = {}) {
+export default function usePostForm({ post, storeUrl, onSaved }: PostFormRequest = {}) {
     const formRef = useRef<PostFormHandler>(null);
     const [processing, setProcessing] = useState(false);
 
@@ -60,7 +62,7 @@ export default function usePostForm({ post, onSaved }: PostFormRequest = {}) {
             payload.gallery_known = post.initialImages.flatMap((item) => item.id ?? [])
         }
 
-        handleRequest(post ? 'update' : 'store', post ? route('panel.posts.update', post.id) : route('panel.posts.store'),
+        handleRequest(post ? 'update' : 'store', post ? route('panel.posts.update', post.id) : storeUrl ?? route('panel.posts.store'),
             payload as Record<string, FormDataConvertible>, {
             forceFormData: true,
             queryStringArrayFormat: 'indices',
@@ -73,7 +75,7 @@ export default function usePostForm({ post, onSaved }: PostFormRequest = {}) {
             // Éxito, error o cancelación: siempre se libera el botón
             onFinish: () => setProcessing(false),
         });
-    }, [processing, post, onSaved]);
+    }, [processing, post, storeUrl, onSaved]);
 
     return {
         formRef,

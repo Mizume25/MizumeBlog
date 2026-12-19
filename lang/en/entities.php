@@ -167,6 +167,7 @@ return [
         'create' => 'The post ":title" has been created.',
         'edit'   => 'The post ":title" has been saved.',
         'delete'  => '":title" is in the trash. You can restore it from the Trash tab.',
+        'delete_policy' => '“:title” is no longer visible on the site. You can restore it from the trash on this page.',
         'restore' => 'The post ":title" has been restored.',
         'restore_orphan' => '":title" cannot be restored: its work or author no longer exists.',
         'images_removed' => '{1} 1 image that was not uploaded has been removed from the content.|[2,*] :count images that were not uploaded have been removed from the content.',
@@ -202,5 +203,34 @@ return [
         'updated'  => 'User ":name" has been saved.',
         'unfeatured' => '{1} 1 featured post was removed to fit the new limit.|[2,*] :count featured posts were removed to fit the new limit.',
         'own_role' => 'You cannot change your own role: ask another administrator.',
+    ],
+    'editor_requests' => [
+        'message'     => 'message',
+        'reply'       => 'reply',
+        'sent'        => 'Request sent. We will reply by email.',
+        'accepted'    => '":name" is now an editor.',
+        'rejected'    => 'The request from ":name" has been rejected.',
+        'not_pending' => 'This request was already resolved: nothing has changed.',
+        // Por qué no se puede pedir ahora (EditorRequest::stateFor)
+        'closed'      => [
+            'editor'     => 'You are already an editor.',
+            'unverified' => 'Confirm your email first.',
+            'pending'    => 'You already have a pending request.',
+            'waiting'    => 'You cannot request it again yet.',
+            'strikes'    => 'You cannot request it while you have active medium or severe strikes.',
+        ],
+        'mail_received' => [
+            'subject'  => 'New editor request (no. :id)',
+            'greeting' => 'New editor request',
+            'intro'    => 'A user has asked to become an editor. Their message is in the backoffice.',
+            'action'   => 'View requests',
+        ],
+        'mail_resolved' => [
+            'subject_accepted' => 'You are now an editor on MizumeBlog',
+            'subject_rejected' => 'About your request to become an editor',
+            'accepted'         => 'We have accepted your request. You can now enter the workshop, write posts and add works and authors.',
+            'rejected'         => 'We have reviewed your request and cannot accept it this time. You can try again in :days days.',
+            'action'           => 'Go to the workshop',
+        ],
     ],
 ];

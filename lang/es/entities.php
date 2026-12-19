@@ -167,6 +167,7 @@ return [
         'create' => 'La publicación «:title» se ha creado correctamente.',
         'edit'   => 'La publicación «:title» se ha guardado correctamente.',
         'delete'  => '«:title» está en la papelera. Puedes restaurarla desde la pestaña Papelera.',
+        'delete_policy' => '«:title» ya no se ve en la web. Puedes restaurarla desde la papelera de esta página.',
         'restore' => 'La publicación «:title» se ha restaurado.',
         'restore_orphan' => 'No se puede restaurar «:title»: su obra o su autor ya no existe.',
         'images_removed' => '{1} Se ha quitado del contenido 1 imagen que no se ha subido.|[2,*] Se han quitado del contenido :count imágenes que no se han subido.',
@@ -202,5 +203,34 @@ return [
         'updated'  => 'Se ha guardado el usuario «:name».',
         'unfeatured' => '{1} Se ha quitado 1 destacado para ajustarse al nuevo límite.|[2,*] Se han quitado :count destacados para ajustarse al nuevo límite.',
         'own_role' => 'No puedes cambiar tu propio rol: pídeselo a otro administrador.',
+    ],
+    'editor_requests' => [
+        'message'     => 'mensaje',
+        'reply'       => 'respuesta',
+        'sent'        => 'Solicitud enviada. Te responderemos por email.',
+        'accepted'    => '«:name» ya es editor.',
+        'rejected'    => 'La solicitud de «:name» se ha rechazado.',
+        'not_pending' => 'Esta solicitud ya estaba resuelta: no se ha cambiado nada.',
+        // Por qué no se puede pedir ahora (EditorRequest::stateFor)
+        'closed'      => [
+            'editor'     => 'Ya eres editor.',
+            'unverified' => 'Confirma antes tu email.',
+            'pending'    => 'Ya tienes una solicitud pendiente.',
+            'waiting'    => 'Aún no puedes volver a solicitarlo.',
+            'strikes'    => 'No puedes solicitarlo con faltas medias o severas activas.',
+        ],
+        'mail_received' => [
+            'subject'  => 'Nueva solicitud de editor (n.º :id)',
+            'greeting' => 'Nueva solicitud de editor',
+            'intro'    => 'Un usuario ha pedido ser editor. Su mensaje está en el backoffice.',
+            'action'   => 'Ver solicitudes',
+        ],
+        'mail_resolved' => [
+            'subject_accepted' => 'Ya eres editor en MizumeBlog',
+            'subject_rejected' => 'Sobre tu solicitud para ser editor',
+            'accepted'         => 'Hemos aceptado tu solicitud. Ya puedes entrar al taller, escribir publicaciones y añadir obras y autores.',
+            'rejected'         => 'Hemos revisado tu solicitud y esta vez no podemos aceptarla. Puedes volver a intentarlo dentro de :days días.',
+            'action'           => 'Ir al taller',
+        ],
     ],
 ];

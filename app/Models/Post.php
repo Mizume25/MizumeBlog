@@ -126,11 +126,6 @@ class Post extends Model implements HasMedia
         return $this->hasMany(Comment::class);
     }
 
-    public function permissionRequests(): HasMany
-    {
-        return $this->hasMany(RequestPermission::class);
-    }
-
     public function reports(): BelongsToMany
     {
         return $this->belongsToMany(Report::class, 'reports_post');
@@ -249,12 +244,14 @@ class Post extends Model implements HasMedia
         return $this->author_id !== null;
     }
 
-    /** Quién escribe el contenido: en una biografía, cualquier editor; en el resto, solo su autor */
+    /** Quién escribe el contenido: en una biografía, cualquier editor; en una política, un administrador; en el resto, solo su autor */
     public function canBeWrittenBy(User $user): bool
     {
-        return $this->isAuthorArticle()
-            ? $user->hasRoleAtLeast(UserRole::Editor)
-            : $this->isOwnedBy($user);
+        return match (true) {
+            $this->isAuthorArticle()           => $user->hasRoleAtLeast(UserRole::Editor),
+            $this->type === PostType::Policy   => $user->isAdmin(),
+            default                            => $this->isOwnedBy($user),
+        };
     }
 
     /** A quién se asocia una biografía nueva: al administrador que la crea o, si es un editor, al primero de la web */
@@ -273,13 +270,13 @@ class Post extends Model implements HasMedia
      * - article de obra: works.posts.show, donde su autor edita el contenido. Publicados o, si quien
      *   mira ($viewer) es su autor, también sin publicar: un post nuevo se escribe antes de publicarse.
      * - article de autor: la página del autor. Sin publicar, solo para quien puede escribirlo (editores).
-     * - legality / policies / community: su página fija, por su code.
+     * - legality / policies / community: su página fija, por su code. Una política sin publicar, solo para administradores.
      */
     public function showUrl(?User $viewer = null): ?string
     {
         return match ($this->type) {
             PostType::Legality  => $this->code ? route('legality.show', $this->code) : null,
-            PostType::Policy    => $this->code ? route('policies.show', $this->code) : null,
+            PostType::Policy    => $this->code && $this->isVisibleTo($viewer) ? route('policies.show', $this->code) : null,
             PostType::Community => route('community'),
             PostType::Article   => match (true) {
                 $this->work_id !== null && $this->isVisibleTo($viewer)
@@ -300,15 +297,6 @@ class Post extends Model implements HasMedia
     public function isFeatured(): bool
     {
         return $this->featured_at !== null;
-    }
-
-    public function activePermissionFor(User $user): ?RequestPermission
-    {
-        return $this->permissionRequests()
-            ->where('user_id', $user->id)
-            ->activeWindow()
-            ->latest('access_expires_at')
-            ->first();
     }
 
     // --- Destacados ---
