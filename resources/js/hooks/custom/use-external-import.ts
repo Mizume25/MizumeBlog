@@ -1,16 +1,17 @@
 /**
- * @fileoverview Lógica del diálogo «Buscar en Hardcover»: Buscar → Elegir → Confirmar → Añadir.
+ * @fileoverview Lógica del diálogo «Buscar obra» (Hardcover, AniList, VNDB): Buscar → Elegir → Confirmar → Añadir.
  *
  * Cada paso es un clic: nunca se llama a la API al escribir ni al abrir el diálogo.
  * Buscar y Elegir piden JSON; Añadir es un envío de Inertia que redirige a la edición de la obra creada.
  */
 
-import { CATEGORY_VALUE, MEDIUM_BY_CATEGORY } from "@/constants/work-form-constants"
+import { mediumsOf, SOURCE_RULES } from "@/constants/external-import-constants"
+import { CATEGORY_VALUE } from "@/constants/work-form-constants"
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms"
 import { applyServerErrors } from "@/lib/form-errors"
 import { ApiError, apiFetch } from "@/types/api"
 import { ExternalImportInput, ExternalImportOutput, ExternalImportSchema } from "@/types/schemas"
-import { ExternalImportStep, ExternalSearchResult, ExternalWorkPreview } from "@/types/custom/external-import-types"
+import { ExternalId, ExternalImportStep, ExternalSearchResult, ExternalSource, ExternalWorkPreview } from "@/types/custom/external-import-types"
 import { handleRequest } from "@/types/request"
 import { Medium } from "@/types/definitions"
 import { useCallback, useState } from "react"
@@ -31,13 +32,23 @@ const messageOf = (error: unknown, T: ImportErrors): string => {
     return T.generic
 }
 
-/** Primer medio de la categoría si el actual no le pertenece (el select solo ofrece los suyos) */
-export const mediumFor = (category: CATEGORY_VALUE, medium?: Medium | null): Medium => {
-    const allowed: readonly Medium[] = MEDIUM_BY_CATEGORY[category]
+/** Primer medio que admite la fuente si el actual no es de los suyos (el select solo ofrece esos) */
+export const mediumFor = (source: ExternalSource, category: CATEGORY_VALUE, medium?: Medium | null): Medium => {
+    const allowed = mediumsOf(source, category)
     return medium && allowed.includes(medium) ? medium : allowed[0]
 }
 
-export default function useExternalImport(T: ImportErrors) {
+/** Siglas: sin espacios y con dos mayúsculas («AoT», «S;G») */
+const isAbbreviation = (name: string) => name.length >= 2 && name.length <= 15 && !/\s/.test(name) && (name.match(/\p{Lu}/gu)?.length ?? 0) >= 2
+
+/** Títulos alternativos que podrían ser el título en español: los del alfabeto latino que no son siglas */
+export const titleOptions = (synonyms: string[]) => synonyms.filter((name) => name.length >= 2 && !isAbbreviation(name) && /^[\p{Script=Latin}\p{N}\p{P}\p{S}\p{Z}]+$/u.test(name))
+
+export const abbreviationOptions = (synonyms: string[]) => synonyms.filter((name) => isAbbreviation(name) && /\p{Script=Latin}/u.test(name))
+
+/** @param sources Fuentes encendidas (WorkController::create). Se empieza por la primera */
+export default function useExternalImport(T: ImportErrors, sources: ExternalSource[]) {
+    const [source, setSource] = useState<ExternalSource>(sources[0])
     const [step, setStep] = useState<ExternalImportStep>("search")
 
     // --- Buscar ---
@@ -47,7 +58,7 @@ export default function useExternalImport(T: ImportErrors) {
     const [searching, setSearching] = useState(false)
 
     // --- Elegir ---
-    const [choosing, setChoosing] = useState<number | null>(null)
+    const [choosing, setChoosing] = useState<ExternalId | null>(null)
     const [preview, setPreview] = useState<ExternalWorkPreview | null>(null)
 
     const [error, setError] = useState<string | null>(null)
@@ -57,6 +68,13 @@ export default function useExternalImport(T: ImportErrors) {
     const { terms, resolver } = useConsentTerms(ExternalImportSchema)
     const form = useForm<ExternalImportInput, unknown, ExternalImportOutput>({ resolver })
 
+    /** Cambiar de fuente no busca: solo quita los resultados de la anterior */
+    const onSource = useCallback((next: ExternalSource) => {
+        setSource(next)
+        setResults(null)
+        setError(null)
+    }, [])
+
     const onSearch = useCallback(async () => {
         const text = search.trim()
         if (text.length < 2 || searching) return
@@ -65,31 +83,33 @@ export default function useExternalImport(T: ImportErrors) {
         setError(null)
 
         try {
-            const data = await apiFetch(route("panel.hardcover.search", { search: text }))
+            const data = await apiFetch(route(`panel.${source}.search`, { search: text }))
             setResults(data.results)
         } catch (e) {
             setError(messageOf(e, T))
         } finally {
             setSearching(false)
         }
-    }, [search, searching, T])
+    }, [search, searching, source, T])
 
-    const onChoose = useCallback(async (id: number) => {
+    const onChoose = useCallback(async (id: ExternalId) => {
         if (choosing !== null) return
 
         setChoosing(id)
         setError(null)
 
         try {
-            const data = await apiFetch(route("panel.hardcover.show", id))
+            const data = await apiFetch(route(`panel.${source}.show`, id))
             const work: ExternalWorkPreview = data.work
-            const category: CATEGORY_VALUE = work.category ?? "literatura"
+            const category: CATEGORY_VALUE = SOURCE_RULES[source].category ?? work.category ?? "literatura"
 
             setPreview(work)
             form.reset({
                 id,
                 category,
-                medium: mediumFor(category, work.medium),
+                medium: mediumFor(source, category, work.medium),
+                title_es: "",
+                abbreviation: "",
                 confirm_duplicate: false,
                 accept_terms: [],
             })
@@ -99,7 +119,7 @@ export default function useExternalImport(T: ImportErrors) {
         } finally {
             setChoosing(null)
         }
-    }, [choosing, form, T])
+    }, [choosing, form, source, T])
 
     /** Vuelve a los resultados sin perderlos: no se repite la búsqueda */
     const onBack = useCallback(() => {
@@ -113,30 +133,23 @@ export default function useExternalImport(T: ImportErrors) {
 
         setError(null)
 
-        handleRequest("store", route("panel.hardcover.import"), data, {
+        handleRequest("store", route(`panel.${source}.import`), data, {
             onStart: () => setProcessing(true),
-            // 422: cada mensaje a su campo; el de `id` (Hardcover caído, libro que ya no existe) va arriba
+            // 422: cada mensaje a su campo; el de `id` (fuente caída, obra que ya no existe) va arriba
             onError: (errors) => {
                 if (errors.id) setError(errors.id)
                 applyServerErrors(errors, form.setError)
             },
             onFinish: () => setProcessing(false),
         })
-    }, [processing, form])
-
-    /** Al cerrar el diálogo se empieza de cero la próxima vez, salvo el texto buscado */
-    const reset = useCallback(() => {
-        setStep("search")
-        setPreview(null)
-        setError(null)
-    }, [])
+    }, [processing, form, source])
 
     return {
         step,
+        source: { value: source, onSource, disabled: searching || choosing !== null },
         search: { value: search, setValue: setSearch, results, searching, onSearch },
         choose: { choosing, onChoose },
         confirm: { preview, form, terms, processing, onBack, onImport: form.handleSubmit(onImport) },
         error,
-        reset,
     }
 }

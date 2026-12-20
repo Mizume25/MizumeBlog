@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Enums\UserRole;
 use App\Filters\PolicyFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\PolicyFilterRequest;
@@ -20,12 +21,17 @@ class PolicyController extends Controller
 
     public function __construct(private MarkdownService $service) {}
 
-    /** Índice: solo políticas publicadas y con code (sin code no tienen página propia). */
+    /**
+     * Índice: solo políticas publicadas y con code (sin code no tienen página propia).
+     * Las de editores solo las ven editores y administradores, que además pueden filtrar por público.
+     */
     public function index(PolicyFilterRequest $request)
     {
         $filters = $request->validated();
 
-        $query = Post::policies()
+        $user = $request->user();
+
+        $query = Post::policiesFor($user)
             ->publishPosts()
             ->whereNotNull('code')
             ->with('user:id,uuid,name')
@@ -39,12 +45,15 @@ class PolicyController extends Controller
         return Inertia::render('policies/index', [
             'paginated' => $paginated,
             'filters'   => (object) $filters,
+            // Filtro y etiqueta de público
+            'canFilter' => (bool) $user?->hasRoleAtLeast(UserRole::Editor),
         ]);
     }
 
     /**
      * Mismo lector que legality: el contenido vive en storage/app/private/policies/{code}/.
-     * Sin publicar (borrador o programada), solo la ve un administrador.
+     * Sin publicar (borrador o programada), solo la ve un administrador. Las de editores no son secretas:
+     * quien quiere pedir ser editor las abre desde el formulario de solicitud.
      */
     public function show(Request $request, string $code)
     {

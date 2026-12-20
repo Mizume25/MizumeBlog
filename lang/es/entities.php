@@ -70,7 +70,7 @@ return [
         'not_pending'    => 'Este ticket ya estaba resuelto.',
         'not_restorable' => 'No se puede restaurar: ya no está en la papelera.',
     ],
-    // Crear obras desde una API externa (Hardcover): HardCoverApiController e ImportHardCoverWork
+    // Crear obras desde una API externa (Hardcover, AniList, VNDB): ExternalWorkController e ImportExternalWork
     'import' => [
         'created'     => 'La obra «:name» se ha añadido desde :source. Revisa los datos y escribe la sinopsis en español.',
         'unavailable' => ':source no responde ahora mismo. Inténtalo más tarde o crea la obra a mano.',
@@ -80,6 +80,8 @@ return [
         'already_trashed' => '«:name» ya se importó y está en la papelera. Un administrador puede restaurarla desde su ticket.',
         'locked'      => 'Este texto llegó de :source y no se cambia. Añade tu versión en español.',
         'not_found'   => 'Ese libro ya no está disponible. Vuelve a buscarlo.',
+        'not_found_anilist' => 'Esa obra no está disponible en AniList o es para adultos, y esas todavía no se añaden.',
+        'not_found_vndb' => 'Esa novela visual no está disponible en VNDB o es para adultos, y esas todavía no se añaden.',
     ],
 
     'csv' => [
@@ -99,6 +101,8 @@ return [
     ],
 
     'works' => [
+        // MediumState: estado de una obra en los tickets
+        'states'    => ['ongoing' => 'En curso', 'onhiatus' => 'En pausa', 'completed' => 'Terminada', 'cancelled' => 'Cancelada'],
         'create'    => 'La obra «:name» se ha creado correctamente.',
         'edit'      => 'La obra «:name» se ha guardado correctamente.',
         'delete'    => 'La obra «:name» se ha borrado correctamente.',
@@ -107,6 +111,19 @@ return [
             'title'        => 'título',
             'abbreviation' => 'abreviatura',
             'synonyms'     => 'títulos alternativos',
+            'details'      => 'detalles',
+            'details.seasons' => 'temporadas',
+            'details.episodes' => 'episodios',
+            'details.studio' => 'estudio',
+            'details.volumes' => 'volúmenes',
+            'details.chapters' => 'capítulos',
+            'details.developer' => 'desarrolladora',
+            'details.duration' => 'duración',
+            'details.pages' => 'páginas',
+            'details.state' => 'estado',
+            'links'        => 'enlaces',
+            'links.*.label' => 'nombre del enlace',
+            'links.*.url'   => 'dirección del enlace',
             'category'     => 'categoría',
             'medium'       => 'medio',
             'publish_date' => 'fecha de publicación',
@@ -160,6 +177,11 @@ return [
     'posts' => [
         // Guardado del contenido desde el editor (works/show/post). :language = versión guardada
         'content' => 'Se ha guardado la versión en :language de «:title».',
+        'audience' => 'público',
+        'announced' => 'La portada avisará del cambio durante 30 días.',
+        'not_announced' => 'Se ha quitado el aviso de la portada.',
+        'content_short' => 'El texto es mucho más corto que el guardado.',
+        'content_conflict' => 'El contenido ha cambiado desde que lo abriste.',
         'languages' => [
             'es' => 'castellano',
             'en' => 'inglés',

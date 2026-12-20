@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ArticleType;
 use App\Enums\RevisionAction;
 use App\Filters\AuthorFilter;
+use App\Http\Controllers\Concerns\SavesPostContent;
 use App\Http\Requests\Filters\AuthorFilterRequest;
 use App\Http\Requests\Posts\PostContentRequest;
 use App\Http\Requests\Posts\PostMediaRequest;
@@ -18,6 +19,7 @@ use Inertia\Inertia;
 
 class AuthorController extends Controller
 {
+    use SavesPostContent;
 
     public function __construct(
         private MarkdownService $markdown,
@@ -91,23 +93,13 @@ class AuthorController extends Controller
     {
         $data = $request->validated();
         $post = $request->editedPost();
-        $version = null;
+        $version = '';
 
         $this->revisions->record($author, RevisionAction::Update, function () use ($post, $data, &$version) {
-            $version = $this->markdown->save($post, $data['locale'], $data['content'], $data['version']);
-
-            abort_if($version === null, 409);
-
-            $post->touch();
+            $version = $this->writePostContent($this->markdown, $post, $data);
         });
 
-        return response()->json([
-            'version' => $version,
-            'message' => __('entities.posts.content', [
-                'title'    => $post->title,
-                'language' => __("entities.posts.languages.{$data['locale']}"),
-            ]),
-        ]);
+        return $this->contentSaved($post, $data['locale'], $version);
     }
 
     /** Sube una imagen a la galería de la biografía desde el editor (también pasa por revisión) */

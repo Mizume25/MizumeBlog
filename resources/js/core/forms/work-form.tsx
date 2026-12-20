@@ -1,6 +1,6 @@
 import { CreateWorkInput, CreateWorkOutput, WorkSchema } from "@/types";
 import { EntityStatus, ImportedTexts, SeriesOption, Tag } from "@/types/definitions";
-import { forwardRef, useCallback, useImperativeHandle, useMemo } from "react";
+import { forwardRef, useCallback, useImperativeHandle, useMemo, useEffect, useRef } from "react";
 import { SubmitHandler, useForm } from 'react-hook-form';
 import ConfirmDuplicate from "@/components/confirm-duplicate";
 import ConsentTerms from "@/components/consent-terms";
@@ -104,6 +104,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
             sinopsi: { es: '', en: '' },
             abbreviation: '',
             synonyms: [],
+            links: [],
             series_id: null,
             category: 'literatura',
             medium: MEDIUM_BY_CATEGORY.literatura[0],
@@ -124,6 +125,17 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
 
     // Preview: archivo recién elegido o, en edición, la portada guardada
     const { coverPreview } = useWorkForm(watch('cover'), cover_url);
+
+    // La duración son minutos en una película y horas en una novela visual: al cambiar de medio se vacía
+    const medium = watch('medium');
+    const lastMedium = useRef(medium);
+
+    useEffect(() => {
+        if (lastMedium.current === medium) return;
+        lastMedium.current = medium;
+
+        if (getValues('details.duration')) setValue('details.duration', '');
+    }, [medium, getValues, setValue]);
 
     /**
      * Tags elegidas: la única fuente de verdad es el valor del formulario (ids), sin estado duplicado.

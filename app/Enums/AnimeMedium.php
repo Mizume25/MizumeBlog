@@ -1,11 +1,10 @@
 <?php
 
 namespace App\Enums;
-use App\Enums\MediumState;
 
 enum AnimeMedium : string
 {
-    case Seassons = "seasson";
+    case Seasons = "seasons";
     case Episodes = "episodes";
     case Studio = "studio";
 }

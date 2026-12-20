@@ -12,18 +12,11 @@ use Illuminate\Support\Str;
 
 /**
  * De Hardcover a MizumeBlog. Sin red ni base de datos: se prueba con respuestas de ejemplo.
- * Los límites son los de los formularios (ValidatesWorkForm, ValidatesAuthorForm, StoreTag).
  */
-final class HardCoverMapper
+final class HardCoverMapper extends ApiMapper
 {
     private const string SOURCE = 'Hardcover';
     private const string BOOK_URL = 'https://hardcover.app/id/book/';
-
-    private const int TITLE_MAX = 255;
-    private const int NAME_MAX = 150;
-    private const int TAG_MAX = 100;
-    private const int TEXT_MIN = 50;
-    private const int AUTHORS_MAX = 10;
 
     public static function toImported(HardCoverWork $book): ImportedWork
     {
@@ -40,7 +33,7 @@ final class HardCoverMapper
             medium: $medium,
             authors: self::authors($book->authors),
             tags: self::tags($book->tags),
-            synonyms: $book->synonyms,
+            synonyms: self::synonyms($book->synonyms, $book->title),
             cover: $book->cover,
             contentWarnings: self::tags($book->contentWarnings),
             isVolume: self::isVolume($book),
@@ -97,46 +90,5 @@ final class HardCoverMapper
             ))
             ->values()
             ->all();
-    }
-
-    /** @return string[] Sin repetir (mayúsculas aparte) ni nombres que no caben en una etiqueta */
-    private static function tags(array $tags): array
-    {
-        return collect($tags)
-            ->map(fn($tag) => trim((string) $tag))
-            ->filter(fn(string $tag) => mb_strlen($tag) >= 2 && mb_strlen($tag) <= self::TAG_MAX)
-            ->unique(fn(string $tag) => mb_strtolower($tag))
-            ->values()
-            ->all();
-    }
-
-    /** Texto sin el HTML que no sabemos pintar; el contenido no se toca. Corto = vacío, como el formulario */
-    private static function text(?string $text): ?string
-    {
-        if ($text === null) {
-            return null;
-        }
-
-        $text = html_entity_decode(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", $text)), ENT_QUOTES | ENT_HTML5);
-        $text = trim(preg_replace("/\n{3,}/", "\n\n", str_replace("\r\n", "\n", $text)));
-
-        return mb_strlen($text) >= self::TEXT_MIN ? $text : null;
-    }
-
-    /** Solo una fecha completa y real: nunca se inventa */
-    private static function date(?string $date): ?string
-    {
-        if ($date === null || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            return null;
-        }
-
-        [$year, $month, $day] = array_map('intval', explode('-', $date));
-
-        return checkdate($month, $day, $year) ? $date : null;
-    }
-
-    private static function year(mixed $year): ?int
-    {
-        return is_int($year) && $year >= -1000 && $year <= now()->year ? $year : null;
     }
 }

@@ -6,7 +6,7 @@ import { msg, zConsent, zFile, zOptionalText, zOptionalTranslatable, zTranslatab
 
 /** Tipos MIME aceptados para el .md ('' = el navegador no lo detecta, p. ej. en Windows) */
 export const MARKDOWN_TYPES = ['text/markdown', 'text/x-markdown', 'text/plain', '']
-import { Author, Paginated, PostLocales, PostType, SeriesFilterOption, Tag, WorkRecord } from "@/types/definitions";
+import { Author, Paginated, PolicyAudience, PostLocales, PostType, SeriesFilterOption, Tag, WorkRecord } from "@/types/definitions";
 import { PostGalleryMedia, zGalleryItems } from "@/types/custom/post-gallery-types";
 import { z } from "zod";
 
@@ -45,9 +45,15 @@ export const StandalonePostSchema = z.object({
     images: zGalleryItems,
     work_id: z.number().int().nullable(),
     author_id: z.number().int().nullable(),
+    // Solo políticas (PolicySchema); en el resto no se envía
+    audience: z.enum(['users', 'editors']).nullish(),
     // Condiciones de post_create: se piden en cada post (withConsent en post-form)
     accept_terms: zConsent(),
 })
+
+/** Política: el público es obligatorio */
+export const PolicySchema = StandalonePostSchema
+    .refine((p) => Boolean(p.audience), { path: ['audience'], message: msg('required') });
 
 /** Artículo: exactamente uno de work_id / author_id */
 export const PostSchema = StandalonePostSchema
@@ -62,6 +68,8 @@ export interface PostEditRecord {
     /** "Y-m-d" o null (borrador) */
     publish_date: string | null
     type: PostType
+    /** Solo políticas */
+    audience: PolicyAudience | null
     /** Vista pública (Post::showUrl). null = aún no se puede ver (artículo sin publicar) */
     show_url: string | null
     work_id: number | null

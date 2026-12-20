@@ -135,7 +135,7 @@ class AuthorBiographyTest extends TestCase
     {
         $post = $this->biography();
 
-        $this->saveContent($post, $this->editor, "## Vida\n\nCambiado")->assertOk();
+        $this->saveContent($post, $this->editor, "## Vida\n\nCambiado. " . str_repeat('Más texto. ', 60))->assertOk();
 
         $ticket = $this->assertModerated();
         $this->assertStringContainsString('Cambiado', $ticket->diff()['article_content.es']['new']);

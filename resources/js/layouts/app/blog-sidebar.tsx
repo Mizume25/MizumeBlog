@@ -284,7 +284,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
         <ul className="list-none mt-4  pt-4 border-t border-current/40 grid grid-cols-2 sm:grid-cols-3 lg:flex lg:justify-center gap-x-6 py-4">
           {terms.map((p, i) => (
             <li key={i} className="text-xs opacity-80">
-              <a href={route("legality.show", p.code)}>{p.title}</a>
+              <Link href={route("legality.show", p.code)}>{p.title}</Link>
             </li>
           ))}
           <li className="text-xs opacity-80">
@@ -367,7 +367,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
       </Sidebar>
 
       <SidebarInset className="min-w-0">
-        <header className="bg-header text-header-foreground flex min-h-16 shrink-0 items-center transition-[width,height] ease-linear md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+        <header data-app-header className="bg-header text-header-foreground flex min-h-16 shrink-0 items-center transition-[width,height] ease-linear md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
           <div className="flex w-full min-w-0 flex-col gap-2 px-4 py-2 md:flex-row md:items-center md:py-0">
             {/* Móvil: fila superior con trigger + navegación */}
             <div className="flex min-w-0 flex-1 items-center gap-2">

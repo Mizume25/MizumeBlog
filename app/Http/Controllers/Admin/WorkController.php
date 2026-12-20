@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ExternalSource;
 use App\Enums\RevisionAction;
 use App\Http\Controllers\Concerns\SharesConsentTerms;
 use App\Http\Controllers\Controller;
@@ -12,7 +13,9 @@ use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Work;
 use App\Services\CsvWorkImportService;
+use App\Services\External\Api\AniList;
 use App\Services\External\Api\HardCover;
+use App\Services\External\Api\Vndb;
 use App\Services\RevisionService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -37,8 +40,12 @@ class WorkController extends Controller
         return Inertia::render('panel/workshop/entities/work/create', [
             ...$this->values(),
             ...$this->communityTermsProps(),
-            // Botón «Buscar en Hardcover»: solo con la clave configurada
-            'hardcover' => HardCover::enabled(),
+            // «Buscar en…»: solo las fuentes encendidas en .env. Sin ninguna no hay botón
+            'importSources' => array_keys(array_filter([
+                ExternalSource::Hardcover->value => HardCover::enabled(),
+                ExternalSource::AniList->value   => AniList::enabled(),
+                ExternalSource::Vndb->value      => Vndb::enabled(),
+            ])),
             // Importar CSV: obras por archivo (CsvWorkImportService)
             'csvMaxRows' => CsvWorkImportService::MAX_ROWS,
             // Plantilla para descargar (public/Plantilla.csv)
@@ -127,6 +134,8 @@ class WorkController extends Controller
             'synonyms'     => $data['synonyms'] ?? [],
             'category'     => $data['category'],
             'medium'       => $data['medium'],
+            'details'      => $data['details'] ?? [],
+            'links'        => $data['links'] ?? [],
             'publish_date' => $data['publish_date'] ?? null,
             // Si su serie está en la papelera no sale en el formulario: se conserva, por si se restaura
             'series_id'    => $data['series_id'] ?? ($work->series()->exists() ? null : $work->series_id),

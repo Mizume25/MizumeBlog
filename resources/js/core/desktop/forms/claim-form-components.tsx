@@ -137,6 +137,7 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
                 className="border-t border-white/15 pt-2"
                 lang={lang}
                 links={false}
+                policies={["claims", "reports"]}
                 helpText={DATA.help}
                 notes={[
                     DATA.target.type_hints[target],

@@ -3,7 +3,7 @@
  */
 
 import type { PinnedWork } from "@/components/pinedlist"
-import type { ConsentTermRecord, Paginated, PostLocales, User } from "../definitions"
+import type { ConsentTermRecord, Paginated, PolicyAudience, PostLocales, User } from "../definitions"
 import type { StrikeCounts } from "./strikes-types"
 import type { UserRoleType } from "@/constants/backoffice-constants"
 
@@ -73,6 +73,8 @@ export interface BackofficeAdminProps extends BackofficeContextProps {
     /** Usuarios paginados en servidor (?search=, ?role=, ?page=) */
     users: Paginated<BackofficeUser>,
     userFilter: BackofficeUserFilter,
+    /** Correos y tareas que no se han podido completar */
+    failedJobs: number,
 }
 
 /* panel/backoffice/tickets y tickets/show: ver tickets-types.ts */
@@ -103,6 +105,7 @@ export interface BackofficeAccessibilityProps extends BackofficeContextProps {
 /** Política en la lista del backoffice (BackofficeController::policies) */
 export interface BackofficePolicy extends BackofficeLegality {
     status: "published" | "scheduled" | "draft",
+    audience: PolicyAudience,
     /** "Y-m-d"; null = borrador */
     publish_date: string | null,
     /** Idiomas con contenido */

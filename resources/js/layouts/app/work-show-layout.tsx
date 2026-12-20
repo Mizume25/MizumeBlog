@@ -14,7 +14,7 @@
 import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
 import { createContext, DependencyList, PropsWithChildren, ReactNode, useContext, useEffect, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { motion, useReducedMotion } from 'motion/react';
+import { PageEnter } from '@/components/page-enter';
 
 import { BlogLayout } from '@/layouts/app';
 import { BlogShow } from '@/layouts/app/blog-show';
@@ -96,8 +96,6 @@ export default function WorkShowLayout({ children, work, post, community }: Prop
     /** Rol de quien mira: decide el botón contextual de la cabecera */
     const role: UserType = (props.auth?.user?.role as UserType | undefined) ?? 'guest';
 
-    const reduce = useReducedMotion();
-
     const [slots, setSlots] = useState<WorkShowSlots>({});
 
     
@@ -170,14 +168,9 @@ export default function WorkShowLayout({ children, work, post, community }: Prop
                         </SmoothCollapse>
 
                         {/* Entrada suave de cada página; el layout (y su estado) no se toca */}
-                        <motion.div
-                            key={component}
-                            initial={reduce ? false : { opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                        >
+                        <PageEnter id={component}>
                             {children}
-                        </motion.div>
+                        </PageEnter>
                     </WorkShowMain>
                 </BlogShow>
             </SlotsContext.Provider>

@@ -42,6 +42,12 @@ class ExternalReference extends Model
         return $this->morphTo()->withTrashed();
     }
 
+    /** Portada en el servidor de la fuente, si es de las que se enlazan sin copiar (AniList). Se usa si la obra no tiene una propia */
+    public function linkedCover(): ?string
+    {
+        return $this->source->linksCovers() ? $this->cover_url : null;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

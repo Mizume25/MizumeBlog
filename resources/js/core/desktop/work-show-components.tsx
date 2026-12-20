@@ -17,6 +17,7 @@ import { Nodo } from '@/services/MarkdownService';
 /* Constantes */
 import { DATA_WORK_SHOW_TYPE } from '@/constants/work-show-constants';
 import { WORK_FORM_CONSTANT } from '@/constants/work-form-constants';
+import { detailRows, WORK_DETAILS } from "@/constants/work-details-constants"
 
 import MarkdownRenderer from '../post/MarkdownRenderer';
 
@@ -31,6 +32,7 @@ import { Button as UIButton } from '@/components/ui/button';
 import RevertButton from '@/components/revert-buttono';
 import { Button } from '@/components/animate-ui/components/buttons/button';
 import { FlipWork } from '@/components/flip-work';
+import { MOVE } from '@/lib/motion';
 import LocaleBadges from '@/components/locale-badges';
 import UnmoderatedNotice from '@/components/unmoderated-notice';
 import {
@@ -111,13 +113,13 @@ export const SmoothCollapse = ({ show, children, className }: SmoothCollapseProp
                 if (e.target === e.currentTarget && e.propertyName === 'grid-template-rows' && show) setSettled(true);
             }}
             className={cn(
-                'grid transition-[grid-template-rows,opacity] duration-500 ease-in-out motion-reduce:transition-none',
+                'grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none',
                 show ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none',
             )}
         >
             <div className={cn('min-h-0', show && settled ? 'overflow-visible' : 'overflow-hidden')}>
                 <div className={cn(
-                    'transition-transform duration-500 ease-in-out motion-reduce:transition-none',
+                    'transition-transform duration-300 ease-in-out motion-reduce:transition-none',
                     show ? 'translate-y-0' : '-translate-y-4',
                     className,
                 )}>
@@ -331,7 +333,7 @@ export const PostSections = ({ postId, body, section, direction }: PostSectionsP
                     initial="enter"
                     animate="center"
                     exit="exit"
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    transition={MOVE}
                 >
                     <MarkdownRenderer content={body} className="mb-12" selectedId={"hola"} />
                 </motion.div>
@@ -518,20 +520,30 @@ interface WorkShowHeaderProps {
 export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }: WorkShowHeaderProps) => {
     return (
         <>
-            <div className={`grid transition-[grid-template-rows] duration-700 ease-in-out ${collapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
+            <div className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${collapsed ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
                 <div className="overflow-hidden">
-                    <div className={`grid min-h-45 w-full grid-cols-1 gap-4 rounded-xl bg-mizume-secondary/80 p-4 xl:grid-cols-4 xl:grid-rows-2 transition-all duration-700 ease-in-out ${collapsed ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"}`}>
+                    <div className={`grid min-h-45 w-full grid-cols-1 gap-4 rounded-xl bg-mizume-secondary/80 p-4 xl:grid-cols-4 xl:grid-rows-2 transition-all duration-300 ease-in-out motion-reduce:transition-none ${collapsed ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100"}`}>
 
-                        <div className="xl:col-span-2 xl:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4">
+                        <div className="xl:col-span-2 xl:row-span-2 flex min-h-25 flex-col gap-3 items-start justify-center rounded-2xl bg-mizume-secondary p-4 text-mizume-secondary-foreground">
                             {work.status === 'pending' && <UnmoderatedNotice />}
-                            <FlipWork work={work} labels={WORK} />
+                            {/* Destino de la portada que viene de una lista (app.css, work-cover) */}
+                            <div data-work-cover className="w-full">
+                                <FlipWork work={work} labels={WORK} />
+                            </div>
                             {work.cover_credit && <CoverCredit credit={work.cover_credit} label={DATA.header.cover_credit} />}
                             {work.external_source?.url && (
                                 <a href={work.external_source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100">
                                     {DATA.header.source(work.external_source.name)} <span aria-hidden="true">↗</span>
                                 </a>
                             )}
+                            {work.external_source?.license && (
+                                <p className="text-xs text-mizume-secondary-foreground opacity-90">
+                                    {DATA.header.license(work.external_source.name)}{' '}
+                                    <a href={work.external_source.license.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{work.external_source.license.name}</a>.
+                                </p>
+                            )}
                             <WorkSynonyms synonyms={work.synonyms ?? []} TEXT={DATA.header.synonyms} />
+                            <WorkFacts work={work} />
                             <Link href={route('claims.create', { work: work.id })} className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100">
                                 {DATA.header.claim}
                             </Link>
@@ -643,6 +655,43 @@ const WorkSynonyms = ({ synonyms, TEXT }: { synonyms: string[], TEXT: DATA_WORK_
                 </button>
             )}
         </div>
+    )
+}
+
+/** Detalles de la obra como etiquetas y, aparte, sus enlaces. Nada si no tiene */
+const WorkFacts = ({ work }: { work: WorkRecord }) => {
+    const lang = useLangStore((l) => l.lang)
+    const T = WORK_DETAILS[lang]
+    const rows = detailRows(Array.isArray(work.details) ? null : work.details, work.medium, lang)
+    const links = work.links ?? []
+
+    return (
+        <>
+            {rows.length > 0 && (
+                <dl aria-label={T.show.title} className="flex flex-wrap gap-2 text-xs">
+                    {rows.map(({ field, label, value }) => (
+                        <div key={field} className="flex max-w-full gap-1 rounded-full bg-mizume-primary px-3 py-1 text-mizume-primary-foreground">
+                            <dt>{label}:</dt>
+                            <dd className="min-w-0 truncate font-bold" title={value}>{value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+            {links.length > 0 && (
+                <div className="flex flex-col gap-1 text-sm">
+                    <h2 className="text-xs font-bold uppercase tracking-wide opacity-80">{T.show.links}</h2>
+                    <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                        {links.map((link) => (
+                            <li key={link.url} className="min-w-0">
+                                <a href={link.url} target="_blank" rel="noopener nofollow" className="break-words underline underline-offset-2 hover:opacity-80">
+                                    {link.label} <span aria-hidden="true">↗</span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </>
     )
 }
 

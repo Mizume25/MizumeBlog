@@ -157,6 +157,7 @@ function MotionCarousel(props: PropType) {
                     className="group flex size-full items-center justify-center overflow-hidden rounded-xl border-4 border-mizume-secondary bg-mizume-primary p-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-input-focus"
                   >
                     <img
+                      data-cover={p.slug}
                       src={cover}
                       alt={p.title}
                       loading={i === 0 ? 'eager' : 'lazy'}

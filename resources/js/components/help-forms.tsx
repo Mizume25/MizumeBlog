@@ -7,7 +7,6 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 
 /**
  * Textos de la ayuda. «Formularios» enlaza a las páginas de creación del taller.
- * Las guías de cada entidad aún no existen: cuando existan, irán como enlaces en «Ayuda».
  */
 const TEXT = {
     es: {
@@ -46,6 +45,22 @@ const TEXT = {
     },
 }
 
+/** Políticas de database/recipes que se pueden enlazar desde la ayuda (code → título) */
+const POLICIES = {
+    "comments": { es: "Normas de los comentarios", en: "Comment rules" },
+    "reports": { es: "Cómo funcionan los reportes", en: "How reports work" },
+    "claims": { es: "Cómo funcionan las reclamaciones", en: "How claims work" },
+    "editor-request": { es: "Requisitos para ser editor", en: "Requirements to become an editor" },
+    "create-post": { es: "Normas de las publicaciones", en: "Rules for posts" },
+    "create-work": { es: "Normas de las obras", en: "Rules for works" },
+    "create-author": { es: "Normas de los autores", en: "Rules for authors" },
+    "create-imagen": { es: "Normas de las imágenes", en: "Rules for images" },
+    "series": { es: "Normas de las series y universos", en: "Rules for series and universes" },
+    "import-works": { es: "Normas para importar obras", en: "Rules for importing works" },
+} as const
+
+export type HelpPolicy = keyof typeof POLICIES
+
 /** Páginas de creación del taller, en el orden de TEXT.utils.forms */
 const FORM_ROUTES = {
     work: "panel.works.create",
@@ -63,22 +78,24 @@ interface HelpFormsProps {
     helpText?: string
     /** Explicaciones cortas de los campos: van aquí, nunca bajo el campo */
     notes?: string[]
+    /** Normas relacionadas, como enlaces en «Ayuda». Se abren en otra pestaña: no se pierde lo escrito */
+    policies?: HelpPolicy[]
     /** Sección «Formularios»: solo para editores. Los formularios públicos la quitan */
     links?: boolean
 }
 
-export default function HelpForms({ className, lang, helpText, notes = [], links = true }: HelpFormsProps) {
+export default function HelpForms({ className, lang, helpText, notes = [], policies = [], links = true }: HelpFormsProps) {
 
     const { help , utils } = TEXT[lang]
 
     const sections = [
-        { value: 'help', header: help.header, text: helpText ?? help.text, notes, links: [] },
+        { value: 'help', header: help.header, text: helpText ?? help.text, notes, links: policies.map((code) => ({ label: POLICIES[code][lang], url: route("policies.show", code), external: true })) },
         ...(links ? [{
             value: 'utils',
             header: utils.header,
             text: utils.text,
             notes: [],
-            links: (Object.keys(FORM_ROUTES) as Array<keyof typeof FORM_ROUTES>).map((key) => ({ label: utils.forms[key], url: route(FORM_ROUTES[key]) })),
+            links: (Object.keys(FORM_ROUTES) as Array<keyof typeof FORM_ROUTES>).map((key) => ({ label: utils.forms[key], url: route(FORM_ROUTES[key]), external: false })),
         }] : []),
     ]
 
@@ -113,6 +130,7 @@ export default function HelpForms({ className, lang, helpText, notes = [], links
                                         <li key={link.label}>
                                             <Link
                                                 href={link.url}
+                                                {...(link.external ? { target: "_blank", rel: "noopener" } : {})}
                                                 className="flex items-center justify-between gap-2 rounded-md bg-white/10 px-3 py-2 text-sm outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
                                             >
                                                 <span>{link.label}</span>

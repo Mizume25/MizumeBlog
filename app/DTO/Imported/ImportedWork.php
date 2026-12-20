@@ -40,6 +40,12 @@ final readonly class ImportedWork
         public array $contentWarnings = [],
         /** Parece un volumen suelto (manga, novela ligera): se crearía una obra por tomo */
         public bool $isVolume = false,
+        /** Título oficial en español, solo si la fuente dice el idioma. Si no, lo escribe el editor */
+        public ?string $titleEs = null,
+        /** Detalles del medio (WorkDetails): { "duration": 44, "developer": "NITRO PLUS" } */
+        public array $details = [],
+        /** Enlaces [{ label, url }]: Wikipedia o página oficial (WorkLink) */
+        public array $links = [],
     ) {}
 
     public function toArray(): array
@@ -49,6 +55,7 @@ final readonly class ImportedWork
             'external_id'  => $this->externalId,
             'url'          => $this->url,
             'title'        => $this->title,
+            'title_es'     => $this->titleEs,
             'sinopsi'      => $this->sinopsi,
             'publish_date' => $this->publishDate,
             'category'     => $this->category?->value,
@@ -59,6 +66,8 @@ final readonly class ImportedWork
             'cover'        => $this->cover,
             'content_warnings' => $this->contentWarnings,
             'is_volume'    => $this->isVolume,
+            'details'      => $this->details,
+            'links'        => $this->links,
         ];
     }
 }

@@ -41,6 +41,7 @@ const es = {
     good_faith: 'Tienes que declarar que actúas de buena fe para enviar la reclamación',
     email: 'Escribe un email válido',
     url: 'Escribe un enlace completo que empiece por http:// o https://',
+    url_https: 'Escribe un enlace completo que empiece por https://',
 } satisfies Record<string, Message>
 
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
@@ -64,6 +65,7 @@ const en: typeof es = {
     good_faith: 'You must state that you act in good faith to send the claim',
     email: 'Enter a valid email',
     url: 'Enter a full link starting with http:// or https://',
+    url_https: 'Enter a full link starting with https://',
 }
 
 export const SCHEMA_TEXT: Record<Lang, typeof es> = { es, en }

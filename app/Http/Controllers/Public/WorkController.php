@@ -71,8 +71,10 @@ class WorkController extends Controller
 
         // «Datos de Hardcover ↗»: enlace a la ficha de la que se importó
         $work->setAttribute('external_source', ($reference = $work->externalReference) ? [
-            'name' => $reference->source->label(),
-            'url'  => $reference->url,
+            'name'    => $reference->source->label(),
+            'url'     => $reference->url,
+            // Licencia que obliga a citar la fuente (VNDB)
+            'license' => $reference->source->license(),
         ] : null);
         
         // Su serie y su universo, con las demás obras

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Enums\ArticleType;
+use App\Http\Controllers\Concerns\SavesPostContent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Posts\PostContentRequest;
 use App\Http\Requests\Posts\PostMediaRequest;
@@ -30,6 +31,8 @@ use Inertia\Response;
  */
 class WorkPostController extends Controller
 {
+    use SavesPostContent;
+
     public function __construct(private MarkdownService $markdown) {}
 
     /**
@@ -58,27 +61,13 @@ class WorkPostController extends Controller
      * Guarda el contenido del post (solo su autor: PostContentRequest).
      *
      * Responde JSON para poder seguir escribiendo mientras se guarda.
-     * 409 si el archivo ha cambiado desde que se cargó (p. ej. en otra pestaña).
+     * 409 si el archivo ha cambiado desde que se cargó (p. ej. en otra pestaña). Ver SavesPostContent.
      */
     public function updateContent(PostContentRequest $request, Work $work, Post $post): JsonResponse
     {
         $data = $request->validated();
 
-        $version = $this->markdown->save($post, $data['locale'], $data['content'], $data['version']);
-
-        abort_if($version === null, 409);
-
-        // "Última edición" del taller: el contenido está en disco, no en la fila del post
-        $post->touch();
-
-        // Mensaje en el idioma de la interfaz (cookie lang); la versión guardada puede ser otra
-        return response()->json([
-            'version' => $version,
-            'message' => __('entities.posts.content', [
-                'title'    => $post->title,
-                'language' => __("entities.posts.languages.{$data['locale']}"),
-            ]),
-        ]);
+        return $this->contentSaved($post, $data['locale'], $this->writePostContent($this->markdown, $post, $data));
     }
 
     /**

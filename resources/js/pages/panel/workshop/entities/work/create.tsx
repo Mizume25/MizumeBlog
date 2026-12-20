@@ -7,6 +7,7 @@ import useWorkCreate from "@/hooks/custom/forms/use-works-create"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
+import { ExternalSource } from "@/types/custom/external-import-types"
 import { SeriesOption, Tag } from "@/types/definitions"
 import { Head } from "@inertiajs/react"
 
@@ -21,8 +22,8 @@ interface WorkCreateProps {
     tags: Tag[],
     authors: AuthorLocal[],
     series: SeriesOption[],
-    /** Hay clave de Hardcover: se puede crear la obra con sus datos (WorkController::create) */
-    hardcover: boolean
+    /** Servicios encendidos de los que se puede traer la obra (WorkController::create) */
+    importSources: ExternalSource[]
     /** Obras por CSV (CsvWorkImportService::MAX_ROWS) */
     csvMaxRows: number
     /** URL de la plantilla (public/Plantilla.csv) */
@@ -32,7 +33,7 @@ interface WorkCreateProps {
 function WorkCreate({ ...props} : WorkCreateProps) {
 
 
-    const { tags, authors, series, hardcover, csvMaxRows, csvTemplate } = props
+    const { tags, authors, series, importSources, csvMaxRows, csvTemplate } = props
 
     // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
     const { formRef, processing, handleCreate } = useWorkCreate();
@@ -51,7 +52,7 @@ function WorkCreate({ ...props} : WorkCreateProps) {
     return (
         <BlogLayout routes={routes}>
             <Head title={PAGE.head} />
-            {hardcover && <ExternalImportButton lang={lang} />}
+            {importSources.length > 0 && <ExternalImportButton lang={lang} sources={importSources} />}
             <WorkCsvButton lang={lang} maxRows={csvMaxRows} template={csvTemplate} />
             <WorkForm ref={formRef} tags={tags} authors={authors} series={series} onSubmit={handleCreate} processing={processing} DATA={DATA} head={PAGE.head} submitLabel={PAGE.submit}  />
         </BlogLayout>

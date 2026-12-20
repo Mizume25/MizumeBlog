@@ -11,7 +11,7 @@ import HelpForms from "@/components/help-forms";
 import { useLangStore } from "@/store/lang-store";
 import { Author, WorkRecord } from "@/types/definitions";
 import { applyServerErrors } from "@/lib/form-errors";
-import { PostInput, PostOutput, PostSchema, StandalonePostSchema } from "@/types/custom/post-types";
+import { PolicySchema, PostInput, PostOutput, PostSchema, StandalonePostSchema } from "@/types/custom/post-types";
 import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import LangFields from "@/components/lang-fields";
@@ -20,7 +20,7 @@ import { PostContentImages } from "@/core/desktop/forms/post-content-images";
 import PostGalleryManager from "@/core/post/PostGalleryManager";
 import { POST_GALLERY_CONSTANTS } from "@/constants/post-gallery-constants";
 import { GalleryItem } from "@/types/custom/post-gallery-types";
-import { AlignLeft, CalendarDays, Eye, Pencil } from "lucide-react";
+import { AlignLeft, CalendarDays, Eye, Pencil, Users } from "lucide-react";
 import { Link } from "@inertiajs/react";
 import { forwardRef, useImperativeHandle } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
@@ -56,6 +56,8 @@ interface PostFormProps {
      * false: post sin tema (legality, policies, community): sin selector ni regla de obra / autor.
      */
     article?: boolean;
+    /** Política: pide a quién va dirigida (sin artículo) */
+    policy?: boolean;
     /** Edición: el .md es opcional (sin archivo se conserva el contenido actual) */
     editing?: boolean;
     /**
@@ -81,13 +83,13 @@ export interface PostFormHandler {
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, deleteLabel, onDelete, processing = false, initialWork, initialAuthor, article = true, editing = false, showUrl, initialImages = NO_IMAGES, minPublishLength, contentLength }, ref) => {
+const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValues, onSubmit, head, submitLabel, deleteLabel, onDelete, processing = false, initialWork, initialAuthor, article = true, policy = false, editing = false, showUrl, initialImages = NO_IMAGES, minPublishLength, contentLength }, ref) => {
 
     const lang = useLangStore((l) => l.lang)
     const G = POST_GALLERY_CONSTANTS[lang]
 
     // Condiciones de post_create: en cada post. En edición el controlador no las envía y no se pintan
-    const { terms, resolver } = useConsentTerms(article ? PostSchema : StandalonePostSchema)
+    const { terms, resolver } = useConsentTerms(article ? PostSchema : policy ? PolicySchema : StandalonePostSchema)
 
     const {
         register,
@@ -165,6 +167,19 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                             {...register('publish_date')}
                             error={errors.publish_date?.message}
                         />
+                        {policy && (
+                            <FormField
+                                type="select"
+                                id="audience"
+                                label={DATA.audience.label}
+                                icon={Users}
+                                className={FIELD_CLASS}
+                                labelClass={LABEL_CLASS}
+                                options={DATA.audience.options}
+                                {...register('audience')}
+                                error={errors.audience?.message}
+                            />
+                        )}
                     </div>
 
                     <PostContentField
@@ -212,9 +227,11 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         className={article ? "border-t border-white/15 pt-2" : ""}
                         lang={lang}
                         helpText={DATA.help}
+                        policies={article ? ["create-post"] : []}
                         notes={[
                             DATA.note,
                             DATA.hints.publish_date,
+                            ...(policy ? [DATA.audience.hint] : []),
                             // Regla de publicación: con poco texto solo borrador o programado (lo comprueba el servidor)
                             ...(minPublishLength !== undefined
                                 ? [`${G.publish(minPublishLength)}${contentLength !== undefined ? ` ${G.publishCurrent(contentLength, minPublishLength)}` : ""}`]

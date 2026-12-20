@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
 import { DATA_AUTHORS_SHOW } from '@/constants/authors-show-constants'
 import { DATA_WORK_SHOW } from '@/constants/work-show-constants'
-import { BiographyAction, BiographyEditor } from '@/core/desktop/authors-show-components'
+import { BiographyNotice, ReaderAction, ReaderEditor } from '@/core/desktop/authors-show-components'
 import usePostEditor from '@/hooks/custom/use-post-editor'
 import { useLangStore } from '@/store/lang-store'
 import UnmoderatedNotice from '@/components/unmoderated-notice'
@@ -69,12 +69,12 @@ function AuthorsShow({ post, build, author, locales, source }: AuthorsShowProps)
                     </>
                 }
                 action={
-                    <BiographyAction EDITOR={EDITOR} lang={lang} locales={locales} canEdit={source !== null}
+                    <ReaderAction EDITOR={EDITOR} lang={lang} locales={locales} canEdit={source !== null}
                         edit={edit} onEdit={setEdit} dirty={editor.dirty} />
                 }
                 editor={edit && source && (
-                    <BiographyEditor T={T} EDITOR={EDITOR} lang={lang} postId={post.id} locales={locales} source={source}
-                        editor={editor} uploadUrl={route("authors.media.store", author.slug)} />
+                    <ReaderEditor EDITOR={EDITOR} lang={lang} locales={locales} source={source} editor={editor} title={post.title}
+                        uploadUrl={route("authors.media.store", author.slug)} notice={<BiographyNotice T={T} postId={post.id} />} />
                 )}
             />
         </BlogLayout>

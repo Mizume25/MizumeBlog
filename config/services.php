@@ -36,8 +36,18 @@ return [
     ],
     'hard_cover' => [
         'key'         => env('HARD_COVER_KEY'),
-        // Copiar la portada a la mediateca al importar. Apagarlo deja de copiar las nuevas; las ya copiadas se retiran con hardcover:covers --replace
+        // Copiar la portada a la mediateca al importar. Apagarlo deja de copiar las nuevas; las ya copiadas se retiran con covers:withdraw hardcover --replace
         'copy_covers' => (bool) env('HARD_COVER_COPY_COVERS', false),
+    ],
+    // Anime, manga y novelas ligeras. Sin clave. Sus portadas se enlazan, no se copian: con link_covers apagado deja de verse ninguna
+    'anilist' => [
+        'enabled'     => (bool) env('ANILIST_ENABLED', false),
+        'link_covers' => (bool) env('ANILIST_LINK_COVERS', true),
+    ],
+    // Novelas visuales. Sin clave. Apagado hasta que VNDB confirme que las donaciones no son uso comercial
+    'vndb' => [
+        'enabled'     => (bool) env('VNDB_ENABLED', false),
+        'copy_covers' => (bool) env('VNDB_COPY_COVERS', false),
     ],
     // Correo de contacto en el User-Agent de las API externas (ApiSource). Uno del dominio, no el personal
     'external_api' => [

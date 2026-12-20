@@ -1,96 +1,243 @@
 {
-    "policies": [
+    "pages": [
         {
-            "title": "{\"es\":\"Gestion Publicacion\",\"en\":\"Manage Posts\"}",
-            "description": "{\"es\":\"Polticas de una publicacion\",\"en\":\"Policies to create posts\"}",
+            "type": "community",
+            "code": "community",
+            "title": {
+                "es": "MizumeBlog",
+                "en": "MizumeBlog"
+            },
+            "description": {
+                "es": "Historia y propósito de la comunidad MizumeBlog",
+                "en": "History and purpose of the MizumeBlog community"
+            }
+        },
+        {
+            "type": "legality",
+            "code": "aviso-legal",
+            "title": {
+                "es": "Aviso legal",
+                "en": "Legal Notice"
+            },
+            "description": {}
+        },
+        {
+            "type": "legality",
+            "code": "cookies",
+            "title": {
+                "es": "Política de cookies",
+                "en": "Cookie Policy"
+            },
+            "description": {}
+        },
+        {
+            "type": "legality",
+            "code": "politica-privacidad",
+            "title": {
+                "es": "Política de privacidad",
+                "en": "Privacy Policy"
+            },
+            "description": {}
+        },
+        {
+            "type": "legality",
+            "code": "terminos-condiciones",
+            "title": {
+                "es": "Términos y condiciones de uso",
+                "en": "Terms and Conditions of Use"
+            },
+            "description": {}
+        },
+        {
+            "type": "legality",
+            "code": "service-api",
+            "title": {
+                "es": "Uso de servicios externos",
+                "en": "Use of External Services"
+            },
+            "description": {}
+        },
+        {
+            "type": "policies",
+            "code": "comments",
+            "title": {
+                "es": "Comentarios",
+                "en": "Comments"
+            },
+            "description": {
+                "es": "Qué se puede escribir, cómo funciona el filtro de palabras y cómo se moderan.",
+                "en": "What you can write, how the word filter works and how comments are moderated."
+            },
+            "audience": "users"
+        },
+        {
+            "type": "policies",
+            "code": "reports",
+            "title": {
+                "es": "Reportes",
+                "en": "Reports"
+            },
+            "description": {
+                "es": "Cuándo reportar una publicación y qué pasa después.",
+                "en": "When to report a post and what happens next."
+            },
+            "audience": "users"
+        },
+        {
+            "type": "policies",
+            "code": "claims",
+            "title": {
+                "es": "Reclamaciones",
+                "en": "Claims"
+            },
+            "description": {
+                "es": "Cómo pedir que se retire un contenido que es tuyo o usa tus datos.",
+                "en": "How to ask for content that is yours, or uses your data, to be removed."
+            },
+            "audience": "users"
+        },
+        {
+            "type": "policies",
+            "code": "editor-request",
+            "title": {
+                "es": "Solicitud de editor",
+                "en": "Editor Request"
+            },
+            "description": {
+                "es": "Requisitos para ser editor y cómo se valora la solicitud.",
+                "en": "Requirements to become an editor and how requests are assessed."
+            },
+            "audience": "users"
+        },
+        {
+            "type": "policies",
+            "code": "strikes",
+            "title": {
+                "es": "Faltas y bloqueos",
+                "en": "Strikes and Bans"
+            },
+            "description": {
+                "es": "Los límites, cuándo caducan las faltas y cómo reclamar.",
+                "en": "The limits, when strikes expire and how to appeal."
+            },
+            "audience": "users"
+        },
+        {
+            "type": "policies",
+            "code": "account",
+            "title": {
+                "es": "Cuenta y conducta",
+                "en": "Account and Conduct"
+            },
+            "description": {
+                "es": "Normas de registro, nombre, foto y trato a los demás.",
+                "en": "Rules on signing up, names, pictures and how to treat others."
+            },
+            "audience": "users"
+        },
+        {
+            "type": "policies",
             "code": "create-post",
-            "type": "policies",
-            "publish_date": "2026-11-19",
-            "user_id": "14",
-            "work_id": null,
-            "author_id": null,
-            "featured_at": null,
-            "featured_by": null,
-            "deleted_at": null,
-            "terms_accepted_at": null
+            "title": {
+                "es": "Gestión de publicaciones",
+                "en": "Manage Posts"
+            },
+            "description": {
+                "es": "Políticas para crear y editar publicaciones.",
+                "en": "Policies to create and edit posts."
+            },
+            "audience": "editors"
         },
         {
-            "title": "{\"es\":\"Gestion Etiqueta\",\"en\":\"Manage Tag\"}",
-            "description": "{\"es\":\"Polticas de una etiqueta\",\"en\":\"Policies to create tag\"}",
+            "type": "policies",
             "code": "create-tag",
-            "type": "policies",
-            "publish_date": "2026-11-19",
-            "user_id": "14",
-            "work_id": null,
-            "author_id": null,
-            "featured_at": null,
-            "featured_by": null,
-            "deleted_at": null,
-            "terms_accepted_at": null
+            "title": {
+                "es": "Gestión de etiquetas",
+                "en": "Manage Tags"
+            },
+            "description": {
+                "es": "Políticas para crear y editar etiquetas.",
+                "en": "Policies to create and edit tags."
+            },
+            "audience": "editors"
         },
         {
-            "title": "{\"es\":\"Gestion Imagenes\",\"en\":\"Manage Media\"}",
-            "description": "{\"es\":\"Polticas de una imagen\",\"en\":\"Policies to create picture\"}",
+            "type": "policies",
             "code": "create-imagen",
-            "type": "policies",
-            "publish_date": "2026-11-19",
-            "user_id": "14",
-            "work_id": null,
-            "author_id": null,
-            "featured_at": null,
-            "featured_by": null,
-            "deleted_at": null,
-            "terms_accepted_at": null
+            "title": {
+                "es": "Gestión de imágenes",
+                "en": "Manage Media"
+            },
+            "description": {
+                "es": "Políticas para subir y editar imágenes.",
+                "en": "Policies to upload and edit images."
+            },
+            "audience": "editors"
         },
         {
-            "title": "{\"es\":\"Gestion Obra\",\"en\":\"Manage Work\"}",
-            "description": "{\"es\":\"Polticas de una obras\",\"en\":\"Policies to create work\"}",
+            "type": "policies",
             "code": "create-work",
-            "type": "policies",
-            "publish_date": "2026-11-19",
-            "user_id": "14",
-            "work_id": null,
-            "author_id": null,
-            "featured_at": null,
-            "featured_by": null,
-            "deleted_at": null,
-            "terms_accepted_at": null
+            "title": {
+                "es": "Gestión de obras",
+                "en": "Manage Works"
+            },
+            "description": {
+                "es": "Políticas para crear y editar obras.",
+                "en": "Policies to create and edit works."
+            },
+            "audience": "editors"
         },
         {
-            "title": "{\"es\":\"Gestion Autor\",\"en\":\"Manage Author\"}",
-            "description": "{\"es\":\"Polticas de una autor\",\"en\":\"Policies to create author\"}",
+            "type": "policies",
             "code": "create-author",
+            "title": {
+                "es": "Gestión de autores",
+                "en": "Manage Authors"
+            },
+            "description": {
+                "es": "Políticas para crear y editar autores.",
+                "en": "Policies to create and edit authors."
+            },
+            "audience": "editors"
+        },
+        {
             "type": "policies",
-            "publish_date": "2026-11-19",
-            "user_id": "14",
-            "work_id": null,
-            "author_id": null,
-            "featured_at": null,
-            "featured_by": null,
-            "deleted_at": null,
-            "terms_accepted_at": null
-        }
-    ],
-    "content": [
-        {
-            "post": "create-post",
-            "content": "database/recipes/content/crear-post"
+            "code": "series",
+            "title": {
+                "es": "Series y universos",
+                "en": "Series and Universes"
+            },
+            "description": {
+                "es": "Cuándo crear una serie o un universo y cómo mover obras.",
+                "en": "When to create a series or a universe and how to move works."
+            },
+            "audience": "editors"
         },
         {
-            "post": "create-tag",
-            "content": "database/recipes/content/crear-tag"
+            "type": "policies",
+            "code": "import-works",
+            "title": {
+                "es": "Importar obras",
+                "en": "Importing Works"
+            },
+            "description": {
+                "es": "Cómo importar desde un servicio externo o un CSV.",
+                "en": "How to import from an external service or a CSV."
+            },
+            "audience": "editors"
         },
         {
-            "post": "create-imagen",
-            "content": "database/recipes/content/crear-imagen"
-        },
-        {
-            "post": "create-work",
-            "content": "database/recipes/content/crear-work"
-        },
-        {
-            "post": "create-author",
-            "content": "database/recipes/content/crear-author"
+            "type": "policies",
+            "code": "biography",
+            "title": {
+                "es": "Biografías de autor",
+                "en": "Author Biographies"
+            },
+            "description": {
+                "es": "Cómo escribir y mejorar la biografía de un autor.",
+                "en": "How to write and improve an author's biography."
+            },
+            "audience": "editors"
         }
     ]
 }

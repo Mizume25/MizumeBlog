@@ -59,7 +59,7 @@ const ReportForm = forwardRef<ReportFormHandler, ReportFormComponentProps>(({ DA
             <ReportMediaField DATA={DATA} media={media} control={control} />
 
             <div className="rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
-                <HelpForms className="" lang={lang} links={false} helpText={DATA.help} notes={[DATA.hints.message, ...(media.length > 0 ? [DATA.hints.media] : [])]} />
+                <HelpForms className="" lang={lang} links={false} policies={["reports", "claims"]} helpText={DATA.help} notes={[DATA.hints.message, ...(media.length > 0 ? [DATA.hints.media] : [])]} />
             </div>
 
             <div className="flex justify-end">

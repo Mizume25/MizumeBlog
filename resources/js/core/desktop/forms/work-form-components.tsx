@@ -26,6 +26,8 @@ import { Category, ImportedTexts, Medium, SeriesOption, Tag } from "@/types/defi
 import { lockedNotes } from "@/lib/imported-texts"
 import { IMAGE_TYPES } from "@/lib/schema-messages"
 import type { AuthorLocal } from "@/pages/panel/workshop/entities/work/create"
+import { WORK_DETAILS } from "@/constants/work-details-constants"
+import { WorkDetailsFields, WorkLinksField } from "@/core/desktop/forms/work-details-fields"
 import HelpForms from "@/components/help-forms"
 import { Lang } from "@/store/lang-store"
 
@@ -114,6 +116,8 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, ser
                         />
                     </div>
                     <WorkSynonymsField DATA={DATA} control={control} />
+                    <WorkDetailsFields control={control} register={form.register} errors={form.errors} lang={lang} />
+                    <WorkLinksField control={control} register={form.register} errors={form.errors} lang={lang} />
                 </div>
             </div>
 
@@ -123,7 +127,8 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, ser
                 <HelpForms
                     className="border-t border-white/15 pt-2"
                     lang={lang}
-                    notes={[DATA.hints.one_language, DATA.hints.title, DATA.hints.sinopsi, DATA.hints.abbreviation, DATA.hints.synonyms, DATA.hints.series]}
+                    policies={["create-work", "import-works"]}
+                    notes={[DATA.hints.one_language, DATA.hints.title, DATA.hints.sinopsi, DATA.hints.abbreviation, DATA.hints.synonyms, ...WORK_DETAILS[lang].form.notes, DATA.hints.series]}
                 />
             </div>
         </section>

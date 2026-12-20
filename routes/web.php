@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\PostContentController;
 use App\Http\Controllers\Public\WorkController;
 use App\Services\TurtleService;
 use Inertia\Inertia;
@@ -47,6 +48,14 @@ Route::get('/community', [AboutController::class , 'community'])->name('communit
 Route::get('/legal/{code}', [AboutController::class, 'legality'])
     ->whereIn('code', ['aviso-legal', 'cookies', 'politica-privacidad', 'terminos-condiciones', 'service-api'])
     ->name('legality.show');
+
+// Páginas del sitio: las escribe cualquier administrador (OwnPostRequest). Versiones: quien puede escribir el post
+Route::middleware('auth')->controller(PostContentController::class)->group(function () {
+    Route::put('/site-pages/{post}/content', 'update')->name('site-pages.content.update');
+    Route::post('/site-pages/{post}/media', 'storeMedia')->name('site-pages.media.store');
+    Route::put('/site-pages/{post}/announce', 'announce')->name('site-pages.announce');
+    Route::get('/posts/{post}/versions', 'versions')->name('posts.versions');
+});
 
 /** Políticas de la app: índice y lector (routes/public/policies.php) */
 require __DIR__ . '/public/policies.php';

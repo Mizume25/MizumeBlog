@@ -60,6 +60,8 @@ function WorkEdit({ ...props }: WorkEditProps) {
         category: work.category,
         abbreviation: work.abbreviation ?? '',
         synonyms: work.synonyms ?? [],
+        details: Object.fromEntries(Object.entries(work.details ?? {}).map(([field, value]) => [field, String(value)])),
+        links: work.links ?? [],
         series_id: work.series_id,
         authors: work.authors.map((author) => author.id),
         medium: work.medium,

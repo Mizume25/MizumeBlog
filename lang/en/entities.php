@@ -70,7 +70,7 @@ return [
         'not_pending'    => 'This ticket was already resolved.',
         'not_restorable' => 'It cannot be restored: it is no longer in the trash.',
     ],
-    // Create works from an external API (Hardcover): HardCoverApiController and ImportHardCoverWork
+    // Create works from an external API (Hardcover, AniList, VNDB): ExternalWorkController and ImportExternalWork
     'import' => [
         'created'     => 'The work “:name” was added from :source. Check the details and write the Spanish synopsis.',
         'unavailable' => ':source is not responding right now. Try again later or create the work by hand.',
@@ -80,6 +80,8 @@ return [
         'already_trashed' => '“:name” was already imported and is in the trash. An administrator can restore it from its ticket.',
         'locked'      => 'This text came from :source and cannot be changed. Add your Spanish version.',
         'not_found'   => 'That book is no longer available. Search for it again.',
+        'not_found_anilist' => 'That work is not available on AniList or is for adults, and those cannot be added yet.',
+        'not_found_vndb' => 'That visual novel is not available on VNDB or is for adults, and those cannot be added yet.',
     ],
 
     'csv' => [
@@ -99,6 +101,8 @@ return [
     ],
 
     'works' => [
+        // MediumState: estado de una obra en los tickets
+        'states'    => ['ongoing' => 'Ongoing', 'onhiatus' => 'On hiatus', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
         'create'    => 'The work “:name” was created successfully.',
         'edit'      => 'The work “:name” was saved successfully.',
         'delete'    => 'The work “:name” was deleted successfully.',
@@ -107,6 +111,19 @@ return [
             'title'        => 'title',
             'abbreviation' => 'abbreviation',
             'synonyms'     => 'alternative titles',
+            'details'      => 'details',
+            'details.seasons' => 'seasons',
+            'details.episodes' => 'episodes',
+            'details.studio' => 'studio',
+            'details.volumes' => 'volumes',
+            'details.chapters' => 'chapters',
+            'details.developer' => 'developer',
+            'details.duration' => 'length',
+            'details.pages' => 'pages',
+            'details.state' => 'status',
+            'links'        => 'links',
+            'links.*.label' => 'link name',
+            'links.*.url'   => 'link address',
             'category'     => 'category',
             'medium'       => 'medium',
             'publish_date' => 'publish date',
@@ -160,6 +177,11 @@ return [
     'posts' => [
         // Content saved from the editor (works/show/post). :language = saved version
         'content' => 'The :language version of ":title" has been saved.',
+        'audience' => 'audience',
+        'announced' => 'The home page will announce the change for 30 days.',
+        'not_announced' => 'The notice has been removed from the home page.',
+        'content_short' => 'The text is much shorter than the saved one.',
+        'content_conflict' => 'The content has changed since you opened it.',
         'languages' => [
             'es' => 'Spanish',
             'en' => 'English',

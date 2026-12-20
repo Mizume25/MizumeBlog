@@ -586,6 +586,25 @@ class StrikeTest extends TestCase
         }
     }
 
+    public function test_borrar_la_cuenta_se_lleva_sus_comentarios(): void
+    {
+        $post = $this->makePost();
+        $user = User::factory()->create();
+        $comment = Comment::create(['description' => 'Hola', 'post_id' => $post->id, 'user_id' => $user->id]);
+        Comment::create(['description' => 'Respuesta', 'post_id' => $post->id, 'user_id' => $post->user_id, 'parent_id' => $comment->id]);
+        Comment::create(['description' => 'Otro', 'post_id' => $post->id, 'user_id' => $post->user_id]);
+
+        $this->actingAs($user)->delete(route('profile.destroy'), ['password' => 'password'])->assertRedirect('/');
+
+        $this->assertNull($user->fresh());
+        $this->assertSame(['Otro'], Comment::pluck('description')->all());
+
+        // Con publicaciones no se borra, y la sesión sigue abierta
+        $this->actingAs($post->user)->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasErrors('password');
+        $this->assertNotNull($post->user->fresh());
+        $this->assertAuthenticatedAs($post->user);
+    }
+
     public function test_borrar_la_cuenta_con_faltas(): void
     {
         // Sin posts propios (esos impiden borrar la cuenta desde antes): la falta es por un post ajeno

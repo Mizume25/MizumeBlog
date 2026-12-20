@@ -466,3 +466,66 @@
 /* Selector de Google Drive: por encima de los diálogos del editor (z-index 99999) */
 .picker-dialog-bg { z-index: 100001 !important; }
 .picker-dialog { z-index: 100002 !important; }
+
+/* ============================================================
+   Transición entre páginas (resources/js/lib/page-transitions.ts)
+   <html data-page-transition="page|cover"> solo mientras dura.
+   Los mismos tiempos que resources/js/lib/motion.ts.
+   ============================================================ */
+:root {
+    --motion-out: 150ms;
+    --motion-in: 220ms;
+    --motion-move: 300ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* El menú y la cabecera van aparte para que no se muevan: solo se anima el contenido */
+html[data-page-transition] [data-slot='sidebar-container'] { view-transition-name: app-sidebar; }
+html[data-page-transition] [data-app-header] { view-transition-name: app-header; }
+html[data-page-transition='cover'] [data-work-cover] [data-cover] { view-transition-name: work-cover; }
+
+/* El fondo evita un destello entre una página y otra. Se puede seguir pulsando mientras tanto */
+html[data-page-transition]::view-transition {
+    background: var(--app-bg);
+    pointer-events: none;
+}
+
+html[data-page-transition]::view-transition-old(root) {
+    animation: page-out var(--motion-out) ease-in both;
+    mix-blend-mode: normal;
+}
+
+html[data-page-transition]::view-transition-new(root) {
+    animation: page-in var(--motion-in) var(--motion-ease) 80ms both;
+    mix-blend-mode: normal;
+}
+
+html[data-page-transition]::view-transition-group(app-sidebar),
+html[data-page-transition]::view-transition-group(app-header),
+html[data-page-transition]::view-transition-new(app-sidebar),
+html[data-page-transition]::view-transition-new(app-header) { animation: none; }
+
+html[data-page-transition]::view-transition-old(app-sidebar),
+html[data-page-transition]::view-transition-old(app-header) { display: none; }
+
+/* La portada de la lista crece hasta su sitio en la ficha */
+html[data-page-transition]::view-transition-group(work-cover) {
+    animation-duration: var(--motion-move);
+    animation-timing-function: var(--motion-ease);
+}
+
+html[data-page-transition]::view-transition-old(work-cover),
+html[data-page-transition]::view-transition-new(work-cover) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: var(--motion-move);
+}
+
+@keyframes page-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation: none !important; }
+}

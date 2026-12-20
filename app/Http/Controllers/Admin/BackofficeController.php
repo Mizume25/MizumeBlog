@@ -67,6 +67,8 @@ class BackofficeController extends Controller
             'quotes'     => Inertia::optional(fn() => $this->quotes()),
             'users'      => fn() => $this->users($filters),
             'userFilter' => (object) $filters,
+            // Trabajos en cola que han fallado todas las veces: correos, copias a Drive… (queue:failed)
+            'failedJobs' => fn() => app('queue.failer')->count(),
             ...$this->context(),
         ]);
     }
@@ -390,6 +392,7 @@ class BackofficeController extends Controller
                     $post->publish_date !== null => 'scheduled',
                     default                      => 'draft',
                 },
+                'audience'     => $post->audience,
                 'publish_date' => $post->publish_date,
                 'updated_at'   => $post->updated_at?->format('Y-m-d'),
                 'locales'      => $markdown->locales($post),

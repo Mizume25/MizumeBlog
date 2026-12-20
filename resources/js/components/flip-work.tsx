@@ -5,6 +5,11 @@ import { BadgeCheck, ShieldAlert } from 'lucide-react'
 import type { WorkRecord } from '@/types/definitions'
 import { BlogItems } from '@/core/desktop/utils-components'
 import { type WORK_LABELS } from '@/core/desktop/utils-components'
+import { WORK_FORM_CONSTANT } from '@/constants/work-form-constants'
+import { type Lang, useLangStore } from '@/store/lang-store'
+
+/** El medio con su nombre traducido, no el valor interno («poema» se enseña como «Poesía») */
+const mediumLabel = (work: WorkRecord, lang: Lang) => WORK_FORM_CONSTANT[lang].select_medium.options[work.medium]
 
 
 
@@ -50,7 +55,7 @@ const VerifiedBadge = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS
 }
 
 /** Cabecera compartida por las dos caras */
-const CardHeader = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS }) => (
+const CardHeader = ({ work, labels, lang }: { work: WorkRecord, labels: WORK_LABELS, lang: Lang }) => (
     <header className="flex h-11.5 shrink-0 items-center justify-between gap-2 border-b-2 border-card-border px-4 bg-header text-header-foreground ">
         <h2 className="min-w-0 truncate text-sm font-bold tracking-tight uppercase">
             {work.title.replaceAll('-', ' ')}
@@ -58,13 +63,14 @@ const CardHeader = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS })
         <div className="flex shrink-0 items-center gap-1">
             <VerifiedBadge work={work} labels={labels} />
             <span className="rounded-full bg-badge text-badge-foreground px-3 py-1 text-[0.6rem] font-bold uppercase">
-                {work.medium.replaceAll('_', ' ')}
+                {mediumLabel(work, lang)}
             </span>
         </div>
     </header>
 )
 
 export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps) => {
+    const lang = useLangStore((l) => l.lang)
     const [isFlipped, setIsFlipped] = React.useState(false)
 
     // Se evalúa al ocurrir el evento (no en el render), así no rompe SSR ni portátiles táctiles
@@ -76,7 +82,7 @@ export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps
         category: work.category,
         abbreviation: work.abbreviation,
         publish_date: work.publish_date,
-        medium: work.medium,
+        medium: mediumLabel(work, lang),
         authors: work.authors,
     }
 
@@ -111,7 +117,7 @@ export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps
             >
                 {/* FRONT: cover izquierda + información derecha */}
                 <div className={`${FACE}  ${work.id === selectWork?.id ? "border-4 border-mizume-tertiary rounded-lg" : "" }`} style={FACE_STYLE}>
-                    <CardHeader work={work} labels={labels} />
+                    <CardHeader work={work} labels={labels} lang={lang} />
 
                     <CardMain>
                         <CardSectionLeft work={work} />
@@ -121,7 +127,7 @@ export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps
 
                 {/* BACK: extracto de la sinopsis */}
                 <div className={`${FACE} ${work.id === selectWork?.id ? "border-4 border-mizume-tertiary rounded-lg" : "" }`} style={{ ...FACE_STYLE, transform: 'rotateY(180deg)' }}>
-                    <CardHeader work={work} labels={labels} />
+                    <CardHeader work={work} labels={labels} lang={lang} />
                     <CardSectionSinopsi className={DESKTOP_ONLY}  labels={labels} work={work} />
                     <CardSectionInfo className={MOBILE_ONLY} info={info} labels={labels} work={work} />
                 </div>
@@ -152,6 +158,7 @@ const CardSectionLeft = ({ work }: CardSectionLeftProps) => {
         <section className="w-full shrink-0 overflow-hidden bg-[#e5e5e5] lg:w-[35%] lg:border-r-2 lg:border-black/20">
             {work.cover_url ? (
                 <img
+                    data-cover={work.slug}
                     src={work.cover_url}
                     alt={`Portada de ${work.title}`}
                     className="h-full w-full  object-cover object-top"

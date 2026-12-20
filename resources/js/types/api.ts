@@ -17,9 +17,9 @@ function getCsrfHeader(): Record<string, string> {
     return { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '' };
 }
 
-/** Error del servidor. En un 422, `errors` trae el primer mensaje de cada campo */
+/** Error del servidor. En un 422, `errors` trae el primer mensaje de cada campo; `data`, la respuesta entera */
 export class ApiError extends Error {
-    constructor(message: string, public status: number, public errors?: Record<string, string>) {
+    constructor(message: string, public status: number, public errors?: Record<string, string>, public data?: Record<string, unknown>) {
         super(message);
     }
 }
@@ -61,12 +61,14 @@ export async function apiFetch(url: string, options: RequestInit = {}) {
     try {
         data = await response.json();
     } catch {
+        // 413: petición demasiado grande. La corta el servidor web antes de llegar a Laravel
+        if (response.status === 413) throw new ApiError('Petición demasiado grande', 413);
         // La respuesta no es JSON (probablemente página de error HTML de Laravel)
         throw new Error(`Error ${response.status}: respuesta no válida del servidor`);
     }
 
     if (!response.ok) {
-        throw new ApiError(data.message ?? 'Error en la petición', response.status, firstErrors(data.errors));
+        throw new ApiError(data.message ?? 'Error en la petición', response.status, firstErrors(data.errors), data);
     }
 
     return data;

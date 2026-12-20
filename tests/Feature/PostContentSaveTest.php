@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Post;
 use App\Models\User;
+use App\Services\ContentHistoryService;
 use App\Services\MarkdownService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +28,7 @@ class PostContentSaveTest extends TestCase
         parent::setUp();
 
         Storage::fake('local');
+        Storage::fake('public');
 
         $this->owner = User::factory()->editor()->create();
         $this->post  = Post::factory()->create(['user_id' => $this->owner->id]);
@@ -82,6 +84,84 @@ class PostContentSaveTest extends TestCase
             ->assertStatus(409);
 
         $this->assertSame(self::MARKDOWN, app(MarkdownService::class)->source($this->post->fresh())['content']);
+    }
+
+    private function save(string $content, ?string $version = null, array $extra = [])
+    {
+        return $this->actingAs($this->owner)->putJson($this->url(), [
+            'content' => $content, 'locale' => 'es', 'version' => $version ?? $this->version(), ...$extra,
+        ]);
+    }
+
+    public function test_el_mismo_guardado_repetido_no_da_conflicto(): void
+    {
+        $old = $this->version();
+        // La imagen cambia de dirección al guardar: se compara lo enviado, no lo escrito
+        $content = self::MARKDOWN . "\n\n![x](no-existe.png)";
+
+        $version = $this->save($content, $old)->assertOk()->json('version');
+        $this->save($content, $old)->assertOk()->assertJsonPath('version', $version);
+
+        // Alguien guarda otra cosa después: ya sí es un conflicto
+        $this->save(self::MARKDOWN . ' Otra.')->assertOk();
+        $this->save($content, $old)->assertStatus(409);
+    }
+
+    public function test_el_conflicto_trae_el_texto_guardado(): void
+    {
+        $old = $this->version();
+        $this->save(self::MARKDOWN, $old)->assertOk();
+
+        $this->save('Mi texto', $old)->assertStatus(409)
+            ->assertJsonPath('current.content', self::MARKDOWN)
+            ->assertJsonPath('current.version', $this->version());
+    }
+
+    public function test_guarda_las_cinco_ultimas_versiones_anteriores(): void
+    {
+        foreach (range(1, 8) as $n) {
+            $this->save("## Versión {$n}")->assertOk();
+        }
+
+        $url = route('posts.versions', ['post' => $this->post->id, 'locale' => 'es']);
+
+        $contents = $this->getJson($url)->assertOk()->json('versions.*.content');
+        $this->assertSame(array_map(fn($n) => "## Versión {$n}", [7, 6, 5, 4, 3]), $contents);
+
+        $this->getJson(route('posts.versions', ['post' => $this->post->id, 'locale' => 'en']))->assertJsonPath('versions', []);
+        $this->actingAs(User::factory()->editor()->create())->getJson($url)->assertForbidden();
+    }
+
+    public function test_subir_un_md_deja_copia_del_anterior(): void
+    {
+        $this->save(self::MARKDOWN)->assertOk();
+
+        app(MarkdownService::class)->import($this->post->fresh(), 'es', '## Subido');
+
+        $this->assertSame(self::MARKDOWN, app(ContentHistoryService::class)->all($this->post->fresh(), 'es')[0]['content']);
+    }
+
+    public function test_un_texto_mucho_mas_corto_pide_confirmacion(): void
+    {
+        $this->save("## Sección\n\n" . str_repeat('Texto largo. ', 60))->assertOk();
+
+        $this->save('Corto')->assertStatus(428);
+        $this->save('Corto', extra: ['confirm_short' => true])->assertOk();
+    }
+
+    public function test_lo_que_se_descarga_se_puede_volver_a_subir_igual(): void
+    {
+        $this->post->addMediaFromString(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='))
+            ->usingFileName('foto.png')->usingName('foto')->toMediaCollection('gallery');
+        $service = app(MarkdownService::class);
+        $service->import($this->post->fresh(), 'es', $stored = "## A\n\n![alt](media:foto)\n");
+
+        // El editor (y su descarga) lleva la dirección de la imagen, no su clave
+        $downloaded = $service->source($this->post->fresh(), 'es')['content'];
+        $this->assertStringNotContainsString('media:foto', $downloaded);
+
+        $service->import($this->post->fresh(), 'es', $downloaded);
+        $this->assertSame($stored, $service->raw($this->post->fresh())['es']);
     }
 
     public function test_solo_el_autor_puede_guardar(): void

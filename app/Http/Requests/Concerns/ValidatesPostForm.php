@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Enums\PolicyAudience;
 use App\Enums\PostType;
 use App\Models\Post;
 use App\Services\MarkdownService;
@@ -39,6 +40,11 @@ trait ValidatesPostForm
         return $post === null || $post->type === PostType::Article;
     }
 
+    protected function isPolicy(): bool
+    {
+        return $this->editingPost()?->type === PostType::Policy;
+    }
+
     protected function postRules(): array
     {
         $post = $this->editingPost();
@@ -74,6 +80,9 @@ trait ValidatesPostForm
                 ? ['nullable', 'integer', 'required_without:work_id', Rule::exists('authors', 'id')->withoutTrashed(),
                    Rule::unique('posts', 'author_id')]
                 : ['prohibited']),
+
+            // Políticas: a quién van dirigidas
+            'audience'  => $this->isPolicy() ? ['required', Rule::enum(PolicyAudience::class)] : ['prohibited'],
 
             'sync_gallery'      => ['nullable', 'boolean'],
             // Ids de la galería al abrir el formulario: solo esas se pueden desvincular (PostGalleryService)
@@ -178,6 +187,7 @@ trait ValidatesPostForm
     public function attributes(): array
     {
         return [
+            'audience'          => __('entities.posts.audience'),
             // :position = número de la imagen en el gestor (1, 2…)
             'images.*'          => __('entities.posts.gallery.attribute'),
             'images.*.id'       => __('entities.posts.gallery.attribute'),

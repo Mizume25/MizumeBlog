@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\PolicyAudience;
 use App\Enums\PostType;
+use App\Enums\UserRole;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,6 +36,7 @@ class BackofficePoliciesTest extends TestCase
             'title'          => ['es' => 'Normas de los comentarios', 'en' => ''],
             'description'    => ['es' => '', 'en' => ''],
             'content_locale' => 'es',
+            'audience'       => 'users',
             ...$data,
         ]);
     }
@@ -84,6 +87,8 @@ class BackofficePoliciesTest extends TestCase
     {
         $this->store(['title' => ['es' => '', 'en' => '']])->assertSessionHasErrors('title.es');
         $this->store(['publish_date' => now()->toDateString()])->assertSessionHasErrors('publish_date');
+        $this->store(['audience' => ''])->assertSessionHasErrors('audience');
+        $this->store(['audience' => 'admins'])->assertSessionHasErrors('audience');
         $this->store(['work_id' => 1])->assertSessionHasErrors('work_id');
         $this->assertSame(0, Post::count());
     }
@@ -95,9 +100,9 @@ class BackofficePoliciesTest extends TestCase
 
         $this->get(route('panel.posts.edit', $post))->assertOk();
         $this->put(route('panel.posts.update', $post), [
-            'title' => ['es' => 'Otro título', 'en' => ''], 'publish_date' => $post->publish_date,
+            'title' => ['es' => 'Otro título', 'en' => ''], 'publish_date' => $post->publish_date, 'audience' => 'editors',
         ])->assertSessionHasNoErrors();
-        $this->assertSame(['Otro título', 'normas-de-los-comentarios'], [$post->fresh()->title, $post->fresh()->code]);
+        $this->assertSame(['Otro título', 'normas-de-los-comentarios', PolicyAudience::Editors], [$post->fresh()->title, $post->fresh()->code, $post->fresh()->audience]);
 
         $this->delete(route('panel.posts.destroy', $post))->assertSessionHas('success');
         $this->assertSoftDeleted($post);
@@ -106,6 +111,40 @@ class BackofficePoliciesTest extends TestCase
 
         $this->put(route('panel.posts.restore', $post->id))->assertSessionHas('success');
         $this->get(route('policies.show', $post->code))->assertOk();
+    }
+
+    public function test_el_indice_ensena_a_cada_uno_las_suyas(): void
+    {
+        $this->store(['title' => ['es' => 'Normas comunes', 'en' => ''], 'publish_date' => now()->toDateString(), 'content' => $this->markdown()])->assertSessionHasNoErrors();
+        $this->store(['title' => ['es' => 'Normas del taller', 'en' => ''], 'audience' => 'editors', 'publish_date' => now()->toDateString(), 'content' => $this->markdown()])->assertSessionHasNoErrors();
+
+        $sees = function (?User $user, array $query, array $codes) {
+            $user ? $this->actingAs($user) : auth()->logout();
+
+            $this->get(route('policies.index', $query))->assertInertia(fn(Assert $page) => $page
+                ->where('canFilter', (bool) $user?->hasRoleAtLeast(UserRole::Editor))
+                ->where('paginated.total', count($codes))
+                ->where('paginated.data', fn($data) => collect($data)->pluck('code')->sort()->values()->all() === $codes)
+                ->etc());
+        };
+
+        $all = ['normas-comunes', 'normas-del-taller'];
+
+        foreach ([null, User::factory()->create()] as $user) {
+            $sees($user, [], ['normas-comunes']);
+            $sees($user, ['search' => 'taller'], []);
+            $sees($user, ['audience' => 'editors'], []);
+        }
+
+        foreach ([User::factory()->editor()->create(), $this->admin] as $user) {
+            $sees($user, [], $all);
+            $sees($user, ['audience' => 'editors'], ['normas-del-taller']);
+            $sees($user, ['audience' => 'users'], ['normas-comunes']);
+        }
+
+        // El enlace directo lo abre cualquiera: quien pide ser editor debe conocer las normas
+        auth()->logout();
+        $this->get(route('policies.show', 'normas-del-taller'))->assertOk();
     }
 
     public function test_un_editor_no_puede_ni_con_las_suyas(): void

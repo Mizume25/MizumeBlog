@@ -15,6 +15,8 @@ use RuntimeException;
 
 class MarkdownService
 {
+    public function __construct(private ContentHistoryService $history) {}
+
     private const DISK = 'local';
 
     /** Idioma base: sus archivos no llevan sufijo (content.md); el resto lleva _{locale} (content_en.md) */
@@ -68,7 +70,7 @@ class MarkdownService
 
 
     /**
-     * Contenido editable de un artículo en el idioma activo.
+     * Contenido editable de un post en el idioma activo.
      *
      * No sirve el de build(): ahí las imágenes que faltan son un aviso y, al guardar,
      * se perdería su referencia. Aquí se dejan como media:clave.
@@ -78,31 +80,37 @@ class MarkdownService
      * Se guardará en el archivo de $locale: el otro no se toca.
      *
      * @param string|null $locale Versión a editar (botones ES / EN del editor); null = idioma de la interfaz
-     * @return array{content: string, locale: string, is_fallback: bool, fallback_locale: ?string, version: string}
+     * @return array{content: string, locale: string, is_fallback: bool, fallback_locale: ?string, version: string, max_bytes: int}
      */
     public function source(Post $post, ?string $locale = null): array
     {
         $disk = Storage::disk(self::DISK);
-        $base = $this->articleBase($post, $post->article_type);
+        [$content, $index] = $this->basePaths($post, $post->article_type);
         $locale ??= app()->getLocale();
 
-        $path = $this->localePaths($base . 'content', $base . 'index', $locale)['content'];
+        $path = $this->localePaths($content, $index, $locale)['content'];
 
         // Idioma del que se parte: el pedido si existe; si no, el primero que tenga archivo
-        $from = $this->existingLocale($base . 'content', $base . 'index', $locale);
+        $from = $this->existingLocale($content, $index, $locale);
         $fallback = $from !== null && $from !== $locale;
 
-        $content = $from === null
-            ? ''
-            : $disk->get($this->localePaths($base . 'content', $base . 'index', $from)['content']);
+        $text = $from === null ? '' : $disk->get($this->localePaths($content, $index, $from)['content']);
 
         return [
-            'content'         => $this->resolveMedia($content ?? '', $post, keepMissing: true),
+            'content'         => $this->editable($post, $text ?? ''),
             'locale'          => $locale,
             'is_fallback'     => $fallback,
             'fallback_locale' => $fallback ? $from : null,
             'version'         => $this->version($path),
+            // Límite de una petición: el editor avisa antes de enviar (0 = sin límite)
+            'max_bytes'       => ini_parse_quantity((string) ini_get('post_max_size')),
         ];
+    }
+
+    /** Markdown guardado → el que se edita: media:clave con su URL; las que faltan, sin cambios */
+    public function editable(Post $post, string $content): string
+    {
+        return $this->resolveMedia($content, $post, keepMissing: true);
     }
 
     /**
@@ -125,9 +133,11 @@ class MarkdownService
     }
 
     /**
-     * Guarda el contenido de un artículo en un idioma y regenera su índice.
+     * Guarda el contenido de un post en un idioma y regenera su índice.
      *
-     * Las URLs de imágenes de la mediateca vuelven a ser media:clave (ver storeMedia).
+     * - Las URLs de imágenes de la mediateca vuelven a ser media:clave (ver storeMedia).
+     * - La versión anterior queda en el historial (ContentHistoryService).
+     * - El mismo envío repetido (la respuesta se perdió por el camino) no es un conflicto.
      *
      * @param string $version La que devolvió source(): si el archivo ha cambiado desde entonces, no se guarda
      * @return string|null Versión nueva, o null si hay conflicto
@@ -135,13 +145,17 @@ class MarkdownService
      */
     public function save(Post $post, string $locale, string $content, string $version): ?string
     {
-        $base = $this->articleBase($post, $post->article_type);
-        $paths = $this->localePaths($base . 'content', $base . 'index', $locale);
+        $paths = $this->contentPaths($post, $locale);
 
         // Un guardado a la vez por post: comparar la versión y escribir deben ir juntos
-        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $content, $version) {
-            if ($this->version($paths['content']) !== $version) {
-                return null;
+        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $locale, $content, $version) {
+            $current = $this->version($paths['content']);
+            // Huella de lo recibido, no de lo escrito: al guardar cambian las direcciones de las imágenes
+            $sent = hash('sha256', $content);
+            $last = "post-content:{$post->id}:{$locale}:last";
+
+            if ($current !== $version) {
+                return Cache::get($last) === [$sent, $current] ? $current : null;
             }
 
             $content = $this->storeMedia(str_replace("\r\n", "\n", $content), $post);
@@ -150,9 +164,12 @@ class MarkdownService
             // Las media:clave que falten se conservan: el editor las muestra y el autor decide
             $content = $this->linkImages($content, $post, dropMissingKeys: false);
 
-            $this->writeContent($paths, $content);
+            $this->replaceContent($post, $locale, $paths, $content);
 
-            return $this->version($paths['content']);
+            $saved = $this->version($paths['content']);
+            Cache::put($last, [$sent, $saved], now()->addDay());
+
+            return $saved;
         });
     }
 
@@ -160,6 +177,7 @@ class MarkdownService
      * Importa un .md subido desde el formulario del post (crear / editar) en un idioma.
      * Sobrescribe ese idioma sin comparar versiones: el archivo subido ES la versión nueva
      * (un editor abierto con la anterior recibirá 409 al guardar, en vez de pisarla).
+     * La anterior queda en el historial.
      *
      * Imágenes (llamar DESPUÉS de sincronizar la galería, para que estén las subidas en la misma petición):
      * - http(s) y rutas del sitio (/…): se conservan; las de la mediateca pasan a media:clave (storeMedia).
@@ -173,13 +191,13 @@ class MarkdownService
     {
         $paths = $this->contentPaths($post, $locale);
 
-        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $content) {
+        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $locale, $content) {
             $removed = 0;
 
             $content = $this->storeMedia(str_replace("\r\n", "\n", $content), $post);
             $content = $this->linkImages($content, $post, dropMissingKeys: true, removed: $removed);
 
-            $this->writeContent($paths, $content);
+            $this->replaceContent($post, $locale, $paths, $content);
 
             return $removed;
         });
@@ -360,6 +378,18 @@ class MarkdownService
     public function isEmpty(Post $post): bool
     {
         return ! in_array(true, $this->locales($post), true);
+    }
+
+    /** Escribe un texto nuevo y guarda el que había en el historial */
+    private function replaceContent(Post $post, string $locale, array $paths, string $content): void
+    {
+        $previous = Storage::disk(self::DISK)->get($paths['content']);
+
+        $this->writeContent($paths, $content);
+
+        if ($previous !== $content) {
+            $this->history->keep($post, $locale, $previous);
+        }
     }
 
     /** Contenido + índice regenerado (escritura atómica, ver write) */

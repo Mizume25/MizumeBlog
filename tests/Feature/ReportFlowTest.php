@@ -207,4 +207,31 @@ class ReportFlowTest extends TestCase
         $this->assertSame(ClaimStatus::PendingVerification, $claim->fresh()->status);
         $this->assertTrue(User::factory()->admin()->create()->can('delete', $image));
     }
+
+    // --- Taller ---
+
+    public function test_el_editor_ve_los_reportes_de_sus_posts_sin_saber_de_quien_son(): void
+    {
+        $editor = User::factory()->editor()->create();
+        $this->post->forceFill(['user_id' => $editor->id])->save();
+        $this->actingAs($this->reader)->post($this->storeUrl(), $this->payload())->assertSessionHasNoErrors();
+
+        $response = $this->actingAs($editor)->get(route('panel.workshop.reports'))->assertOk();
+        $props = $response->inertiaProps();
+
+        $this->assertSame(1, $props['paginated']['total']);
+        $this->assertSame(['spoiler', 'pending', $this->post->title], [$props['paginated']['data'][0]['reason'], $props['paginated']['data'][0]['status'], $props['paginated']['data'][0]['post']['title']]);
+        $response->assertDontSee($this->reader->email)->assertDontSee('Cuenta el final');
+
+        $other = $this->actingAs(User::factory()->editor()->create())->get(route('panel.workshop.reports'))->inertiaProps();
+        $this->assertSame(0, $other['paginated']['total']);
+    }
+
+    public function test_el_backoffice_cuenta_las_tareas_fallidas(): void
+    {
+        app('queue.failer')->log('database', 'default', json_encode(['uuid' => (string) \Illuminate\Support\Str::uuid()]), new \RuntimeException('smtp'));
+
+        $props = $this->actingAs(User::factory()->admin()->create())->get(route('panel.backoffice'))->assertOk()->inertiaProps();
+        $this->assertSame(1, $props['failedJobs']);
+    }
 }

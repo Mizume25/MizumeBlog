@@ -30,6 +30,11 @@ class StorePolicy extends FormRequest
         return false;
     }
 
+    protected function isPolicy(): bool
+    {
+        return true;
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

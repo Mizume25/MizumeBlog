@@ -72,6 +72,7 @@ export const AuthorFields = ({ DATA, lang, profilePreview, works, control, impor
                 className="border-t border-white/15 pt-2"
                 lang={lang}
                 helpText={DATA.help}
+                policies={["create-author"]}
                 notes={[DATA.hints.identity, DATA.hints.pseudonym, DATA.hints.birth_year, DATA.hints.description, DATA.hints.works]}
             />
         </div>

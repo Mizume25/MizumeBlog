@@ -118,9 +118,11 @@ class CsvWorkImportService
         $preview = $rows->map(function (array $row) use (&$seen) {
             $errors = $this->errorsOf($row);
 
-            // Dos filas con la misma obra: solo la primera (el mismo título en es y en cuenta una vez)
+            // Dos filas con la misma obra: solo la primera (el mismo título en es y en cuenta una vez).
+            // El anime y el manga de una historia son dos obras (WorkMedium::comparable)
             if ($row['title'] !== null) {
-                $key = StringList::key($row['title']);
+                $medium = WorkMedium::tryFrom((string) ($row['medium'] ?? ''));
+                $key = StringList::key($row['title']) . '|' . ($medium?->comparable()[0]->value ?? '');
 
                 if (isset($seen[$key])) {
                     $errors[] = __('entities.csv.repeated', ['row' => $seen[$key]]);

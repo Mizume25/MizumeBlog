@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Posts;
 
+use App\Enums\PostType;
 use App\Models\Post;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -9,6 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * Base de las peticiones que modifican el contenido de un post:
  * - /works/{work}/posts/{post}/… → solo su autor (ni siquiera un admin), y el post debe ser de esa obra.
  * - /authors/{author}/…          → la biografía del autor: cualquier editor (Post::canBeWrittenBy).
+ * - /site-pages/{post}/…         → textos legales y community: cualquier administrador.
  */
 abstract class OwnPostRequest extends FormRequest
 {
@@ -27,7 +29,12 @@ abstract class OwnPostRequest extends FormRequest
         }
 
         $post = $this->route('post');
+        $work = $this->route('work');
 
-        return $post->work_id === $this->route('work')->id ? $post : null;
+        if ($work === null) {
+            return in_array($post->type, PostType::sitePages(), true) ? $post : null;
+        }
+
+        return $post->work_id === $work->id ? $post : null;
     }
 }

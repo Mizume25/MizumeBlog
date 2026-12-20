@@ -1,6 +1,7 @@
 /**
  * @fileoverview Types del taller (workshop) de editores y administradores
  */
+import type { ReportReasonType, ReportStatusType } from "@/constants/reports-constants"
 import { WORKSHOP_POST_ORDER_TYPE, WORKSHOP_POST_TABS_TYPE } from "@/constants/workshop-constants"
 import { MediaFilter } from "@/constants/media-constants"
 import { Media, Paginated, PostRecord, Work } from "../definitions"
@@ -78,5 +79,16 @@ export interface WorkShopMediaProps extends WorkShopContextProps {
 }
 
 /** panel/workshop/reports */
-export type WorkShopReportsProps = WorkShopContextProps
+export type WorkShopReportsProps = WorkShopContextProps & {
+    paginated: Paginated<{
+        id: number,
+        reason: ReportReasonType,
+        status: ReportStatusType,
+        media_count: number,
+        /** "Y-m-d" */
+        created_at: string,
+        /** edit_url: null si está en la papelera */
+        post: { title: string, edit_url: string | null } | null,
+    }>,
+}
 

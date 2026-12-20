@@ -3,6 +3,7 @@
 namespace App\Services\External\Api;
 
 use App\DTO\HardCover\HardCoverWork;
+use App\Enums\WorkMedium;
 use App\Services\External\ApiSource;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Client\PendingRequest;
@@ -47,18 +48,11 @@ final class HardCover extends ApiSource
         return filled(config('services.hard_cover.key'));
     }
 
-    /** Marca de sus portadas copiadas (Media::IMPORTED_FROM) y comienzo de sus enlaces, para encontrarlas todas */
-    public const string SOURCE_KEY = 'hardcover';
-    public const string SITE = 'https://hardcover.app/';
-
     /** Servidor de imágenes de Hardcover: el único del que se copian portadas */
     public const array COVER_HOSTS = ['assets.hardcover.app'];
 
-    /** Copiar portadas solo con su permiso (HARD_COVER_COPY_COVERS). Si no, se enseñan en el diálogo y nada más */
-    public static function copiesCovers(): bool
-    {
-        return (bool) config('services.hard_cover.copy_covers');
-    }
+    /** Medios que puede tener un libro suyo: el aviso «puede que ya la tengamos» no mira el anime ni el manga */
+    public const array MEDIUMS = [WorkMedium::Libro, WorkMedium::Novela, WorkMedium::Poema, WorkMedium::NovelaLigera];
 
     /** Búsquedas: 24 h. Libro elegido: 1 h, lo que dura confirmar los datos antes de añadirlo */
     private const int SEARCH_TTL = 86400;
@@ -101,12 +95,6 @@ final class HardCover extends ApiSource
     private function book(int $id): ?array
     {
         return $this->graphql(self::BOOK, ['id' => $id])['books'][0] ?? null;
-    }
-
-    #[Override]
-    public function attribution(): void
-    {
-        throw new \Exception('Not implemented');
     }
 
     /** Su clave va en cada llamada */

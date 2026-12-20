@@ -24,6 +24,7 @@ const toRequest = (data: PostOutput) => ({
     work_id: data.work_id,
     author_id: data.author_id,
     images: toPayload(data.images),
+    ...(data.audience ? { audience: data.audience } : {}),
     ...(data.accept_terms ? { accept_terms: data.accept_terms } : {}),
 })
 

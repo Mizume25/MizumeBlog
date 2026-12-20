@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\DTO\WorkDetails\WorkDetails;
 use App\Enums\RevisionAction;
 use App\Enums\ViolationType;
 use App\Http\Controllers\Concerns\SharesBackofficeContext;
@@ -17,6 +18,7 @@ use App\Services\StrikeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -123,6 +125,23 @@ class EntityRevisionController extends Controller
         // Listas JSON (works.synonyms): «Shingeki no Kyojin · SnK», no el JSON
         if ($field === 'synonyms') {
             return implode(' · ', is_string($value) ? (json_decode($value, true) ?: []) : (array) $value);
+        }
+
+        // works.details: «Temporadas: 4 · Estado: Terminada»
+        if ($field === 'details') {
+            $names = __('entities.works.fields');
+
+            return collect(is_string($value) ? json_decode($value, true) : $value)
+                ->map(fn($detail, string $key) => Str::ucfirst($names["details.{$key}"] ?? $key) . ': '
+                    . ($key === WorkDetails::STATE ? __("entities.works.states.{$detail}") : $detail))
+                ->implode(' · ');
+        }
+
+        // works.links: «Wikipedia (https://…)». Texto, no un enlace: el administrador ve adónde lleva
+        if ($field === 'links') {
+            return collect(is_string($value) ? json_decode($value, true) : $value)
+                ->map(fn($link) => "{$link['label']} ({$link['url']})")
+                ->implode(' · ');
         }
 
         // La serie de una obra, o el universo de una serie

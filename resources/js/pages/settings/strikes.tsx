@@ -7,7 +7,7 @@ import SettingsLayout from '@/layouts/settings/layout';
 import { useLangStore } from '@/store/lang-store';
 import { Route, SharedData } from '@/types';
 import { StrikesProps } from '@/types/custom/strikes-types';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 const CONTACT = 'contacto@mizumeblog.es';
 
@@ -40,6 +40,8 @@ export default function Strikes({ counts, limits, banDays, months, strikes }: St
                     <p className="text-sm">
                         {T.claim}{' '}
                         <a href={`mailto:${CONTACT}`} className="font-semibold underline">{CONTACT}</a>
+                        {'. '}
+                        <Link href={route('policies.show', 'strikes')} className="font-semibold underline">{T.rules}</Link>
                     </p>
                 </div>
             </SettingsLayout>

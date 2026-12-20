@@ -12,6 +12,7 @@ import { useMainHook } from '@/hooks/custom/main-hook'
 import { useLangStore } from '@/store/lang-store';
 import { DATA_ENTITIES } from '@/core/desktop/utils-components';
 import { DATA } from '@/constants/main-constants';
+import { LegalNotice, LegalNoticeBanner } from '@/core/desktop/legal-notice-components';
 import { Route } from '@/types';
 import { Head } from '@inertiajs/react';
 
@@ -24,7 +25,7 @@ const routes: Route[] = []
  * Home: obras destacadas por el admin.
  * El carrusel elige una obra; la ficha enlaza a su índice (works/{slug}) con sus posts destacados.
  */
-function Main({ works }: MainProps) {
+function Main({ works, legalNotices }: MainProps & { legalNotices: LegalNotice[] }) {
 
   /** Variable de estado de lenguaje */
   const lang = useLangStore((l) => l.lang)
@@ -41,6 +42,7 @@ function Main({ works }: MainProps) {
   return (
     <BlogLayout routes={routes}>
       <Head title={CONTENT.head} />
+      <LegalNoticeBanner notices={legalNotices} lang={lang} />
       <BlogWidgetWrap>
         <BlogWidget variant='post' content={CONTENT} />
         <BlogWidget variant='work' content={CONTENT} />

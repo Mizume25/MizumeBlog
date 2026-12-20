@@ -31,12 +31,37 @@ export const PostSchema = z.object({
 
 */
 
+/** Detalle numérico opcional: entero de 1 a 99999 (WorkDetails::rules) */
+const zDetailNumber = z.string().trim().optional()
+    .refine((v) => !v || /^\d+$/.test(v), msg('integer'))
+    .refine((v) => !v || !/^\d+$/.test(v) || (Number(v) >= 1 && Number(v) <= 99999), msg('between', { min: 1, max: 99999 }));
+
+/** Enlace de una obra (WorkLink): solo https */
+const WorkLinkSchema = z.object({
+    label: zText(1, 60),
+    url: zText(1, 500).refine((v) => /^https:\/\/[^\s/]+\.[^\s]+$/i.test(v), msg('url_https')),
+});
+
 export const WorkSchema = z.object({
     title: zTranslatableWithDefault(2, 255),
     // Un solo valor, siempre la forma inglesa (AOT): no es traducible
     abbreviation: zOptionalString(2, 15),
     // Títulos alternativos, sin idioma: «Shingeki no Kyojin», «SnK», «進撃の巨人». El servidor quita repetidos
     synonyms: zList(zText(1, 150), 0, 30),
+    // Opcionales. El formulario solo enseña los del medio elegido; el servidor descarta los demás
+    details: z.object({
+        seasons: zDetailNumber,
+        episodes: zDetailNumber,
+        volumes: zDetailNumber,
+        chapters: zDetailNumber,
+        duration: zDetailNumber,
+        pages: zDetailNumber,
+        studio: z.string().trim().max(100, msg('max_chars', { n: 100 })).optional(),
+        developer: z.string().trim().max(100, msg('max_chars', { n: 100 })).optional(),
+        state: z.string().optional(),
+    }).optional(),
+    links: zList(WorkLinkSchema, 0, 5)
+        .refine((links) => new Set(links.map((l) => l.url)).size === links.length, msg('duplicate_items')),
     category: CategorySchema,
     publish_date: zOptionalText,
     // Serie que ya existe; null = ninguna. Se crean en el taller (SeriesSchema)
@@ -60,13 +85,17 @@ export type CreateWorkOutput = z.output<typeof WorkSchema>
 export type CreateWorkInput = z.input<typeof WorkSchema>
 
 /**
- * Confirmar una obra de una API externa (ImportHardCoverWork): el resto de datos los vuelve a leer
+ * Confirmar una obra de una API externa (ImportExternalWork): el resto de datos los vuelve a leer
  * el servidor de la fuente, nunca del formulario.
  */
 export const ExternalImportSchema = z.object({
-    id: z.number().int().positive(),
+    // Número o, en VNDB, «v2002»
+    id: z.union([z.number().int().positive(), z.string().regex(/^v\d+$/)]),
     category: CategorySchema,
     medium: MediumSchema,
+    // Opcionales: se eligen de los títulos alternativos. "" = ninguno
+    title_es: z.string().optional(),
+    abbreviation: z.string().optional(),
     confirm_duplicate: z.boolean().optional(),
     accept_terms: zConsent(),
 })

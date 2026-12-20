@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ArticleType;
+use App\Enums\ReportStatus;
 use App\Enums\PostType;
 use App\Filters\MediaFilter;
 use App\Filters\PostFilter;
@@ -32,7 +33,7 @@ use Inertia\Response;
  * Todas las pestañas comparten el layout persistente WorkShopLayout,
  * por eso todas reciben `counts`. Cada página añade solo los datos de SU vista:
  * manage → resumen de actividad · posts → publicaciones · media → mediateca · series → series y universos
- * reports / requests → (pendiente)
+ * reports → reportes de sus posts, solo lectura
  */
 class PanelController extends Controller
 {
@@ -141,11 +142,37 @@ class PanelController extends Controller
     }
 
     /**
-     * Pestaña de reportes (pendiente de implementar)
+     * Pestaña de reportes: los de los posts del usuario, los pendientes primero. Solo lectura.
+     * Nunca quién reportó, su mensaje ni las notas del administrador.
      */
     public function reports(): Response
     {
-        return Inertia::render('panel/workshop/reports', $this->context());
+        $own = fn($q) => $q->withTrashed()->where('user_id', Auth::id());
+
+        $paginated = Report::query()
+            ->whereHas('posts', $own)
+            ->with(['posts' => $own])
+            ->withCount('media')
+            ->orderByRaw('status = ? desc', [ReportStatus::Pending->value])
+            ->latest('id')
+            ->paginate(10)
+            ->through(function (Report $report) {
+                $post = $report->posts->first();
+
+                return [
+                    'id'          => $report->id,
+                    'reason'      => $report->reason,
+                    'status'      => $report->status,
+                    'media_count' => $report->media_count,
+                    'created_at'  => $report->created_at?->format('Y-m-d'),
+                    'post'        => $post ? [
+                        'title'    => $post->title,
+                        'edit_url' => $post->trashed() ? null : route('panel.posts.edit', $post),
+                    ] : null,
+                ];
+            });
+
+        return Inertia::render('panel/workshop/reports', [...$this->context(), 'paginated' => $paginated]);
     }
 
 

@@ -63,6 +63,7 @@ export const MediaFields = ({ DATA, lang, imagePreview, isGallery, ...form }: Me
                 className="border-t border-white/15 pt-2"
                 lang={lang}
                 helpText={DATA.help}
+                policies={["create-imagen"]}
                 notes={[DATA.hints.image, DATA.hints.details, DATA.hints.name, DATA.hints.social, DATA.hints.alt]}
             />
         </div>

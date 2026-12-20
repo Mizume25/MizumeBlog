@@ -73,6 +73,7 @@ function PostEdit({ post, minPublishLength }: PostEditProps) {
                 head={head}
                 submitLabel={DATA.form.submit.edit}
                 article={article}
+                policy={policy}
                 editing
                 showUrl={post.show_url}
                 initialImages={initialImages}
@@ -88,6 +89,7 @@ function PostEdit({ post, minPublishLength }: PostEditProps) {
                         en: post.description.en ?? '',
                     },
                     publish_date: post.publish_date ?? '',
+                    audience: post.audience,
                     work_id: post.work_id,
                     author_id: post.author_id,
                 }}

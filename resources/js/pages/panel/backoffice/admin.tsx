@@ -6,7 +6,7 @@
  */
 
 import { Head } from "@inertiajs/react"
-import { Lock, RotateCcw, Save, Sparkles } from "lucide-react"
+import { Lock, RotateCcw, Save, Sparkles, TriangleAlert } from "lucide-react"
 import PinnedList, { PinnedWork, PinnedWorkItem, workSearchText } from "@/components/pinedlist"
 import { DATA_BACKOFFICE, DATA_BACKOFFICE_HOME, DATA_BACKOFFICE_QUOTES } from "@/constants/backoffice-constants"
 import { QuotesPanel } from "@/core/desktop/backoffice-quotes-components"
@@ -60,7 +60,7 @@ function HomeActions({ TEXT, dirty, locked, saving, toggling, onSave, onReset, o
     )
 }
 
-function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userFilter }: BackofficeAdminProps) {
+function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userFilter, failedJobs }: BackofficeAdminProps) {
 
     const lang = useLangStore((l) => l.lang)
 
@@ -79,6 +79,13 @@ function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userF
         <>
             <Head title={DATA.heads.admin} />
             <WorkShopMain>
+                {/* Nadie más avisa de un correo que no ha salido */}
+                {failedJobs > 0 && (
+                    <p role="status" className="md:col-span-2 flex items-start gap-2 rounded-2xl bg-btn-warning p-4 text-sm font-bold text-btn-warning-foreground">
+                        <TriangleAlert className="size-5 shrink-0" aria-hidden />
+                        <span>{DATA.failedJobs(failedJobs)} <code>php artisan queue:failed</code></span>
+                    </p>
+                )}
                 <PinnedList<PinnedWork>
                     items={home.list}
                     onItemsChange={home.setList}

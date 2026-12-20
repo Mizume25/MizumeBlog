@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ArticleType;
+use App\Enums\PolicyAudience;
 use App\Enums\PostFilterType;
 use App\Enums\PostType;
 use App\Enums\UserRole;
@@ -55,12 +56,16 @@ class Post extends Model implements HasMedia
     protected $appends = ['article_type'];
 
     /** featured_at no es asignable: se cambia con feature() / unfeature(). */
+    /** Días que la home avisa de un cambio en un texto legal */
+    public const int ANNOUNCED_DAYS = 30;
+
     protected $fillable = [
         'title',
         'publish_date',
         'description',
         'code',
         'type',
+        'audience',
         'user_id',
         'work_id',
         'author_id',
@@ -70,6 +75,9 @@ class Post extends Model implements HasMedia
     {
         return [
             'type'        => PostType::class,
+            // Solo políticas: a quién van dirigidas
+            'audience'    => PolicyAudience::class,
+            'announced_at' => 'datetime',
             'user_id'     => 'integer',
             'work_id'     => 'integer',
             'author_id'   => 'integer',
@@ -173,6 +181,29 @@ class Post extends Model implements HasMedia
         return $query->ofType(PostType::Policy);
     }
 
+    /** Textos legales cuyo cambio se avisa en la home (PostContentController::announce) */
+    public function scopeAnnounced(Builder $query): Builder
+    {
+        return $query->where('type', PostType::Legality)->where('announced_at', '>', now()->subDays(self::ANNOUNCED_DAYS));
+    }
+
+    /** Último día del aviso, o null si no hay */
+    public function announcedUntil(): ?string
+    {
+        $until = $this->announced_at?->addDays(self::ANNOUNCED_DAYS);
+
+        return $until?->isFuture() ? $until->toDateString() : null;
+    }
+
+    /** Políticas del índice de $viewer: editores y administradores, todas; los demás, solo las de usuarios */
+    public function scopePoliciesFor(Builder $query, ?User $viewer): Builder
+    {
+        return $query->policies()->when(
+            ! $viewer?->hasRoleAtLeast(UserRole::Editor),
+            fn(Builder $q) => $q->where('audience', PolicyAudience::Users),
+        );
+    }
+
     public function scopeOwnedBy(Builder $query, User $user): Builder
     {
         return $query->where('user_id', $user->id);
@@ -244,12 +275,12 @@ class Post extends Model implements HasMedia
         return $this->author_id !== null;
     }
 
-    /** Quién escribe el contenido: en una biografía, cualquier editor; en una política, un administrador; en el resto, solo su autor */
+    /** Quién escribe el contenido: en una biografía, cualquier editor; en una política o una página del sitio, cualquier administrador; en el resto, solo su autor */
     public function canBeWrittenBy(User $user): bool
     {
         return match (true) {
             $this->isAuthorArticle()           => $user->hasRoleAtLeast(UserRole::Editor),
-            $this->type === PostType::Policy   => $user->isAdmin(),
+            $this->type !== PostType::Article  => $user->isAdmin(),
             default                            => $this->isOwnedBy($user),
         };
     }

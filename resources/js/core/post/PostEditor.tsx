@@ -35,6 +35,8 @@ interface PostEditorProps extends EditorProps {
     dirty: boolean;
     saving: boolean;
     onSave: () => void;
+    /** Descargar, copiar… a la izquierda del cambio de modo (PostEditorPanel) */
+    tools?: React.ReactNode;
 }
 
 /** Inserta la imagen elegida donde estaba el cursor al abrir el diálogo */
@@ -305,7 +307,7 @@ function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps)
     );
 }
 
-export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave }: PostEditorProps) {
+export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave, tools }: PostEditorProps) {
     const [mode, setMode] = useState<'visual' | 'markdown'>('visual');
     const t = LABELS[lang];
 
@@ -373,7 +375,8 @@ export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, sa
 
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-md-border px-4 py-2 text-xs text-md-muted">
                 <span>{stats.sections} {stats.sections === 1 ? t.section.toLowerCase() : t.sections} · {stats.words.toLocaleString(lang)} {t.words}</span>
-                <div role="group" className="flex gap-1">
+                <div role="group" className="flex flex-wrap gap-1">
+                    {tools}
                     {modes.map(({ id, label, Icon }) => (
                         <button
                             key={id}

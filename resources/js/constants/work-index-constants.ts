@@ -35,7 +35,7 @@ export const DATA_WORK_INDEX = {
         MEDIUM_LABELS: {
             todos: "todos",
             libro: "libro",
-            poema: "poema",
+            poema: "poesía",
             novela_ligera: "novela ligera",
             novela: "novela",
             anime: "anime",
@@ -84,7 +84,7 @@ export const DATA_WORK_INDEX = {
         MEDIUM_LABELS: {
             todos: "all",
             libro: "book",
-            poema: "poem",
+            poema: "poetry",
             novela_ligera: "light novel",
             novela: "novel",
             anime: "anime",

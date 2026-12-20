@@ -52,9 +52,6 @@ class PostController extends Controller
     {
         $user = $workRequest->user();
 
-
-
-
         return Inertia::render('panel/workshop/entities/post/create', [
             'works' => Inertia::optional(fn() => (new WorkFilters($workRequest->validated()))
                 ->apply(
@@ -121,7 +118,7 @@ class PostController extends Controller
         $data = $request->validated();
 
         [$post, $removed] = DB::transaction(function () use ($request, $data) {
-            $post = $this->draft($data, PostType::Policy)->fill(['user_id' => Auth::id()]);
+            $post = $this->draft($data, PostType::Policy)->fill(['user_id' => Auth::id(), 'audience' => $data['audience']]);
             $post->forceFill(['code' => $this->policyCode($data['title'])])->save();
 
             return [$post, $this->fillNew($post, $request, $data)];
@@ -175,6 +172,7 @@ class PostController extends Controller
                 'description'  => $post->getTranslations('description'),
                 'publish_date' => $post->publish_date,
                 'type'         => $post->type,
+                'audience'     => $post->audience,
                 // Botón azul "Ver": su autor lo abre también sin publicar (allí escribe el contenido)
                 'show_url'     => $post->showUrl($user),
                 'work_id'   => $post->work_id,
@@ -216,6 +214,10 @@ class PostController extends Controller
             if ($post->type === PostType::Article) {
                 $post->work_id = $data['work_id'] ?? null;
                 $post->author_id = $data['author_id'] ?? null;
+            }
+
+            if ($post->type === PostType::Policy) {
+                $post->audience = $data['audience'];
             }
 
             $post->save();

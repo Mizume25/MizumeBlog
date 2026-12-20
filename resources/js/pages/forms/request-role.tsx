@@ -76,7 +76,7 @@ function RequestRole({ state, sent_at, retry_at, reply, limits }: RequestRolePro
             </div>
 
             <div className="rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
-              <HelpForms className="" lang={lang} helpText={DATA.form.help} notes={DATA.form.notes(limits.min, limits.max)} links={false} />
+              <HelpForms className="" lang={lang} helpText={DATA.form.help} notes={DATA.form.notes(limits.min, limits.max)} policies={["editor-request", "create-post", "create-work"]} links={false} />
             </div>
 
             <button type="submit" disabled={processing} aria-busy={processing} className={`${BTN} self-end`}>

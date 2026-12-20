@@ -117,14 +117,26 @@ abstract class ApiSource
 
     /**
      * Consulta GraphQL (Hardcover, AniList): siempre POST, y puede responder 200 con errores dentro.
-     * Cada llamada espera su turno y un 429 frena a toda la web. Devuelve el contenido de `data`.
+     * Devuelve el contenido de `data`.
      */
     protected function graphql(string $query, array $variables): array
+    {
+        $data = $this->send($this->url, ['query' => $query, 'variables' => $variables]);
+
+        if (isset($data['errors'])) {
+            throw new RuntimeException("{$this->name}: " . json_encode($data['errors']));
+        }
+
+        return $data['data'] ?? [];
+    }
+
+    /** Petición POST con JSON (VNDB, y las GraphQL por dentro). Espera su turno; un 429 frena a toda la web */
+    protected function send(string $url, array $payload): array
     {
         $this->waitTurn();
 
         try {
-            $response = $this->http()->post($this->url, ['query' => $query, 'variables' => $variables]);
+            $response = $this->http()->post($url, $payload);
         } catch (ConnectionException $e) {
             throw new RuntimeException("No se pudo conectar con {$this->name}.", previous: $e);
         }
@@ -149,11 +161,7 @@ abstract class ApiSource
             throw new RuntimeException("{$this->name} ha respondido algo que no es JSON.");
         }
 
-        if (isset($data['errors'])) {
-            throw new RuntimeException("{$this->name}: " . json_encode($data['errors']));
-        }
-
-        return $data['data'] ?? [];
+        return $data;
     }
 
     private function cacheKey(): string
@@ -167,7 +175,4 @@ abstract class ApiSource
 
     /** Busqueda de resultados */
     abstract public function search(string $search): array;
-
-    /** Atribuciones caracteristicas */
-    abstract public function attribution(): void;
 }

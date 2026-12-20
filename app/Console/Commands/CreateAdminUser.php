@@ -5,15 +5,16 @@ namespace App\Console\Commands;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Rules\BirthDate;
+use App\Services\SiteContentService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
 /**
  * Crea un usuario desde la consola. En una instalación nueva, el primero debe ser el administrador:
- * los seeders le asocian el contenido de la web (User::primaryAdmin) y no arrancan sin él.
+ * al crearlo se suben los textos legales, community y las políticas de database/recipes (SiteContentService).
  *
- *   php artisan migrate → php artisan app:create-user → php artisan db:seed …
+ *   php artisan migrate → php artisan app:create-user
  *
  * La contraseña solo se pide de forma oculta: no hay opción para pasarla, quedaría en el historial.
  */
@@ -23,7 +24,7 @@ class CreateAdminUser extends Command
 
     protected $description = 'Crea un usuario (por defecto, administrador) pidiendo sus datos';
 
-    public function handle(): int
+    public function handle(SiteContentService $content): int
     {
         if (! $this->input->isInteractive()) {
             $this->error('Este comando pide la contraseña: ejecútalo en una terminal interactiva.');
@@ -61,6 +62,11 @@ class CreateAdminUser extends Command
         $user->forceFill(['role' => UserRole::from($data['role']), 'birth_date' => $data['birth_date'], 'email_verified_at' => now()])->save();
 
         $this->info("Usuario «{$user->name}» creado con el rol {$user->role->value} y el correo verificado.");
+
+        // Instalación nueva: los textos del sitio necesitan un administrador. Solo crea los que falten
+        if ($user->isAdmin() && User::admins()->count() === 1) {
+            $this->info('Textos del sitio creados: ' . count($content->install()['created']));
+        }
 
         return self::SUCCESS;
     }

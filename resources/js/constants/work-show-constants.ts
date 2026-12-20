@@ -48,6 +48,7 @@ export const DATA_WORK_SHOW = {
             authors: { one: "Autor", many: "Autores" },
             cover_credit: "Portada",
             source: (name: string) => `Datos de ${name}`,
+            license: (name: string) => `Contiene información de ${name}, disponible bajo la`,
             claim: "¿Es tuya esta portada o algo de esta ficha? Reclámalo",
             synonyms: { title: "También conocida como", all: "Ver todos", less: "Ver menos" },
             groups: {
@@ -79,7 +80,43 @@ export const DATA_WORK_SHOW = {
             images: "Gestionar imágenes",
             imagesHint: "Ordenar, reemplazar o quitar las imágenes del post (formulario del post)",
             draft: "Aún no está publicado: solo tú puedes verlo. Escribe el contenido aquí y publícalo desde el formulario del post.",
-            leave: "Tienes cambios sin guardar. Si sales, se perderán. ¿Quieres salir?",
+            leave: "Tienes cambios sin guardar. Si sales, quedarán como borrador en este navegador. ¿Quieres salir?",
+            shorter: "El texto es mucho más corto que el guardado. ¿Quieres guardarlo igualmente?",
+            /** Avisos y herramientas de PostEditorPanel */
+            panel: {
+                download: "Descargar .md",
+                copy: "Copiar Markdown",
+                copied: "Markdown copiado",
+                copyError: "No se ha podido copiar. Descárgalo.",
+                retry: "Reintentar",
+                close: "Cerrar aviso",
+                offline: "Sin conexión. Puedes seguir escribiendo: el texto queda como borrador en este navegador.",
+                unstored: "Este navegador no puede guardar borradores. Descarga el texto antes de salir.",
+                savedAt: (time: string) => `Guardado a las ${time}`,
+                recovery: {
+                    title: (date: string) => `Tienes cambios sin guardar del ${date}`,
+                    text: "Se quedaron en este navegador. Elige qué hacer con ellos antes de seguir escribiendo.",
+                    recover: "Recuperar",
+                    discard: "Descartar",
+                    confirm: "¿Seguro que quieres descartar el borrador? No se puede deshacer.",
+                },
+                conflict: {
+                    mine: "Tu texto",
+                    saved: "Texto guardado",
+                    keep: "Guardar el mío",
+                    use: "Quedarme con el guardado",
+                    confirm: "Se descartará tu texto. ¿Quieres quedarte con el guardado?",
+                },
+                history: {
+                    title: "Versiones anteriores",
+                    loading: "Cargando versiones…",
+                    empty: "Aún no hay versiones anteriores.",
+                    error: "No se han podido cargar las versiones.",
+                    load: "Cargar en el editor",
+                    words: (n: number) => n === 1 ? "1 palabra" : `${n} palabras`,
+                    confirm: "Se sustituirá el texto del editor, que tiene cambios sin guardar. ¿Quieres continuar?",
+                },
+            },
             /**
              * from: idioma del texto cargado (source.fallback_locale) · to: versión que se edita (source.locale)
              */
@@ -95,9 +132,12 @@ export const DATA_WORK_SHOW = {
                 create: (name: string) => `Crear la versión en ${name}`,
             },
             errors: {
-                conflict: "La publicación ha cambiado desde que la abriste. Copia tus cambios y recarga la página antes de guardar.",
-                session: "Tu sesión ha caducado. Copia tus cambios, recarga la página e inicia sesión.",
-                generic: "No se ha podido guardar. Inténtalo de nuevo.",
+                conflict: "El contenido ha cambiado desde que lo abriste. Elige con qué texto quedarte.",
+                session: "Tu sesión ha caducado. Tu texto queda como borrador en este navegador: recarga la página, inicia sesión y recupéralo.",
+                timeout: "El servidor no responde. Comprueba tu conexión y vuelve a intentarlo: no se duplicará.",
+                offline: "No hay conexión con el servidor. Tu texto queda como borrador en este navegador.",
+                size: "El texto es demasiado grande para guardarlo. Divídelo o quita las imágenes pegadas dentro del texto.",
+                generic: "No se ha podido guardar. Tu texto queda como borrador en este navegador.",
             },
         }
     },
@@ -136,6 +176,7 @@ export const DATA_WORK_SHOW = {
             authors: { one: "Author", many: "Authors" },
             cover_credit: "Cover",
             source: (name: string) => `Data from ${name}`,
+            license: (name: string) => `Contains information from ${name}, made available under the`,
             claim: "Is this cover or something on this page yours? Claim it",
             synonyms: { title: "Also known as", all: "Show all", less: "Show less" },
             groups: {
@@ -167,7 +208,43 @@ export const DATA_WORK_SHOW = {
             images: "Manage images",
             imagesHint: "Reorder, replace or remove the post images (post form)",
             draft: "Not published yet: only you can see it. Write the content here and publish it from the post form.",
-            leave: "You have unsaved changes. If you leave, they will be lost. Do you want to leave?",
+            leave: "You have unsaved changes. If you leave, they will be kept as a draft in this browser. Do you want to leave?",
+            shorter: "The text is much shorter than the saved one. Do you want to save it anyway?",
+            /** PostEditorPanel notices and tools */
+            panel: {
+                download: "Download .md",
+                copy: "Copy Markdown",
+                copied: "Markdown copied",
+                copyError: "It could not be copied. Download it instead.",
+                retry: "Try again",
+                close: "Close notice",
+                offline: "You are offline. You can keep writing: the text is kept as a draft in this browser.",
+                unstored: "This browser can't keep drafts. Download the text before leaving.",
+                savedAt: (time: string) => `Saved at ${time}`,
+                recovery: {
+                    title: (date: string) => `You have unsaved changes from ${date}`,
+                    text: "They were kept in this browser. Choose what to do with them before you keep writing.",
+                    recover: "Recover",
+                    discard: "Discard",
+                    confirm: "Are you sure you want to discard the draft? This can't be undone.",
+                },
+                conflict: {
+                    mine: "Your text",
+                    saved: "Saved text",
+                    keep: "Save mine",
+                    use: "Keep the saved one",
+                    confirm: "Your text will be discarded. Do you want to keep the saved one?",
+                },
+                history: {
+                    title: "Previous versions",
+                    loading: "Loading versions…",
+                    empty: "There are no previous versions yet.",
+                    error: "The versions could not be loaded.",
+                    load: "Load into the editor",
+                    words: (n: number) => n === 1 ? "1 word" : `${n} words`,
+                    confirm: "The editor text has unsaved changes and will be replaced. Do you want to continue?",
+                },
+            },
             /**
              * from: language of the loaded text (source.fallback_locale) · to: version being edited (source.locale)
              */
@@ -183,9 +260,12 @@ export const DATA_WORK_SHOW = {
                 create: (name: string) => `Create the ${name} version`,
             },
             errors: {
-                conflict: "The post has changed since you opened it. Copy your changes and reload the page before saving.",
-                session: "Your session has expired. Copy your changes, reload the page and log in.",
-                generic: "It could not be saved. Please try again.",
+                conflict: "The content has changed since you opened it. Choose which text to keep.",
+                session: "Your session has expired. Your text is kept as a draft in this browser: reload the page, log in and recover it.",
+                timeout: "The server is not responding. Check your connection and try again: it won't be duplicated.",
+                offline: "The server can't be reached. Your text is kept as a draft in this browser.",
+                size: "The text is too large to save. Split it or remove the images pasted inside the text.",
+                generic: "It could not be saved. Your text is kept as a draft in this browser.",
             },
         }
     },

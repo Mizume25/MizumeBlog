@@ -11,4 +11,6 @@ return [
     'google_failed' => 'No se ha podido entrar con Google. Inténtalo de nuevo.',
     'birth_date_invalid' => 'Escribe una fecha de nacimiento válida.',
     'minimum_age' => 'Debes tener al menos :age años para tener una cuenta. Si crees que es un error, escríbenos al correo del aviso legal.',
+
+    'delete_with_content' => 'Tu cuenta tiene publicaciones en la web. Escribe a :email para eliminarla y decidir qué hacer con ellas.',
 ];

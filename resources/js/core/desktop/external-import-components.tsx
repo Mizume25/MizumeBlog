@@ -1,8 +1,8 @@
 /**
- * @fileoverview Diálogo «Buscar en Hardcover» de Crear obra: Buscar → Elegir → Confirmar → Añadir.
+ * @fileoverview Diálogo «Buscar obra» de Crear obra (Hardcover, AniList, VNDB): Buscar → Elegir → Confirmar → Añadir.
  *
  * El paso de confirmación enseña la obra ya convertida a nuestras fichas: qué autores y etiquetas se
- * reutilizan y cuáles se crean. El editor solo confirma categoría y medio; el resto lo vuelve a leer el servidor.
+ * reutilizan y cuáles se crean. El editor solo confirma lo que la fuente no fija (categoría, medio, título en español); el resto lo vuelve a leer el servidor.
  *
  * Modal de React Aria, como PostMediaDialog: los selects son nativos y no hay conflicto con Radix.
  */
@@ -11,12 +11,13 @@ import ConfirmDuplicate from "@/components/confirm-duplicate"
 import ConsentTerms from "@/components/consent-terms"
 import InputError from "@/components/input-error"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
-import { EXTERNAL_IMPORT_CONSTANTS } from "@/constants/external-import-constants"
-import { CATEGORY_SELECT, CATEGORY_VALUE, MEDIUM_BY_CATEGORY, WORK_FORM_CONSTANT } from "@/constants/work-form-constants"
-import useExternalImport, { mediumFor } from "@/hooks/custom/use-external-import"
+import { EXTERNAL_IMPORT_CONSTANTS, mediumsOf, SOURCE_NAMES, SOURCE_RULES } from "@/constants/external-import-constants"
+import { detailRows } from "@/constants/work-details-constants"
+import { CATEGORY_SELECT, CATEGORY_VALUE, WORK_FORM_CONSTANT } from "@/constants/work-form-constants"
+import useExternalImport, { abbreviationOptions, mediumFor, titleOptions } from "@/hooks/custom/use-external-import"
 import { cn } from "@/lib/utils"
 import { Lang } from "@/store/lang-store"
-import { ExternalSearchResult, ExternalWorkPreview } from "@/types/custom/external-import-types"
+import { ExternalSearchResult, ExternalSource, ExternalWorkPreview } from "@/types/custom/external-import-types"
 import { ExternalImportInput, ExternalImportOutput } from "@/types/schemas"
 import { ArrowLeft, BookOpen, ExternalLink, Search, TriangleAlert, X } from "lucide-react"
 import { ReactNode, useState } from "react"
@@ -33,26 +34,26 @@ const FIELD = `w-full rounded-md border border-input bg-input px-3 py-2 text-sm 
 const LABEL = "text-xs font-bold uppercase tracking-wide opacity-85"
 
 /** Botón de la página de crear obra. Abre el diálogo; el diálogo no llama a nada hasta que se busca */
-export function ExternalImportButton({ lang }: { lang: Lang }) {
+export function ExternalImportButton({ lang, sources }: { lang: Lang, sources: ExternalSource[] }) {
     const T = EXTERNAL_IMPORT_CONSTANTS[lang]
     const [open, setOpen] = useState(false)
 
     return (
         <div className="mx-auto mb-6 flex w-full max-w-7xl flex-col items-start justify-between gap-3 rounded-lg border border-border/50 bg-secondary p-4 text-secondary-foreground sm:flex-row sm:items-center">
-            <p className="text-sm opacity-80">{T.open_hint}</p>
+            <p className="text-sm opacity-80">{T.open_hint(new Intl.ListFormat(lang, { type: "disjunction" }).format(sources.map((source) => SOURCE_NAMES[source])))}</p>
             <button type="button" onClick={() => setOpen(true)} className={`${PRIMARY} inline-flex shrink-0 items-center gap-2`}>
                 <BookOpen className="size-4" aria-hidden="true" />
                 {T.open}
             </button>
             {/* Montado solo al abrir: cerrar descarta los pasos a medias */}
-            {open && <ExternalImportDialog lang={lang} onClose={() => setOpen(false)} />}
+            {open && <ExternalImportDialog lang={lang} sources={sources} onClose={() => setOpen(false)} />}
         </div>
     )
 }
 
-function ExternalImportDialog({ lang, onClose }: { lang: Lang, onClose: () => void }) {
+function ExternalImportDialog({ lang, sources, onClose }: { lang: Lang, sources: ExternalSource[], onClose: () => void }) {
     const T = EXTERNAL_IMPORT_CONSTANTS[lang]
-    const { step, search, choose, confirm, error } = useExternalImport(T.errors)
+    const { step, source, search, choose, confirm, error } = useExternalImport(T.errors, sources)
 
     return (
         // Sin isDismissable: un clic fuera no descarta lo elegido
@@ -80,8 +81,8 @@ function ExternalImportDialog({ lang, onClose }: { lang: Lang, onClose: () => vo
 
                     <div className="min-h-0 flex-1 overflow-y-auto pr-1">
                         {step === "search" || !confirm.preview
-                            ? <SearchStep T={T} search={search} choose={choose} />
-                            : <ConfirmStep T={T} lang={lang} preview={confirm.preview} form={confirm.form} terms={confirm.terms} processing={confirm.processing} onBack={confirm.onBack} onImport={confirm.onImport} />}
+                            ? <SearchStep T={T} lang={lang} sources={sources} source={source} search={search} choose={choose} />
+                            : <ConfirmStep T={T} lang={lang} source={source.value} preview={confirm.preview} form={confirm.form} terms={confirm.terms} processing={confirm.processing} onBack={confirm.onBack} onImport={confirm.onImport} />}
                     </div>
 
                     {/* En otra pestaña: salir de la página descartaría los pasos a medias */}
@@ -97,24 +98,43 @@ function ExternalImportDialog({ lang, onClose }: { lang: Lang, onClose: () => vo
 // --- Paso 1: buscar y elegir ---
 
 type SearchState = ReturnType<typeof useExternalImport>["search"]
+type SourceState = ReturnType<typeof useExternalImport>["source"]
 type ChooseState = ReturnType<typeof useExternalImport>["choose"]
 
-function SearchStep({ T, search, choose }: { T: Texts, search: SearchState, choose: ChooseState }) {
+function SearchStep({ T, lang, sources, source, search, choose }: { T: Texts, lang: Lang, sources: ExternalSource[], source: SourceState, search: SearchState, choose: ChooseState }) {
+    const S = T.sources[source.value]
+
     return (
         <div className="flex flex-col gap-4">
-            {/* Solo con el botón (o Intro): escribir no llama a Hardcover */}
+            {/* Elegir la fuente no busca nada. Con una sola no hay qué elegir */}
+            {sources.length > 1 && (
+                <fieldset disabled={source.disabled} className="flex flex-col gap-1">
+                    <legend className={`${LABEL} mb-1`}>{T.source}</legend>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                        {sources.map((value) => (
+                            <label key={value} className="flex cursor-pointer flex-col rounded-md border border-border px-3 py-2 transition-colors has-checked:border-mizume-tertiary has-checked:bg-mizume-tertiary has-checked:text-mizume-tertiary-foreground has-focus-visible:ring-2 has-focus-visible:ring-input-focus has-disabled:cursor-not-allowed has-disabled:opacity-60">
+                                <input type="radio" name="external-source" value={value} checked={source.value === value} onChange={() => source.onSource(value)} className="sr-only" />
+                                <span className="text-sm font-bold">{T.sources[value].kind}</span>
+                                <span className="text-xs">{SOURCE_NAMES[value]}</span>
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
+            )}
+
+            {/* Solo con el botón (o Intro): escribir no llama a la fuente */}
             <form
                 role="search"
                 onSubmit={(e) => { e.preventDefault(); search.onSearch() }}
                 className="flex flex-col gap-2 sm:flex-row sm:items-end"
             >
                 <label className="flex flex-1 flex-col gap-1">
-                    <span className={LABEL}>{T.search.label}</span>
+                    <span className={LABEL}>{S.label}</span>
                     <input
                         type="search"
                         value={search.value}
                         onChange={(e) => search.setValue(e.target.value)}
-                        placeholder={T.search.placeholder}
+                        placeholder={S.placeholder}
                         minLength={2}
                         maxLength={100}
                         autoFocus
@@ -128,13 +148,13 @@ function SearchStep({ T, search, choose }: { T: Texts, search: SearchState, choo
             </form>
 
             <div aria-live="polite">
-                {search.results === null && <BlocTurtleMessage status="thinking" text={T.search.idle} imageClassName="h-20 w-20" />}
+                {search.results === null && <BlocTurtleMessage status="thinking" text={S.idle} imageClassName="h-20 w-20" />}
                 {search.results?.length === 0 && <BlocTurtleMessage status="confused" text={T.search.empty} imageClassName="h-20 w-20" />}
                 {search.results && search.results.length > 0 && (
                     <section aria-label={T.search.results}>
                         <ul className="flex flex-col gap-2">
                             {search.results.map((result) => (
-                                <SearchResult key={result.id} T={T} result={result} choose={choose} />
+                                <SearchResult key={result.id} T={T} lang={lang} source={source.value} result={result} choose={choose} />
                             ))}
                         </ul>
                     </section>
@@ -144,7 +164,7 @@ function SearchStep({ T, search, choose }: { T: Texts, search: SearchState, choo
     )
 }
 
-function SearchResult({ T, result, choose }: { T: Texts, result: ExternalSearchResult, choose: ChooseState }) {
+function SearchResult({ T, lang, source, result, choose }: { T: Texts, lang: Lang, source: ExternalSource, result: ExternalSearchResult, choose: ChooseState }) {
     const loading = choose.choosing === result.id
 
     return (
@@ -157,10 +177,11 @@ function SearchResult({ T, result, choose }: { T: Texts, result: ExternalSearchR
                     {result.year && ` · ${result.year}`}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
+                    {result.medium && <Badge tone="neutral">{WORK_FORM_CONSTANT[lang].select_medium.options[result.medium]}</Badge>}
                     {result.imported
                         ? <Badge tone="warning">{T.search.imported}</Badge>
                         : result.duplicate && <Badge tone="warning">{T.search.duplicate}</Badge>}
-                    <SourceLink href={result.url}>{T.search.view_source}</SourceLink>
+                    <SourceLink href={result.url}>{T.search.view_source(SOURCE_NAMES[source])}</SourceLink>
                 </div>
             </div>
             <button
@@ -182,6 +203,7 @@ function SearchResult({ T, result, choose }: { T: Texts, result: ExternalSearchR
 interface ConfirmStepProps {
     T: Texts
     lang: Lang
+    source: ExternalSource
     preview: ExternalWorkPreview
     form: UseFormReturn<ExternalImportInput, unknown, ExternalImportOutput>
     terms: ReturnType<typeof useExternalImport>["confirm"]["terms"]
@@ -190,20 +212,23 @@ interface ConfirmStepProps {
     onImport: () => void
 }
 
-function ConfirmStep({ T, lang, preview, form, terms, processing, onBack, onImport }: ConfirmStepProps) {
+function ConfirmStep({ T, lang, source, preview, form, terms, processing, onBack, onImport }: ConfirmStepProps) {
     const WORK = WORK_FORM_CONSTANT[lang]
     const { register, watch, setValue, control, formState: { errors } } = form
     const category = watch("category") as CATEGORY_VALUE
+    const name = SOURCE_NAMES[source]
+    const mediums = mediumsOf(source, category ?? "literatura")
+    // Los del medio elegido: si el editor lo cambia, los demás se descartan al guardar
+    const details = detailRows(preview.details, watch("medium"), lang)
+    const titles = preview.title_es ? [] : titleOptions(preview.synonyms)
+    const abbreviations = abbreviationOptions(preview.synonyms)
 
     return (
         <form onSubmit={(e) => { e.preventDefault(); onImport() }} className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-                <button type="button" onClick={onBack} disabled={processing} className={`${SECONDARY} inline-flex w-fit items-center gap-2`}>
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    {T.confirm.back}
-                </button>
-                <p className="text-sm opacity-80">{T.confirm.intro}</p>
-            </div>
+            <button type="button" onClick={onBack} disabled={processing} className={`${SECONDARY} inline-flex w-fit items-center gap-2`}>
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                {T.confirm.back}
+            </button>
 
             {preview.imported && (
                 <div role="alert" className="flex items-start gap-2 rounded-md border border-yellow-500/50 bg-yellow-500/10 p-3 text-sm">
@@ -247,35 +272,67 @@ function ConfirmStep({ T, lang, preview, form, terms, processing, onBack, onImpo
                     <div className="flex flex-col gap-2">
                         <Cover src={preview.cover} className="h-44 w-32" />
                         <p className="text-xs opacity-85">
-                            {!preview.cover ? T.confirm.missing_cover : preview.copy_cover ? T.confirm.copy_cover : T.confirm.no_cover}
+                            {!preview.cover ? T.confirm.missing_cover : preview.copy_cover ? T.confirm.copy_cover(name) : preview.link_cover ? T.confirm.link_cover(name) : T.confirm.no_cover}
                         </p>
                     </div>
                     <dl className="grid gap-3 sm:grid-cols-2">
                         <Field label={T.confirm.title}><dd className="font-bold">{preview.title}</dd></Field>
                         <Field label={T.confirm.date}><dd>{preview.publish_date ?? T.confirm.no_date}</dd></Field>
 
-                        {!preview.category && <p className="text-sm font-bold sm:col-span-2">{T.confirm.choose_medium}</p>}
+                        {preview.title_es && <Field label={T.confirm.title_es}><dd lang="es" className="font-bold">{preview.title_es}</dd></Field>}
 
-                        {/* Categoría y medio: los propone el tipo de Hardcover y los confirma el editor */}
-                        <label className="flex flex-col gap-1">
+                        {titles.length > 0 && (
+                            <label className="flex flex-col gap-1">
+                                <span className={LABEL}>{T.confirm.title_es}</span>
+                                <select {...register("title_es")} className={FIELD}>
+                                    <option value="">{T.confirm.none}</option>
+                                    {titles.map((value) => <option key={value} value={value}>{value}</option>)}
+                                </select>
+                                <InputError message={errors.title_es?.message} />
+                            </label>
+                        )}
+                        {abbreviations.length > 0 && (
+                            <label className="flex flex-col gap-1">
+                                <span className={LABEL}>{T.confirm.abbreviation}</span>
+                                <select {...register("abbreviation")} className={FIELD}>
+                                    <option value="">{T.confirm.none_abbreviation}</option>
+                                    {abbreviations.map((value) => <option key={value} value={value}>{value}</option>)}
+                                </select>
+                                <InputError message={errors.abbreviation?.message} />
+                            </label>
+                        )}
+
+                        {/* Categoría y medio: los propone la fuente y los confirma el editor, salvo los que ella fija */}
+                        {SOURCE_RULES[source].category
+                            ? <Field label={T.confirm.category}><dd>{WORK.select.options[category]}</dd></Field>
+                            : <label className="flex flex-col gap-1">
                             <span className={LABEL}>{T.confirm.category}</span>
                             <select
                                 {...register("category", {
-                                    onChange: (e) => setValue("medium", mediumFor(e.target.value as CATEGORY_VALUE, watch("medium"))),
+                                    onChange: (e) => setValue("medium", mediumFor(source, e.target.value as CATEGORY_VALUE, watch("medium"))),
                                 })}
                                 className={FIELD}
                             >
                                 {CATEGORY_SELECT.map((value) => <option key={value} value={value}>{WORK.select.options[value]}</option>)}
                             </select>
                             <InputError message={errors.category?.message} />
-                        </label>
-                        <label className="flex flex-col gap-1">
+                        </label>}
+                        {mediums.length === 1
+                            ? <Field label={T.confirm.medium}><dd>{WORK.select_medium.options[mediums[0]]}</dd></Field>
+                            : <label className="flex flex-col gap-1">
                             <span className={LABEL}>{T.confirm.medium}</span>
                             <select {...register("medium")} className={FIELD}>
-                                {MEDIUM_BY_CATEGORY[category ?? "literatura"].map((value) => <option key={value} value={value}>{WORK.select_medium.options[value]}</option>)}
+                                {mediums.map((value) => <option key={value} value={value}>{WORK.select_medium.options[value]}</option>)}
                             </select>
                             <InputError message={errors.medium?.message} />
-                        </label>
+                        </label>}
+
+                        {details.map(({ field, label, value }) => <Field key={field} label={label}><dd>{value}</dd></Field>)}
+                        {preview.links.length > 0 && (
+                            <Field label={T.confirm.links} className="sm:col-span-2">
+                                {preview.links.map((link) => <dd key={link.url} className="min-w-0 break-all"><SourceLink href={link.url}>{link.label}</SourceLink></dd>)}
+                            </Field>
+                        )}
 
                         <Field label={T.confirm.sinopsi} className="sm:col-span-2">
                             <dd lang="en" className="max-h-40 overflow-y-auto whitespace-pre-line text-sm">{preview.sinopsi ?? T.confirm.no_sinopsi}</dd>
@@ -323,7 +380,6 @@ function ConfirmStep({ T, lang, preview, form, terms, processing, onBack, onImpo
 
             {preview.content_warnings.length > 0 && (
                 <Section title={T.confirm.warnings}>
-                    <p className="text-xs opacity-85">{T.confirm.warnings_hint}</p>
                     <ul lang="en" className="flex flex-wrap gap-2">
                         {preview.content_warnings.map((warning) => (
                             <li key={warning}><Badge tone="warning">{warning}</Badge></li>
@@ -332,10 +388,17 @@ function ConfirmStep({ T, lang, preview, form, terms, processing, onBack, onImpo
                 </Section>
             )}
 
-            <SourceLink href={preview.url}>{T.confirm.source}</SourceLink>
+            <SourceLink href={preview.url}>{T.confirm.source(name)}</SourceLink>
 
             <ConfirmDuplicate control={control} />
             <ConsentTerms terms={terms} control={control} />
+
+            <details className="rounded-lg border border-border/60 px-4 py-3">
+                <summary className={`cursor-pointer rounded font-bold ${FOCUS_RING}`}>{T.confirm.help}</summary>
+                <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm">
+                    {[...T.sources[source].help, ...T.confirm.notes].map((note) => <li key={note}>{note}</li>)}
+                </ul>
+            </details>
 
             <div className="flex justify-end">
                 <button type="submit" disabled={processing || preview.imported !== null} aria-busy={processing} className={PRIMARY}>
@@ -376,7 +439,7 @@ function Badge({ tone, children }: { tone: keyof typeof BADGE_TONES, children: R
     return <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", BADGE_TONES[tone])}>{children}</span>
 }
 
-/** Portada desde el servidor de Hardcover. Si se copia (copy_cover), lo hace el servidor al añadir */
+/** Portada desde el servidor de la fuente. Si se copia (copy_cover), lo hace el servidor al añadir */
 function Cover({ src, className }: { src: string | null, className?: string }) {
     const [failed, setFailed] = useState(false)
 

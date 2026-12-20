@@ -36,6 +36,7 @@ import {
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { cn, goBack } from '@/lib/utils';
+import { clearDrafts, confirmLogout } from '@/lib/post-drafts';
 
 interface RenderProfileProps {
     isMobile: boolean
@@ -48,6 +49,9 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
 
     /** Taller: editores y administradores. Los demás van al formulario para solicitar ser editor */
     const canWrite = role === "editor" || role === "admin"
+
+    const lang = useLangStore((l) => l.lang)
+    const userId = user?.id ?? 0
 
     return (
         <SidebarMenu>
@@ -128,7 +132,8 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                         <DropdownMenuSeparator />
                         <DropdownMenuItem>
                             <LogOut className='text-sidebar-accent' />
-                            <Link href={route("logout")} method="post" as="button">
+                            <Link href={route("logout")} method="post" as="button"
+                                onBefore={() => confirmLogout(userId, lang)} onSuccess={() => clearDrafts(userId)}>
                                 {content.sidebar.profile.sessionOut.content}
                             </Link>
                         </DropdownMenuItem>
@@ -216,7 +221,7 @@ export const BlogNavigation = ({ routes, isMobile }: BlogNavigationProps) => {
         : index === LAST_ITEM ? "min-w-0" : "shrink-0"
 
     return ROUTES.map((r, index) => (
-        <React.Fragment key={r.url || index}>
+        <React.Fragment key={`${index}-${r.url}`}>
             <BreadcrumbItem className={cn("text-header-muted text-sm", crumbClass(index))}>
                 <BreadcrumbPage className="flex min-w-0 items-center text-header-muted text-sm">
                     <Button

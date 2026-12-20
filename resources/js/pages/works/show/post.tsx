@@ -1,4 +1,5 @@
 import { BlocSectionPage } from "@/blocs/bloc-manage-info"
+import PostEditorPanel from "@/core/post/PostEditorPanel"
 import { EditorVersions, PageProgress, PostSections, PostSidebar } from "@/core/desktop/work-show-components"
 import usePostEditor from "@/hooks/custom/use-post-editor"
 import usePostSections from "@/hooks/custom/use-post-sections"
@@ -8,15 +9,12 @@ import { DATA_WORK_SHOW } from "@/constants/work-show-constants"
 import { WorkShowPostProps } from "@/types/custom/work-show-types"
 import { Head, Link, router } from "@inertiajs/react"
 import { Images } from "lucide-react"
-import { lazy, Suspense, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import Switch from "react-switch"
 import LocaleBadges from "@/components/locale-badges"
 import { PostLocales } from "@/types/definitions"
 
 
-
-/** Carga diferida: quien solo lee el post no descarga el editor */
-const PostEditor = lazy(() => import("@/core/post/PostEditor"))
 
 /**
  * works/show/post: lectura del post por secciones.
@@ -30,8 +28,9 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
 
   const { isMobile, section, setSection, direction, onIndex, totalSections, body } = usePostSections(build)
 
-  const { editorKey, content, setContent, dirty, saving, save } =
-    usePostEditor(source, post.id, route("works.posts.content.update", [work.slug, post.id]), DATA.editor)
+  const editor = usePostEditor(source, post.id, route("works.posts.content.update", [work.slug, post.id]), DATA.editor)
+
+  const { dirty, saving } = editor
 
   /** Solo el autor recibe `source` del servidor: los demás no pueden editar */
   const isOwner = source !== null;
@@ -123,14 +122,9 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
           {DATA.editor.fallback(source.fallback_locale, source.locale)}
         </p>
       )}
-      {edit && isOwner ? (
-        <Suspense fallback={<div className="min-h-96 animate-pulse rounded-xl bg-mizume-fourthary" />}>
-          {/* La key incluye el idioma del contenido: cada versión monta su propio editor */}
-          <PostEditor key={editorKey} value={content} onChange={setContent} lang={lang}
-            dirty={dirty} saving={saving} onSave={save}
-            uploadUrl={route("works.posts.media.store", [work.slug, post.id])}
-          />
-        </Suspense>
+      {edit && source ? (
+        <PostEditorPanel editor={editor} T={DATA.editor.panel} lang={lang} locale={source.locale} title={post.title}
+          uploadUrl={route("works.posts.media.store", [work.slug, post.id])} />
       ) : (
         <PostSections postId={post.id} body={body} section={section} direction={direction} />
       )

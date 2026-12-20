@@ -9,6 +9,7 @@ import { useState } from "react"
 import LocaleBadges from "@/components/locale-badges"
 import { DATA_BACKOFFICE, DATA_BACKOFFICE_POLICIES } from "@/constants/backoffice-constants"
 import { CreateLink, DeleteButton, LinkCard, ListSection } from "@/core/desktop/backoffice-components"
+import { AUDIENCE_CSS } from "@/core/desktop/policies-index-components"
 import { WorkShopMain } from "@/core/desktop/workshop-components"
 import BackofficeLayout from "@/layouts/app/backoffice-layout"
 import { useLangStore } from "@/store/lang-store"
@@ -77,6 +78,7 @@ function BackofficePolicies({ policies, trash }: BackofficePoliciesProps) {
                                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_CSS[post.status]}`}>
                                     {TEXT.status[post.status]}{post.status === "scheduled" && ` · ${post.publish_date}`}
                                 </span>
+                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${AUDIENCE_CSS[post.audience]}`}>{TEXT.audience[post.audience]}</span>
                                 <LocaleBadges locales={post.locales} lang={lang} />
                             </div>
                             <p className="mt-2 line-clamp-2 text-sm font-light opacity-80">{post.description || TEXT.noDescription}</p>

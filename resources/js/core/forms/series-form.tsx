@@ -148,7 +148,7 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                     </div>
                 )}
 
-                <HelpForms className="rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground" lang={lang} helpText={DATA.help} notes={DATA.notes} />
+                <HelpForms className="rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground" lang={lang} helpText={DATA.help} notes={DATA.notes} policies={["series"]} />
 
                 <ConsentTerms terms={terms} control={control} />
 

@@ -15,6 +15,7 @@ import UnmoderatedNotice from '@/components/unmoderated-notice';
 import { formatDate } from '@/lib/utils';
 import { BlogItems, type DATA_ENTITIES_TYPE } from '@/core/desktop/utils-components';
 import { Lang } from '@/store/lang-store';
+import { WORK_FORM_CONSTANT } from '@/constants/work-form-constants';
 
 /**
  *  Interfaces necesarias para la pagina
@@ -119,7 +120,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
 
   const info: Record<string, unknown> = {
     category: work.category,
-    medium: work.medium,
+    medium: WORK_FORM_CONSTANT[lang].select_medium.options[work.medium],
     publish_date: work.publish_date,
     authors: work.authors ?? [],
     // Fecha de verificación de la ficha; sin ella, "Sin moderar"

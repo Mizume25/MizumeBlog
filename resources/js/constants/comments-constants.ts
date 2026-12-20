@@ -7,6 +7,7 @@ import { Lang } from "@/store/lang-store"
 const es = {
     title: "Comentarios",
     refresh: "Actualizar comentarios",
+    rules: "Normas de los comentarios",
     loading: "Cargando…",
     empty: "¡Sé el primero en comentar!",
     guest: "Si quieres ver los comentarios, ¡regístrate!",
@@ -34,6 +35,7 @@ const es = {
 
 const en: typeof es = {
     title: "Comments",
+    rules: "Comment rules",
     refresh: "Refresh comments",
     loading: "Loading…",
     empty: "Be the first to comment!",

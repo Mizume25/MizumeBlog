@@ -88,7 +88,7 @@ export const WORK_FORM_CONSTANT = {
             title: "Medio",
             options: {
                 libro: "Libro",
-                poema: "Poema",
+                poema: "Poesía",
                 novela: "Novela",
                 novela_ligera: "Novela ligera",
                 anime: "Anime",
@@ -249,7 +249,7 @@ export const WORK_FORM_CONSTANT = {
             title: "Medium",
             options: {
                 libro: "Book",
-                poema: "Poem",
+                poema: "Poetry",
                 novela: "Novel",
                 novela_ligera: "Light novel",
                 anime: "Anime",

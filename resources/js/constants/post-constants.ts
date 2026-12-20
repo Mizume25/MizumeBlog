@@ -30,6 +30,12 @@ export const POST_CONSTANTS_DATA = {
                 publish_date: "Fecha de publicación",
                 content: "Contenido (.md)",
             },
+            /** Solo políticas */
+            audience: {
+                label: "Dirigida a",
+                options: [{ value: "users", label: "Usuarios" }, { value: "editors", label: "Editores" }],
+                hint: "Las políticas para usuarios las ve todo el mundo. Las de editores solo salen en la lista a editores y administradores.",
+            },
             placeholders: {
                 title: "Mi lectura de Ataque a los Titanes",
                 description: "Resumen breve que se muestra en las listas y al compartir el post.",
@@ -154,6 +160,12 @@ export const POST_CONSTANTS_DATA = {
                 description: "Description",
                 publish_date: "Publish date",
                 content: "Content (.md)",
+            },
+            /** Policies only */
+            audience: {
+                label: "Aimed at",
+                options: [{ value: "users", label: "Users" }, { value: "editors", label: "Editors" }],
+                hint: "Policies for users are visible to everyone. Those for editors are only listed for editors and administrators.",
             },
             placeholders: {
                 title: "My reading of Attack on Titan",

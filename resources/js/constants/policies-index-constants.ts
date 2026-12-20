@@ -13,6 +13,10 @@ export const DATA_POLICIES_INDEX = {
                 label: "Buscador",
                 placeholder: "Buscar política...",
             },
+            audience: {
+                label: "Dirigidas a",
+                options: [{ value: "", label: "Todas" }, { value: "users", label: "Usuarios" }, { value: "editors", label: "Editores" }],
+            },
             apply: "Aplicar",
             reset: "Resetear",
             orderBy: {
@@ -25,6 +29,7 @@ export const DATA_POLICIES_INDEX = {
             by: "Por",
             noDescription: "Sin descripción",
             read: "Leer",
+            audience: { users: "Para usuarios", editors: "Para editores" },
         },
         empty: "No hay políticas que coincidan con la búsqueda",
     },
@@ -35,6 +40,10 @@ export const DATA_POLICIES_INDEX = {
             search: {
                 label: "Search",
                 placeholder: "Search policy...",
+            },
+            audience: {
+                label: "Aimed at",
+                options: [{ value: "", label: "All" }, { value: "users", label: "Users" }, { value: "editors", label: "Editors" }],
             },
             apply: "Apply",
             reset: "Reset",
@@ -48,6 +57,7 @@ export const DATA_POLICIES_INDEX = {
             by: "By",
             noDescription: "No description",
             read: "Read",
+            audience: { users: "For users", editors: "For editors" },
         },
         empty: "No policies match the search",
     },

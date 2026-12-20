@@ -4,6 +4,7 @@
 
 import { dateTime, ORDER_DEFAULT, sortByOrder, ValueOrder } from "@/lib/order";
 import { useLangStore } from "@/store/lang-store";
+import { PolicyAudience } from "@/types/definitions";
 import { PolicyFilter, PolicyListItem } from "@/types/custom/policies-index-types";
 import type { RequestPayload } from "@inertiajs/core";
 import { router } from "@inertiajs/react";
@@ -14,6 +15,9 @@ export function usePoliciesIndex(policies: PolicyListItem[], filters: PolicyFilt
     const lang = useLangStore((l) => l.lang);
 
     const [search, setSearch] = useState(filters.search ?? "");
+
+    /** "" = todas */
+    const [audience, setAudience] = useState<PolicyAudience | "">(filters.audience ?? "");
 
     const [orderBy, setOrderBy] = useState<ValueOrder>(ORDER_DEFAULT);
 
@@ -31,10 +35,11 @@ export function usePoliciesIndex(policies: PolicyListItem[], filters: PolicyFilt
         alpha: (p) => p.title,
     }, lang, orderRevert), [policies, orderBy, orderRevert, lang]);
 
-    const onFilter = () => visit({ search: search.trim() || undefined });
+    const onFilter = () => visit({ search: search.trim() || undefined, audience: audience || undefined });
 
     const onReset = () => {
         setSearch("");
+        setAudience("");
         setOrderBy(ORDER_DEFAULT);
         setOrderRevert(false);
         visit({});
@@ -43,6 +48,8 @@ export function usePoliciesIndex(policies: PolicyListItem[], filters: PolicyFilt
     return {
         search,
         setSearch,
+        audience,
+        setAudience,
         orderBy,
         setOrderBy,
         setOrderRevert,

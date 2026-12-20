@@ -51,7 +51,13 @@ function ComentForm({ onCreate }: ComentFormProps) {
                             {/* Mostrar errores de validación de Laravel si existen */}
                             {error && <div className="text-sm text-destructive">{error}</div>}
 
-                            <div className="flex justify-end">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <Link
+                                    href={route('policies.show', 'comments')}
+                                    className="rounded text-sm underline underline-offset-2 opacity-85 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                                >
+                                    {DATA.rules}
+                                </Link>
                                 <button
                                     disabled={processing}
                                     type="submit"

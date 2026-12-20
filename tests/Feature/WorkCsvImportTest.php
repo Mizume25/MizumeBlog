@@ -102,6 +102,20 @@ class WorkCsvImportTest extends TestCase
             ->assertJsonPath('rows.0.medium', 'manga');
     }
 
+    public function test_el_mismo_titulo_en_dos_medios_no_se_repite(): void
+    {
+        Work::factory()->create(['title' => ['es' => 'Umineko'], 'category' => 'animemanga', 'medium' => 'manga']);
+
+        $this->preview($this->csv([
+            self::HEADER,
+            ['Umineko', 'animemanga', 'anime', '', 'Ryukishi07', 'Misterio', ''],
+            ['Umineko', 'animemanga', 'novela visual', '', 'Ryukishi07', 'Misterio', ''],
+        ]))->assertOk()->assertJsonPath('valid', true)->assertJsonPath('has_duplicates', false);
+
+        $this->preview($this->csv([self::HEADER, ['Umineko', 'animemanga', 'manga', '', 'Ryukishi07', 'Misterio', '']]))
+            ->assertJsonPath('valid', true)->assertJsonPath('has_duplicates', true);
+    }
+
     public function test_los_errores_salen_por_fila_y_no_hay_token(): void
     {
         $this->preview($this->csv([

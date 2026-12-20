@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\DTO\WorkDetails\WorkDetails;
+use App\DTO\WorkLink\WorkLink;
 use App\Enums\WorkCategory;
 use App\Enums\WorkMedium;
 use App\Models\Series;
@@ -37,6 +39,12 @@ trait ValidatesWorkForm
                     $fail(__('validation.exists', ['attribute' => __('entities.works.fields.series_id')]));
                 }
             }],
+            // Opcionales: solo los detalles del medio elegido
+            ...WorkDetails::rules(WorkMedium::tryFrom((string) $this->input('medium'))),
+            'links'         => ['nullable', 'array', 'list', 'max:' . WorkLink::MAX],
+            'links.*.label' => ['required', 'string', 'max:' . WorkLink::LABEL_MAX],
+            // Solo https: nunca «http:» ni «javascript:»
+            'links.*.url'   => ['required', 'string', 'max:' . WorkLink::URL_MAX, 'url:https', 'distinct'],
             'sinopsi'      => ['nullable', 'array:es,en'],
             'sinopsi.es'   => ['nullable', 'string', 'min:50'],
             'sinopsi.en'   => ['nullable', 'string', 'min:50'],

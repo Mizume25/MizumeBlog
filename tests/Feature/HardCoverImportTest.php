@@ -126,7 +126,7 @@ class HardCoverImportTest extends TestCase
 
     public function test_buscar_y_elegir_devuelven_json_para_el_dialogo(): void
     {
-        Work::factory()->create(['title' => ['en' => 'Dune']]);
+        Work::factory()->create(['title' => ['en' => 'Dune'], 'category' => 'literatura', 'medium' => 'novela']);
         $tag = Tag::factory()->create(['name' => ['es' => 'Ciencia ficción', 'en' => 'Science Fiction']]);
 
         Cache::put('hardcover.search.' . md5('dune'), ['hits' => [
@@ -364,15 +364,15 @@ class HardCoverImportTest extends TestCase
         EntityRevision::query()->delete();
 
         // Sin --replace solo lista
-        $this->artisan('hardcover:covers')->expectsOutputToContain('2 portadas copiadas de Hardcover')->assertSuccessful();
+        $this->artisan('covers:withdraw', ['source' => 'hardcover'])->expectsOutputToContain('2 portadas copiadas de Hardcover')->assertSuccessful();
 
         // Sin --force pregunta; diciendo que no, no cambia nada
-        $this->artisan('hardcover:covers', ['--replace' => true])
+        $this->artisan('covers:withdraw', ['source' => 'hardcover', '--replace' => true])
             ->expectsConfirmation('¿Sustituir 2 portadas de Hardcover por la tortuga invisible? Las originales se borran.', 'no')
             ->assertFailed();
         $this->assertFalse($imported->fresh()->getFirstMedia('cover')->isPlaceholder());
 
-        $this->artisan('hardcover:covers', ['--replace' => true, '--force' => true])->assertSuccessful();
+        $this->artisan('covers:withdraw', ['source' => 'hardcover', '--replace' => true, '--force' => true])->assertSuccessful();
 
         // Las dos obras de Hardcover tienen la tortuga, con su marca; ninguna se queda sin portada
         foreach ([$imported, $legacy] as $work) {
@@ -385,6 +385,8 @@ class HardCoverImportTest extends TestCase
             $this->assertNotNull($work->fresh()->cover_url);
         }
 
+        $this->assertSame(0, ExternalReference::whereNotNull('cover_url')->count());
+
         // La subida a mano sigue igual
         $this->assertSame($mine->id, $manual->fresh()->getFirstMedia('cover')->id);
 
@@ -395,8 +397,39 @@ class HardCoverImportTest extends TestCase
         $this->assertArrayHasKey('cover', $tickets->first()->diff());
 
         // Guard: los sustitutos no se vuelven a tocar
-        $this->artisan('hardcover:covers')->expectsOutput('No hay portadas copiadas de Hardcover. Ya sustituidas: 2.')->assertSuccessful();
+        $this->artisan('covers:withdraw', ['source' => 'hardcover'])->expectsOutput('No hay portadas de Hardcover. Ya sustituidas: 2.')->assertSuccessful();
         $this->assertSame(2, \App\Models\Media::replacedFrom('hardcover')->count());
+    }
+
+    public function test_el_comando_retira_la_portada_de_una_sola_obra(): void
+    {
+        $covers = Work::factory(2)->create()->map(function (Work $work, int $i) {
+            $work->externalReferences()->create(['source' => 'hardcover', 'external_id' => (string) $i, 'cover_url' => 'https://assets.hardcover.app/x.jpg']);
+
+            return $work->addMedia(UploadedFile::fake()->image('a.jpg'))->withCustomProperties(['imported_from' => 'hardcover'])->toMediaCollection('cover');
+        });
+
+        $this->artisan('covers:withdraw', ['source' => 'otra'])->assertExitCode(2);
+        $this->artisan('covers:withdraw', ['source' => 'hardcover', '--work' => 999])->assertExitCode(2);
+
+        $this->artisan('covers:withdraw', ['source' => 'hardcover', '--work' => $covers[0]->model_id, '--replace' => true, '--force' => true])->assertSuccessful();
+
+        $this->assertTrue(Work::find($covers[0]->model_id)->getFirstMedia('cover')->isPlaceholder());
+        $this->assertSame($covers[1]->id, Work::find($covers[1]->model_id)->getFirstMedia('cover')->id);
+        $this->assertSame([$covers[1]->model_id], ExternalReference::whereNotNull('cover_url')->pluck('referenceable_id')->all());
+    }
+
+    public function test_un_anime_con_el_mismo_titulo_no_es_un_posible_duplicado(): void
+    {
+        Work::factory()->create(['title' => ['en' => 'Dune'], 'category' => 'animemanga', 'medium' => 'anime']);
+        Cache::put('hardcover.search.' . md5('dune'), ['hits' => [['document' => ['id' => (string) self::BOOK, 'title' => 'Dune']]]]);
+
+        $this->actingAs($this->editor);
+        $this->getJson(route('panel.hardcover.search', ['search' => 'Dune']))->assertJsonPath('results.0.duplicate', false);
+        $this->getJson(route('panel.hardcover.show', self::BOOK))->assertJsonCount(0, 'work.duplicates');
+
+        $this->import()->assertSessionHasNoErrors();
+        $this->assertSame(['dune', 'dune-libro'], Work::orderBy('id')->pluck('slug')->all());
     }
 
     public function test_busca_en_hardcover_con_la_clave_y_nuestro_user_agent(): void

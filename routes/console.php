@@ -26,6 +26,9 @@ Schedule::command('model:prune', ['--model' => [EntityRevision::class]])->hourly
  */
 Schedule::command('model:prune', ['--model' => [ViolationLog::class, EditorRequest::class]])->daily()->withoutOverlapping();
 
+/** Trabajos fallidos de hace más de 30 días. Los recientes los cuenta el backoffice (pestaña de administración) */
+Schedule::command('queue:prune-failed', ['--hours' => 24 * 30])->daily()->withoutOverlapping();
+
 /**
  * Imágenes sin ficha ni post (registro y archivos). Las de la papelera se conservan: restaurar una obra
  * recupera su portada.

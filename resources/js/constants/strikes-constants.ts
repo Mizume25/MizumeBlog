@@ -22,6 +22,7 @@ const es = {
     post: "Post",
     empty: "No tienes ninguna falta. ¡Sigue así!",
     claim: "¿Crees que hay un error? Para reclamar, escríbenos a",
+    rules: "Cómo funcionan las faltas",
     types: {
         comment_profanity: "Palabras ofensivas en un comentario",
         rate_limit: "Insistir tras superar el límite de peticiones",
@@ -54,6 +55,7 @@ const en: typeof es = {
     post: "Post",
     empty: "You have no strikes. Keep it up!",
     claim: "Think there is a mistake? To appeal, write to us at",
+    rules: "How strikes work",
     types: {
         comment_profanity: "Offensive words in a comment",
         rate_limit: "Insisting after exceeding the request limit",

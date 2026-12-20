@@ -41,6 +41,14 @@ const es = {
         resolved: "Fundado",
         rejected: "Rechazado",
     } as Record<ReportStatusType, string>,
+    /** Taller: los de los posts propios */
+    workshop: {
+        title: "Reportes de tus publicaciones",
+        intro: "Avisos de la comunidad sobre lo que has publicado. Los revisa un administrador; tú puedes corregir la publicación mientras tanto.",
+        rules: "Cómo funcionan los reportes",
+        empty: "Nadie ha reportado tus publicaciones.",
+        review: "Revisar la publicación",
+    },
     index: {
         title: "Reportes",
         intro: "Avisos de la comunidad sobre posts que incumplen las normas. Darlos por fundados pone una falta automática al autor del post; rechazarlos solo deja constancia. Si hay que corregir o retirar contenido, hazlo desde el taller.",
@@ -107,6 +115,13 @@ const en: typeof es = {
         pending: "Pending",
         resolved: "Founded",
         rejected: "Rejected",
+    },
+    workshop: {
+        title: "Reports on your posts",
+        intro: "Notices from the community about what you have published. An administrator reviews them; meanwhile, you can correct the post.",
+        rules: "How reports work",
+        empty: "No one has reported your posts.",
+        review: "Review the post",
     },
     index: {
         title: "Reports",

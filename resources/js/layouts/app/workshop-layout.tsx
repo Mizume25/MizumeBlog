@@ -13,7 +13,7 @@
 import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
 import { PropsWithChildren, useEffect } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { motion, useReducedMotion } from 'motion/react';
+import { PageEnter } from '@/components/page-enter';
 
 import { BlogLayout } from '@/layouts/app';
 import { DATA_WORKSHOP } from '@/constants/workshop-constants';
@@ -50,8 +50,6 @@ export default function WorkShopLayout({ children, counts }: PropsWithChildren<W
 
     const { component } = usePage();
 
-    const reduce = useReducedMotion();
-
     const DATA = DATA_WORKSHOP[lang];
 
     const active = COMPONENT_TAB[component] ?? 'manage';
@@ -84,15 +82,9 @@ export default function WorkShopLayout({ children, counts }: PropsWithChildren<W
             <WorkShopHeader labels={DATA.TAB_LABELS} value={active} onChange={onTab} counts={counts} />
 
             {/* Entrada suave de cada vista; el layout (y su estado) no se toca */}
-            <motion.div
-                key={component}
-                className="w-full"
-                initial={reduce ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <PageEnter id={component} className="w-full">
                 {children}
-            </motion.div>
+            </PageEnter>
         </BlogLayout>
     );
 }

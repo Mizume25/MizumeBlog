@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Post;
 use App\Models\Work;
 use Inertia\Inertia;
 
@@ -18,6 +19,9 @@ class HomeController extends Controller
     {
         return Inertia::render('main', [
             'works' => Work::onHome()->with(['tags', 'authors'])->get(),
+            // Textos legales que han cambiado hace poco
+            'legalNotices' => Post::announced()->latest('announced_at')->get(['id', 'title', 'code'])
+                ->map(fn(Post $post) => ['code' => $post->code, 'title' => $post->title]),
         ]);
     }
 

@@ -9,4 +9,14 @@ enum PostType : string
     case Legality = 'legality';
     case Community = 'community';
     case Policy = 'policies';
+
+    /**
+     * Páginas fijas del sitio: las edita cualquier administrador desde su propia página.
+     *
+     * @return self[]
+     */
+    public static function sitePages(): array
+    {
+        return [self::Legality, self::Community];
+    }
 }

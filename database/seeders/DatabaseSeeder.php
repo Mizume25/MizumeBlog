@@ -119,8 +119,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             WorksTagsSeeder::class,
             WorksAuthorsSeder::class,
-            SitePagesSeeder::class, // community + legality (contenido ya en disco)
-            PolicySeeder::class,    // policies desde database/recipes/default.json (rehace storage policies/)
+            SitePagesSeeder::class, // community + legality, desde database/recipes
+            PolicySeeder::class,    // políticas, desde database/recipes
             ContentSeeder::class,   // .md + index.json en disco (antes que MediaSeeder)
             MediaSeeder::class,     // portadas de works, perfiles de authors y galería de posts
             ClaimSeeder::class,     // reclamaciones de posts e imágenes (necesita MediaSeeder)

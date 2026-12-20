@@ -3,7 +3,7 @@ import LangTabs, { LANG_NAMES, LANG_TYPES, orderLangTabs } from '@/components/la
 import { useLangStore } from '@/store/lang-store'
 import { type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { FieldErrors, FieldValues, get, Path, UseFormRegister } from 'react-hook-form'
+import { FieldError, FieldErrors, FieldValues, get, Path, UseFormRegister } from 'react-hook-form'
 
 /** Un campo dentro de las pestañas. Se registra como `${name}.${idioma}` */
 export interface LangFieldConfig<T extends FieldValues> {
@@ -100,7 +100,7 @@ function LangFields<T extends FieldValues>({ form, fields, noDefault = false, ta
                         /** "default" no es un código de idioma válido para el atributo lang */
                         lang: tab === 'default' ? undefined : tab,
                         // Error del idioma o, si no, el de grupo (ningún idioma tiene valor)
-                        error: get(errors, path)?.message ?? get(errors, name)?.message,
+                        error: (get(errors, path) as FieldError | undefined)?.message ?? (get(errors, name) as FieldError | undefined)?.message,
                         ...register(path),
                         // readOnly y no disabled: el valor se sigue enviando y el servidor comprueba que no cambia
                         readOnly: !!lockedNote,

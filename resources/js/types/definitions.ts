@@ -187,6 +187,15 @@ export type MediaCredit = {
 export type Tag = Field & SoftDeletes & { name: string, status: EntityStatus };
 
 
+/** Estado de una obra (App\Enums\MediumState) */
+export type MediumState = 'ongoing' | 'onhiatus' | 'completed' | 'cancelled'
+
+/** Detalles posibles: cada medio tiene los suyos (App\DTO\WorkDetails) */
+export type WorkDetailField = 'seasons' | 'episodes' | 'studio' | 'volumes' | 'chapters' | 'developer' | 'duration' | 'pages' | 'state'
+export type WorkDetails = Partial<Record<WorkDetailField, string | number>>
+
+export type WorkLink = { label: string, url: string }
+
 /**
  * @type Work
  * interfaz de work (ficha neutra de la comunidad)
@@ -198,6 +207,10 @@ export type Work = Field & SoftDeletes & {
     abbreviation: string | null,
     /** Títulos alternativos, sin idioma («Shingeki no Kyojin», «SnK»). [] si no tiene */
     synonyms: string[],
+    /** Según su medio (DETAILS_BY_MEDIUM). [] si no tiene */
+    details: WorkDetails | [],
+    /** Wikipedia y páginas oficiales, siempre https */
+    links: WorkLink[],
     category: Category,
     publish_date: string | null,
     sinopsi: string,
@@ -381,7 +394,7 @@ export type WorkRecord = Work & {
     /** Solo en la ficha pública (works.show): crédito de la portada, p. ej. la fuente de la que se importó */
     cover_credit?: MediaCredit | null
     /** Solo en la ficha pública: la fuente de la que se importó, con enlace a su ficha */
-    external_source?: { name: string, url: string | null } | null
+    external_source?: { name: string, url: string | null, license?: { name: string, url: string } | null } | null
     /** Solo en la ficha pública: su serie y, si la hay, el universo que la contiene. [] si no tiene */
     groups?: SeriesGroup[]
 }
@@ -489,6 +502,9 @@ export type PostBuild = {
  * Contenido editable de un post (prop `source`, solo para su autor).
  * Las imágenes que faltan siguen como media:clave; en PostBuild son un aviso.
  */
+/** A quién va dirigida una política (App\Enums\PolicyAudience) */
+export type PolicyAudience = 'users' | 'editors'
+
 export type PostSource = {
     content: string,
     /** Idioma en el que se guardará */
@@ -499,6 +515,8 @@ export type PostSource = {
     fallback_locale: 'es' | 'en' | null,
     /** Huella del archivo; se envía al guardar para detectar conflictos */
     version: string,
+    /** Límite de una petición (post_max_size); 0 = sin límite */
+    max_bytes: number,
 }
 
 export type MediaItem = {

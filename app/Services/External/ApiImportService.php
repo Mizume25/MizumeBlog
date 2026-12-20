@@ -23,7 +23,8 @@ use Throwable;
  * - preview(): lo que verá el editor antes de confirmar. Qué autores y etiquetas ya existen y cuáles se crearán.
  * - import():  crea autores, etiquetas y obra en una transacción, con un solo ticket (RevisionService::import).
  *
- * Los textos se guardan solo en inglés, tal como llegan. El español lo escribe el editor después.
+ * Los textos se guardan en inglés, tal como llegan. El español lo escribe el editor después; la excepción es
+ * el título, si la fuente trae el oficial en español (ImportedWork::$titleEs) o el editor elige uno de los alternativos.
  */
 class ApiImportService
 {
@@ -48,7 +49,7 @@ class ApiImportService
                 'name'     => $name,
                 'existing' => $this->existingTag($name)?->only(['id', 'name']),
             ], $imported->tags),
-            'duplicates' => $this->duplicates($imported->title, $imported->synonyms),
+            'duplicates' => $this->duplicates($imported->title, $imported->synonyms, $imported->medium),
             // Ya importada: no se puede volver a añadir (también si está en la papelera)
             'imported'   => $this->importedWork($imported),
         ];
@@ -89,13 +90,15 @@ class ApiImportService
      *
      * $coverHosts: servidores de los que se puede copiar la portada. Vacío = no se copia (la fuente no lo permite).
      * Se descarga ANTES de la transacción y entra en el mismo ticket que la obra. Si falla, la obra se crea sin ella.
+     *
+     * $titleEs y $abbreviation: los que elige el editor entre los títulos alternativos (ImportExternalWork).
      */
-    public function import(ImportedWork $imported, WorkCategory $category, WorkMedium $medium, array $coverHosts = []): Work
+    public function import(ImportedWork $imported, WorkCategory $category, WorkMedium $medium, array $coverHosts = [], ?string $titleEs = null, ?string $abbreviation = null): Work
     {
         $cover = $this->downloadCover($imported->cover, $coverHosts);
 
         try {
-            return $this->create($imported, $category, $medium, $cover);
+            return $this->create($imported, $category, $medium, $cover, $titleEs ?? $imported->titleEs, $abbreviation);
         } finally {
             // addMedia() mueve el archivo; si la transacción falla antes, queda aquí y se borra
             if ($cover && is_file($cover['path'])) {
@@ -105,11 +108,11 @@ class ApiImportService
     }
 
     /** @param array{path: string, extension: string}|null $cover */
-    private function create(ImportedWork $imported, WorkCategory $category, WorkMedium $medium, ?array $cover): Work
+    private function create(ImportedWork $imported, WorkCategory $category, WorkMedium $medium, ?array $cover, ?string $titleEs, ?string $abbreviation): Work
     {
         $source = ExternalSource::fromName($imported->source);
 
-        return $this->revisions->import(function (Work $work) use ($imported, $category, $medium, $cover, $source) {
+        return $this->revisions->import(function (Work $work) use ($imported, $category, $medium, $cover, $source, $titleEs, $abbreviation) {
             $authors = array_map(
                 fn(ImportedAuthor $author) => $this->existingAuthor($author, $source) ?? $this->createAuthor($author),
                 $imported->authors,
@@ -119,6 +122,10 @@ class ApiImportService
 
             $work->setTranslation('title', self::LOCALE, $imported->title);
 
+            if ($titleEs !== null) {
+                $work->setTranslation('title', 'es', $titleEs);
+            }
+
             // Sin sinopsis: vacía, no NULL (works.sinopsi no lo admite; igual que el formulario)
             $work->replaceTranslations('sinopsi', $imported->sinopsi !== null ? [self::LOCALE => $imported->sinopsi] : []);
 
@@ -126,15 +133,19 @@ class ApiImportService
                 'category'     => $category,
                 'medium'       => $medium,
                 'publish_date' => $imported->publishDate,
+                'abbreviation' => $abbreviation,
                 // Los repetidos y los iguales al título los quita Work al guardar
                 'synonyms'     => $imported->synonyms,
+                // Los que no son del medio elegido los quita Work al guardar (WorkDetails::clean)
+                'details'      => $imported->details,
+                'links'        => $imported->links,
             ])->save();
 
             $work->authors()->sync(array_unique(array_map(fn(Author $author) => $author->id, $authors)));
             $work->tags()->sync(array_unique(array_map(fn(Tag $tag) => $tag->id, $tags)));
 
             // Referencias: la de la obra es única (source + id); si otro editor la importó a la vez, falla aquí
-            // y la transacción entera se deshace (ImportHardCoverWork lo convierte en un error del formulario)
+            // y la transacción entera se deshace (ExternalWorkController lo convierte en un error del formulario)
             $this->reference($work, $source, $imported->externalId, $imported->url, $imported->sinopsi !== null ? ['sinopsi.en'] : [], $imported->cover);
 
             foreach ($imported->authors as $i => $data) {
@@ -155,7 +166,7 @@ class ApiImportService
                     // Crédito a la fuente, con enlace a su ficha (Media::credit)
                     ->withCustomProperties([
                         ...Media::creditProperties($imported->source, $imported->url),
-                        // Marca fija para poder retirarlas todas (php artisan hardcover:covers --replace)
+                        // Marca fija para poder retirarlas todas (php artisan covers:withdraw)
                         Media::IMPORTED_FROM => strtolower($imported->source),
                     ])
                     ->toMediaCollection('cover');
@@ -218,7 +229,13 @@ class ApiImportService
             return $linked;
         }
 
-        return Author::possibleDuplicates($author->name, null, null)->withoutTrashed()->first();
+        foreach (array_filter([$author->fullName(), $author->alternativeName]) as $name) {
+            if ($found = Author::possibleDuplicates($name, null, null)->withoutTrashed()->first()) {
+                return $found;
+            }
+        }
+
+        return null;
     }
 
     private function reference(Work|Author $entity, ExternalSource $source, string $externalId, ?string $url, array $locked, ?string $cover = null): void
@@ -243,6 +260,7 @@ class ApiImportService
     {
         $model = new Author([
             'name'       => $author->name,
+            'last_name'  => $author->lastName,
             'birth_year' => $author->birthYear,
         ]);
 

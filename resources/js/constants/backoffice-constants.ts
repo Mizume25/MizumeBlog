@@ -105,10 +105,12 @@ export const DATA_BACKOFFICE: Record<Lang, {
     /** Primera miga de pan (pestaña admin) */
     root: string,
     heads: Record<BackofficeTab, string>,
+    failedJobs: (n: number) => string,
     TAB_LABELS: Record<BackofficeTab, string>,
 }> = {
     es: {
         root: "Backoffice",
+        failedJobs: (n: number) => n === 1 ? "Un correo o tarea en segundo plano ha fallado y no se volverá a intentar. Míralo en el servidor con" : `${n} correos o tareas en segundo plano han fallado y no se volverán a intentar. Míralos en el servidor con`,
         heads: {
             admin: "Backoffice · Administración",
             tickets: "Backoffice · Tickets",
@@ -130,6 +132,7 @@ export const DATA_BACKOFFICE: Record<Lang, {
     },
     en: {
         root: "Backoffice",
+        failedJobs: (n: number) => n === 1 ? "An email or background task has failed and won't be retried. Check it on the server with" : `${n} emails or background tasks have failed and won't be retried. Check them on the server with`,
         heads: {
             admin: "Backoffice · Admin",
             tickets: "Backoffice · Tickets",
@@ -308,6 +311,7 @@ export const DATA_BACKOFFICE_POLICIES = {
         noDescription: "Sin descripción",
         updated: "Actualizado",
         status: { published: "Publicada", scheduled: "Programada", draft: "Borrador" } as Record<BackofficePolicy["status"], string>,
+        audience: { users: "Para usuarios", editors: "Para editores" },
         delete: {
             label: "Borrar",
             title: "¿Borrar esta política?",
@@ -325,6 +329,7 @@ export const DATA_BACKOFFICE_POLICIES = {
         noDescription: "No description",
         updated: "Updated",
         status: { published: "Published", scheduled: "Scheduled", draft: "Draft" } as Record<BackofficePolicy["status"], string>,
+        audience: { users: "For users", editors: "For editors" },
         delete: {
             label: "Delete",
             title: "Delete this policy?",

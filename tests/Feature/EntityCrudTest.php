@@ -131,6 +131,91 @@ class EntityCrudTest extends TestCase
         $this->assertSame(2, Work::withTrashed()->count());
     }
 
+    public function test_el_mismo_titulo_en_otro_medio_es_otra_obra(): void
+    {
+        $this->post(route('panel.works.store'), $this->work(['medium' => 'manga']))->assertSessionHasNoErrors();
+
+        // Otro medio: sin aviso. Cada una con su página
+        $this->post(route('panel.works.store'), $this->work(['medium' => 'anime']))->assertSessionHasNoErrors();
+        $this->assertSame(['ataque-a-los-titanes', 'ataque-a-los-titanes-anime'], Work::orderBy('id')->pluck('slug')->all());
+
+        foreach (Work::all() as $work) {
+            $this->get(route('works.show', $work))->assertOk()->assertInertia(fn ($page) => $page->where('work.id', $work->id)->etc());
+        }
+
+        // El mismo medio: avisa, también si la otra está en la papelera, y deja confirmar
+        Work::firstWhere('medium', 'anime')->delete();
+        $this->post(route('panel.works.store'), $this->work(['medium' => 'anime']))->assertSessionHasErrors('confirm_duplicate');
+        $this->post(route('panel.works.store'), $this->work(['medium' => 'anime', 'confirm_duplicate' => '1']))->assertSessionHasNoErrors();
+        $this->assertSame('ataque-a-los-titanes-anime-2', Work::latest('id')->value('slug'));
+    }
+
+    public function test_detalles_segun_el_medio_y_enlaces(): void
+    {
+        $expected = [
+            'anime'         => ['seasons' => 4, 'episodes' => 87, 'studio' => 'MAPPA', 'state' => 'completed'],
+            'manga'         => ['volumes' => 34, 'chapters' => 139, 'state' => 'completed'],
+            'novela_ligera' => ['volumes' => 34, 'state' => 'completed'],
+            'novela_visual' => ['duration' => 120, 'developer' => '07th Expansion', 'state' => 'completed'],
+            'pelicula'      => ['duration' => 120, 'studio' => 'MAPPA'],
+            'libro'         => ['pages' => 412],
+            'novela'        => ['pages' => 412],
+            'poema'         => ['pages' => 412],
+        ];
+        $all = ['seasons' => '4', 'episodes' => '87', 'studio' => ' MAPPA ', 'volumes' => '34', 'chapters' => '139', 'developer' => '07th Expansion', 'duration' => '120', 'pages' => '412', 'state' => 'completed', 'otro' => 'x'];
+        $link = ['label' => 'Wikipedia', 'url' => 'https://es.wikipedia.org/wiki/Shingeki_no_Kyojin'];
+
+        // Cada medio guarda solo los suyos, también al cambiar de medio
+        $this->post(route('panel.works.store'), $this->work(['details' => $all, 'links' => [$link]]))->assertSessionHasNoErrors();
+        $work = Work::sole();
+
+        foreach ($expected as $medium => $details) {
+            $category = \App\Enums\WorkMedium::from($medium)->category()->value;
+            $this->put(route('panel.works.update', $work), $this->work(['category' => $category, 'medium' => $medium, 'details' => $all, 'links' => [$link]]))->assertSessionHasNoErrors();
+            $this->assertSame($details, $work->fresh()->details, $medium);
+        }
+
+        $this->assertEquals([$link], json_decode(json_encode($work->fresh()->links), true));
+
+        // Se ven en la ficha y en el ticket, con palabras
+        $this->put(route('panel.works.update', $work), $this->work(['medium' => 'anime', 'details' => $all, 'links' => [$link]]));
+        $this->get(route('works.show', $work))->assertInertia(fn ($page) => $page->where('work.details.seasons', 4)->where('work.links.0.url', $link['url'])->etc());
+        $this->get(route('panel.works.edit', $work))->assertOk();
+
+        $this->actingAs(User::factory()->admin()->create());
+        $ticket = EntityRevision::latest('id')->first();
+        $shown = json_encode($this->get(route('panel.backoffice.tickets.show', $ticket))->assertOk()->inertiaProps(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        foreach (['Temporadas: 4 · Episodios: 87 · Estudio: MAPPA · Estado: Terminada', "Wikipedia ({$link['url']})"] as $text) {
+            $this->assertStringContainsString($text, $shown);
+        }
+
+        // Vaciarlos los quita
+        $this->put(route('panel.works.update', $work), $this->work())->assertSessionHasNoErrors();
+        $this->assertSame([[], []], [$work->fresh()->details, $work->fresh()->links]);
+    }
+
+    public function test_detalles_y_enlaces_no_validos(): void
+    {
+        $bad = fn (array $data) => $this->post(route('panel.works.store'), $this->work($data));
+
+        $bad(['medium' => 'anime', 'details' => ['seasons' => '0', 'episodes' => 'muchos', 'state' => 'otro', 'studio' => str_repeat('a', 101)]])
+            ->assertSessionHasErrors(['details.seasons', 'details.episodes', 'details.state', 'details.studio']);
+
+        foreach (['http://example.com', 'javascript:alert(1)', 'wikipedia.org', 'https://'] as $url) {
+            $bad(['links' => [['label' => 'x', 'url' => $url]]])->assertSessionHasErrors('links.0.url');
+        }
+
+        $bad(['links' => [['label' => '', 'url' => 'https://a.es']]])->assertSessionHasErrors('links.0.label');
+        $bad(['links' => array_fill(0, 2, ['label' => 'x', 'url' => 'https://a.es'])])->assertSessionHasErrors('links.0.url');
+        $bad(['links' => array_map(fn (int $i) => ['label' => 'x', 'url' => "https://a.es/{$i}"], range(1, 6))])->assertSessionHasErrors('links');
+        $this->assertSame(0, Work::count());
+
+        // Aunque llegue por otro camino, un enlace que no es https no se guarda
+        $work = Work::factory()->create(['links' => [['label' => 'x', 'url' => 'javascript:alert(1)'], ['label' => 'ok', 'url' => 'https://a.es']]]);
+        $this->assertSame(['https://a.es'], array_column($work->fresh()->links, 'url'));
+    }
+
     public function test_editar_una_obra_vacia_un_idioma_y_cambia_la_portada(): void
     {
         $this->post(route('panel.works.store'), $this->work(['cover' => $this->image()]));

@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\JsonMap;
 use App\Casts\StringList;
+use App\Casts\WorkLinks;
+use App\DTO\WorkDetails\WorkDetails;
 use App\Enums\WorkCategory;
 use App\Enums\WorkMedium;
 use App\Models\Concerns\HasEntityStatus;
@@ -44,6 +47,10 @@ class Work extends Model implements HasMedia, Moderated
 
     protected $appends = ['cover_url'];
 
+    /** Para la portada enlazada (cover_url): una consulta por listado, no una por obra. No viaja en el JSON */
+    protected $with = ['externalReference'];
+    protected $hidden = ['externalReference'];
+
     /** Títulos alternativos: hasta 30, de 1 a 150 caracteres (WorkSchema) */
     public const int MAX_SYNONYMS = 30;
     /** Las siglas cortas («SnK», «FMA») se repiten entre obras: no cuentan como posible duplicado */
@@ -55,6 +62,13 @@ class Work extends Model implements HasMedia, Moderated
      */
     protected static function booted(): void
     {
+        // Solo los detalles de su medio: al cambiar de medio se descartan los demás. Igual para formulario e importaciones
+        static::saving(function (Work $work) {
+            if ($work->medium && $work->isDirty(['details', 'medium'])) {
+                $work->details = WorkDetails::clean($work->medium, $work->details);
+            }
+        });
+
         static::saving(function (Work $work) {
             if (! $work->isDirty(['synonyms', 'title', 'abbreviation'])) {
                 return;
@@ -81,6 +95,8 @@ class Work extends Model implements HasMedia, Moderated
         'sinopsi',
         'medium',
         'series_id',
+        'details',
+        'links',
     ];
 
     protected function casts(): array
@@ -90,6 +106,8 @@ class Work extends Model implements HasMedia, Moderated
             'medium'       => WorkMedium::class,
             'publish_date' => 'date',
             'synonyms'     => StringList::class . ':' . self::MAX_SYNONYMS,
+            'details'      => JsonMap::class,
+            'links'        => WorkLinks::class,
             'home_at'      => 'datetime',
             'home_order'   => 'integer',
         ];
@@ -306,19 +324,24 @@ class Work extends Model implements HasMedia, Moderated
 
     // --- Media ---
 
+    /** La propia o, si no tiene, la enlazada de su fuente (AniList) */
     public function getCoverUrlAttribute(): ?string
     {
-        return $this->getFirstMediaUrl('cover') ?: null;
+        return $this->getFirstMediaUrl('cover') ?: $this->externalReference?->linkedCover();
     }
 
     // --- Slug ---
 
-    /** Siempre desde el título en castellano: la URL no cambia con el idioma. */
+    /**
+     * Siempre desde el título en castellano: la URL no cambia con el idioma.
+     * Si ya está cogido, se añade el medio: umineko, umineko-anime, umineko-anime-2.
+     */
     public function getSlugOptions(): SlugOptions
     {
         return SlugOptions::create()
             ->generateSlugsFrom(fn(Work $work) => $work->baseTranslation('title'))
             ->saveSlugsTo('slug')
+            ->usingSuffixGenerator(fn(string $slug, int $iteration) => str_replace('_', '-', $this->medium->value) . ($iteration > 0 ? '-' . ($iteration + 1) : ''))
             ->doNotGenerateSlugsOnUpdate();
     }
 

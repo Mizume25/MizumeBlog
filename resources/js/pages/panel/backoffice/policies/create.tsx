@@ -37,6 +37,8 @@ function PolicyCreate({ minPublishLength }: Pick<PostProps, "minPublishLength">)
                 head={DATA.policy.head}
                 submitLabel={DATA.form.submit.create}
                 article={false}
+                policy
+                defaultValues={{ audience: "users" }}
                 minPublishLength={minPublishLength}
             />
         </BlogLayout>

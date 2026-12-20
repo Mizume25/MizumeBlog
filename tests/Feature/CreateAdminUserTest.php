@@ -5,10 +5,14 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Post;
 use App\Models\User;
+use App\Services\ContentHistoryService;
+use App\Services\MarkdownService;
+use App\Services\SiteContentService;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\PolicySeeder;
 use Database\Seeders\SitePagesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -47,6 +51,20 @@ class CreateAdminUserTest extends TestCase
         $this->assertSame(UserRole::Admin, $user->role);
         $this->assertNotNull($user->email_verified_at);
         $this->assertTrue(Hash::check('secreta-123', $user->password));
+
+        // Con el primer administrador se suben todos los textos del sitio, en los dos idiomas
+        $pages = json_decode(file_get_contents(database_path('recipes/default.json')), true)['pages'];
+        $this->assertSame(count($pages), Post::count());
+
+        foreach (Post::all() as $post) {
+            $this->assertSame(['es' => true, 'en' => true], app(MarkdownService::class)->locales($post), $post->code);
+            $this->assertNotNull($post->publish_date);
+        }
+
+        auth()->logout();
+        $this->get(route('community'))->assertOk();
+        $this->get(route('legality.show', 'aviso-legal'))->assertOk();
+        $this->get(route('policies.show', 'strikes'))->assertOk();
     }
 
     public function test_no_crea_con_datos_no_validos(): void
@@ -77,6 +95,63 @@ class CreateAdminUserTest extends TestCase
 
         $this->assertSame([1, 0], [User::count(), Post::count()]);
         Storage::disk('local')->assertExists('policies/x.md');
+    }
+
+    public function test_repetirlo_no_duplica_ni_pisa_lo_editado(): void
+    {
+        $this->createUser()->assertSuccessful();
+        $markdown = app(MarkdownService::class);
+        $count = Post::count();
+
+        $edited = Post::firstWhere('code', 'comments');
+        $edited->update(['title' => ['es' => 'Cambiado', 'en' => 'Changed']]);
+        $markdown->import($edited, 'es', 'Texto editado en la web');
+        Post::firstWhere('code', 'reports')->delete();
+        Storage::disk('local')->put('policies/otra/content.md', 'x');
+
+        $this->seed([SitePagesSeeder::class, PolicySeeder::class]);
+        $this->artisan('app:site-content')->assertSuccessful();
+
+        $this->assertSame([$count - 1, $count], [Post::count(), Post::withTrashed()->count()]);
+        $this->assertSame('Cambiado', $edited->fresh()->getTranslation('title', 'es'));
+        $this->assertSame('Texto editado en la web', $markdown->raw($edited)['es']);
+        Storage::disk('local')->assertExists('policies/otra/content.md');
+
+        // Sobrescribir hay que pedirlo, y el texto anterior queda en sus versiones
+        $this->artisan('app:site-content --overwrite')->expectsConfirmation('Se sustituirán los textos editados en la web. ¿Continuar?', 'no')->assertFailed();
+        $this->assertSame('Texto editado en la web', $markdown->raw($edited)['es']);
+
+        $this->artisan('app:site-content --overwrite --force')->assertSuccessful();
+        $this->assertSame('Comentarios', $edited->fresh()->getTranslation('title', 'es'));
+        $this->assertStringContainsString('# Comentarios', $markdown->raw($edited)['es']);
+        $this->assertContains('Texto editado en la web', array_column(app(ContentHistoryService::class)->all($edited, 'es'), 'content'));
+        $this->assertSoftDeleted('posts', ['code' => 'reports']);
+    }
+
+    public function test_exportar_guarda_lo_de_la_web_en_la_receta(): void
+    {
+        $this->createUser()->assertSuccessful();
+
+        $root = storage_path('framework/testing/recipes-' . uniqid());
+        File::copyDirectory(database_path('recipes'), $root);
+
+        try {
+            $content = new SiteContentService(app(MarkdownService::class), $root);
+            $content->export();
+
+            // Sin cambios en la web, la receta queda igual
+            $this->assertJsonStringEqualsJsonFile(database_path('recipes/default.json'), file_get_contents("{$root}/default.json"));
+
+            $post = Post::firstWhere('code', 'comments');
+            app(MarkdownService::class)->import($post, 'es', 'Nuevo texto');
+            $post->update(['title' => ['es' => 'Nuevo', 'en' => 'New']]);
+            $content->export();
+
+            $this->assertSame('Nuevo texto', file_get_contents("{$root}/content/comments/content_es.md"));
+            $this->assertStringContainsString('"Nuevo"', file_get_contents("{$root}/default.json"));
+        } finally {
+            File::deleteDirectory($root);
+        }
     }
 
     public function test_las_paginas_y_politicas_son_del_primer_administrador(): void

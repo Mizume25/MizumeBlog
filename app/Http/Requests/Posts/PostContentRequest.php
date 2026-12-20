@@ -24,6 +24,8 @@ class PostContentRequest extends OwnPostRequest
             'locale'  => ['required', Rule::in(config('app.available_locales'))],
             // Versión que se cargó en el editor (MarkdownService::source)
             'version' => ['required', 'string', 'max:64'],
+            // El texto es mucho más corto que el guardado y se ha confirmado (SavesPostContent)
+            'confirm_short' => ['sometimes', 'boolean'],
         ];
     }
 }
