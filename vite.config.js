@@ -27,7 +27,7 @@ export default defineConfig({
     },
     server: {
 	cors: true,
-        host: '0.0.0.0',
+        host: 'localhost',
         port: 5173,
         strictPort: true,
         origin: 'http://localhost:5173',
