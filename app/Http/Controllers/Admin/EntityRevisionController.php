@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Author;
 use App\Models\EntityRevision;
 use App\Models\Media;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Work;
 use App\Services\RevisionService;
@@ -124,6 +125,11 @@ class EntityRevisionController extends Controller
             return implode(' · ', is_string($value) ? (json_decode($value, true) ?: []) : (array) $value);
         }
 
+        // La serie de una obra, o el universo de una serie
+        if (in_array($field, ['series_id', 'parent_id'], true)) {
+            return Series::withTrashed()->find($value)?->name ?? "#{$value}";
+        }
+
         if (isset(self::RELATIONS[$field])) {
             $ids = Arr::wrap($value);
             $found = self::RELATIONS[$field]::withTrashed()->findMany($ids)->keyBy('id');
@@ -138,12 +144,13 @@ class EntityRevisionController extends Controller
         return (string) $value;
     }
 
-    private function editUrl(Work|Author|Tag|Media $entity): string
+    private function editUrl(Work|Author|Tag|Series|Media $entity): string
     {
         return match (true) {
             $entity instanceof Work   => route('panel.works.edit', $entity),
             $entity instanceof Author => route('panel.authors.edit', $entity),
             $entity instanceof Media  => route('panel.media.edit', $entity),
+            $entity instanceof Series => route('panel.series.edit', $entity),
             // Las etiquetas se editan en su lista
             default                   => route('panel.tags.manage', ['search' => $entity->name]),
         };

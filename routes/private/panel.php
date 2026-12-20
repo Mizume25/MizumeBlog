@@ -10,6 +10,7 @@ Route::middleware(['auth', 'role:editor'])->prefix('panel')->name('panel.')->gro
         Route::get('/posts', 'posts')->name('.posts');
         Route::get('/reports', 'reports')->name('.reports');
         Route::get('/media', 'media')->name('.media');
+        Route::get('/series', 'series')->name('.series');
     });
 
     // Editores

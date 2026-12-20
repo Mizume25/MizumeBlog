@@ -1,3 +1,4 @@
+import { TurtleService } from "@/custom/services"
 import * as React from 'react';
 import { motion, type Transition } from 'motion/react';
 import { EmblaOptionsType, EmblaCarouselType } from 'embla-carousel';
@@ -122,7 +123,7 @@ function MotionCarousel(props: PropType) {
     if (work) changeWork(work);
   }, [selectedIndex, slides, changeWork]);
 
-  const FALLBACK_COVER = '/IMG/Error-App.png';
+  const FALLBACK_COVER = TurtleService.onPath('dead');
   const T = ARROWS[useLangStore((l) => l.lang)];
 
   return (

@@ -6,13 +6,14 @@ import useWorkEdit from "@/hooks/custom/forms/use-work-edit"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types";
-import { ImportedTexts, Tag, WorkEditRecord } from "@/types/definitions"
+import { ImportedTexts, SeriesOption, Tag, WorkEditRecord } from "@/types/definitions"
 import { Head } from "@inertiajs/react"
 import { AuthorLocal } from "./create"
 
 interface WorkEditProps {
   tags: Tag[],
   authors: AuthorLocal[],
+  series: SeriesOption[],
   work: WorkEditRecord
   displayTitle: string,
   imported: ImportedTexts,
@@ -22,7 +23,7 @@ interface WorkEditProps {
 
 function WorkEdit({ ...props }: WorkEditProps) {
 
-  const { tags, authors, work, displayTitle, publish_date, imported } = props
+  const { tags, authors, series, work, displayTitle, publish_date, imported } = props
 
   // Envío: el hook guarda el ref del formulario, el estado de carga y el handler
   const { formRef, processing, handleUpdate } = useWorkEdit(work.slug);
@@ -46,7 +47,7 @@ function WorkEdit({ ...props }: WorkEditProps) {
     <BlogLayout routes={routes}>
       <Head title={head} />
       {/* La key monta un formulario nuevo por obra: así useForm aplica sus defaultValues */}
-      <WorkForm key={work.id} ref={formRef} tags={tags} authors={authors} onSubmit={handleUpdate} processing={processing || deleting} DATA={DATA} head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete} onDelete={() => handleDelete(PAGE.confirm.title, PAGE.confirm.text)}
+      <WorkForm key={work.id} ref={formRef} tags={tags} authors={authors} series={series} onSubmit={handleUpdate} processing={processing || deleting} DATA={DATA} head={head} submitLabel={PAGE.submit} deleteLabel={PAGE.delete} onDelete={() => handleDelete(PAGE.confirm.title, PAGE.confirm.text)}
       cover_url={work.cover_url ?? undefined}
       status={work.status}
       imported={imported}
@@ -59,6 +60,7 @@ function WorkEdit({ ...props }: WorkEditProps) {
         category: work.category,
         abbreviation: work.abbreviation ?? '',
         synonyms: work.synonyms ?? [],
+        series_id: work.series_id,
         authors: work.authors.map((author) => author.id),
         medium: work.medium,
         sinopsi:{

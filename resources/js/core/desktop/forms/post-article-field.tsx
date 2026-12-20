@@ -23,7 +23,7 @@ import { Control, useController } from "react-hook-form"
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const TRIGGER = `flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80 ${FOCUS_RING}`
 
-const WORK_PROPS = ['works', 'workTags']
+const WORK_PROPS = ['works', 'workTags', 'workSeries']
 const AUTHOR_PROPS = ['authors']
 
 /** Mismo criterio que display_name en el backend */
@@ -147,17 +147,18 @@ interface PickerDialogProps<V> {
 }
 
 const WorkPickerDialog = ({ T, selected, onChoose, children }: PickerDialogProps<WorkRecord>) => {
-    const { works, workTags } = usePage<PostProps & Record<string, unknown>>().props
+    const { works, workTags, workSeries } = usePage<PostProps & Record<string, unknown>>().props
     const { open, setOpen, onOpenChange, url } = usePickerDialog(WORK_PROPS)
 
     return (
         <Dialog.Root open={open} onOpenChange={onOpenChange}>
             <Dialog.Trigger type="button" className={TRIGGER}>{children}</Dialog.Trigger>
             <PickerContent title={T.work_dialog.title} description={T.work_dialog.description}>
-                {works && workTags ? (
+                {works && workTags && workSeries ? (
                     <WorksBrowser
                         paginated={works}
                         tags={workTags}
+                        series={workSeries}
                         filters={{}}
                         options={{ url, only: WORK_PROPS, initialSelect: selected }}
                         preserveState

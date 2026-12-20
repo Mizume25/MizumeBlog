@@ -9,12 +9,15 @@ use App\Filters\PostFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\MediaRequest;
 use App\Http\Requests\Filters\PostFilterRequest;
+use App\Http\Requests\Filters\SeriesFilterRequest;
 use App\Models\Comment;
 use App\Models\Media;
 use App\Models\Post;
 use App\Services\MarkdownService;
 use App\Models\Report;
+use App\Models\Series;
 use App\Models\Work;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +31,7 @@ use Inertia\Response;
  *
  * Todas las pestañas comparten el layout persistente WorkShopLayout,
  * por eso todas reciben `counts`. Cada página añade solo los datos de SU vista:
- * manage → resumen de actividad · posts → publicaciones · media → mediateca
+ * manage → resumen de actividad · posts → publicaciones · media → mediateca · series → series y universos
  * reports / requests → (pendiente)
  */
 class PanelController extends Controller
@@ -190,6 +193,44 @@ class PanelController extends Controller
     }
 
     /**
+     * Pestaña de series: universos (con sus series) y series sueltas, por nombre. ?search= mira los dos niveles.
+     */
+    public function series(SeriesFilterRequest $request): Response
+    {
+        $search = $request->validated('search');
+
+        $paginated = Series::query()->roots()
+            ->when(filled($search), fn(Builder $query) => $query->where(
+                fn(Builder $q) => $q->search($search)->orWhereHas('children', fn(Builder $child) => $child->search($search)),
+            ))
+            ->with(['media', 'children' => fn($query) => $query->withCount('works')->orderBy('name')])
+            ->withCount('works')
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(12)
+            ->withQueryString()
+            ->through(fn(Series $series) => [
+                'id'          => $series->id,
+                'name'        => $series->name,
+                'cover_url'   => $series->cover_url,
+                'status'      => $series->isVerified() && $series->children->every(fn(Series $child) => $child->isVerified()) ? 'verified' : 'pending',
+                'works_count' => $series->works_count,
+                'children'    => $series->children->map(fn(Series $child) => $child->only(['id', 'name', 'works_count'])),
+            ]);
+
+        if (filled($search)) {
+            [$type, $text] = $this->message('series', ['search' => $search], $paginated->total());
+            session()->now($type, $text);
+        }
+
+        return Inertia::render('panel/workshop/series', [
+            ...$this->context(),
+            'paginated' => $paginated,
+            'filters'   => (object) $request->validated(),
+        ]);
+    }
+
+    /**
      * Query base: artículos de works del usuario autenticado.
      * Devuelve el builder sin ejecutar; cada acción decide get(), paginate() o count().
      */
@@ -221,6 +262,7 @@ class PanelController extends Controller
      * manage   → pendientes totales (reportes)
      * posts    → artículos de works del usuario
      * media    → todas las imágenes de la mediateca (no solo las del usuario)
+     * series   → universos y series sueltas
      * reports  → reportes pendientes sobre sus posts
      */
     private function context(): array
@@ -237,6 +279,7 @@ class PanelController extends Controller
                     'manage'   => $reports,
                     'posts'    => $this->content()->count(),
                     'media'    => Media::count(),
+                    'series'   => Series::roots()->count(),
                     'reports'  => $reports,
                 ];
             },
@@ -246,7 +289,7 @@ class PanelController extends Controller
     /**
      * Mensaje de filtros aplicados: success si hay resultados, error si no.
      *
-     * @param 'posts'|'media' $section Sección de lang/{locale}/filters.php
+     * @param 'posts'|'media'|'series' $section Sección de lang/{locale}/filters.php
      * @param Collection|null $works   Obras {id, title}: muestra el título en vez del id (?work=)
      * @return array{0: 'success'|'error', 1: string}
      */

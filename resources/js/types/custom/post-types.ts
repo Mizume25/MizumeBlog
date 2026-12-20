@@ -6,7 +6,7 @@ import { msg, zConsent, zFile, zOptionalText, zOptionalTranslatable, zTranslatab
 
 /** Tipos MIME aceptados para el .md ('' = el navegador no lo detecta, p. ej. en Windows) */
 export const MARKDOWN_TYPES = ['text/markdown', 'text/x-markdown', 'text/plain', '']
-import { Author, Paginated, PostLocales, PostType, Tag, WorkRecord } from "@/types/definitions";
+import { Author, Paginated, PostLocales, PostType, SeriesFilterOption, Tag, WorkRecord } from "@/types/definitions";
 import { PostGalleryMedia, zGalleryItems } from "@/types/custom/post-gallery-types";
 import { z } from "zod";
 
@@ -17,6 +17,7 @@ import { z } from "zod";
 export interface PostProps {
     works?: Paginated<WorkRecord>
     workTags?: Tag[]
+    workSeries?: SeriesFilterOption[]
     authors?: Paginated<Author>
     /** Post::MIN_PUBLISH_LENGTH: caracteres de texto para poder publicar */
     minPublishLength: number

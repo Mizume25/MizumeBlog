@@ -31,6 +31,10 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
         origin: 'http://localhost:5173',
+        // Sin esto vigila unos 25.000 archivos que no son del frontend y la web tarda más de un minuto en salir
+        watch: {
+            ignored: ['**/vendor/**', '**/storage/**', '**/graphify-out/**', '**/public/build/**'],
+        },
         hmr: {
             protocol: 'ws',
             host: 'localhost',

@@ -7,6 +7,7 @@ use App\Models\Media;
 use App\Models\Work;
 use App\Services\External\Api\HardCover;
 use App\Services\RevisionService;
+use App\Services\TurtleService;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -103,7 +104,8 @@ class HardCoverCovers extends Command
         }
 
         $revisions->record($work, RevisionAction::Update, function (Work $work) {
-            $work->addMedia(public_path(Media::PLACEHOLDER))
+            // Se guarda la imagen libre (smile.png); la que se ve es la de Media::getUrl
+            $work->addMedia(public_path(TurtleService::SAFE))
                 ->preservingOriginal()
                 ->usingName('missing')
                 ->usingFileName('missing.png')

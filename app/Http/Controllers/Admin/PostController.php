@@ -16,6 +16,7 @@ use App\Http\Requests\Update\UpdatePost;
 use App\Models\Author;
 use App\Models\Media;
 use App\Models\Post;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Work;
 use App\Services\MarkdownService;
@@ -44,7 +45,7 @@ class PostController extends Controller
      * Crear post. Los selectores de obra y de autor (diálogos) reutilizan los filtros
      * de works.index y authors.index mediante partial reloads:
      * - Inertia::optional: no se consultan al cargar la página, solo cuando el diálogo
-     *   las pide con only: ['works', 'workTags'] o only: ['authors'].
+     *   las pide con only: ['works', 'workTags', 'workSeries'] o only: ['authors'].
      * - Cada diálogo envía solo sus filtros, así que `search` no se cruza entre ambos.
      */
     public function create(WorkFilterRequest $workRequest, AuthorFilterRequest $authorRequest)
@@ -64,6 +65,7 @@ class PostController extends Controller
                 ->paginate(6)
                 ->withQueryString()),
             'workTags' => Inertia::optional(fn() => Tag::whereHas('works')->alphabetical()->get()),
+            'workSeries' => Inertia::optional(fn() => Series::filterOptions()),
             'authors' => Inertia::optional(fn() => (new AuthorFilter($authorRequest->validated()))
                 ->apply(Author::query()->whereDoesntHave('article', fn($q) => $q->withTrashed()))
                 ->paginate(6)

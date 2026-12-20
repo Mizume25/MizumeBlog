@@ -3,10 +3,12 @@
 namespace App\Services\External;
 
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -111,6 +113,47 @@ abstract class ApiSource
         Cache::put("{$this->cacheKey()}.blocked_until", time() + $seconds, $seconds);
 
         return new ApiRateLimitedException("{$this->name} nos ha pedido esperar {$seconds} s.", $seconds);
+    }
+
+    /**
+     * Consulta GraphQL (Hardcover, AniList): siempre POST, y puede responder 200 con errores dentro.
+     * Cada llamada espera su turno y un 429 frena a toda la web. Devuelve el contenido de `data`.
+     */
+    protected function graphql(string $query, array $variables): array
+    {
+        $this->waitTurn();
+
+        try {
+            $response = $this->http()->post($this->url, ['query' => $query, 'variables' => $variables]);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException("No se pudo conectar con {$this->name}.", previous: $e);
+        }
+
+        $status = $response->status();
+
+        if (in_array($status, [401, 403], true)) {
+            throw new ApiAuthException("{$this->name} rechaza la petición (HTTP {$status}): revisa su clave en .env, si la usa, o si nos ha bloqueado.");
+        }
+
+        if ($status === 429) {
+            throw $this->pause($response->header('Retry-After'));
+        }
+
+        if ($response->failed()) {
+            throw new RuntimeException("No se pudo consultar {$this->name} (HTTP {$status}).");
+        }
+
+        $data = $response->json();
+
+        if (! is_array($data)) {
+            throw new RuntimeException("{$this->name} ha respondido algo que no es JSON.");
+        }
+
+        if (isset($data['errors'])) {
+            throw new RuntimeException("{$this->name}: " . json_encode($data['errors']));
+        }
+
+        return $data['data'] ?? [];
     }
 
     private function cacheKey(): string

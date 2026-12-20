@@ -42,6 +42,8 @@ export type Pet = {
 }
 
 export type TURTLE = Omit<Pet, 'onPath' | 'onImage' | 'onName' | 'onObject'> & {
+    /** Logo de la web */
+    logo: string,
     onPath: (status: TurtleStatus) => string,
     onImage: (status: TurtleStatus, style: string) => string,
     onName: (status: TurtleStatus) => string,

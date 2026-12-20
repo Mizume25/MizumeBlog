@@ -13,6 +13,7 @@ use App\Models\Contracts\Moderated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -79,6 +80,7 @@ class Work extends Model implements HasMedia, Moderated
         'publish_date',
         'sinopsi',
         'medium',
+        'series_id',
     ];
 
     protected function casts(): array
@@ -122,6 +124,12 @@ class Work extends Model implements HasMedia, Moderated
         return $this->belongsToMany(Author::class, 'works_authors')->withTimestamps();
     }
 
+    /** Serie a la que pertenece, como mucho una. El universo, si lo hay, es el de la serie */
+    public function series(): BelongsTo
+    {
+        return $this->belongsTo(Series::class);
+    }
+
     /** Posts sobre esta obra (posts.work_id). Un usuario tiene como máximo uno. */
     public function posts(): HasMany
     {
@@ -145,6 +153,12 @@ class Work extends Model implements HasMedia, Moderated
         return $query->where('medium', $medium);
     }
 
+    /** Obras de una serie o, si es un universo, también las de sus series */
+    public function scopeInSeries(Builder $query, int $seriesId): Builder
+    {
+        return $query->whereIn('series_id', Series::query()->select('id')->whereKey($seriesId)->orWhere('parent_id', $seriesId));
+    }
+
     public function scopeWithTag(Builder $query, int $tagId): Builder
     {
         return $query->whereHas('tags', fn(Builder $q) => $q->where('tags.id', $tagId));
@@ -156,15 +170,19 @@ class Work extends Model implements HasMedia, Moderated
         return $query->whereHas('posts', fn(Builder $q) => $q->featured()->publishPosts());
     }
 
-    /** Búsqueda por título (cualquier idioma), abreviatura o título alternativo; ignora mayúsculas y tildes. */
+    /** Búsqueda por título (cualquier idioma), abreviatura, título alternativo, serie o universo; ignora mayúsculas y tildes. */
     public function scopeSearch(Builder $query, string $term): Builder
     {
         $like = '%' . addcslashes($term, '%_\\') . '%';
 
-        return $query->where(function (Builder $q) use ($term, $like) {
+        $key = '%' . addcslashes(StringList::key($term), '%_\\') . '%';
+
+        return $query->where(function (Builder $q) use ($term, $like, $key) {
             $q->whereTranslationLike('title', $term)
                 ->orWhere('abbreviation', 'like', $like)
-                ->orWhere(fn(Builder $s) => $s->whereListLike('synonyms', $term));
+                ->orWhere(fn(Builder $s) => $s->whereListLike('synonyms', $term))
+                ->orWhereHas('series', fn(Builder $s) => $s->whereLike('name_key', $key)
+                    ->orWhereHas('parent', fn(Builder $p) => $p->whereLike('name_key', $key)));
         });
     }
 
@@ -173,8 +191,10 @@ class Work extends Model implements HasMedia, Moderated
      * mismo título en cualquier idioma, o títulos alternativos que coinciden en los dos sentidos
      * (el título nuevo con los guardados, los nuevos con títulos y alternativos guardados). Incluye las borradas.
      * Solo coincidencias completas; las siglas de 3 letras o menos no cuentan.
+     *
+     * Con $medium, solo las de ese medio: el manga y el anime de una historia son dos obras (WorkMedium::comparable).
      */
-    public function scopePossibleDuplicates(Builder $query, string $title, ?string $abbreviation = null, array $synonyms = []): Builder
+    public function scopePossibleDuplicates(Builder $query, string $title, ?string $abbreviation = null, array $synonyms = [], ?WorkMedium $medium = null): Builder
     {
         $slug = (new static)->slugFor($title);
 
@@ -182,7 +202,7 @@ class Work extends Model implements HasMedia, Moderated
             ->filter(fn(string $name) => mb_strlen(trim($name)) >= self::MIN_DUPLICATE_SYNONYM)
             ->unique(fn(string $name) => StringList::key($name));
 
-        return $query->withTrashed()->where(function (Builder $q) use ($title, $slug, $abbreviation, $synonyms, $names) {
+        return $query->withTrashed()->when($medium, fn(Builder $m) => $m->whereIn('medium', $medium->comparable()))->where(function (Builder $q) use ($title, $slug, $abbreviation, $synonyms, $names) {
             $q->where('slug', $slug)
                 ->orWhere(fn(Builder $t) => $t->whereTranslationIs('title', $title))
                 ->when(filled($abbreviation), fn(Builder $a) => $a->orWhere('abbreviation', $abbreviation));
@@ -206,17 +226,46 @@ class Work extends Model implements HasMedia, Moderated
     }
 
     /**
-     * Opciones de un select de obra: {id, title}, ordenadas por título.
+     * Opciones de un select de obra: {id, title}, ordenadas por título. Si el título se repite, con su medio: «Umineko · Manga».
      * Sin modelos completos se evita la consulta de cover_url por obra.
      */
     public static function options(): Collection
     {
-        return static::query()
-            ->get(['id', 'title'])
-            ->toBase()
-            ->map(fn(Work $work) => ['id' => $work->id, 'title' => $work->title])
+        $works = static::query()->get(['id', 'title', 'medium'])->toBase();
+        $repeated = $works->countBy(fn(Work $work) => StringList::key($work->title))->filter(fn(int $count) => $count > 1);
+
+        return $works
+            ->map(fn(Work $work) => [
+                'id'    => $work->id,
+                'title' => $repeated->has(StringList::key($work->title))
+                    ? $work->title . ' · ' . __("filters.works.mediums.{$work->medium->value}")
+                    : $work->title,
+            ])
             ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
+    }
+
+    /**
+     * Obras del diálogo que las elige por su portada (autores, series), ordenadas por título.
+     * with('media') evita una consulta de cover_url por obra.
+     */
+    public static function gallery(): Collection
+    {
+        return static::query()
+            ->with('media')
+            ->get(['id', 'title', 'abbreviation', 'synonyms', 'medium', 'series_id'])
+            ->map(fn(Work $work) => [
+                'id'           => $work->id,
+                'title'        => $work->title,
+                'abbreviation' => $work->abbreviation,
+                'synonyms'     => $work->synonyms,
+                'medium'       => $work->medium,
+                'cover_url'    => $work->cover_url,
+                'series_id'    => $work->series_id,
+            ])
+            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->toBase();
     }
 
     // --- Home (curación del admin) ---

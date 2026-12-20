@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\StoreWork;
 use App\Http\Requests\Update\UpdateWork;
 use App\Models\Author;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Work;
 use App\Services\CsvWorkImportService;
@@ -72,6 +73,8 @@ class WorkController extends Controller
                 // (object): sin textos debe llegar {} y no []
                 'title'   => (object) $work->getTranslations('title'),
                 'sinopsi' => (object) $work->getTranslations('sinopsi'),
+                // Null si está en la papelera: no se puede elegir
+                'series_id' => $work->series()->value('id'),
             ],
             'displayTitle' => $work->title,
             // Textos importados que el editor no cambia (KeepsImportedTexts); null si no hay o es administrador
@@ -125,6 +128,8 @@ class WorkController extends Controller
             'category'     => $data['category'],
             'medium'       => $data['medium'],
             'publish_date' => $data['publish_date'] ?? null,
+            // Si su serie está en la papelera no sale en el formulario: se conserva, por si se restaura
+            'series_id'    => $data['series_id'] ?? ($work->series()->exists() ? null : $work->series_id),
         ])->save();
 
         // Los de la papelera no salen en el formulario: se conservan, por si se restauran
@@ -144,6 +149,7 @@ class WorkController extends Controller
         return [
             'tags'    => Tag::all(),
             'authors' => Author::options(),
+            'series'  => Series::options(),
         ];
     }
 }

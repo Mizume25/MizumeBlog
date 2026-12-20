@@ -10,7 +10,7 @@ import { WorkShopTab } from "@/types/custom/workshop-types";
  * Valores de las pestañas: compartidos entre idiomas para que el estado
  * no entre en conflicto al cambiar de idioma. Solo se traducen las etiquetas.
  */
-export const WORKSHOP_TABS: readonly WorkShopTab[] = ["manage", "posts", "media", "reports"]
+export const WORKSHOP_TABS: readonly WorkShopTab[] = ["manage", "posts", "media", "series", "reports"]
 
 export const WORKSHOP_POST_TABS = ["all", "publish", "pendings", "drafts", "trash"] as const
 export type WORKSHOP_POST_TABS_TYPE = typeof WORKSHOP_POST_TABS[number]
@@ -43,12 +43,14 @@ export const DATA_WORKSHOP: Record<Lang, {
             manage: "Taller · Administrador",
             posts: "Taller · Publicaciones",
             media: "Taller · Mediateca",
+            series: "Taller · Series",
             reports: "Taller · Reportes",
         },
         TAB_LABELS: {
             manage: "Administrador",
             posts: "Publicaciones",
             media: "Mediateca",
+            series: "Series",
             reports: "Reportes",
         },
         filter: {
@@ -75,12 +77,14 @@ export const DATA_WORKSHOP: Record<Lang, {
             manage: "Workshop · Manage",
             posts: "Workshop · Posts",
             media: "Workshop · Media",
+            series: "Workshop · Series",
             reports: "Workshop · Reports",
         },
         TAB_LABELS: {
             manage: "Manage",
             posts: "Posts",
             media: "Media",
+            series: "Series",
             reports: "Reports",
         },
         filter: {

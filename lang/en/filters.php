@@ -21,6 +21,7 @@ return [
             'search'   => 'Search',
             'category' => 'Category',
             'medium'   => 'Format',
+            'series'   => 'Series',
             'tags'     => 'Tags',
         ],
         'categories' => [
@@ -80,6 +81,14 @@ return [
         'applied' => [
             'success' => 'Filters applied (:filters) — :total image|Filters applied (:filters) — :total images',
             'error'   => 'No images found with (:filters)',
+        ],
+    ],
+
+    'series' => [
+        'messages' => ['search' => 'Name'],
+        'applied'  => [
+            'success' => 'Filters applied (:filters) — :total result|Filters applied (:filters) — :total results',
+            'error'   => 'No series found with (:filters)',
         ],
     ],
 

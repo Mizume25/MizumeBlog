@@ -4,7 +4,9 @@ namespace App\Http\Requests\Concerns;
 
 use App\Enums\WorkCategory;
 use App\Enums\WorkMedium;
+use App\Models\Series;
 use App\Models\Work;
+use Closure;
 use Illuminate\Validation\Rule;
 
 /**
@@ -29,6 +31,12 @@ trait ValidatesWorkForm
             'category'     => ['required', Rule::enum(WorkCategory::class)],
             'medium'       => ['required', Rule::enum(WorkMedium::class)],
             'publish_date' => ['nullable', 'date_format:Y-m-d'],
+            // Una que ya existe y que no sea un universo. Se crean en el taller (SeriesController)
+            'series_id'    => ['nullable', 'integer', function (string $attribute, mixed $value, Closure $fail) {
+                if (Series::withoutChildren()->whereKey($value)->doesntExist()) {
+                    $fail(__('validation.exists', ['attribute' => __('entities.works.fields.series_id')]));
+                }
+            }],
             'sinopsi'      => ['nullable', 'array:es,en'],
             'sinopsi.es'   => ['nullable', 'string', 'min:50'],
             'sinopsi.en'   => ['nullable', 'string', 'min:50'],
@@ -48,9 +56,11 @@ trait ValidatesWorkForm
     /** @return string[] Títulos de las obras que podrían ser la misma */
     protected function duplicateNames(): array
     {
+        $medium = WorkMedium::tryFrom((string) $this->input('medium'));
+
         return collect($this->input('title'))
             ->filter(fn($title) => is_string($title) && filled($title))
-            ->flatMap(fn(string $title) => Work::possibleDuplicates($title, $this->input('abbreviation'), (array) $this->input('synonyms', []))->limit(5)->get())
+            ->flatMap(fn(string $title) => Work::possibleDuplicates($title, $this->input('abbreviation'), (array) $this->input('synonyms', []), $medium)->limit(5)->get())
             ->unique('id')
             ->map(fn(Work $work) => $this->duplicateName($work))
             ->values()

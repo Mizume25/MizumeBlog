@@ -42,6 +42,7 @@ export const WORK_FORM_CONSTANT = {
             category: "Categoría",
             medium: "Medio",
             publish_date: "Fecha de publicación",
+            series: "Serie",
             cover: "Portada",
             tags: "Etiquetas",
             author: "Autores",
@@ -67,6 +68,7 @@ export const WORK_FORM_CONSTANT = {
             abbreviation: "Opcional. Siempre en inglés, la que usa la comunidad (Attack on Titan → AOT).",
             locked: (source: string) => `Texto de ${source}: no se cambia. Escribe la sinopsis en español en su pestaña.`,
             synonyms: "Opcional. Otros nombres con los que se conoce la obra, en cualquier idioma: el buscador la encuentra por todos. Escribe uno y pulsa Intro.",
+            series: "Serie: opcional. Une las obras de una misma historia y sus adaptaciones: la novela visual, el manga y el anime de Umineko van en la serie «Umineko». Si no está en la lista, créala en el taller, en la pestaña Series. Las temporadas y los volúmenes no son obras aparte.",
         },
         synonyms: {
             placeholder: "Shingeki no Kyojin",
@@ -81,6 +83,7 @@ export const WORK_FORM_CONSTANT = {
                 animemanga: "Anime / Manga",
             } satisfies Record<CATEGORY_VALUE, string>,
         },
+        select_series: { placeholder: "Sin serie", search: "Buscar por nombre…", empty: "Ninguna serie con ese nombre", clear: "Quitar la serie" },
         select_medium: {
             title: "Medio",
             options: {
@@ -114,6 +117,7 @@ export const WORK_FORM_CONSTANT = {
                         "Busca la obra por su título, su abreviatura (ej. «Konosuba») o su nombre original antes de crearla.",
                         "Si al guardar te preguntamos «¿te refieres a…?», revisa la sugerencia: puede que la ficha ya exista.",
                         "Si ya existe, úsala para tu publicación en lugar de crear una nueva.",
+                        "El manga, el anime y la novela visual de una misma historia son obras distintas: crea la que falte y ponles la misma serie.",
                     ],
                 },
                 {
@@ -199,6 +203,7 @@ export const WORK_FORM_CONSTANT = {
             category: "Category",
             medium: "Medium",
             publish_date: "Publish date",
+            series: "Series",
             cover: "Cover",
             tags: "Tags",
             author: "Autores",
@@ -224,6 +229,7 @@ export const WORK_FORM_CONSTANT = {
             abbreviation: "Optional. Always in English, the one the community uses (Attack on Titan → AOT).",
             locked: (source: string) => `Text from ${source}: it cannot be changed. Write the Spanish synopsis in its tab.`,
             synonyms: "Optional. Other names the work is known by, in any language: search finds it by all of them. Type one and press Enter.",
+            series: "Series: optional. It links the works of one story and its adaptations: the Umineko visual novel, manga and anime all go in the “Umineko” series. If it is not on the list, create it in the workshop, on the Series tab. Seasons and volumes are not separate works.",
         },
         synonyms: {
             placeholder: "Shingeki no Kyojin",
@@ -238,6 +244,7 @@ export const WORK_FORM_CONSTANT = {
                 animemanga: "Anime / Manga",
             } satisfies Record<CATEGORY_VALUE, string>,
         },
+        select_series: { placeholder: "No series", search: "Search by name…", empty: "No series with that name", clear: "Remove the series" },
         select_medium: {
             title: "Medium",
             options: {
@@ -271,6 +278,7 @@ export const WORK_FORM_CONSTANT = {
                         "Search for the work by its title, abbreviation (e.g. “Konosuba”) or original name before creating it.",
                         "If we ask “did you mean…?” when saving, check the suggestion: the entry may already exist.",
                         "If it exists, use it for your post instead of creating a new one.",
+                        "The manga, anime and visual novel of one story are different works: create the missing one and give them the same series.",
                     ],
                 },
                 {

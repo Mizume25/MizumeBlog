@@ -23,6 +23,9 @@ class WorkFilters
             )->when(
                 $this->filters['medium'] ?? null,
                 fn($q, $v) => $q->ofMedium(WorkMedium::from($v))
+            )->when(
+                $this->filters['series'] ?? null,
+                fn($q, $v) => $q->inSeries((int) $v)
             );
 
         foreach ($this->filters['tags'] ?? [] as $tag) {

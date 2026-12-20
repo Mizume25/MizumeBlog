@@ -39,6 +39,8 @@ export const WorkSchema = z.object({
     synonyms: zList(zText(1, 150), 0, 30),
     category: CategorySchema,
     publish_date: zOptionalText,
+    // Serie que ya existe; null = ninguna. Se crean en el taller (SeriesSchema)
+    series_id: z.number().int().positive().nullish(),
     sinopsi: zOptionalTranslatable(50),
     medium: MediumSchema,
     // Ids de autores (uno o varios, sin repetir); el backend los enlaza con sync()
@@ -105,6 +107,25 @@ export const QuoteSchema = z.object({
 
 export type QuoteOutput = z.output<typeof QuoteSchema>
 export type QuoteInput = z.input<typeof QuoteSchema>
+
+/**
+ * Series del taller. Sin `universe`, una sola serie; con él, varias dentro. Límites = ValidatesSeriesForm.
+ * `id`: series que ya existen; las nuevas van sin él.
+ */
+export const SeriesSchema = z.object({
+    universe: zOptionalString(2, 150),
+    universe_cover: zFile({ maxMB: 5, types: IMAGE_TYPES }),
+    series: zList(z.object({
+        id: z.number().int().positive().optional(),
+        name: z.string().trim().min(2, msg('min_chars', { n: 2 })).max(150, msg('max_chars', { n: 150 })),
+        cover: zFile({ maxMB: 5, types: IMAGE_TYPES }),
+        works: zList(z.number().int().positive(), 0, 100),
+    }), 1, 20),
+    accept_terms: zConsent(),
+}).refine((v) => Boolean(v.universe) || v.series.length === 1, { path: ['universe'], message: msg('needs_universe') });
+
+export type SeriesOutput = z.output<typeof SeriesSchema>
+export type SeriesInput = z.input<typeof SeriesSchema>
 
 /** Contextos de consent_terms (enum ConsentContext del backend) */
 export const ConsentContextSchema = z.enum(['post_create', 'entity_contribution']);

@@ -1,3 +1,4 @@
+import { TurtleService } from '@/custom/services';
 import * as React from 'react';
 import { RenderProfileGuest, RenderProfileAuth, BlogNavigation } from './blog-sidebar-help';
 import {
@@ -8,7 +9,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import { User, UserType } from '@/types/definitions';
 import { useSidebar } from '@/components/animate-ui/components/radix/sidebar';
-import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiLinkerd, SiGithub } from 'react-icons/si'
+import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiLinkerd, SiGithub, SiKofi } from 'react-icons/si'
 import {
   SidebarProvider,
   SidebarInset,
@@ -67,6 +68,12 @@ const NETWORKS = [
     url: "https://www.linkedin.com/in/gabriel-nivicela-86733035a/",
     icon: SiLinkerd,
     name: "LinkedIn"
+  },
+  // Donaciones: solo un enlace, sin el widget de Ko-fi (cargaría cookies de terceros). Aviso legal, 1.3
+  {
+    url: "https://ko-fi.com/mi_zume",
+    icon: SiKofi,
+    name: "Ko-fi"
   },
   {
     url: "https://www.goodreads.com/mizume",
@@ -266,7 +273,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
           ) : <span />}
           <div className="flex flex-row items-center gap-4">
             {NETWORKS.map((p) => (
-              <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer">
+              <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name} title={p.name}>
                 <p.icon size={30} />
               </a>
             ))}
@@ -319,7 +326,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
                 className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
-                  <img src='/Icons/turtle/turtle-reader.png' />
+                  <img src={TurtleService.logo} alt="" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">

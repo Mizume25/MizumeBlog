@@ -21,6 +21,7 @@ return [
             'search'   => 'Búsqueda',
             'category' => 'Categoría',
             'medium'   => 'Formato',
+            'series'   => 'Serie',
             'tags'     => 'Etiquetas',
         ],
         // Valores de App\Enums\WorkCategory
@@ -82,6 +83,14 @@ return [
         'applied' => [
             'success' => 'Filtros aplicados (:filters) — :total imagen|Filtros aplicados (:filters) — :total imágenes',
             'error'   => 'No se encontraron imágenes con (:filters)',
+        ],
+    ],
+
+    'series' => [
+        'messages' => ['search' => 'Nombre'],
+        'applied'  => [
+            'success' => 'Filtros aplicados (:filters) — :total resultado|Filtros aplicados (:filters) — :total resultados',
+            'error'   => 'No se encontraron series con (:filters)',
         ],
     ],
 

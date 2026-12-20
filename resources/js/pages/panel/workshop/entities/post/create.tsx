@@ -39,7 +39,7 @@ function PostCreate({ minPublishLength }: PostProps) {
     return (
         <BlogLayout routes={routes}>
             <Head title={DATA.head} />
-            {/* Las props works / workTags / authors (selectores) las lee PostArticleField con usePage */}
+            {/* Las props works / workTags / workSeries / authors (selectores) las lee PostArticleField con usePage */}
             <PostForm
                 ref={formRef}
                 DATA={DATA.form}

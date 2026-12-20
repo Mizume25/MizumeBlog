@@ -1,7 +1,7 @@
 /**
  * @fileoverview Layout persistente del taller (workshop).
  *
- * Las páginas panel/workshop/{manage,posts,media,reports} lo declaran con
+ * Las páginas panel/workshop/{manage,posts,media,series,reports} lo declaran con
  * `Page.layout = WorkShopLayout`. Inertia lo mantiene montado mientras se navega
  * entre ellas: la cabecera de pestañas y su indicador no se reinician;
  * solo cambia {children} (la vista de la pestaña).
@@ -29,6 +29,7 @@ const COMPONENT_TAB: Record<string, WorkShopTab> = {
     'panel/workshop/manage': 'manage',
     'panel/workshop/posts': 'posts',
     'panel/workshop/media': 'media',
+    'panel/workshop/series': 'series',
     'panel/workshop/reports': 'reports',
 };
 
@@ -37,6 +38,7 @@ const TAB_ROUTE: Record<WorkShopTab, string> = {
     manage: 'panel.workshop',
     posts: 'panel.workshop.posts',
     media: 'panel.workshop.media',
+    series: 'panel.workshop.series',
     reports: 'panel.workshop.reports',
 };
 

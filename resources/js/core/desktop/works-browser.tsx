@@ -7,6 +7,7 @@ import { BlocContent, BlocLabel, BlocSection, BlocTopLeft, BlocTopRight } from "
 import { FlipWork } from "@/components/flip-work"
 import { Pagination } from "@/components/paginator"
 import RevertButton from "@/components/revert-buttono"
+import SearchSelect from "@/components/search-select"
 import { Button } from '@/components/ui/button'
 import { DATA_WORK_INDEX } from "@/constants/work-index-constants"
 import { DATA_ENTITIES, FilterOrderBy, FilterSearch } from "@/core/desktop/utils-components"
@@ -16,14 +17,16 @@ import { useWorkIndex, WorkIndexOptions } from "@/hooks/custom/use-workindex-hoo
 import { PaginatedText } from "@/lib/utils"
 import { useLangStore } from "@/store/lang-store"
 import { WorkFilters } from "@/types/custom/work-index-types"
-import { Paginated, Tag, WorkRecord } from "@/types/definitions"
-import { Calendar, FilterIcon, PictureInPicture2, RotateCcw, Search, Tag as CategoryIcon, Tags } from "lucide-react"
+import { Paginated, SeriesFilterOption, Tag, WorkRecord } from "@/types/definitions"
+import { Calendar, FilterIcon, Library, PictureInPicture2, RotateCcw, Search, Tag as CategoryIcon, Tags } from "lucide-react"
 import { ReactNode } from "react"
 
 interface WorksBrowserProps {
     paginated: Paginated<WorkRecord>
     tags: Tag[]
     filters: WorkFilters
+    /** Series y universos con obras */
+    series: SeriesFilterOption[]
     /** A dónde van los filtros y qué props se recargan (ver useWorkIndex) */
     options?: WorkIndexOptions
     /** Botones bajo los filtros para la obra seleccionada (Ver / Editar, Elegir…) */
@@ -32,7 +35,7 @@ interface WorksBrowserProps {
     preserveState?: boolean
 }
 
-export const WorksBrowser = ({ paginated, tags, filters, options, actions, preserveState }: WorksBrowserProps) => {
+export const WorksBrowser = ({ paginated, tags, filters, series, options, actions, preserveState }: WorksBrowserProps) => {
 
     const lang = useLangStore((l) => l.lang)
 
@@ -43,7 +46,7 @@ export const WorksBrowser = ({ paginated, tags, filters, options, actions, prese
     const MEDIUM = DATA.MEDIUM_LABELS
 
     const { Works, medium, setMedium, mediumOptions, category, onCategory, onFilter,
-        onReset, selectTags, onTag, orderBy, setOrderBy,
+        onReset, selectTags, onTag, seriesId, setSeriesId, orderBy, setOrderBy,
         setOrderRevert, search, setSearch, selectWork, onWork
     } = useWorkIndex(paginated.data, DATA, filters, options)
 
@@ -115,6 +118,24 @@ export const WorksBrowser = ({ paginated, tags, filters, options, actions, prese
                             content="bg-input-border rounded-md p-1"
                             inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                             placeholder={DATA.filter.search.placeholder}
+                        />
+                    </BlocLabel>
+
+                    <BlocLabel
+                        title={DATA.filter.series.label}
+                        icon={Library}
+                        titleStyles="title ms-2"
+                        className="sm:col-span-2"
+                    >
+                        {/* Solo elige: como los demás, se aplica con el botón */}
+                        <SearchSelect
+                            label={DATA.filter.series.label}
+                            labelClass="sr-only"
+                            options={series.map(({ id, name, parent, universe }) => ({ id, name, hint: universe ? DATA.filter.series.universe : parent }))}
+                            value={seriesId}
+                            onChange={setSeriesId}
+                            TEXT={DATA.filter.series}
+                            className="gap-0"
                         />
                     </BlocLabel>
 

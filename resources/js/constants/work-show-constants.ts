@@ -50,6 +50,13 @@ export const DATA_WORK_SHOW = {
             source: (name: string) => `Datos de ${name}`,
             claim: "¿Es tuya esta portada o algo de esta ficha? Reclámalo",
             synonyms: { title: "También conocida como", all: "Ver todos", less: "Ver menos" },
+            groups: {
+                series: "Serie",
+                universe: "Universo",
+                current: "Estás aquí",
+                all: (n: number) => `Ver las ${n} obras`,
+                works: (n: number) => n === 1 ? "1 obra" : `${n} obras`,
+            },
             actions: {
                 editor: { text: "¿Has leído esta obra? Comparte tu lectura.", link: "Escribir sobre esta obra" },
                 own: { text: "Ya tienes una publicación sobre esta obra.", link: "Ver tu publicación" },
@@ -131,6 +138,13 @@ export const DATA_WORK_SHOW = {
             source: (name: string) => `Data from ${name}`,
             claim: "Is this cover or something on this page yours? Claim it",
             synonyms: { title: "Also known as", all: "Show all", less: "Show less" },
+            groups: {
+                series: "Series",
+                universe: "Universe",
+                current: "You are here",
+                all: (n: number) => `View all ${n} works`,
+                works: (n: number) => n === 1 ? "1 work" : `${n} works`,
+            },
             actions: {
                 editor: { text: "Have you read this work? Share your reading.", link: "Write about this work" },
                 own: { text: "You already have a post about this work.", link: "View your post" },

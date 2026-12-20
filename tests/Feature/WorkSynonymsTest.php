@@ -108,7 +108,7 @@ class WorkSynonymsTest extends TestCase
 
     public function test_avisa_del_duplicado_por_titulo_alternativo_en_los_dos_sentidos(): void
     {
-        Work::factory()->create(['title' => ['es' => 'Ataque a los titanes'], 'synonyms' => ['Shingeki no Kyojin', 'SnK']]);
+        Work::factory()->create(['title' => ['es' => 'Ataque a los titanes'], 'synonyms' => ['Shingeki no Kyojin', 'SnK'], 'category' => 'animemanga', 'medium' => 'manga']);
 
         // El título nuevo coincide con un alternativo guardado
         $this->post(route('panel.works.store'), $this->work(['title' => ['en' => 'Shingeki no Kyojin'], 'abbreviation' => null]))

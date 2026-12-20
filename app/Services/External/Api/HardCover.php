@@ -3,12 +3,10 @@
 namespace App\Services\External\Api;
 
 use App\DTO\HardCover\HardCoverWork;
-use App\Services\External\ApiAuthException;
 use App\Services\External\ApiSource;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\Client\PendingRequest;
 use Override;
-use RuntimeException;
-use Illuminate\Http\Client\ConnectionException;
 
 final class HardCover extends ApiSource
 {
@@ -74,7 +72,7 @@ final class HardCover extends ApiSource
     {
         $key = 'hardcover.search.' . md5(mb_strtolower(trim($search)));
 
-        return Cache::remember($key, self::SEARCH_TTL, fn() => $this->query(self::SEARCH, ['text' => $search])['search']['results'] ?? []);
+        return Cache::remember($key, self::SEARCH_TTL, fn() => $this->graphql(self::SEARCH, ['text' => $search])['search']['results'] ?? []);
     }
 
     /** book_status_id de una ficha borrada en Hardcover */
@@ -102,7 +100,7 @@ final class HardCover extends ApiSource
 
     private function book(int $id): ?array
     {
-        return $this->query(self::BOOK, ['id' => $id])['books'][0] ?? null;
+        return $this->graphql(self::BOOK, ['id' => $id])['books'][0] ?? null;
     }
 
     #[Override]
@@ -111,46 +109,10 @@ final class HardCover extends ApiSource
         throw new \Exception('Not implemented');
     }
 
-    /**
-     * GraphQL: siempre POST, y puede responder 200 con errores dentro.
-     * Cada llamada espera su turno (límite global) y un 429 frena a toda la web (ApiSource::pause).
-     */
-    private function query(string $query, array $variables): array
+    /** Su clave va en cada llamada */
+    #[Override]
+    protected function http(): PendingRequest
     {
-        $this->waitTurn();
-
-        try {
-            $response = $this->http()
-                ->withToken((string) config('services.hard_cover.key'))
-                ->post($this->url, ['query' => $query, 'variables' => $variables]);
-        } catch (ConnectionException $e) {
-            throw new RuntimeException('No se pudo conectar con Hardcover.', previous: $e);
-        }
-
-        $status = $response->status();
-
-        if (in_array($status, [401, 403], true)) {
-            throw new ApiAuthException("Hardcover rechaza la clave (HTTP {$status}): revisa HARD_COVER_KEY.");
-        }
-
-        if ($status === 429) {
-            throw $this->pause($response->header('Retry-After'));
-        }
-
-        if ($response->failed()) {
-            throw new RuntimeException("No se pudo consultar Hardcover (HTTP {$status}).");
-        }
-
-        $data = $response->json();
-
-        if (! is_array($data)) {
-            throw new RuntimeException('Hardcover ha respondido algo que no es JSON.');
-        }
-
-        if (isset($data['errors'])) {
-            throw new RuntimeException('Hardcover: ' . json_encode($data['errors']));
-        }
-
-        return $data['data'] ?? [];
+        return parent::http()->withToken((string) config('services.hard_cover.key'));
     }
 }

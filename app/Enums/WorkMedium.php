@@ -21,4 +21,17 @@ enum WorkMedium : string
             default                                => WorkCategory::AnimeManga,
         };
     }
+
+    /**
+     * Medios en los que el mismo título es la misma obra (aviso de duplicados). En literatura, todos: un texto
+     * puede estar como libro o como novela. En animemanga, solo el suyo: el anime y el manga son dos obras.
+     *
+     * @return self[]
+     */
+    public function comparable(): array
+    {
+        return $this->category() === WorkCategory::Literatura
+            ? array_values(array_filter(self::cases(), fn(self $medium) => $medium->category() === WorkCategory::Literatura))
+            : [$this];
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Filters;
 use App\Enums\RevisionStatus;
 use App\Models\Author;
 use App\Models\Media;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Work;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,7 +43,7 @@ class RevisionFilter
 
         return $query->where(fn(Builder $q) => $q
             ->whereHas('user', fn(Builder $user) => $user->where('name', 'like', $like)->orWhere('email', 'like', $like))
-            ->orWhereHasMorph('revisable', [Work::class, Author::class, Tag::class], fn(Builder $entity) => $entity->withTrashed()->search($search))
+            ->orWhereHasMorph('revisable', [Work::class, Author::class, Tag::class, Series::class], fn(Builder $entity) => $entity->withTrashed()->search($search))
             ->orWhereHasMorph('revisable', [Media::class], fn(Builder $media) => $media->searchName($search))
             // Imagen ya borrada: solo queda su copia en el ticket
             ->orWhere('changes->image->old->name', 'like', $like));

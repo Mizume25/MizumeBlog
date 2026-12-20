@@ -292,7 +292,7 @@ class CsvWorkImportService
     private function duplicatesOf(array $row): array
     {
         return collect([$row['title']])
-            ->flatMap(fn(string $title) => Work::possibleDuplicates($title, null, [])->limit(5)->get())
+            ->flatMap(fn(string $title) => Work::possibleDuplicates($title, null, [], WorkMedium::tryFrom((string) ($row['medium'] ?? '')))->limit(5)->get())
             ->unique('id')
             ->map(fn(Work $work) => $work->title . ($work->trashed() ? ' ' . __('entities.in_trash') : ''))
             ->values()

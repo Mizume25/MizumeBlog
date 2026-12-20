@@ -68,10 +68,10 @@ class ApiImportService
         ] : null;
     }
 
-    /** Obras parecidas, también de la papelera (Work::possibleDuplicates) */
-    public function duplicates(string $title, array $synonyms = []): array
+    /** Obras parecidas, también de la papelera (Work::possibleDuplicates). Con $medium, solo las comparables */
+    public function duplicates(string $title, array $synonyms = [], ?WorkMedium $medium = null): array
     {
-        return Work::possibleDuplicates($title, null, $synonyms)
+        return Work::possibleDuplicates($title, null, $synonyms, $medium)
             ->limit(5)
             ->get()
             ->map(fn(Work $work) => [

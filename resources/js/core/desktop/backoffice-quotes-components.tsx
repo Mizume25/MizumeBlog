@@ -111,7 +111,7 @@ function QuotesList({ quotes, loading, selectedId, onSelect, lang, TEXT }: Quote
     }, [quotes, query])
 
     if (loading || quotes === undefined) {
-        return <p role="status" className="py-8 text-center text-muted-foreground">{TEXT.list.loading}</p>
+        return <p role="status" className="py-8 text-center">{TEXT.list.loading}</p>
     }
 
     return (
@@ -135,7 +135,7 @@ function QuotesList({ quotes, loading, selectedId, onSelect, lang, TEXT }: Quote
                             onClick={() => onSelect(q.id)}
                             className={cn(
                                 "flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus",
-                                q.id === selectedId ? "border-black bg-mizume-fourthary text-mizume-fourthary-foreground" : "border-transparent bg-muted hover:border-black/40"
+                                q.id === selectedId ? "border-black bg-mizume-fourthary text-mizume-fourthary-foreground" : "border-transparent bg-card text-card-foreground hover:border-black/40"
                             )}
                         >
                             <Pencil aria-hidden className="mt-1 size-4 shrink-0 opacity-85" />
@@ -183,7 +183,7 @@ const QuoteForm = forwardRef<QuoteFormHandler, QuoteFormProps>(({ quote, process
     const quoteError = errors.quote?.message ?? errors.quote?.root?.message
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 rounded-xl bg-muted/50 p-4" noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground" noValidate>
             <div className="flex items-center justify-between gap-2">
                 <h3 className="text-base font-bold">{editing ? T.edit : T.create}</h3>
                 {editing && (

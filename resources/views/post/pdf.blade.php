@@ -31,7 +31,7 @@
         <table class="header">
             <tr>
                 <td class="header-logo">
-                    <a href="{{ url('/') }}"><img src="{{ public_path('Icons/turtle/turtle-reader.png') }}" alt=""></a>
+                    <a href="{{ url('/') }}"><img src="{{ public_path(\App\Services\TurtleService::SAFE) }}" alt=""></a>
                 </td>
                 <td class="header-name">
                     <a href="{{ url('/') }}">{{ config('app.name') }}</a>

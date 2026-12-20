@@ -11,7 +11,6 @@ use App\Models\Author;
 use App\Models\Work;
 use App\Services\RevisionService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Collection;
 use Inertia\Inertia;
 
 /**
@@ -32,7 +31,7 @@ class AuthorController extends Controller
         $this->authorize('create', Author::class);
 
         return Inertia::render('panel/workshop/entities/author/create', [
-            'works' => $this->works(),
+            'works' => Work::gallery(),
             ...$this->communityTermsProps(),
         ]);
     }
@@ -63,7 +62,7 @@ class AuthorController extends Controller
                 'description' => (object) $author->getTranslations('description'),
                 'works'       => $author->works()->pluck('works.id'),
             ],
-            'works' => $this->works(),
+            'works' => Work::gallery(),
             'displayName' => $author->display_name,
             'imported'    => $author->importedTexts(auth()->user()),
             // Su biografía, para abrir su formulario; null si aún no la tiene
@@ -122,27 +121,5 @@ class AuthorController extends Controller
         if ($profile = $request->file('profile')) {
             $author->addMedia($profile)->toMediaCollection('profile');
         }
-    }
-
-    /**
-     * Obras que se pueden asociar: solo lo que pinta la galería, ordenadas por título.
-     * with('media') evita una consulta de cover_url por obra.
-     */
-    private function works(): Collection
-    {
-        return Work::query()
-            ->with('media')
-            ->get(['id', 'title', 'abbreviation', 'synonyms', 'medium'])
-            ->map(fn(Work $work) => [
-                'id'           => $work->id,
-                'title'        => $work->title,
-                'abbreviation' => $work->abbreviation,
-                'synonyms'     => $work->synonyms,
-                'medium'       => $work->medium,
-                'cover_url'    => $work->cover_url,
-            ])
-            ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
-            ->values()
-            ->toBase();
     }
 }

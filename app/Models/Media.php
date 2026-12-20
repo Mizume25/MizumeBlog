@@ -86,6 +86,12 @@ class Media extends BaseMedia implements Moderated
         return $this->hasCustomProperty(self::REPLACED);
     }
 
+    /** Un sustituto enseña la tortuga de public/, no su copia: si esa imagen se borra, sale smile.png (ruta «turtle») */
+    public function getUrl(string $conversionName = ''): string
+    {
+        return $this->isPlaceholder() ? asset(self::PLACEHOLDER) : parent::getUrl($conversionName);
+    }
+
     // --- Créditos ---
 
     /**

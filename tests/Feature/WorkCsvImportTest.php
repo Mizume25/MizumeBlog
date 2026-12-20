@@ -184,7 +184,7 @@ class WorkCsvImportTest extends TestCase
 
     public function test_el_token_es_de_quien_lo_pidio_y_los_duplicados_se_confirman(): void
     {
-        Work::factory()->create(['title' => ['es' => 'Dune']]);
+        Work::factory()->create(['title' => ['es' => 'Dune'], 'category' => 'literatura', 'medium' => 'novela']);
 
         $token = $this->preview($this->csv([self::HEADER, ['Dune', 'literatura', 'libro', '', 'Frank Herbert', 'Clásicos', '']]))
             ->assertJsonPath('has_duplicates', true)

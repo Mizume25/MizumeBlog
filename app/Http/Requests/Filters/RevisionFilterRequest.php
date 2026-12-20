@@ -27,7 +27,7 @@ class RevisionFilterRequest extends FormRequest
             'search'  => ['nullable', 'string', 'max:100'],
             // Sin valor: pendientes
             'status'  => ['nullable', Rule::in(['pending', 'approved', 'all'])],
-            'type'    => ['nullable', Rule::in(['work', 'author', 'tag', 'media'])],
+            'type'    => ['nullable', Rule::in(['work', 'author', 'tag', 'series', 'media'])],
             'action'  => ['nullable', Rule::enum(RevisionAction::class)],
             'source'  => ['nullable', Rule::enum(RevisionSource::class)],
             'flagged' => ['nullable', 'boolean'],

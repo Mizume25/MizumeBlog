@@ -6,7 +6,7 @@ import { MediaFilter } from "@/constants/media-constants"
 import { Media, Paginated, PostRecord, Work } from "../definitions"
 
 /** Pestañas del taller: valores fijos, no se traducen (solo sus labels) */
-export type WorkShopTab = "manage" | "posts" | "media" | "reports"
+export type WorkShopTab = "manage" | "posts" | "media" | "series" | "reports"
 
 /* ───────────── Props de las páginas que comparten WorkShopLayout ───────────── */
 

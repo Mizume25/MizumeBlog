@@ -247,7 +247,7 @@ class HardCoverImportTest extends TestCase
 
     public function test_posible_duplicado_hasta_que_lo_confirma(): void
     {
-        Work::factory()->create(['title' => ['en' => 'Dune']]);
+        Work::factory()->create(['title' => ['en' => 'Dune'], 'category' => 'literatura', 'medium' => 'libro']);
 
         $this->actingAs($this->editor);
 

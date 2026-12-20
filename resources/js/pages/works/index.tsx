@@ -1,6 +1,6 @@
 import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
 import { BlogLayout } from "@/layouts/app"
-import { Tag, WorkRecord } from "@/types/definitions"
+import { SeriesFilterOption, Tag, WorkRecord } from "@/types/definitions"
 import { useLangStore } from "@/store/lang-store"
 import { WorkFilters } from "@/types/custom/work-index-types"
 import { DATA_WORK_INDEX } from "@/constants/work-index-constants"
@@ -16,12 +16,14 @@ import { WorksBrowser } from "@/core/desktop/works-browser"
 interface WorksIndexProps {
   paginated: Paginated<WorkRecord>,
   tags: Tag[],
-  filters: WorkFilters
+  filters: WorkFilters,
+  /** Series y universos con obras, para el filtro */
+  series: SeriesFilterOption[]
 }
 
 
 
-function WorksIndex({ paginated, tags, filters }: WorksIndexProps) {
+function WorksIndex({ paginated, tags, filters, series }: WorksIndexProps) {
 
 
   const lang = useLangStore((l) => l.lang)
@@ -43,6 +45,7 @@ function WorksIndex({ paginated, tags, filters }: WorksIndexProps) {
         paginated={paginated}
         tags={tags}
         filters={filters}
+        series={series}
         actions={(selectWork) => selectWork !== null && (
           <>
             {/* Ver: siempre que haya un work seleccionado */}

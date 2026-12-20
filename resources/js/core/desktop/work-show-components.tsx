@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Link } from '@inertiajs/react';
 
 /** Stores */
-import { Lang } from '@/store/lang-store';
+import { Lang, useLangStore } from '@/store/lang-store';
 
 /** Hooks */
 import { useEffect, useState } from 'react';
@@ -10,12 +10,13 @@ import { useEffect, useState } from 'react';
 import { TurtleService } from '@/custom/services';
 
 /** Types */
-import { Author, MediaCredit, Paginated, PostLocales, PostRecord, User, UserType, WorkRecord } from '@/types/definitions';
+import { Author, MediaCredit, Paginated, PostLocales, PostRecord, SeriesGroup, User, UserType, WorkRecord } from '@/types/definitions';
 import { ValueOrder } from '@/lib/order';
 import { ArticleProps, PageProgressProps, PostManageTab, WorkCommunity } from '@/types/custom/work-show-types';
 import { Nodo } from '@/services/MarkdownService';
 /* Constantes */
 import { DATA_WORK_SHOW_TYPE } from '@/constants/work-show-constants';
+import { WORK_FORM_CONSTANT } from '@/constants/work-form-constants';
 
 import MarkdownRenderer from '../post/MarkdownRenderer';
 
@@ -542,6 +543,8 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
                             <WorkAuthorsLinks work={work} DATA={DATA} />
                             <WorkContextAction role={role} ownPost={community?.ownPost ?? null} DATA={DATA} />
                         </div>
+
+                        <WorkGroups groups={work.groups ?? []} workId={work.id} TEXT={DATA.header.groups} />
                     </div>
                 </div>
             </div>
@@ -549,6 +552,58 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
     );
 
 };
+
+/**
+ * Serie de la obra y, si la hay, su universo: las demás obras con su medio y su año.
+ * El nombre lleva al listado filtrado. Nada si la obra no tiene serie.
+ */
+const WorkGroups = ({ groups, workId, TEXT }: {
+    groups: SeriesGroup[],
+    workId: number,
+    TEXT: DATA_WORK_SHOW_TYPE['header']['groups'],
+}) => {
+    const lang = useLangStore((l) => l.lang)
+    const mediums = WORK_FORM_CONSTANT[lang].select_medium.options
+
+    if (!groups.length) return null
+
+    return (
+        <section aria-label={TEXT.series} className="xl:col-span-4 grid gap-4 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground md:auto-cols-fr md:grid-flow-col">
+            {groups.map((group, index) => (
+                <div key={group.id} className="flex min-w-0 gap-4">
+                    {group.cover_url && <img src={group.cover_url} alt="" loading="lazy" className="aspect-2/3 w-20 shrink-0 self-start rounded-lg object-cover" />}
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <h2 className="border-b-2 text-lg font-bold italic">
+                        {/* El segundo grupo siempre es un universo; el primero, si contiene series */}
+                        {index > 0 || group.series.length > 0 ? TEXT.universe : TEXT.series}:{" "}
+                        <Link href={route('works.index', { series: group.id })} className="underline underline-offset-4 hover:opacity-80">{group.name}</Link>
+                    </h2>
+                    <ul className="flex flex-col gap-1 text-sm">
+                        {group.works.map((w) => (
+                            <li key={w.id} className="flex flex-wrap items-baseline gap-x-2">
+                                {w.id === workId
+                                    ? <strong aria-current="page">{w.title}</strong>
+                                    : <Link href={route('works.show', w.slug)} className="underline underline-offset-2 hover:opacity-80">{w.title}</Link>}
+                                <span className="opacity-85">{[mediums[w.medium], w.year].filter(Boolean).join(" · ")}</span>
+                                {w.id === workId && <span className="text-xs italic opacity-85">{TEXT.current}</span>}
+                            </li>
+                        ))}
+                        {group.series.map((s) => (
+                            <li key={`series-${s.id}`} className="flex flex-wrap items-baseline gap-x-2">
+                                <Link href={route('works.index', { series: s.id })} className="font-bold underline underline-offset-2 hover:opacity-80">{s.name}</Link>
+                                <span className="opacity-85">{TEXT.works(s.total)}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    {group.total > group.works.length && (
+                        <Link href={route('works.index', { series: group.id })} className="self-start text-xs font-bold underline underline-offset-2 hover:opacity-80">{TEXT.all(group.total)}</Link>
+                    )}
+                    </div>
+                </div>
+            ))}
+        </section>
+    )
+}
 
 /** «Portada: Hardcover ↗». El enlace solo si social es una URL (Media::credit ya lo comprueba) */
 const CoverCredit = ({ credit, label }: { credit: MediaCredit, label: string }) => (

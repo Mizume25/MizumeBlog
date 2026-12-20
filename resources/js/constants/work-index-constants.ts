@@ -57,7 +57,8 @@ export const DATA_WORK_INDEX = {
             },
             apply: "Aplicar",
             reset: "Resetear",
-            selectTag: "Tags Seleccionados"
+            selectTag: "Tags Seleccionados",
+            series: { label: "Serie o universo", universe: "Universo", placeholder: "Todas", search: "Buscar por nombre…", empty: "Ninguna serie con ese nombre", clear: "Quitar el filtro de serie" },
         },
         values: {
             category: "todos",
@@ -105,7 +106,8 @@ export const DATA_WORK_INDEX = {
             },
             apply: "Apply",
             reset: "Reset",
-            selectTag: "Select Tags"
+            selectTag: "Select Tags",
+            series: { label: "Series or universe", universe: "Universe", placeholder: "All", search: "Search by name…", empty: "No series with that name", clear: "Remove the series filter" },
         },
         values: {
             category: "todos",

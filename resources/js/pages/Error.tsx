@@ -1,3 +1,4 @@
+import { TurtleService } from "@/custom/services"
 import { Link } from "@inertiajs/react";
 
 /**
@@ -24,7 +25,7 @@ export default function Error({ status }: ErrorProps) {
         <div className="flex flex-col items-center justify-center min-h-screen bg-[#522100] text-white font-bold text-center gap-4">
             <div className="flex items-center gap-4">
                 <h1 className="text-6xl font-bold">{status}</h1>
-                <img src="/IMG/Error-App.png" alt="Error de imagen" width={170} height={170} />
+                <img src={TurtleService.onPath('dead')} alt="Error de imagen" width={170} height={170} />
             </div>
 
             <p className="text-lg">{messages[status] ?? 'Ocurrió un error inesperado.'}</p>

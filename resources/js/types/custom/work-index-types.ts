@@ -16,6 +16,8 @@ export interface WorkFilters {
     search?: string
     tags?: (number | string)[]
     medium?: Exclude<MEDIUM_VALUES_TYPE, 'todos'>
+    /** Id de una serie o de un universo */
+    series?: number | string
 }
 
 export interface AuthorFilter {

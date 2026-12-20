@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\WorkController;
+use App\Services\TurtleService;
 use Inertia\Inertia;
 
 //Api de google - Login de Google
@@ -18,6 +19,15 @@ Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
 
 
 
+
+/**
+ * Mascota: si la imagen existe, la sirve el servidor web y no se llega aquí. Si se ha borrado, smile.png.
+ * Sin sesión ni cookies, y con caché corta por si la imagen vuelve.
+ */
+Route::get('/Icons/turtle/{file}', fn(string $file) => response()->file(TurtleService::path($file), ['Cache-Control' => 'public, max-age=3600']))
+    ->where('file', '[a-z-]+\.(png|gif)')
+    ->withoutMiddleware('web')
+    ->name('turtle');
 
 /** Cuenta suspendida: a donde lleva EnsureNotBanned (los datos del baneo viajan en la sesión) */
 Route::get('/banned', function () {

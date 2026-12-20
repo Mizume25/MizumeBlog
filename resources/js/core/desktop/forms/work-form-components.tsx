@@ -8,9 +8,10 @@ import InputError from "@/components/input-error"
 import { CATEGORY_SELECT, MEDIUM_BY_CATEGORY, WORK_FORM_TYPE, WORK_PLACEHOLDERS } from "@/constants/work-form-constants"
 import { CreateWorkInput, CreateWorkOutput } from "@/types"
 import FormField from "@/components/form-label"
+import SearchSelect from "@/components/search-select"
 import { Accordion, Dialog } from '@animate-ui/react/primitives/radix-ui';
 import { useState } from "react"
-import { Book, Calendar, Check, ChevronDown, ImageIcon, Languages, LetterText, Pencil, Plus, Search, Tags, X, XIcon } from "lucide-react"
+import { Book, Calendar, Check, ChevronDown, ImageIcon, Languages, Library, LetterText, Pencil, Plus, Search, Tags, X, XIcon } from "lucide-react"
 import { Control, Controller, FieldErrors, UseFormRegister, useController } from "react-hook-form"
 import {
     Button as AriaButton,
@@ -21,7 +22,7 @@ import {
     SelectionIndicator,
     SelectValue,
 } from '@animate-ui/react/primitives/react-aria';
-import { Category, ImportedTexts, Medium, Tag } from "@/types/definitions"
+import { Category, ImportedTexts, Medium, SeriesOption, Tag } from "@/types/definitions"
 import { lockedNotes } from "@/lib/imported-texts"
 import { IMAGE_TYPES } from "@/lib/schema-messages"
 import type { AuthorLocal } from "@/pages/panel/workshop/entities/work/create"
@@ -36,6 +37,8 @@ interface WorkLangFieldsProps {
     tags: Tag[]
     /** Autores para el select: { id, name } */
     authors: AuthorLocal[]
+    /** Series que ya existen, sin los universos */
+    series: SeriesOption[]
     /** Ids marcados: Set para comprobar en O(1) al pintar */
     selectedTagIds: ReadonlySet<number>
     /** Marca / desmarca una tag */
@@ -60,7 +63,7 @@ const FIELD_CONTROL = "h-10 w-full bg-input text-input-foreground px-3 rounded-m
  * - Título: con "Por defecto", que rellena al enviar los idiomas vacíos.
  * - Sinopsis: solo ES | EN; el idioma que falte no se copia.
  */
-export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, selectedTagIds, refreshTags, lang, imported = null, ...form }: WorkLangFieldsProps) => {
+export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, series, selectedTagIds, refreshTags, lang, imported = null, ...form }: WorkLangFieldsProps) => {
     return (
         <section className="w-full grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto] gap-3 md:gap-4 items-start">
 
@@ -83,7 +86,7 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, sel
                 <WorkTagsField DATA={DATA} tags={tags} selectedTagIds={selectedTagIds} refreshTags={refreshTags} />
             </div>
             {/* Autor, categoría, medio y fecha de publicación */}
-            <LabelSelect DATA={DATA} control={control} authors={authors} register={form.register} errors={form.errors} />
+            <LabelSelect DATA={DATA} control={control} authors={authors} series={series} register={form.register} errors={form.errors} />
 
             {/* Sinopsis (opcional, ES | EN) + abreviatura debajo, fuera de las pestañas: un solo valor en inglés */}
             <div className="w-full flex flex-col gap-3">
@@ -120,7 +123,7 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, sel
                 <HelpForms
                     className="border-t border-white/15 pt-2"
                     lang={lang}
-                    notes={[DATA.hints.one_language, DATA.hints.title, DATA.hints.sinopsi, DATA.hints.abbreviation, DATA.hints.synonyms]}
+                    notes={[DATA.hints.one_language, DATA.hints.title, DATA.hints.sinopsi, DATA.hints.abbreviation, DATA.hints.synonyms, DATA.hints.series]}
                 />
             </div>
         </section>
@@ -257,10 +260,10 @@ export const WorkGuide = ({ guide, className }: WorkGuideProps) => (
     </div>
 )
 
-type LabelSelectProps = Pick<WorkLangFieldsProps, 'DATA' | 'control' | 'authors' | 'register' | 'errors'>
+type LabelSelectProps = Pick<WorkLangFieldsProps, 'DATA' | 'control' | 'authors' | 'series' | 'register' | 'errors'>
 
 /** Bloque de autor + categoría + medio (dependiente de la categoría) + fecha de publicación */
-const LabelSelect = ({ DATA, control, authors, register, errors }: LabelSelectProps) => {
+const LabelSelect = ({ DATA, control, authors, series, register, errors }: LabelSelectProps) => {
     const { field: medium, fieldState: mediumState } = useController({ control, name: 'medium' })
     return (
         <div className="bg-mizume-primary border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-8">
@@ -309,8 +312,23 @@ const LabelSelect = ({ DATA, control, authors, register, errors }: LabelSelectPr
                 error={errors.publish_date?.message}
             />
 
-
-
+            {/* Las series se crean en el taller; aquí se elige una, con buscador */}
+            <Controller
+                control={control}
+                name="series_id"
+                render={({ field, fieldState }) => (
+                    <SearchSelect
+                        label={<><Library size={20} aria-hidden="true" /> {DATA.labels.series}</>}
+                        labelClass="text-mizume-primary-foreground font-bold text-xl italic border-b-2 flex flex-row items-center gap-2"
+                        options={series.map(({ id, name, parent }) => ({ id, name, hint: parent }))}
+                        value={field.value ?? null}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        error={fieldState.error?.message}
+                        TEXT={DATA.select_series}
+                    />
+                )}
+            />
         </div>
     )
 }

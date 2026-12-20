@@ -31,6 +31,7 @@ class WorkFilterRequest extends FormRequest
             'tags'     => ['nullable', 'array'],
             'tags.*'   => ['integer', 'exists:tags,id'],
             'medium'   => ['nullable', Rule::enum(WorkMedium::class)],
+            'series'   => ['nullable', 'integer', 'exists:series,id'],
         ];
     }
 }

@@ -110,6 +110,7 @@ return [
             'category'     => 'category',
             'medium'       => 'medium',
             'publish_date' => 'publish date',
+            'series_id'    => 'series',
             'sinopsi'      => 'synopsis',
             'authors'      => 'authors',
             'tags'         => 'tags',
@@ -188,6 +189,15 @@ return [
         'automatic_on'  => 'Automatic home enabled: the system picks the featured works every day.',
         'automatic_off' => 'Automatic home disabled: you pick the works by hand again.',
         'locked'        => 'The home is on automatic. Turn it off to pick the works by hand.',
+    ],
+    'series' => [
+        'created'        => '“:name” has been created.',
+        'updated'        => '“:name” has been saved.',
+        'deleted'        => '“:name” has been deleted. What it contained is still on the site, ungrouped.',
+        'exists'         => 'There is already another series with that name.',
+        'needs_universe' => 'To group several series, enter the name of their universe.',
+        'not_movable'    => 'This series cannot be moved: it is a universe or it already belongs to another one.',
+        'fields'         => ['universe' => 'universe', 'series' => 'series', 'name' => 'name', 'cover' => 'cover', 'works' => 'works'],
     ],
     'quotes' => [
         'created' => 'The quote by :author has been added.',

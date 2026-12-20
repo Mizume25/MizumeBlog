@@ -1,4 +1,5 @@
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
+import { TurtleService } from "@/custom/services"
 import { PROFILE_DATA } from "@/constants/profile-constants"
 import { useLangStore } from "@/store/lang-store"
 import { BlogLayout } from "@/layouts/app";
@@ -19,7 +20,6 @@ import { CommentRecord, Post, Reply } from "@/types/definitions";
 const RELOAD = ['comments', 'flash']
 
 /** Imagen fija que representa al post */
-const TURTLE = '/Icons/turtle/turtle-reader.png'
 
 type PostGroup = {
     post: Post
@@ -167,7 +167,7 @@ function PostCover({ post, total }: { post: Post, total: number }) {
 
     return (
         <div className="flex lg:w-60 shrink-0 lg:flex-col items-center gap-3 p-4 bg-card-header text-card-header-foreground">
-            <img src={TURTLE} alt="" className="w-16 lg:w-32 h-auto object-contain" />
+            <img src={TurtleService.logo} alt="" className="w-16 lg:w-32 h-auto object-contain" />
 
             <div className="flex min-w-0 flex-col gap-2 lg:items-center">
                 <h3 className="capitalize font-bold text-sm lg:text-base lg:text-center break-words">

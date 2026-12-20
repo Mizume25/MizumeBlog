@@ -9,13 +9,13 @@ import type { RevisableType, RevisionAction, RevisionSource } from "@/types/defi
 export const TICKET_TABS = ["pending", "approved", "all"] as const
 export type TicketTab = typeof TICKET_TABS[number]
 
-export const TICKET_TYPES = ["work", "author", "tag", "media"] as const satisfies readonly RevisableType[]
+export const TICKET_TYPES = ["work", "author", "tag", "series", "media"] as const satisfies readonly RevisableType[]
 export const TICKET_ACTIONS = ["create", "update", "delete", "restore"] as const satisfies readonly RevisionAction[]
 export const TICKET_SOURCES = ["user", "moderator", "system"] as const satisfies readonly RevisionSource[]
 
 const es = {
     STATUS_LABELS: { pending: "Pendiente", approved: "Aceptado", rejected: "Rechazado" },
-    TYPE_LABELS: { work: "Obra", author: "Autor", tag: "Etiqueta", media: "Imagen" } as Record<RevisableType, string>,
+    TYPE_LABELS: { work: "Obra", author: "Autor", tag: "Etiqueta", series: "Serie", media: "Imagen" } as Record<RevisableType, string>,
     ACTION_LABELS: { create: "Creación", update: "Edición", delete: "Borrado", restore: "Restauración" } as Record<RevisionAction, string>,
     SOURCE_LABELS: { user: "Editor", moderator: "Administrador", system: "Sistema" } as Record<RevisionSource, string>,
     /** Campos del diff. Los traducibles llegan como "title.es": el idioma se añade aparte */
@@ -23,6 +23,8 @@ const es = {
         title: "Título",
         abbreviation: "Abreviatura",
         synonyms: "Títulos alternativos",
+        series_id: "Serie",
+        parent_id: "Universo",
         category: "Categoría",
         medium: "Medio",
         publish_date: "Fecha de publicación",
@@ -54,7 +56,7 @@ const es = {
     accept: "Aceptar",
     index: {
         title: "Tickets",
-        intro: "Cambios de los editores en obras, autores, etiquetas e imágenes. Ya están publicados: aceptarlos quita el aviso «sin moderar». Los resueltos se borran a las 24 horas.",
+        intro: "Cambios de los editores en obras, autores, etiquetas, series e imágenes. Ya están publicados: aceptarlos quita el aviso «sin moderar». Los resueltos se borran a las 24 horas.",
         header: ["Ficha", "Cambio", "Hecho por", "Estado", "Fecha", "Acciones"],
         search: "Buscar por ficha o usuario...",
         type: "Tipo",
@@ -109,13 +111,15 @@ const es = {
 // Tipado contra `es`: si falta o sobra una clave en `en`, falla al compilar
 const en: typeof es = {
     STATUS_LABELS: { pending: "Pending", approved: "Accepted", rejected: "Rejected" },
-    TYPE_LABELS: { work: "Work", author: "Author", tag: "Tag", media: "Image" },
+    TYPE_LABELS: { work: "Work", author: "Author", tag: "Tag", series: "Series", media: "Image" },
     ACTION_LABELS: { create: "Creation", update: "Edit", delete: "Deletion", restore: "Restoration" },
     SOURCE_LABELS: { user: "Editor", moderator: "Administrator", system: "System" },
     FIELD_LABELS: {
         title: "Title",
         abbreviation: "Abbreviation",
         synonyms: "Alternative titles",
+        series_id: "Series",
+        parent_id: "Universe",
         category: "Category",
         medium: "Medium",
         publish_date: "Publish date",

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthorController;
 use App\Http\Controllers\Admin\FeaturedPostController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\WorkController;
 use App\Http\Controllers\Admin\WorkImportController;
@@ -43,6 +44,17 @@ Route::prefix('tags')->controller(TagController::class)->name('tags.')->group(fu
     Route::post('/', 'store')->middleware('throttle:revisions')->name('store');
     Route::put('/{tag}', 'update')->middleware('throttle:revisions')->name('update');
     Route::delete('/{tag}', 'destroy')->middleware('throttle:revisions')->name('destroy');
+});
+
+/**
+ * Series y universos. El listado es una pestaña del taller (panel.workshop.series)
+ */
+Route::prefix('series')->controller(SeriesController::class)->name('series.')->group(function () {
+    Route::get('/create', 'create')->name('create');
+    Route::post('/', 'store')->middleware('throttle:revisions')->name('store');
+    Route::get('/edit/{series}', 'edit')->name('edit');
+    Route::put('/{series}', 'update')->middleware('throttle:revisions')->name('update');
+    Route::delete('/{series}', 'destroy')->middleware('throttle:revisions')->name('destroy');
 });
 
 /**

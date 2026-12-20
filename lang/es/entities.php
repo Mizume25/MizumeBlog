@@ -110,6 +110,7 @@ return [
             'category'     => 'categoría',
             'medium'       => 'medio',
             'publish_date' => 'fecha de publicación',
+            'series_id'    => 'serie',
             'sinopsi'      => 'sinopsis',
             'authors'      => 'autores',
             'tags'         => 'etiquetas',
@@ -188,6 +189,15 @@ return [
         'automatic_on'  => 'Home automática activada: el sistema elige las obras destacadas cada día.',
         'automatic_off' => 'Home automática desactivada: vuelves a elegir las obras a mano.',
         'locked'        => 'La home está en automático. Desactívalo para elegir las obras a mano.',
+    ],
+    'series' => [
+        'created'        => 'Se ha creado «:name».',
+        'updated'        => 'Se ha guardado «:name».',
+        'deleted'        => 'Se ha borrado «:name». Lo que contenía sigue en la web, sin agrupar.',
+        'exists'         => 'Ya hay otra serie con ese nombre.',
+        'needs_universe' => 'Para agrupar varias series, escribe el nombre de su universo.',
+        'not_movable'    => 'Esta serie no se puede mover: es un universo o ya está dentro de otro.',
+        'fields'         => ['universe' => 'universo', 'series' => 'series', 'name' => 'nombre', 'cover' => 'carátula', 'works' => 'obras'],
     ],
     'quotes' => [
         'created' => 'Se ha añadido la cita de :author.',

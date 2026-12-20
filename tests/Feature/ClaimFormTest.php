@@ -253,7 +253,7 @@ class ClaimFormTest extends TestCase
 
         // Una portada ya sustituida por la tortuga no se adjunta: esa imagen es nuestra
         $other = Work::factory()->create();
-        $other->addMedia(public_path(Media::PLACEHOLDER))->preservingOriginal()
+        $other->addMedia(public_path(\App\Services\TurtleService::SAFE))->preservingOriginal()
             ->withCustomProperties([Media::REPLACED => ['source' => 'hardcover']])
             ->toMediaCollection('cover');
 

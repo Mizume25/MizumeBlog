@@ -55,6 +55,9 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
 
     const [selectTags, setSelectTags] = useState<number[]>(filters.tags?.map(Number) ?? DATA.values.tags);
 
+    // Serie o universo. La URL lo trae como texto
+    const [seriesId, setSeriesId] = useState<number | null>(filters.series ? Number(filters.series) : null);
+
     const [orderBy, setOrderBy] = useState<ValueOrder>(ORDER_DEFAULT);
 
     const lang = useLangStore((l) => l.lang);
@@ -68,6 +71,7 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
             category: category === "todos" ? undefined : category,
             medium: medium === "todos" ? undefined : medium,
             tags: selectTags,
+            series: seriesId ?? undefined,
         }
 
         visit(query);
@@ -120,6 +124,7 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
         setCategory(DATA.values.category as CategorySelect)
         setMedium("todos");
         setSearch("");
+        setSeriesId(null);
         setSelectTags(DATA.values.tags);
         setOrderBy(ORDER_DEFAULT);
         setOrderRevert(false);
@@ -142,6 +147,8 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
         selectTags,
         setSelectTags,
         onTag,
+        seriesId,
+        setSeriesId,
         orderBy,
         setOrderBy,
         orderRevert,

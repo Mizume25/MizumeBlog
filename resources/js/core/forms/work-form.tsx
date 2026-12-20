@@ -1,5 +1,5 @@
 import { CreateWorkInput, CreateWorkOutput, WorkSchema } from "@/types";
-import { EntityStatus, ImportedTexts, Tag } from "@/types/definitions";
+import { EntityStatus, ImportedTexts, SeriesOption, Tag } from "@/types/definitions";
 import { forwardRef, useCallback, useImperativeHandle, useMemo } from "react";
 import { SubmitHandler, useForm } from 'react-hook-form';
 import ConfirmDuplicate from "@/components/confirm-duplicate";
@@ -19,6 +19,7 @@ interface WorkFormProps {
     DATA: WORK_FORM_TYPE
     tags: Tag[];
     authors: AuthorLocal[];
+    series: SeriesOption[];
     defaultValues?: Partial<CreateWorkInput>;
     onSubmit: SubmitHandler<CreateWorkOutput>;
     /** Texto del botón de enviar: lo pone cada página (WORK_PAGES) */
@@ -80,7 +81,7 @@ export interface WorkFormHandler {
     setServerErrors: (errors: Record<string, string>) => void;
 }
 
-const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, defaultValues, onSubmit, DATA, submitLabel, deleteLabel, onDelete, processing = false, cover_url, head, status, imported = null }, ref) => {
+const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, series, defaultValues, onSubmit, DATA, submitLabel, deleteLabel, onDelete, processing = false, cover_url, head, status, imported = null }, ref) => {
 
     // Condiciones de la comunidad: solo si aún no ha aceptado la versión vigente
     const { terms, resolver } = useConsentTerms(WorkSchema)
@@ -103,6 +104,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
             sinopsi: { es: '', en: '' },
             abbreviation: '',
             synonyms: [],
+            series_id: null,
             category: 'literatura',
             medium: MEDIUM_BY_CATEGORY.literatura[0],
             tags: [],
@@ -164,7 +166,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, de
                 </div>
 
                 {/* Campos traducibles: título en default | es | en; sinopsis solo en es | en */}
-                <WorkLangFields DATA={DATA} register={register} errors={errors} submitCount={submitCount} control={control} coverPreview={coverPreview} tags={tags} authors={authors} selectedTagIds={selectedTagIds} refreshTags={refreshTags} lang={lang} imported={imported} />
+                <WorkLangFields DATA={DATA} register={register} errors={errors} submitCount={submitCount} control={control} coverPreview={coverPreview} tags={tags} authors={authors} series={series} selectedTagIds={selectedTagIds} refreshTags={refreshTags} lang={lang} imported={imported} />
 
                 <ConfirmDuplicate control={control} />
 

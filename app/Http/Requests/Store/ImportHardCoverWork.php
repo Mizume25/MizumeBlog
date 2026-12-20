@@ -100,7 +100,7 @@ class ImportHardCoverWork extends FormRequest
     /** @return string[] */
     protected function duplicateNames(): array
     {
-        return collect(app(ApiImportService::class)->duplicates($this->imported()->title, $this->imported()->synonyms))
+        return collect(app(ApiImportService::class)->duplicates($this->imported()->title, $this->imported()->synonyms, $this->enum('medium', WorkMedium::class)))
             ->map(fn(array $work) => "«{$work['title']}»" . ($work['trashed'] ? ' ' . __('entities.in_trash') : ''))
             ->all();
     }

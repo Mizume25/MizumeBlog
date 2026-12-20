@@ -322,7 +322,7 @@ export type RevisionStatus = "pending" | "approved" | "rejected"
 export type RevisionSource = "user" | "moderator" | "system"
 
 /** Entidades revisables (alias del morphMap del backend) */
-export type RevisableType = "work" | "author" | "tag" | "media"
+export type RevisableType = "work" | "author" | "tag" | "series" | "media"
 
 /**
  * Diff de una revisión: solo los campos que cambian.
@@ -382,10 +382,31 @@ export type WorkRecord = Work & {
     cover_credit?: MediaCredit | null
     /** Solo en la ficha pública: la fuente de la que se importó, con enlace a su ficha */
     external_source?: { name: string, url: string | null } | null
+    /** Solo en la ficha pública: su serie y, si la hay, el universo que la contiene. [] si no tiene */
+    groups?: SeriesGroup[]
 }
+
+/** Serie o universo de una obra, con lo que contiene (Series::groupsOf) */
+export type SeriesGroup = {
+    id: number
+    name: string
+    cover_url: string | null
+    /** Obras directas en total: works trae solo las primeras */
+    total: number
+    works: { id: number, slug: string, title: string, medium: Medium, year: number | null }[]
+    /** Otras series dentro del universo */
+    series: { id: number, name: string, total: number }[]
+}
+
+/** Serie que se puede elegir; parent: su universo */
+export type SeriesOption = { id: number, name: string, parent: string | null }
+
+/** Opción del filtro de obras: aquí también salen los universos */
+export type SeriesFilterOption = SeriesOption & { universe: boolean }
 
 /** Work para el formulario de edición: title y sinopsi llegan con todas sus traducciones. */
 export type WorkEditRecord = Omit<WorkRecord, 'title' | 'sinopsi'> & {
+    series_id: number | null
     title: Translations
     sinopsi: Translations
 }
@@ -405,6 +426,7 @@ export type ImportedTexts = {
 
 export type WorkLocal = Pick<Work, 'id' | 'title' | 'medium' | 'cover_url' | 'synonyms'> & {
     abbreviation: string | null
+    series_id: number | null
 }
 
 /** Author para el formulario de edición: description llega con todas sus traducciones. */

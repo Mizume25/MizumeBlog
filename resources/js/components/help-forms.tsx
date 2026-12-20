@@ -22,6 +22,7 @@ const TEXT = {
                 work: "Crear una obra",
                 tag: "Crear una etiqueta",
                 author: "Crear un autor o autora",
+                series: "Crear una serie o universo",
                 post: "Crear una publicación",
             },
         },
@@ -38,6 +39,7 @@ const TEXT = {
                 work: "Create a work",
                 tag: "Create a tag",
                 author: "Create an author",
+                series: "Create a series or universe",
                 post: "Create a post",
             },
         },
@@ -49,6 +51,7 @@ const FORM_ROUTES = {
     work: "panel.works.create",
     tag: "panel.tags.manage",
     author: "panel.authors.create",
+    series: "panel.series.create",
     post: "panel.posts.create",
 } as const
 

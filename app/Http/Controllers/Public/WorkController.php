@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\WorkFilterRequest;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\Series;
 use App\Models\Tag;
 use App\Models\Work;
 use Illuminate\Http\Request;
@@ -45,13 +46,15 @@ class WorkController extends Controller
 
         // now() en vez de flash() para que el mensaje no sobreviva a la siguiente petición
         if (!empty($active)) {
-            session()->now('success', $this->message($active, $paginated->total(), $tags));
+            $series = isset($active['series']) ? Series::find($active['series'], ['id', 'name']) : null;
+            session()->now('success', $this->message($active, $paginated->total(), $tags, $series));
         }
 
         return Inertia::render('works/index', [
             'paginated' => $paginated,
             'tags'      => $tags,
             'filters'   => (object) $filters,
+            'series'    => Series::filterOptions(),
         ]);
     }
 
@@ -72,6 +75,10 @@ class WorkController extends Controller
             'url'  => $reference->url,
         ] : null);
         
+        // Su serie y su universo, con las demás obras
+        $work->setAttribute('groups', Series::groupsOf($work));
+        $work->unsetRelation('series');
+
         $filters = $request->validated();
 
         /** Posts publicados de este work, filtrables por nombre de usuario (?search=) */
@@ -138,7 +145,7 @@ class WorkController extends Controller
         ];
     }
 
-    private function message(array $filters, int $total, Collection $tags): string
+    private function message(array $filters, int $total, Collection $tags, ?Series $series): string
     {
         $parts = [];
 
@@ -148,6 +155,7 @@ class WorkController extends Controller
                 'category' => __("filters.works.categories.{$v}"),
                 'medium'   => __("filters.works.mediums.{$v}"),
                 'tags'     => $tags->whereIn('id', array_map('intval', $v))->pluck('name')->implode(', '),
+                'series'   => $series?->name,
                 default    => $v,
             };
 
