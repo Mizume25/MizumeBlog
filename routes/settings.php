@@ -10,11 +10,11 @@ Route::middleware('auth')->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('settings/profile', [ProfileController::class, 'update'])->middleware('throttle:account')->name('profile.update');
+    Route::delete('settings/profile', [ProfileController::class, 'destroy'])->middleware('throttle:account')->name('profile.destroy');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
-    Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');
+    Route::put('settings/password', [PasswordController::class, 'update'])->middleware('throttle:account')->name('password.update');
 
     Route::get('settings/strikes', [StrikeController::class, 'index'])->name('strikes.index');
 

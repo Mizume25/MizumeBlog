@@ -57,6 +57,14 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         'password',
         'remember_token',
         'birth_date',   // solo se envía a la configuración de su propia cuenta (ProfileController::edit)
+        // Un usuario cargado en un post o comentario llega al navegador de cualquiera: solo id, uuid, nombre y foto.
+        // Quien necesite más (backoffice, su propia cuenta) lo pide con only() o campo a campo
+        'email',
+        'email_verified_at',
+        'google_id',
+        'role',
+        'featured_quota',
+        'community_terms_accepted_at',
     ];
 
     /**

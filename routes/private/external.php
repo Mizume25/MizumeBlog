@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * Crear obras desde API externas. Dentro del grupo panel: solo editores y administradores.
- * throttle:external-api (bootstrap/app.php): cada búsqueda o elección es una llamada a un servicio ajeno.
+ * throttle:external-api (RateLimitServiceProvider): cada búsqueda o elección es una llamada a un servicio ajeno.
  * Con la fuente apagada en .env responden 404 (ExternalWorkController) y la página de crear obra no enseña el botón.
  */
 Route::prefix('hardcover')->controller(HardCoverApiController::class)->name('hardcover.')->group(function () {

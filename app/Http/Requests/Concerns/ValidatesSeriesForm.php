@@ -16,7 +16,7 @@ trait ValidatesSeriesForm
     protected function seriesRules(): array
     {
         $name = ['string', 'min:' . Series::NAME_MIN, 'max:' . Series::NAME_MAX];
-        $cover = ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'];
+        $cover = ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120', 'safe_image'];
 
         return [
             // Vacío: una serie suelta. Con nombre: un universo que contiene las series

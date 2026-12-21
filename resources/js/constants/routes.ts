@@ -18,5 +18,8 @@ export const ROUTE = {
     },
     claims:{
         create: route('claims.create')
+    },
+    credits:{
+        index: route("credits")
     }
 }

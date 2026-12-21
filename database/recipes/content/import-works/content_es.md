@@ -3,7 +3,13 @@
 ## 1. Desde un servicio externo
 
 ### 1.1 Cómo funciona
-El taller permite buscar un libro en [Hardcover](https://hardcover.app) y crear su ficha con los datos que ofrece. Se importa **una obra cada vez**, después de comprobar que es la correcta.
+El taller permite buscar una obra en un servicio externo y crear su ficha con los datos que ofrece:
+
+- **Libros:** [Hardcover](https://hardcover.app).
+- **Anime, manga, novelas ligeras y películas de anime:** [AniList](https://anilist.co).
+- **Novelas visuales:** [VNDB](https://vndb.org).
+
+Alguno puede no estar disponible en ese momento. Se importa **una obra cada vez**, después de comprobar que es la correcta.
 
 ### 1.2 Antes de importar
 Mira si la obra ya existe. El buscador te avisa si encuentra una parecida.

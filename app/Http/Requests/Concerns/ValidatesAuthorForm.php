@@ -23,7 +23,7 @@ trait ValidatesAuthorForm
             'description'    => ['nullable', 'array:es,en'],
             'description.es' => ['nullable', 'string', 'min:50'],
             'description.en' => ['nullable', 'string', 'min:50'],
-            'profile'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'profile'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120', 'safe_image'],
             // Puede ir vacía: una obra exige autor, así que el autor se crea antes
             'works'          => ['nullable', 'array', 'max:100'],
             'works.*'        => ['integer', 'distinct', Rule::exists('works', 'id')->withoutTrashed()],

@@ -75,6 +75,9 @@ class CsvWorkImportService
         'sinopsis'             => 'sinopsi',
     ];
 
+    /** Otros nombres de medio que también valen (en slug): la web llama «Poesía» a lo que por dentro es `poema` */
+    private const array MEDIUM_ALIASES = ['poesia' => WorkMedium::Poema->value];
+
     public function __construct(private RevisionService $revisions) {}
 
     // --- Paso 1: leer y enseñar ---
@@ -235,7 +238,7 @@ class CsvWorkImportService
             'locale'       => self::locale(),
             'title'        => $text('title'),
             'category'     => $this->enumValue(WorkCategory::class, $text('category')),
-            'medium'       => $this->enumValue(WorkMedium::class, $text('medium')),
+            'medium'       => $this->mediumValue($text('medium')),
             'publish_date' => $this->date($text('publish_date')),
             'sinopsi'      => $long('sinopsi'),
             'authors'      => $list('authors'),
@@ -251,7 +254,7 @@ class CsvWorkImportService
             'category'       => ['required', Rule::enum(WorkCategory::class)],
             'medium'         => ['required', Rule::enum(WorkMedium::class), function ($attribute, $value, $fail) use ($row) {
                 if (($medium = WorkMedium::tryFrom((string) $value)) && $row['category'] && $medium->category()->value !== $row['category']) {
-                    $fail(__('entities.csv.medium_category', ['medium' => $value, 'category' => $row['category']]));
+                    $fail(__('entities.csv.medium_category', ['medium' => __("filters.works.mediums.{$value}"), 'category' => $row['category']]));
                 }
             }],
             'publish_date'   => ['nullable', 'date_format:Y-m-d'],
@@ -344,6 +347,11 @@ class CsvWorkImportService
         }
 
         return $value;
+    }
+
+    private function mediumValue(?string $value): ?string
+    {
+        return self::MEDIUM_ALIASES[Str::slug((string) $value)] ?? $this->enumValue(WorkMedium::class, $value);
     }
 
     /** Y-m-d, o d/m/Y como lo guarda Excel en español. Lo demás se deja para que falle la validación */

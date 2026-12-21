@@ -19,7 +19,7 @@ export const WORK_CSV_CONSTANTS = {
             columns: [
                 ["Title", "Título de la obra."],
                 ["Category", "Literatura o Anime/Manga."],
-                ["Medium", "Libro, Poema, Novela · Novela ligera, Anime, Manga, Película, Novela visual. De su categoría."],
+                ["Medium", "Libro, Poesía, Novela · Novela ligera, Anime, Manga, Película, Novela visual. De su categoría."],
                 ["Publish Date", "Opcional. 1965-08-01 o 01/08/1965."],
                 ["Author", "Uno o varios, separados por «|». Si ya existe, se reutiliza."],
                 ["Tags", "Una o varias, separadas por «|». Si ya existe, se reutiliza."],
@@ -74,7 +74,7 @@ export const WORK_CSV_CONSTANTS = {
             columns: [
                 ["Title", "Title of the work."],
                 ["Category", "Literatura or Anime/Manga."],
-                ["Medium", "Libro, Poema, Novela · Novela ligera, Anime, Manga, Película, Novela visual. From its category."],
+                ["Medium", "Libro, Poesía, Novela · Novela ligera, Anime, Manga, Película, Novela visual. From its category."],
                 ["Publish Date", "Optional. 1965-08-01 or 01/08/1965."],
                 ["Author", "One or more, separated by “|”. Reused if it already exists."],
                 ["Tags", "One or more, separated by “|”. Reused if it already exists."],

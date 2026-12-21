@@ -3,8 +3,11 @@
 namespace App\Http\Requests\Comments;
 
 use App\Models\Comment;
+use App\Models\Post;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CommentsRequest extends FormRequest
 {
@@ -25,8 +28,14 @@ class CommentsRequest extends FormRequest
     {
         return [
             'body'      => ['required', 'string', 'min:5', 'max:' . Comment::MAX_LENGTH],
-            'post_id'   => ['required', 'exists:posts,id'],
-            'parent_id' => ['sometimes', 'nullable', 'exists:comments,id'],
+            // Solo donde se puede leer: ni borradores ajenos ni posts de la papelera
+            'post_id'   => ['bail', 'required', 'integer', function (string $attribute, mixed $value, Closure $fail) {
+                if (! Post::find($value)?->isVisibleTo($this->user())) {
+                    $fail('validation.exists')->translate();
+                }
+            }],
+            // La respuesta va en el mismo post que el comentario
+            'parent_id' => ['sometimes', 'nullable', 'integer', Rule::exists('comments', 'id')->where('post_id', $this->integer('post_id'))],
         ];
     }
 }

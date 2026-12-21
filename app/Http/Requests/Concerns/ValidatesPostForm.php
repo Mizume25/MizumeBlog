@@ -95,7 +95,7 @@ trait ValidatesPostForm
             // De la mediateca: solo imágenes (la mediateca es compartida entre editores, ver MediaLibraryController::library)
             'images.*.media_id' => ['nullable', 'integer',
                 Rule::exists('media', 'id')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/webp'])],
-            'images.*.file'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*.file'     => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120', 'safe_image'],
             'images.*.ref'      => ['nullable', 'string', 'max:255'],
             'images.*.alt'      => ['nullable', 'array:es,en'],
             'images.*.alt.es'   => ['nullable', 'string', 'max:255'],

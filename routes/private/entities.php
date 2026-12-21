@@ -11,7 +11,7 @@ use App\Http\Controllers\Admin\WorkImportController;
 use Illuminate\Support\Facades\Route;
 
 /**
- * throttle:revisions (bootstrap/app.php): cada cambio en una ficha de la comunidad es un ticket que alguien revisa.
+ * throttle:revisions (RateLimitServiceProvider): cada cambio en una ficha de la comunidad es un ticket que alguien revisa.
  */
 
 /**
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
  * Antes que works/{work}: «import» e «images» no son ids.
  */
 Route::prefix('works')->controller(WorkImportController::class)->name('works.')->group(function () {
-    Route::post('/import/preview', 'preview')->middleware('throttle:20,1')->name('import.preview');
+    Route::post('/import/preview', 'preview')->middleware('throttle:csv')->name('import.preview');
     Route::post('/import', 'store')->middleware('throttle:revisions')->name('import');
     Route::get('/images', 'images')->name('images');
     Route::post('/images', 'saveImages')->middleware('throttle:revisions')->name('images.save');
@@ -62,13 +62,13 @@ Route::prefix('series')->controller(SeriesController::class)->name('series.')->g
  */
 Route::prefix('posts')->controller(PostController::class)->name('posts.')->group(function () {
     Route::get('/create', 'create')->name('create');
-    Route::post('/', 'store')->name('store');
+    Route::post('/', 'store')->middleware('throttle:posts')->name('store');
     Route::get('/edit/{post}', 'edit')->name('edit');
-    Route::put('/update/{post}', 'update')->name('update');
-    Route::delete('/delete/{post}', 'destroy')->name('destroy');
-    Route::put('/restore/{post}', 'restore')->withTrashed()->name('restore');
+    Route::put('/update/{post}', 'update')->middleware('throttle:posts')->name('update');
+    Route::delete('/delete/{post}', 'destroy')->middleware('throttle:posts')->name('destroy');
+    Route::put('/restore/{post}', 'restore')->withTrashed()->middleware('throttle:posts')->name('restore');
     // Destacados propios: se guarda la selección completa (límite en User::featured_quota)
-    Route::put('/featured', [FeaturedPostController::class, 'update'])->name('featured.update');
+    Route::put('/featured', [FeaturedPostController::class, 'update'])->middleware('throttle:posts')->name('featured.update');
 });
 
 /**

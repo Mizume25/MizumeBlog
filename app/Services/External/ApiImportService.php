@@ -12,6 +12,7 @@ use App\Models\ExternalReference;
 use App\Models\Media;
 use App\Models\Tag;
 use App\Models\Work;
+use App\Rules\SafeImage;
 use App\Services\RevisionService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -202,7 +203,7 @@ class ApiImportService
             // El tipo se mira en el contenido, no en la cabecera ni en la extensión
             $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($body);
 
-            if (! isset(self::COVER_TYPES[$mime]) || @getimagesizefromstring($body) === false) {
+            if (! isset(self::COVER_TYPES[$mime]) || ! SafeImage::accepts($body)) {
                 throw new \RuntimeException("No es una imagen admitida ({$mime})");
             }
 

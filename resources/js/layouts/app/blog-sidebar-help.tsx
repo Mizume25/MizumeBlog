@@ -107,25 +107,24 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => router.get(route(canWrite ? "panel.workshop" : "forms.request"))}>
                                 {canWrite ? (
                                     <Toolbox className='text-sidebar-accent' />
                                 ) : (
                                     <X className='text-sidebar-accent' />
                                 )
                                 }
-                                <Link href={route(canWrite ? "panel.workshop" : "forms.request")} method="get" as="button">
-                                    {content.sidebar.profile.workshop.content}
-                                </Link>
+
+                                {content.sidebar.profile.workshop.content}
 
                             </DropdownMenuItem>
                             {/* Solo administradores: la ruta lo exige igualmente (role:admin) */}
                             {role === "admin" && (
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => router.get(route("panel.backoffice"))} >
                                     <GavelIcon className='text-sidebar-accent' />
-                                    <Link href={route("panel.backoffice")} method="get" as="button">
-                                        {content.sidebar.profile.backoffice}
-                                    </Link>
+
+                                    {content.sidebar.profile.backoffice}
+
                                 </DropdownMenuItem>
                             )}
                         </DropdownMenuGroup>

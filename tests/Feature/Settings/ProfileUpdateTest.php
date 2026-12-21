@@ -30,6 +30,7 @@ class ProfileUpdateTest extends TestCase
             ->patch('/settings/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'current_password' => 'password',
             ]);
 
         $response
@@ -41,6 +42,20 @@ class ProfileUpdateTest extends TestCase
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_cambiar_el_correo_exige_la_contrasena()
+    {
+        $user = User::factory()->create();
+        $email = $user->email;
+
+        foreach ([[], ['current_password' => 'otra']] as $extra) {
+            $this->actingAs($user)
+                ->patch('/settings/profile', ['name' => 'Test User', 'email' => 'robado@example.com', ...$extra])
+                ->assertSessionHasErrors('current_password');
+        }
+
+        $this->assertSame($email, $user->refresh()->email);
     }
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged()

@@ -31,19 +31,30 @@ Reenvía a nuestro buzón los correos que llegan a contacto@mizumeblog.es. Solo 
 ### 2.5 Hardcover
 [Hardcover](https://hardcover.app) es una comunidad de lectores con un catálogo de libros. Nuestros editores lo consultan para crear fichas de libros. Cada consulta la inicia una persona, para un solo libro, y limitamos su número. Solo pedimos datos de libros y autores, nunca de los usuarios de Hardcover, y no le enviamos datos de tu cuenta. No usamos sus datos para entrenar modelos de inteligencia artificial.
 
+### 2.6 AniList
+[AniList](https://anilist.co) es una base de datos de anime y manga. Nuestros editores la consultan para crear fichas, de una en una y con límites. MizumeBlog no ofrece listas de seguimiento ni accede a cuentas o listas de usuarios de AniList. No le enviamos datos de tu cuenta. Sus portadas se cargan desde sus servidores: lo explica el apartado 3.3.
+
+### 2.7 VNDB
+[VNDB](https://vndb.org) es una base de datos de novelas visuales. Nuestros editores la consultan para crear fichas, de una en una y con límites. Las fichas creadas así contienen información de VNDB, disponible bajo la [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Las descripciones y las imágenes pueden tener otras licencias. No le enviamos datos de tu cuenta.
+
 ## 3. Fichas creadas con datos externos
 
 ### 3.1 Qué guardamos
-Al añadir una obra desde un servicio externo guardamos los datos que muestra su ficha: título, descripción, fecha de publicación, autores (nombre, año de nacimiento y biografía), etiquetas y, si está disponible, una copia de la portada. También guardamos el identificador de la obra y de sus autores en ese servicio, para no importarlos dos veces y para enlazar a su origen: la ficha muestra de qué servicio vienen sus datos, con un enlace. Los textos se guardan en el idioma en que llegan, normalmente en inglés.
+Al añadir una obra desde un servicio externo guardamos los datos que muestra su ficha: título y títulos alternativos, descripción, fecha de publicación, autores (nombre, año de nacimiento y biografía), etiquetas, detalles como el número de episodios o la duración, enlaces oficiales o a Wikipedia y, si está disponible, la portada (apartado 3.3). También guardamos el identificador de la obra y de sus autores en ese servicio, para no importarlos dos veces y para enlazar a su origen: la ficha muestra de qué servicio vienen sus datos, con un enlace. Los textos se guardan en el idioma en que llegan, normalmente en inglés.
 
 ### 3.2 Origen y exactitud
 Las descripciones y biografías importadas se guardan como las ofrece la fuente, adaptando solo su formato, y los editores no pueden modificarlas; sí corregir los demás datos y añadir textos propios, por ejemplo una sinopsis en español. Un administrador puede retirar un texto importado si hay una reclamación. Las fichas que aún no ha revisado un administrador muestran el aviso «Sin moderar». No garantizamos que la información externa sea exacta o esté completa.
 
 ### 3.3 Portadas
-Guardamos una copia de la portada en nuestro servidor, con un crédito que indica su origen y enlaza a la ficha del libro en el servicio. Así, al visitar MizumeBlog tu navegador no se conecta a ese servicio. Solo los editores, al buscar un libro para añadirlo, ven las portadas cargadas directamente desde sus servidores.
+Las portadas importadas llevan un crédito que indica su origen y enlaza a la ficha de la obra en el servicio.
+
+- **Hardcover y VNDB.** Si usamos su portada, guardamos una copia en nuestro servidor. Así, al visitar MizumeBlog tu navegador no se conecta a esos servicios.
+- **AniList.** Sus portadas no se copian: se cargan desde sus servidores. Tu navegador se conecta a ellos y reciben datos técnicos, como tu dirección IP.
+
+Además, los editores, al buscar una obra para añadirla, ven las portadas cargadas directamente desde los servidores de cada servicio.
 
 ### 3.4 Derechos de terceros
-Las descripciones, las portadas y las demás imágenes pueden tener derechos de autor de terceros; en Hardcover, las imágenes las suben sus usuarios. Las mostramos para identificar la obra y no reclamamos ningún derecho sobre ellas. Si eres titular y crees que un contenido no debería estar aquí, sigue el procedimiento de [notificación y retirada](/legal/aviso-legal) (aviso legal, apartado 2.4). Si procede, retiramos nuestra copia y la sustituimos por una imagen genérica.
+Las descripciones, las portadas y las demás imágenes pueden tener derechos de autor de terceros; en Hardcover, las imágenes las suben sus usuarios. Las mostramos para identificar la obra y no reclamamos ningún derecho sobre ellas. Si eres titular y crees que un contenido no debería estar aquí, sigue el procedimiento de [notificación y retirada](/legal/aviso-legal) (aviso legal, apartado 2.4). Si procede, retiramos la portada, sea una copia o un enlace, y la sustituimos por una imagen genérica.
 
 ## 4. Condiciones generales
 
@@ -59,4 +70,4 @@ Cuando usas directamente uno de estos servicios, se aplican también sus propias
 ### 4.4 Cambios
 Actualizaremos este texto si cambian los servicios que usamos o la forma de usarlos. La fecha de la última revisión figura al final.
 
-**Última actualización:** 19 de diciembre de 2026
+**Última actualización:** 21 de diciembre de 2026

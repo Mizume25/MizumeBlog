@@ -158,6 +158,7 @@ return [
     'uppercase'              => 'The :attribute field must be uppercase.',
     'url'                    => 'The :attribute field must be a valid URL.',
     'uuid'                   => 'The :attribute field must be a valid UUID.',
+    'safe_image'             => 'The image cannot be opened or is too large (maximum 8000 pixels per side and 25 megapixels).',
     'attributes'             => [
         'address'                  => 'address',
         'affiliate_url'            => 'affiliate URL',

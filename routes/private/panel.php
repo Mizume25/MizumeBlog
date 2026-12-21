@@ -20,7 +20,7 @@ Route::middleware(['auth', 'role:editor'])->prefix('panel')->name('panel.')->gro
     require __DIR__ . '/external.php';
 
     /** Funciones exclusivas de administradores: /panel/backoffice */
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware(['role:admin', 'throttle:backoffice'])->group(function () {
         require __DIR__ . '/backoffice.php';
     });
 });

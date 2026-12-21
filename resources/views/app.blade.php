@@ -9,7 +9,7 @@
 
     <link rel="icon" type="image/x-icon" href="{{ asset('IMG/IconApp.png') }}">
 
-    @routes
+    @routes(nonce: \Illuminate\Support\Facades\Vite::cspNonce())
     @viteReactRefresh
     @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
     @inertiaHead

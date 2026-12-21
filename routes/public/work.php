@@ -14,13 +14,13 @@ Route::prefix('/works/{work}/posts/{post}')->controller(WorkPostController::clas
 
         // Reportar el post: solo usuarios verificados (moderación de la comunidad)
         Route::post('/reports', [ReportController::class, 'store'])
-            ->middleware(['auth', 'verified', 'throttle:10,60'])
+            ->middleware(['auth', 'verified', 'throttle:moderation'])
             ->name('reports.store');
 
         Route::middleware('auth')->group(function () {
-            Route::put('/content', 'updateContent')->name('content.update');
+            Route::put('/content', 'updateContent')->middleware('throttle:content')->name('content.update');
 
-            Route::post('/media', 'storeMedia')->name('media.store');
+            Route::post('/media', 'storeMedia')->middleware('throttle:uploads')->name('media.store');
         });
     }
 );

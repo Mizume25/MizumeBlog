@@ -116,6 +116,23 @@ class WorkCsvImportTest extends TestCase
             ->assertJsonPath('valid', true)->assertJsonPath('has_duplicates', true);
     }
 
+    public function test_el_medio_admite_poesia_y_poema(): void
+    {
+        $this->preview($this->csv([
+            self::HEADER,
+            ['Campos de Castilla', 'Literatura', 'Poesía', '', 'Antonio Machado', 'Clásicos', ''],
+            ['Romancero gitano', 'Literatura', 'Poema', '', 'Federico García Lorca', 'Clásicos', ''],
+        ]))->assertOk()
+            ->assertJsonPath('valid', true)
+            ->assertJsonPath('rows.0.medium', 'poema')
+            ->assertJsonPath('rows.1.medium', 'poema');
+
+        // El aviso usa el nombre que ve el editor, no el valor interno
+        $this->preview($this->csv([self::HEADER, ['Campos', 'Anime/Manga', 'Poesía', '', 'Antonio Machado', 'Clásicos', '']]))
+            ->assertJsonPath('valid', false)
+            ->assertJsonPath('rows.0.errors.0', __('entities.csv.medium_category', ['medium' => 'Poesía', 'category' => 'animemanga']));
+    }
+
     public function test_los_errores_salen_por_fila_y_no_hay_token(): void
     {
         $this->preview($this->csv([

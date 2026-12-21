@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # Nunca se ejecuta nada subido por los usuarios, aunque lleve doble extensión (foto.php.jpg)
+    RewriteRule ^storage/.*\.(php[0-9]*|phtml|phar|pht|phps|cgi|pl|py|sh|htaccess)(\.|$) - [F,L,NC]
+
+    # Ni archivos ocultos (.env, .git), salvo los de los certificados
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -18,4 +24,9 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Las respuestas de Laravel llevan las suyas (SecurityHeaders)
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
 </IfModule>

@@ -32,7 +32,7 @@ return [
         // Valores de App\Enums\WorkMedium
         'mediums' => [
             'libro'         => 'Libro',
-            'poema'         => 'Poema',
+            'poema'         => 'Poesía',
             'novela_ligera' => 'Novela ligera',
             'novela'        => 'Novela',
             'anime'         => 'Anime',

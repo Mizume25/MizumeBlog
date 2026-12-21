@@ -14,17 +14,16 @@ use App\Services\TurtleService;
 use Inertia\Inertia;
 
 //Api de google - Login de Google
-Route::get('/auth/google', [GoogleController::class, 'redirect']);
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->middleware('throttle:login');
 
-Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:login');
+
+Route::get('/credits', fn () => Inertia::render('credits/index'))->name('credits');
 
 
 
 
-/**
- * Mascota: si la imagen existe, la sirve el servidor web y no se llega aquí. Si se ha borrado, smile.png.
- * Sin sesión ni cookies, y con caché corta por si la imagen vuelve.
- */
+
 Route::get('/Icons/turtle/{file}', fn(string $file) => response()->file(TurtleService::path($file), ['Cache-Control' => 'public, max-age=3600']))
     ->where('file', '[a-z-]+\.(png|gif)')
     ->withoutMiddleware('web')
@@ -51,10 +50,10 @@ Route::get('/legal/{code}', [AboutController::class, 'legality'])
 
 // Páginas del sitio: las escribe cualquier administrador (OwnPostRequest). Versiones: quien puede escribir el post
 Route::middleware('auth')->controller(PostContentController::class)->group(function () {
-    Route::put('/site-pages/{post}/content', 'update')->name('site-pages.content.update');
-    Route::post('/site-pages/{post}/media', 'storeMedia')->name('site-pages.media.store');
-    Route::put('/site-pages/{post}/announce', 'announce')->name('site-pages.announce');
-    Route::get('/posts/{post}/versions', 'versions')->name('posts.versions');
+    Route::put('/site-pages/{post}/content', 'update')->middleware('throttle:content')->name('site-pages.content.update');
+    Route::post('/site-pages/{post}/media', 'storeMedia')->middleware('throttle:uploads')->name('site-pages.media.store');
+    Route::put('/site-pages/{post}/announce', 'announce')->middleware('throttle:backoffice')->name('site-pages.announce');
+    Route::get('/posts/{post}/versions', 'versions')->middleware('throttle:content')->name('posts.versions');
 });
 
 /** Políticas de la app: índice y lector (routes/public/policies.php) */
@@ -62,22 +61,22 @@ require __DIR__ . '/public/policies.php';
 
 
 /** Rutas Publicas Entidades */
-Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
+Route::get('/posts', [PostController::class, 'index'])->middleware('throttle:search')->name('posts.index');
 
-Route::get('/authors', [AuthorController::class, 'index'])->name('authors.index');
+Route::get('/authors', [AuthorController::class, 'index'])->middleware('throttle:search')->name('authors.index');
 
 Route::get('/authors/{author}', [AuthorController::class, 'show'])->name('authors.show');
 
 // Biografía del autor desde su página: cualquier editor (OwnPostRequest). Pasa por revisión
 Route::middleware('auth')->prefix('/authors/{author}')->controller(AuthorController::class)->name('authors.')->group(function () {
-    Route::put('/content', 'updateContent')->name('content.update');
-    Route::post('/media', 'storeMedia')->name('media.store');
+    Route::put('/content', 'updateContent')->middleware('throttle:content')->name('content.update');
+    Route::post('/media', 'storeMedia')->middleware('throttle:uploads')->name('media.store');
 });
 
 
 
 /** Rutas Works (públicas; crear/editar están en el taller: routes/private/panel.php) */
-Route::get('/works', [WorkController::class, 'index'])->name('works.index');
+Route::get('/works', [WorkController::class, 'index'])->middleware('throttle:search')->name('works.index');
 
 Route::get('/works/{work}', [WorkController::class, 'show'])->name('works.show');
 
@@ -92,7 +91,7 @@ require __DIR__ . '/public/work.php';
 // Solicitar ser editor: la página la ve cualquiera; enviar, con cuenta verificada
 Route::get('forms/request', [EditorRequestController::class, 'create'])->name('forms.request');
 Route::post('forms/request', [EditorRequestController::class, 'store'])
-    ->middleware(['auth', 'verified', 'throttle:5,60'])
+    ->middleware(['auth', 'verified', 'throttle:moderation'])
     ->name('forms.request.store');
 
 

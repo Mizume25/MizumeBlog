@@ -37,7 +37,8 @@ import {
   LogIn,
   UserPlus,
   TurtleIcon,
-  Toolbox
+  Toolbox,
+  CheckCheck
 
 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -129,6 +130,11 @@ export const DATA = {
           url: ROUTE.policies.index,
           icon: MegaphoneIcon,
         },
+        {
+          name: 'Créditos',
+          url: ROUTE.credits.index,
+          icon: CheckCheck,
+        },
       ],
       profile: {
         settings: "Perfil",
@@ -199,6 +205,11 @@ export const DATA = {
           url: ROUTE.policies.index,
           icon: MegaphoneIcon,
 
+        },
+        {
+          name: 'Credits',
+          url: ROUTE.credits.index,
+          icon: CheckCheck,
         },
       ],
       profile: {
@@ -403,4 +414,4 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
       </SidebarInset>
     </SidebarProvider >
   );
-};
+};

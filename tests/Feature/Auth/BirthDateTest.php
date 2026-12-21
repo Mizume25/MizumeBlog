@@ -24,7 +24,7 @@ class BirthDateTest extends TestCase
     {
         return $this->post('/register', [
             'name' => 'Ana', 'email' => 'ana@example.com', 'birth_date' => $birthDate,
-            'password' => 'password', 'password_confirmation' => 'password',
+            'password' => 'password-larga', 'password_confirmation' => 'password-larga',
         ]);
     }
 

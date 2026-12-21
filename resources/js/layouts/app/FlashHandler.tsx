@@ -34,6 +34,16 @@ const showFlash = (flash?: FlashMessage | null) => {
     setTimeout(() => toast[current.type](current.message, { duration: TOAST_DURATION }), 0);
 };
 
+/** Mensaje del servidor, ya traducido y con el tiempo de espera. Llega como texto o como objeto */
+const throttledMessage = (data: unknown): string | null => {
+    try {
+        const body = (typeof data === 'string' ? JSON.parse(data) : data) as { message?: unknown } | null;
+        return typeof body?.message === 'string' ? body.message : null;
+    } catch {
+        return null;
+    }
+};
+
 /**
  * Toaster global + lector del flash compartido por Inertia.
  *
@@ -47,9 +57,26 @@ function FlashHandler({ initialFlash }: FlashHandlerProps) {
     useEffect(() => {
         showFlash(initialFlash);
 
-        return router.on('success', (event) => {
+        const offSuccess = router.on('success', (event) => {
             showFlash(event.detail.page.props.flash as FlashMessage | undefined);
         });
+
+        // Límite de peticiones superado (bootstrap/app.php): un aviso, sin salir de la página ni perder el formulario
+        const offThrottled = router.on('httpException', (event) => {
+            const { status, data } = event.detail.response;
+            if (status !== 429) return;
+
+            const message = throttledMessage(data);
+            if (!message) return;
+
+            event.preventDefault();
+            showFlash({ error: message } as FlashMessage);
+        });
+
+        return () => {
+            offSuccess();
+            offThrottled();
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

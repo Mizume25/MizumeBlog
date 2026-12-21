@@ -27,16 +27,20 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
 
     const DATA = PROFILE_DATA[lang];
 
-    const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
+    const { data, setData, patch, errors, processing, recentlySuccessful, reset } = useForm({
         name: auth.user.name,
         email: auth.user.email,
         birth_date: birthDate ?? '',
+        current_password: '',
     });
+
+    // El servidor también la exige: con el correo se recupera la cuenta
+    const changesEmail = data.email !== auth.user.email;
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        patch(route('profile.update'));
+        patch(route('profile.update'), { onSuccess: () => reset('current_password') });
     };
 
     const routes : Route [] = [
@@ -87,6 +91,24 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
 
                             <InputError className="mt-2" message={errors.email} />
                         </div>
+
+                        {changesEmail && (
+                            <div className="grid gap-2">
+                                <Label htmlFor="current_password">{DATA.password.labels.current}</Label>
+
+                                <Input
+                                    id="current_password"
+                                    type="password"
+                                    className="mt-1 block w-full bg-input text-input-foreground"
+                                    value={data.current_password}
+                                    onChange={(e) => setData('current_password', e.target.value)}
+                                    required
+                                    autoComplete="current-password"
+                                />
+
+                                <InputError className="mt-2" message={errors.current_password} />
+                            </div>
+                        )}
 
                         <div className="grid gap-2">
                             <Label htmlFor="birth_date">{DATA.profile.labels.birth_date}</Label>

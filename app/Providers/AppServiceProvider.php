@@ -10,6 +10,9 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Models\Work;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use App\Rules\SafeImage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Translatable\Facades\Translatable;
 
@@ -28,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Imágenes subidas: que se abran y no agoten la memoria
+        Validator::extend('safe_image', SafeImage::class);
+
+        // Al elegirla (registro, cambio y recuperación). Las contraseñas ya creadas siguen valiendo
+        Password::defaults(fn() => Password::min(10));
+
         /**
          * Nombres cortos en las columnas polimórficas (media.model_type, entity_revisions.revisable_type,
          * personal_access_tokens.tokenable_type): no se guarda el nombre de la clase PHP.

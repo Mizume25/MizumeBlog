@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'role:editor'])->controller(DriveController::class)->name('drive.')->group(function () {
     Route::get('/settings/drive', 'show')->name('show');
 
-    Route::get('/drive/connect', 'connect')->middleware('throttle:10,1')->name('connect');
-    Route::get('/drive/callback', 'callback')->middleware('throttle:10,1')->name('callback');
-    Route::delete('/drive/connection', 'destroy')->name('destroy');
+    Route::get('/drive/connect', 'connect')->middleware('throttle:drive')->name('connect');
+    Route::get('/drive/callback', 'callback')->middleware('throttle:drive')->name('callback');
+    Route::delete('/drive/connection', 'destroy')->middleware('throttle:drive')->name('destroy');
 
-    Route::post('/drive/backup', 'backup')->middleware('throttle:10,1')->name('backup');
-    Route::get('/drive/picker', 'picker')->middleware('throttle:30,1')->name('picker');
-    Route::post('/drive/image', 'image')->middleware('throttle:30,1')->name('image');
+    Route::post('/drive/backup', 'backup')->middleware('throttle:drive')->name('backup');
+    Route::get('/drive/picker', 'picker')->middleware('throttle:drive-picker')->name('picker');
+    Route::post('/drive/image', 'image')->middleware('throttle:drive-picker')->name('image');
 });

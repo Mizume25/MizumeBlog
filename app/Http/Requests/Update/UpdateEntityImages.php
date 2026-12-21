@@ -24,7 +24,7 @@ class UpdateEntityImages extends FormRequest
      */
     public function rules(): array
     {
-        $image = ['file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'];
+        $image = ['file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120', 'safe_image'];
 
         return [
             'covers'     => ['nullable', 'array', 'max:' . self::MAX_FILES],

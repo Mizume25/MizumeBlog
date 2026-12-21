@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'failed'   => 'Estas credenciales no coinciden con nuestros registros.',
     'password' => 'La contraseña es incorrecta.',
+    'email_needs_password' => 'Escribe tu contraseña actual para cambiar el correo.',
+    'password_google' => 'La contraseña es incorrecta. Si entras con Google y nunca has creado una, cierra sesión y pídela con «¿Olvidaste tu contraseña?».',
     'throttle' => 'Demasiados intentos de acceso. Por favor intente nuevamente en :seconds segundos.',
     'welcome'  => '¡Te damos la bienvenida a MizumeBlog!',
     'registered' => '¡Registro con éxito!',

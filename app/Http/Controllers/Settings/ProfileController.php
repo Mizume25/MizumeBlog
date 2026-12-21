@@ -38,7 +38,7 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->safe()->except('birth_date'));
+        $request->user()->fill($request->safe()->except(['birth_date', 'current_password']));
 
         // No es asignable en masa
         if ($birthDate = $request->validated('birth_date')) {
@@ -114,7 +114,7 @@ class ProfileController extends Controller
     public function history()
     {
         $comments = Auth::user()->comments()
-            ->with(['post', 'replies.user'])
+            ->with(['post', 'replies.user:id,uuid,name,avatar'])
             ->latest('id')
             ->get();
 

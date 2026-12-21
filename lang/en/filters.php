@@ -30,7 +30,7 @@ return [
         ],
         'mediums' => [
             'libro'         => 'Book',
-            'poema'         => 'Poem',
+            'poema'         => 'Poetry',
             'novela_ligera' => 'Light novel',
             'novela'        => 'Novel',
             'anime'         => 'Anime',

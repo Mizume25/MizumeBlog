@@ -21,14 +21,14 @@ class AboutController extends Controller
 
     public function community(Request $request): Response
     {
-        $post = Post::with('user')->ofType(PostType::Community)->firstOrFail();
+        $post = Post::with('user:id,uuid,name')->ofType(PostType::Community)->firstOrFail();
 
         return Inertia::render('community/show', $this->page($request, $post));
     }
 
     public function legality(Request $request, string $code): Response
     {
-        $post = Post::with('user')
+        $post = Post::with('user:id,uuid,name')
             ->ofType(PostType::Legality)
             ->where('code', $code)
             ->firstOrFail();

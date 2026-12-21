@@ -165,6 +165,6 @@ class WorkPostController extends Controller
 
         abort_unless($post->isVisibleTo($request->user()), 404);
 
-        return $pdf->make($post, app()->getLocale())->download("{$post->title}.pdf");
+        return $pdf->make($post, app()->getLocale())->download(str_replace(['/', '\\'], '-', $post->title) . '.pdf');
     }
 }

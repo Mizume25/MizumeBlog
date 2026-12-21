@@ -54,7 +54,7 @@ class Comment extends Model
         return $query
             ->where('post_id', $postId)
             ->whereNull('parent_id')
-            ->with(['user', 'replies.user'])
+            ->with(['user:id,uuid,name,avatar', 'replies.user:id,uuid,name,avatar'])
             ->latest('id');
     }
 

@@ -158,6 +158,7 @@ return [
     'uppercase'              => 'El campo :attribute debe estar en mayúscula.',
     'url'                    => 'El campo :attribute debe ser una URL válida.',
     'uuid'                   => 'El campo :attribute debe ser un UUID válido.',
+    'safe_image'             => 'La imagen no se puede abrir o es demasiado grande (máximo 8000 píxeles por lado y 25 megapíxeles).',
     'attributes'             => [
         'address'                  => 'dirección',
         'affiliate_url'            => 'URL de afiliado',

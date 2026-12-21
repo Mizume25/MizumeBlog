@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Aquí están los borradores y el historial: sin rutas para leerlos ni escribirlos desde fuera
+            'serve' => false,
             'throw' => false,
         ],
 

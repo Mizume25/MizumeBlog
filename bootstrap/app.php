@@ -2,14 +2,16 @@
 
 use App\Http\Middleware\EnsureNotBanned;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use App\Services\StrikeService;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,41 +20,26 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
-        api: __DIR__ . '/../routes/api.php',
         health: '/up',
     )
-    ->booting(function () {
-        RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
-        });
-
-        // Crear, editar y borrar fichas e imágenes de la comunidad: cada cambio es un ticket que alguien revisa.
-        // Los envíos con errores de validación no cuentan. Los administradores, sin límite.
-        RateLimiter::for('revisions', function (Request $request) {
-            $user = $request->user();
-
-            return $user?->isAdmin()
-                ? Limit::none()
-                : Limit::perHour(20)->by($user?->id ?: $request->ip())->after(fn() => ! session()->has('errors'));
-        });
-
-        // Buscar y elegir en una API externa (Hardcover): por usuario, también los administradores (hardcover.md, punto 5)
-        RateLimiter::for('external-api', function (Request $request) {
-            return Limit::perMinute(20)->by($request->user()?->id ?: $request->ip());
-        });
-
-        RateLimiter::for('comments', function (Request $request) {
-            return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
-        });
-    })
     ->withMiddleware(function (Middleware $middleware) {
+        // Cabeceras de seguridad, en todas las respuestas
+        $middleware->append(SecurityHeaders::class);
+
+        // Al cambiar o recuperar la contraseña se cierran las demás sesiones abiertas
+        $middleware->authenticateSessions();
+
+        // El rol se mira antes de buscar la ficha: si no, un 404 diría a cualquiera qué ids existen
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: RoleMiddleware::class);
+        $middleware->prependToPriorityList(before: RoleMiddleware::class, prepend: EnsureEmailIsVerified::class);
+
         // 1. Redirección para usuarios no autenticados
         $middleware->redirectGuestsTo(fn() => route('login'));
 
         // 2. Definición de alias para middlewares personalizados
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+            'verified' => EnsureEmailIsVerified::class,
             'role'     => \App\Http\Middleware\RoleMiddleware::class,
         ]);
 
@@ -65,11 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        // 4. Trata las peticiones a /api/* como stateful cuando vienen del propio SPA,
-        //    para que Sanctum acepte la cookie de sesión en vez de exigir un token.
-        $middleware->statefulApi();
-
-        // 5. La cookie 'lang' la escribe el cliente en texto plano, no se cifra
+        // 4. La cookie 'lang' la escribe el cliente en texto plano, no se cifra
         $middleware->encryptCookies(except: ['lang']);
 
     })
@@ -81,6 +64,20 @@ return Application::configure(basePath: dirname(__DIR__))
             // Faltas automáticas: exceso de peticiones y accesos sin permiso. No cambia la respuesta
             if (in_array($response->getStatusCode(), [403, 429], true)) {
                 app(StrikeService::class)->blockedRequest($request, $exceptions, $response->getStatusCode());
+            }
+
+            // Límite superado al enviar un formulario: solo un aviso (FlashHandler), sin cambiar de página ni perder lo escrito
+            if ($response->getStatusCode() === 429 && ($request->expectsJson() || ($request->header('X-Inertia') && ! $request->isMethodSafe()))) {
+                // El límite salta antes que SetLocale
+                $locale = in_array($request->cookie('lang'), config('app.available_locales'), true) ? $request->cookie('lang') : app()->getLocale();
+                $seconds = max(1, (int) $response->headers->get('Retry-After', '60'));
+                [$key, $count] = $seconds > 90 ? ['minutes', (int) ceil($seconds / 60)] : ['seconds', $seconds];
+
+                return response()->json(
+                    ['message' => trans_choice("access.throttled_{$key}", $count, ['count' => $count], $locale)],
+                    429,
+                    ['Retry-After' => $seconds],
+                );
             }
 
             if (!app()->environment(['local', 'testing']) && in_array($response->getStatusCode(), [403, 404, 419, 429, 500, 503])) {

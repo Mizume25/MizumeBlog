@@ -57,7 +57,7 @@ class PolicyController extends Controller
      */
     public function show(Request $request, string $code)
     {
-        $post = Post::with('user')
+        $post = Post::with('user:id,uuid,name')
             ->policies()
             ->where('code', $code)
             ->firstOrFail();

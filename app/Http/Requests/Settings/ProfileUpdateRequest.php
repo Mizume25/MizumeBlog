@@ -29,6 +29,8 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
 
+            // Con el correo se recupera la contraseña: cambiarlo con una sesión ajena sería quedarse la cuenta
+            'current_password' => $this->changesEmail() ? ['required', 'current_password'] : ['exclude'],
             // Puede cambiarla, pero no dejarla vacía si ya la tiene
             'birth_date' => [
                 'sometimes',
@@ -37,5 +39,20 @@ class ProfileUpdateRequest extends FormRequest
                 new BirthDate,
             ],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => __('auth.email_needs_password'),
+            // Quien se registró con Google tiene una contraseña aleatoria que no conoce
+            'current_password.current_password' => __($this->user()->google_id ? 'auth.password_google' : 'auth.password'),
+        ];
+    }
+
+    private function changesEmail(): bool
+    {
+        return $this->input('email') !== $this->user()->email;
     }
 }

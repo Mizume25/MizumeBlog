@@ -52,7 +52,7 @@ trait ValidatesWorkForm
             'authors.*'    => ['integer', 'distinct', Rule::exists('authors', 'id')->withoutTrashed()],
             'tags'         => ['required', 'array', 'min:1', 'max:10'],
             'tags.*'       => ['integer', 'distinct', Rule::exists('tags', 'id')->withoutTrashed()],
-            'cover'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'cover'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120', 'safe_image'],
         ];
     }
 

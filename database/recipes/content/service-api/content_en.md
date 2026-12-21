@@ -31,19 +31,30 @@ It forwards the emails sent to contacto@mizumeblog.es to our mailbox. It is only
 ### 2.5 Hardcover
 [Hardcover](https://hardcover.app) is a readers' community with a book catalogue. Our editors use it to create book entries. Each request is started by a person, for a single book, and we limit how many are made. We only request data about books and authors, never about Hardcover's users, and we do not send it any data from your account. We do not use its data to train artificial intelligence models.
 
+### 2.6 AniList
+[AniList](https://anilist.co) is an anime and manga database. Our editors consult it to create entries, one at a time and within limits. MizumeBlog does not offer tracking lists or access AniList users' accounts or lists. We do not send it data from your account. Its covers are loaded from its servers, as explained in section 3.3.
+
+### 2.7 VNDB
+[VNDB](https://vndb.org) is a visual novel database. Our editors consult it to create entries, one at a time and within limits. Entries created this way contain information from VNDB, made available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Descriptions and images may be under other licences. We do not send it data from your account.
+
 ## 3. Entries created with external data
 
 ### 3.1 What we store
-When a work is added from an external service, we store the data shown on its entry: title, description, publication date, authors (name, year of birth and biography), tags and, if available, a copy of the cover. We also store the identifier of the work and its authors on that service, so they are not imported twice and so we can link to their source: the entry shows which service its data comes from, with a link. Texts are stored in the language they arrive in, usually English.
+When a work is added from an external service, we store the data shown on its entry: title and alternative titles, description, publication date, authors (name, year of birth and biography), tags, details such as the number of episodes or the length, official or Wikipedia links and, if available, the cover (section 3.3). We also store the identifier of the work and its authors on that service, so they are not imported twice and so we can link to their source: the entry shows which service its data comes from, with a link. Texts are stored in the language they arrive in, usually English.
 
 ### 3.2 Source and accuracy
 Imported descriptions and biographies are stored as the source provides them, adapting only their formatting, and editors cannot modify them; they may correct the other data and add their own texts, such as a Spanish synopsis. An administrator may remove an imported text following a claim. Entries not yet reviewed by an administrator show the "Unmoderated" notice. We do not guarantee that external information is accurate or complete.
 
 ### 3.3 Covers
-We keep a copy of the cover on our server, with a credit stating its source and linking to the book's entry on that service. This way, your browser does not connect to that service when you visit MizumeBlog. Only editors, when searching for a book to add, see covers loaded directly from its servers.
+Imported covers carry a credit stating their source and linking to the work's entry on that service.
+
+- **Hardcover and VNDB.** If we use their cover, we keep a copy on our server. This way, your browser does not connect to those services when you visit MizumeBlog.
+- **AniList.** Its covers are not copied: they are loaded from its servers. Your browser connects to them and they receive technical data, such as your IP address.
+
+In addition, editors searching for a work to add see covers loaded directly from each service's servers.
 
 ### 3.4 Third-party rights
-Descriptions, covers and other images may be protected by third-party copyright; on Hardcover, images are uploaded by its users. We show them to identify the work and claim no rights over them. If you are a rights holder and believe some content should not be here, follow the [notice and takedown](/legal/aviso-legal) procedure (legal notice, section 2.4). Where appropriate, we remove our copy and replace it with a generic image.
+Descriptions, covers and other images may be protected by third-party copyright; on Hardcover, images are uploaded by its users. We show them to identify the work and claim no rights over them. If you are a rights holder and believe some content should not be here, follow the [notice and takedown](/legal/aviso-legal) procedure (legal notice, section 2.4). Where appropriate, we remove the cover, whether it is a copy or a link, and replace it with a generic image.
 
 ## 4. General conditions
 
@@ -59,4 +70,4 @@ When you use one of these services directly, its own terms and policies also app
 ### 4.4 Changes
 We will update this text if the services we use, or the way we use them, change. The date of the last revision is shown at the end.
 
-**Last updated:** 19 December 2026
+**Last updated:** 21 December 2026
