@@ -43,7 +43,7 @@ class VndbApiController extends ExternalWorkController
         $search = $request->validate(['search' => ['required', 'string', 'min:2', 'max:100']])['search'];
 
         try {
-            $found = $this->service->search($search);
+            $found = $this->service->search($search, Vndb::allowsAdult($request->user()));
         } catch (RuntimeException $e) {
             return $this->unavailable($e);
         }
@@ -52,12 +52,12 @@ class VndbApiController extends ExternalWorkController
     }
 
     /** $novel: «v2002». La ruta no admite otra forma */
-    public function show(string $novel): JsonResponse
+    public function show(Request $request, string $novel): JsonResponse
     {
         $this->ensureAvailable();
 
         try {
-            $found = $this->service->fetch($novel);
+            $found = $this->service->fetch($novel, Vndb::allowsAdult($request->user()));
         } catch (RuntimeException $e) {
             return $this->unavailable($e);
         }

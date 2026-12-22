@@ -61,7 +61,9 @@ const POLICIES = {
 
 export type HelpPolicy = keyof typeof POLICIES
 
-/** Páginas de creación del taller, en el orden de TEXT.utils.forms */
+const HELP_LINK = "flex items-center justify-between gap-2 rounded-md bg-white/10 px-3 py-2 text-sm outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
+
+/** Páginas de creación del taller, en el orden de TEXT.utils.forms. En otra pestaña: el formulario a medias no se pierde */
 const FORM_ROUTES = {
     work: "panel.works.create",
     tag: "panel.tags.manage",
@@ -95,7 +97,7 @@ export default function HelpForms({ className, lang, helpText, notes = [], polic
             header: utils.header,
             text: utils.text,
             notes: [],
-            links: (Object.keys(FORM_ROUTES) as Array<keyof typeof FORM_ROUTES>).map((key) => ({ label: utils.forms[key], url: route(FORM_ROUTES[key]), external: false })),
+            links: (Object.keys(FORM_ROUTES) as Array<keyof typeof FORM_ROUTES>).map((key) => ({ label: utils.forms[key], url: route(FORM_ROUTES[key]), external: true })),
         }] : []),
     ]
 
@@ -126,18 +128,25 @@ export default function HelpForms({ className, lang, helpText, notes = [], polic
                                     </ul>
                                 )}
                                 {section.links.length > 0 && <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                    {section.links.map((link) => (
-                                        <li key={link.label}>
-                                            <Link
-                                                href={link.url}
-                                                {...(link.external ? { target: "_blank", rel: "noopener" } : {})}
-                                                className="flex items-center justify-between gap-2 rounded-md bg-white/10 px-3 py-2 text-sm outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
-                                            >
+                                    {section.links.map((link) => {
+                                        const content = (
+                                            <>
                                                 <span>{link.label}</span>
                                                 <ArrowUpRight aria-hidden className="size-4 shrink-0 opacity-70" />
-                                            </Link>
-                                        </li>
-                                    ))}
+                                            </>
+                                        )
+
+                                        // Otra pestaña con un <a> normal: el Link de Inertia haría la visita en esta
+                                        return (
+                                            <li key={link.label}>
+                                                {link.external ? (
+                                                    <a href={link.url} target="_blank" rel="noopener noreferrer" className={HELP_LINK}>{content}</a>
+                                                ) : (
+                                                    <Link href={link.url} className={HELP_LINK}>{content}</Link>
+                                                )}
+                                            </li>
+                                        )
+                                    })}
                                 </ul>}
                             </div>
                         </Accordion.Content>

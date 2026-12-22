@@ -17,6 +17,8 @@
 /storage/*.key
 /storage/pail
 /vendor
+/.composer
+/public/sitemap.xml
 auth.json
 Homestead.json
 Homestead.yaml

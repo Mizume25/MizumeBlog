@@ -26,6 +26,10 @@ class WorkFilters
             )->when(
                 $this->filters['series'] ?? null,
                 fn($q, $v) => $q->inSeries((int) $v)
+            )->when(
+                // WorkFilterRequest::filters() ya lo quita a quien no puede ver obras para adultos
+                $this->filters['adult'] ?? null,
+                fn($q, $v) => $q->adultFilter($v)
             );
 
         foreach ($this->filters['tags'] ?? [] as $tag) {

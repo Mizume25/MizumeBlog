@@ -17,11 +17,13 @@ return [
     ],
 
     'works' => [
+        'adult' => ['all' => 'All', 'safe' => 'No explicit content', 'explicit' => 'Explicit content only'],
         'messages' => [
             'search'   => 'Search',
             'category' => 'Category',
             'medium'   => 'Format',
             'series'   => 'Series',
+            'adult'    => 'Content',
             'tags'     => 'Tags',
         ],
         'categories' => [
@@ -37,6 +39,7 @@ return [
             'manga'         => 'Manga',
             'pelicula'      => 'Movie',
             'novela_visual' => 'Visual novel',
+            'novela_web'    => 'Web novel',
         ],
         'applied' => 'Filters applied (:filters) — :total work|Filters applied (:filters) — :total works',
     ],

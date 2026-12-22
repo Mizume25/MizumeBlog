@@ -11,14 +11,17 @@ import SearchSelect from "@/components/search-select"
 import { Button } from '@/components/ui/button'
 import { DATA_WORK_INDEX } from "@/constants/work-index-constants"
 import { DATA_ENTITIES, FilterOrderBy, FilterSearch } from "@/core/desktop/utils-components"
-import { WorkFilterCategory, WorkFilterMedium, WorkFilterTags, WorkIndexMain } from "@/core/desktop/works-index-components"
+import { WorkFilterAdult, WorkFilterCategory, WorkFilterMedium, WorkFilterTags, WorkIndexMain } from "@/core/desktop/works-index-components"
+import { AdultNotice } from "@/blocs/bloc-adult-content"
+import { SharedData } from "@/types"
+import { usePage } from "@inertiajs/react"
 import { TurtleService } from "@/custom/services"
 import { useWorkIndex, WorkIndexOptions } from "@/hooks/custom/use-workindex-hook"
 import { PaginatedText } from "@/lib/utils"
 import { useLangStore } from "@/store/lang-store"
 import { WorkFilters } from "@/types/custom/work-index-types"
 import { Paginated, SeriesFilterOption, Tag, WorkRecord } from "@/types/definitions"
-import { Calendar, FilterIcon, Library, PictureInPicture2, RotateCcw, Search, Tag as CategoryIcon, Tags } from "lucide-react"
+import { Calendar, FilterIcon, Library, PictureInPicture2, RotateCcw, Search, ShieldAlert, Tag as CategoryIcon, Tags } from "lucide-react"
 import { ReactNode } from "react"
 
 interface WorksBrowserProps {
@@ -46,14 +49,33 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
     const MEDIUM = DATA.MEDIUM_LABELS
 
     const { Works, medium, setMedium, mediumOptions, category, onCategory, onFilter,
-        onReset, selectTags, onTag, seriesId, setSeriesId, orderBy, setOrderBy,
+        onReset, selectTags, onTag, seriesId, setSeriesId, adult, setAdult, orderBy, setOrderBy,
         setOrderRevert, search, setSearch, selectWork, onWork
     } = useWorkIndex(paginated.data, DATA, filters, options)
 
+    const canSeeAdult = usePage<SharedData>().props.adultAccess === "allowed"
+
     return (
         <>
+            <AdultNotice />
             <BlocContent title={DATA.main_title}>
+                {/* Izquierda: qué se busca (texto y etiquetas). Derecha: cómo se acota y se ordena, y las acciones */}
                 <BlocTopLeft>
+
+                    <BlocLabel
+                        title={DATA.filter.search.label}
+                        icon={Search}
+                        titleStyles="title ms-2"
+                    >
+                        <FilterSearch
+                            search={search}
+                            onFilter={onFilter}
+                            setSearch={setSearch}
+                            content="bg-input-border rounded-md p-1"
+                            inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                            placeholder={DATA.filter.search.placeholder}
+                        />
+                    </BlocLabel>
 
                     <BlocSection
                         icon={Tags}
@@ -67,15 +89,6 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
                             tags={tags}
                         />
                     </BlocSection>
-
-                    <BlocLabel
-                        className="w-full lg:w-[50%]"
-                        icon={Calendar} title={DATA.filter.orderBy.title}
-                        titleStyles="title mx-2"
-                        sideTitle={<RevertButton onToggle={() => setOrderRevert((r) => !r)} className="bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info" />}
-                    >
-                        <FilterOrderBy value={orderBy} onChange={setOrderBy} options={DATA.filter.orderBy.types} />
-                    </BlocLabel>
 
                 </BlocTopLeft>
                 <BlocTopRight>
@@ -106,19 +119,13 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
                         />
                     </BlocLabel>
 
+                    {/* Junto al medio: medio y orden comparten fila */}
                     <BlocLabel
-                        title={DATA.filter.search.label}
-                        icon={Search}
-                        titleStyles="title ms-2"
+                        icon={Calendar} title={DATA.filter.orderBy.title}
+                        titleStyles="title mx-2"
+                        sideTitle={<RevertButton onToggle={() => setOrderRevert((r) => !r)} className="bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info" />}
                     >
-                        <FilterSearch
-                            search={search}
-                            onFilter={onFilter}
-                            setSearch={setSearch}
-                            content="bg-input-border rounded-md p-1"
-                            inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-                            placeholder={DATA.filter.search.placeholder}
-                        />
+                        <FilterOrderBy value={orderBy} onChange={setOrderBy} options={DATA.filter.orderBy.types} />
                     </BlocLabel>
 
                     <BlocLabel
@@ -138,6 +145,17 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
                             className="gap-0"
                         />
                     </BlocLabel>
+
+                    {canSeeAdult && (
+                        <BlocLabel
+                            title={DATA.filter.adult.label}
+                            icon={ShieldAlert}
+                            titleStyles="title ms-2"
+                            className="sm:col-span-2"
+                        >
+                            <WorkFilterAdult DATA={DATA} adult={adult} setAdult={setAdult} />
+                        </BlocLabel>
+                    )}
 
                     <Button type="button" className="bg-btn-success text-btn-success-foreground cursor-pointer text-md py-6" onClick={onFilter}>
                         <FilterIcon />

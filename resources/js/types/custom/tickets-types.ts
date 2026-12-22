@@ -6,6 +6,18 @@ import type { TicketTab } from "@/constants/tickets-constants"
 import type { Paginated, RevisableType, RevisionAction, RevisionSource, RevisionStatus, User } from "../definitions"
 import type { BackofficeContextProps } from "./backoffice-types"
 
+/** Importación por CSV: un ticket por obra, revisados como uno solo (EntityRevision::batchSummaries) */
+export interface TicketBatchSummary {
+    /** uuid compartido por sus tickets */
+    id: string,
+    works: number,
+    /** Obras aún sin aceptar */
+    pending: number,
+    /** Autores y etiquetas distintos de sus obras */
+    authors: number,
+    tags: number,
+}
+
 /** Fila de la lista */
 export interface TicketListItem {
     id: number,
@@ -22,6 +34,8 @@ export interface TicketListItem {
     user: Pick<User, "name" | "email"> | null,
     /** "Y-m-d H:i" */
     created_at: string,
+    /** La fila es una importación entera; null en un ticket suelto */
+    batch: TicketBatchSummary | null,
 }
 
 /** Filtro de la lista. Ausente cuando no se filtra (el backend manda {}) */
@@ -50,7 +64,7 @@ export type TicketValue = string | string[] | null
 type UserRef = Pick<User, "id" | "uuid" | "name">
 
 /** Ficha completa (fechas "Y-m-d H:i") */
-export interface TicketRecord extends Omit<TicketListItem, "fields" | "flagged" | "user"> {
+export interface TicketRecord extends Omit<TicketListItem, "fields" | "flagged" | "user" | "batch"> {
     flags: TicketFlags | null,
     user: (UserRef & Pick<User, "email">) | null,
     reviewer: UserRef | null,
@@ -65,6 +79,8 @@ export interface TicketRecord extends Omit<TicketListItem, "fields" | "flagged" 
     imported_from: string | null,
     /** null si la ficha está borrada */
     edit_url: string | null,
+    /** Ticket de una importación por CSV: su uuid, para volver a ella */
+    batch: string | null,
 }
 
 export type RecentTicket = Pick<TicketListItem, "id" | "type" | "name" | "action" | "status" | "created_at">
@@ -73,6 +89,17 @@ export type RecentTicket = Pick<TicketListItem, "id" | "type" | "name" | "action
 export interface BackofficeTicketsProps extends BackofficeContextProps {
     paginated: Paginated<TicketListItem>,
     filters: TicketFilter,
+}
+
+/** panel/backoffice/tickets/batch */
+export interface BackofficeTicketBatchProps extends BackofficeContextProps {
+    batch: TicketBatchSummary & {
+        user: (UserRef & Pick<User, "email">) | null,
+        /** "Y-m-d H:i" */
+        created_at: string,
+    },
+    /** Una obra por fila del CSV */
+    tickets: TicketListItem[],
 }
 
 /** panel/backoffice/tickets/show */

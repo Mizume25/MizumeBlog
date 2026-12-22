@@ -2,9 +2,11 @@ import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { Terms } from "@/components/ui/terms"
 import { DATA_WORK_INDEX_TYPE } from "@/constants/work-index-constants"
 import { Tag } from "@/types/definitions"
-import { Tags } from "lucide-react"
+import { ChevronLeft, ChevronRight, Tags } from "lucide-react"
+import { useMemo, useState } from "react"
+import useClientPages from "@/hooks/custom/use-client-pages"
 import { Highlight } from '@/components/animate-ui/primitives/effects/highlight'
-import { CategorySelect, MEDIUM_VALUES_TYPE } from "@/types/custom/work-index-types"
+import { AdultFilter, CategorySelect, MEDIUM_VALUES_TYPE } from "@/types/custom/work-index-types"
 import {
     Button as AriaButton,
     ListBox,
@@ -33,27 +35,88 @@ interface WorkFilterTags {
     DATA: DATA_WORK_INDEX_TYPE,
 }
 
+/** Etiquetas sin marcar por página del filtro */
+const TAGS_PER_PAGE = 6
+
+/** Sin mayúsculas ni tildes: «clasicos» encuentra «Clásicos» */
+const tagKey = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim()
+
+const PAGER_BTN = "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-mizume-secondary text-mizume-secondary-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-y-0"
+
+interface TagPagerProps {
+    page: number,
+    last: number,
+    prev: () => void,
+    next: () => void,
+    labels: DATA_WORK_INDEX_TYPE["filter"]["tagPages"],
+}
+
+/** ← 1 / 4 → : solo si hay más de una página */
+const TagPager = ({ page, last, prev, next, labels }: TagPagerProps) => {
+    if (last <= 1) return null
+
+    return (
+        <nav aria-label={labels.page} className="flex w-full items-center justify-center gap-3">
+            <button type="button" onClick={prev} disabled={page === 0} aria-label={labels.prev} title={labels.prev} className={PAGER_BTN}>
+                <ChevronLeft size={16} aria-hidden />
+            </button>
+            <span aria-live="polite" className="title text-sm font-bold">{page + 1} / {last}</span>
+            <button type="button" onClick={next} disabled={page === last - 1} aria-label={labels.next} title={labels.next} className={PAGER_BTN}>
+                <ChevronRight size={16} aria-hidden />
+            </button>
+        </nav>
+    )
+}
+
+/**
+ * Etiquetas de las obras de la página actual: buscador arriba, de 6 en 6 y paginador abajo, todo en el
+ * cliente (sin peticiones; el filtro de obras sigue aplicándose con Aplicar). Las marcadas salen aparte y todas.
+ * Buscar u obtener otra página de obras (otras etiquetas) vuelve a la primera página.
+ */
 export const WorkFilterTags = ({ DATA, onTag, selectTags, tags }: WorkFilterTags) => {
+    const [query, setQuery] = useState("")
+
+    const available = useMemo(() => {
+        const needle = tagKey(query)
+
+        return tags.filter((t) => !selectTags.includes(t.id) && (needle === "" || tagKey(t.name).includes(needle)))
+    }, [tags, selectTags, query])
+
+    // Clave nueva al buscar o al llegar otras etiquetas; marcar una no la cambia
+    const resetKey = useMemo(() => ({ tags, query }), [tags, query])
+    const pages = useClientPages(available, TAGS_PER_PAGE, resetKey)
+    const SEARCH = DATA.filter.tagSearch
+
     if (tags.length === 0) return <BlocTurtleMessage status="dead" text={DATA.err.withOutTags} className="p-2" imageClassName="h-20 w-20" />
 
     return (
         <div className="flex flex-wrap gap-2">
-            {tags.map((t) => {
-                if (selectTags.includes(t.id)) return;
-                return (
-                    <Terms
-                        key={t.id}
-                        id={t.id}
-                        value={t.name}
+            <label className="mb-1 w-full rounded-md bg-input-border p-1">
+                <span className="sr-only">{SEARCH.label}</span>
+                <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={SEARCH.placeholder}
+                    className="w-full rounded-md bg-input p-2 text-sm text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus"
+                />
+            </label>
 
-                        onCheckedChange={onTag}
-                        className="flex items-center gap-2 rounded-md px-2 py-1 bg-tag-accent text-tag-accent-foreground cursor-pointer"
-                    />
-                )
-            }
-            )
+            {available.length === 0 && query !== "" && <p className="title w-full text-sm italic opacity-80">{SEARCH.empty}</p>}
 
-            }
+            {pages.visible.map((t) => (
+                <Terms
+                    key={t.id}
+                    id={t.id}
+                    value={t.name}
+                    onCheckedChange={onTag}
+                    className="flex items-center gap-2 rounded-md px-2 py-1 bg-tag-accent text-tag-accent-foreground cursor-pointer"
+                />
+            ))}
+
+            <div className="mt-1 w-full">
+                <TagPager page={pages.page} last={pages.last} prev={pages.prev} next={pages.next} labels={DATA.filter.tagPages} />
+            </div>
 
             <div className="bg-mizume-tertiary w-full h-1 rounded-xl mx-10 mt-4" ></div>
             <div className="flex flex-row items-center justify-start">
@@ -134,6 +197,42 @@ export const WorkFilterMedium = ({ DATA, MEDIUM, medium, mediumOptions, setMediu
                     {mediumOptions.map((key) => (
                         <ListBoxItem key={key} id={key} textValue={MEDIUM[key]} className={`capitalize outline-none  py-2 bg-popover cursor-pointer  text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground`}>
                             {MEDIUM[key]}
+                            <SelectionIndicator animation="pop">✓</SelectionIndicator>
+                        </ListBoxItem>
+                    ))}
+                </ListBox>
+            </Popover>
+        </Select>
+    )
+}
+
+
+const ADULT_FILTERS: AdultFilter[] = ["all", "safe", "explicit"]
+
+interface WorkFilterAdultProps {
+    DATA: DATA_WORK_INDEX_TYPE,
+    adult: AdultFilter,
+    setAdult: (v: AdultFilter) => void,
+}
+
+/** «Todo / Sin contenido explícito / Solo contenido explícito». Solo elige: se aplica con el botón */
+export const WorkFilterAdult = ({ DATA, adult, setAdult }: WorkFilterAdultProps) => {
+    const OPTIONS = DATA.filter.adult.options
+
+    return (
+        <Select
+            aria-label={DATA.filter.adult.label}
+            value={adult}
+            onChange={(key) => key && setAdult(key as AdultFilter)}
+        >
+            <AriaButton className="w-full text-left bg-input text-input-foreground p-2 rounded-xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                <SelectValue />
+            </AriaButton>
+            <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
+                <ListBox className={`bg-popover text-popover-foreground p-2 rounded-xl`} >
+                    {ADULT_FILTERS.map((key) => (
+                        <ListBoxItem key={key} id={key} textValue={OPTIONS[key]} className={`outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground`}>
+                            {OPTIONS[key]}
                             <SelectionIndicator animation="pop">✓</SelectionIndicator>
                         </ListBoxItem>
                     ))}

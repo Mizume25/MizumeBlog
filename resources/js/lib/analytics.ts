@@ -23,9 +23,33 @@ const SENSITIVE_PATHS = ['/reset-password/', '/verify-email/', '/claims/verify/'
 
 type Consent = Partial<Record<'analytics_storage' | 'ad_storage' | 'ad_user_data' | 'ad_personalization', boolean>>;
 
+/** Páginas de una obra: su dirección lleva el nombre de la obra. Se apagan al salir hacia ellas hasta saber si es para adultos */
+const WORK_PATH = /^\/works\/[^/]+/;
+
 let loaded = false;
 
-const isSensitive = (path: string) => SENSITIVE_PATHS.some((prefix) => path.startsWith(prefix));
+/**
+ * La página abierta es de una obra para adultos (o la de contenido no disponible): no se mide.
+ * La dirección lleva el nombre de la obra. Se sabe por las props de la página (navigate).
+ */
+let adultPage = false;
+
+const isSensitive = (path: string) => adultPage || SENSITIVE_PATHS.some((prefix) => path.startsWith(prefix));
+
+type PageLike = { component?: string, props?: { work?: { is_adult?: boolean } } };
+
+const isAdultPage = (page?: PageLike) => page?.component === 'age-restricted' || page?.props?.work?.is_adult === true;
+
+/** Página de la primera carga: Inertia la deja en el HTML */
+const initialPage = (): PageLike | undefined => {
+    try {
+        const element = document.getElementById('app');
+        const json = element?.dataset.page ?? document.querySelector('script[data-page]')?.textContent;
+        return json ? JSON.parse(json) : undefined;
+    } catch {
+        return undefined;
+    }
+};
 
 const readConsent = (): Consent => {
     try {
@@ -135,12 +159,27 @@ function dropExpiredConsent() {
 
 export function initAnalytics() {
     dropExpiredConsent();
+    adultPage = isAdultPage(initialPage());
     syncAnalytics();
 
     // Se apaga ANTES de que cambie la URL (gtag.js escucha el historial) y se revisa al llegar
     router.on('before', (event) => {
-        if (isSensitive(event.detail.visit.url.pathname)) syncAnalytics(event.detail.visit.url.pathname);
+        const path = event.detail.visit.url.pathname;
+
+        // Hacia la página de una obra: apagado hasta saber si es para adultos (navigate)
+        if (WORK_PATH.test(path)) adultPage = true;
+
+        if (isSensitive(path)) syncAnalytics(path);
     });
     window.addEventListener('popstate', () => syncAnalytics(), { capture: true });
-    router.on('navigate', () => syncAnalytics());
+    router.on('navigate', (event) => {
+        const blocked = adultPage;
+        adultPage = isAdultPage(event.detail.page as PageLike);
+        syncAnalytics();
+
+        // Era una obra normal: la visita no se midió mientras estaba apagado, se envía ahora
+        if (blocked && !adultPage && loaded && readAnalyticsConsent() && !isSensitive(window.location.pathname)) {
+            window.gtag('event', 'page_view', { page_location: window.location.href, page_title: document.title });
+        }
+    });
 }

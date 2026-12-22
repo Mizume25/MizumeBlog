@@ -119,6 +119,24 @@ class EntityCrudTest extends TestCase
         }
     }
 
+    public function test_novela_web_se_crea_con_sus_detalles_y_se_filtra(): void
+    {
+        $this->post(route('panel.works.store'), $this->work([
+            'medium' => 'novela_web', 'details' => ['chapters' => 320, 'state' => 'ongoing', 'volumes' => 9],
+        ]))->assertSessionHasNoErrors();
+
+        $work = Work::sole();
+        $this->assertSame('novela_web', $work->medium->value);
+        $this->assertSame('animemanga', $work->medium->category()->value);
+        // Solo los detalles de su medio: los volúmenes no se guardan
+        $this->assertEquals(['chapters' => 320, 'state' => 'ongoing'], $work->details);
+
+        foreach (['novela_web' => 1, 'novela_ligera' => 0] as $medium => $total) {
+            $this->get(route('works.index', ['medium' => $medium]))
+                ->assertInertia(fn ($page) => $page->where('paginated.total', $total));
+        }
+    }
+
     public function test_avisa_de_un_posible_duplicado_hasta_confirmarlo(): void
     {
         $this->post(route('panel.works.store'), $this->work());

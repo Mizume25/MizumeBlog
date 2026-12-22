@@ -34,17 +34,18 @@ class ClaimController extends Controller
      */
     public function create(Request $request): Response
     {
-        $post = Post::claimable()->with(['work', 'author'])->find($request->integer('post'));
-        $work = $post ? null : Work::find($request->integer('work'));
         $user = $request->user();
+        // Las listas no enseñan obras para adultos a quien no puede verlas. Puede reclamar igual: indica la dirección
+        $post = Post::claimable()->visibleTo($user)->with(['work', 'author'])->find($request->integer('post'));
+        $work = $post ? null : Work::visibleTo($user)->find($request->integer('work'));
 
         return Inertia::render('forms/claim', [
             // Lista para elegir: solo lo necesario para buscar y mostrar
-            'posts' => fn() => Post::claimable()->with(['work', 'author'])->latest('publish_date')->get()
+            'posts' => fn() => Post::claimable()->visibleTo($user)->with(['work', 'author'])->latest('publish_date')->get()
                 ->map(fn(Post $p) => $this->target($p))->values(),
             'post'  => fn() => $post ? $this->target($post) : null,
             // Obras: se reclama la ficha y su portada. ?work={id} llega con la obra elegida (desde su ficha)
-            'works' => fn() => Work::query()->get(['id', 'slug', 'title', 'abbreviation'])
+            'works' => fn() => Work::query()->visibleTo($user)->get(['id', 'slug', 'title', 'abbreviation'])
                 ->map(fn(Work $w) => $this->workTarget($w))
                 ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)->values(),
             'work'  => fn() => $work ? $this->workTarget($work) : null,

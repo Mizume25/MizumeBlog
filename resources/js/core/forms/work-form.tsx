@@ -106,6 +106,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
             synonyms: [],
             links: [],
             series_id: null,
+            is_adult: false,
             category: 'literatura',
             medium: MEDIUM_BY_CATEGORY.literatura[0],
             tags: [],

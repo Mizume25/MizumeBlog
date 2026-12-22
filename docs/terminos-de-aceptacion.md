@@ -1,5 +1,7 @@
 # Términos de aceptación por entidad (borrador)
 
+> **Textos vigentes:** `database/recipes/consent-terms.json` (se instalan con `app:create-user` y `app:site-content`). Este documento es el borrador original.
+
 Propuesta de textos para `consent_terms.body` (`{es, en}`). Cada punto es **un checkbox**, escrito en primera persona para que el usuario lo lea como algo que confirma. Ver el diseño en `CLAUDE.md` → `terminos_de_aceptacion`.
 
 > **Decisión pendiente.** Hoy Work, Author y Tag comparten un solo contexto (`entity_contribution`). Si quieres términos **propios de cada entidad** (los apartados 3, 4 y 5), hace falta separarlo:

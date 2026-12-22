@@ -203,7 +203,7 @@ class AniListImportTest extends TestCase
             ->assertOk()
             ->assertJsonPath('results.0', [
                 'id' => 53390, 'title' => 'Attack on Titan', 'authors' => ['Hajime Isayama'], 'year' => 2009,
-                'cover' => self::COVER, 'url' => 'https://anilist.co/manga/53390', 'medium' => 'manga',
+                'cover' => self::COVER, 'url' => 'https://anilist.co/manga/53390', 'medium' => 'manga', 'is_adult' => false,
                 'imported' => null, 'duplicate' => false,
             ])
             ->assertJsonPath('results.1.medium', 'anime')
@@ -330,6 +330,30 @@ class AniListImportTest extends TestCase
         $this->getJson(route('panel.anilist.show', 83271))->assertNotFound()->assertJsonPath('message', __('entities.import.not_found_anilist'));
         $this->import(['id' => 83271])->assertSessionHasErrors(['id' => __('entities.import.not_found_anilist')]);
         $this->assertSame(0, Work::count());
+    }
+
+    public function test_con_la_funcion_encendida_un_adulto_importa_obras_para_adultos_marcadas(): void
+    {
+        config(['content.adult_enabled' => true]);
+        $this->fake($this->media(['isAdult' => true]));
+
+        $this->actingAs($this->editor);
+        $this->import()->assertSessionHasNoErrors();
+
+        // Sin el filtro en la consulta, y la obra queda marcada
+        Http::assertSent(fn(Request $request) => ! str_contains($request['query'], 'isAdult: false'));
+        $this->assertTrue(Work::sole()->is_adult);
+    }
+
+    public function test_un_editor_menor_sigue_sin_ver_obras_para_adultos(): void
+    {
+        config(['content.adult_enabled' => true]);
+        $this->fake($this->media());
+
+        $this->actingAs(User::factory()->editor()->minor()->create());
+        $this->getJson(route('panel.anilist.search', ['search' => 'Titan']))->assertOk();
+
+        Http::assertSent(fn(Request $request) => str_contains($request['query'], 'isAdult: false'));
     }
 
     public function test_el_manga_y_el_anime_conviven_y_comparten_autor_aunque_coincidan_los_numeros(): void

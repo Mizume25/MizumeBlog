@@ -7,7 +7,7 @@ import { IMAGE_TYPES, isHttpUrl, msg, zConsent, zFile, zList, zOptionalInteger, 
  * Schema de Categoria
  */
 export const CategorySchema = z.enum(['literatura', 'animemanga']);
-export const MediumSchema = z.enum(["libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula", "novela_visual"]);
+export const MediumSchema = z.enum(["libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula", "novela_visual", "novela_web"]);
 
 /**
  * Post. Límites = StorePostRequest. Los mensajes son genéricos (lib/schema-messages):
@@ -66,6 +66,8 @@ export const WorkSchema = z.object({
     publish_date: zOptionalText,
     // Serie que ya existe; null = ninguna. Se crean en el taller (SeriesSchema)
     series_id: z.number().int().positive().nullish(),
+    // Para mayores de 18. Marcarla, cualquier editor; desmarcarla, solo un administrador (lo comprueba el servidor)
+    is_adult: z.boolean().optional(),
     sinopsi: zOptionalTranslatable(50),
     medium: MediumSchema,
     // Ids de autores (uno o varios, sin repetir); el backend los enlaza con sync()

@@ -7,6 +7,7 @@ import { Route, SharedData } from "@/types"
 import { AuthorFilter } from "@/types/custom/work-index-types"
 import { Author, Paginated } from "@/types/definitions"
 import { Head, usePage } from "@inertiajs/react"
+import { AdultNotice } from "@/blocs/bloc-adult-content"
 
 interface AuthorsIndexProps {
   paginated: Paginated<Author>,
@@ -27,6 +28,7 @@ function AuthorsIndex({ paginated, filters }: AuthorsIndexProps) {
   return (
     <BlogLayout routes={routes}>
       <Head title={BREADCRUMBS[lang].authors} />
+      <AdultNotice />
       <AuthorsBrowser paginated={paginated} filters={filters} canEdit={canEdit} />
     </BlogLayout>
   )

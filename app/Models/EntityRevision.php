@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +53,7 @@ class EntityRevision extends Model
         'reviewed_at',
         'review_note',
         'reverts_id',
+        'batch',
     ];
 
     protected function casts(): array
@@ -199,6 +201,46 @@ class EntityRevision extends Model
     public function scopeRecentBy(Builder $query, User $user, int $minutes): Builder
     {
         return $query->byUser($user)->where('created_at', '>=', now()->subMinutes($minutes));
+    }
+
+    /**
+     * Una fila por importación (lista del backoffice): de cada `batch`, solo su primer ticket entre los que
+     * cumplen el filtro ya aplicado. Los tickets sueltos no cambian.
+     */
+    public function scopeOnePerBatch(Builder $query): Builder
+    {
+        $firsts = (clone $query)->reorder()->whereNotNull('batch')->groupBy('batch')->selectRaw('MIN(id)');
+
+        return $query->where(fn(Builder $q) => $q->whereNull('batch')->orWhereIn('id', $firsts));
+    }
+
+    /**
+     * Resumen de cada importación: obras (un ticket por obra), cuántas siguen pendientes y cuántos
+     * autores y etiquetas distintos llevan.
+     *
+     * @param string[] $batches
+     * @return Collection<string, array{works: int, pending: int, authors: int, tags: int}>
+     */
+    public static function batchSummaries(array $batches): Collection
+    {
+        if ($batches === []) {
+            return collect();
+        }
+
+        $ids = fn(Collection $tickets, string $field) => $tickets
+            ->flatMap(fn(self $ticket) => (array) ($ticket->diff()[$field]['new'] ?? []))
+            ->unique()
+            ->count();
+
+        return static::query()->whereIn('batch', $batches)->get(['id', 'batch', 'status', 'changes'])
+            ->groupBy('batch')
+            ->map(fn($tickets) => [
+                'works'   => $tickets->count(),
+                'pending' => $tickets->filter(fn(self $ticket) => $ticket->isPending())->count(),
+                'authors' => $ids($tickets->toBase(), 'authors'),
+                'tags'    => $ids($tickets->toBase(), 'tags'),
+            ])
+            ->toBase();
     }
 
     // --- Estado ---

@@ -10,6 +10,7 @@ use App\Models\Series;
 use App\Models\Work;
 use App\Services\SeriesService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -37,7 +38,7 @@ class SeriesController extends Controller
         return to_route('panel.series.edit', $root)->with('success', __('entities.series.created', ['name' => $root->name]));
     }
 
-    public function edit(Series $series): Response|RedirectResponse
+    public function edit(Request $request, Series $series): Response|RedirectResponse
     {
         $this->authorize('update', $series);
 
@@ -60,7 +61,7 @@ class SeriesController extends Controller
                     'id'        => $item->id,
                     'name'      => $item->name,
                     'cover_url' => $item->cover_url,
-                    'works'     => $item->works()->pluck('id'),
+                    'works'     => $item->works()->visibleTo($request->user())->pluck('id'),
                 ])->values(),
             ],
         ]);

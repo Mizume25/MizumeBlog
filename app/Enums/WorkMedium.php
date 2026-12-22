@@ -12,6 +12,7 @@ enum WorkMedium : string
     case Manga = 'manga';
     case Pelicula = 'pelicula';
     case NovelaVisual = 'novela_visual';
+    case NovelaWeb = 'novela_web';
 
     /** Categoría a la que pertenece. Igual que MEDIUM_BY_CATEGORY (work-form-constants.ts) */
     public function category(): WorkCategory

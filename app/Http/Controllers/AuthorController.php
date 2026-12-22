@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ArticleType;
 use App\Enums\RevisionAction;
+use App\Exceptions\AdultContentRestricted;
 use App\Filters\AuthorFilter;
 use App\Http\Controllers\Concerns\SavesPostContent;
 use App\Http\Requests\Filters\AuthorFilterRequest;
@@ -37,7 +38,8 @@ class AuthorController extends Controller
         $filter = new AuthorFilter($filters);
 
 
-        $paginated = $filter->apply(Author::query())->paginate(6)->withQueryString();
+        // Sin los autores con alguna obra para adultos si no tiene edad: tampoco en el total ni en las páginas
+        $paginated = $filter->apply(Author::query()->visibleTo($request->user()))->paginate(6)->withQueryString();
 
         $active = array_filter($filters, fn($v) => $v !== null && $v !== '');
 
@@ -59,6 +61,10 @@ class AuthorController extends Controller
     public function show(Request $request, Author $author)
     {
         $user = $request->user();
+
+        // Con alguna obra para adultos, oculto con su biografía: página de no disponible
+        AdultContentRestricted::unless($author->hasAdultWorks(), $user);
+
         $post = $author->article()->with('user:id,uuid,name')->first();
 
         if (! $post?->isVisibleTo($user)) {

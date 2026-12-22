@@ -29,6 +29,33 @@ use Illuminate\Support\Facades\DB;
  */
 class RevisionService
 {
+    /** Importación por CSV en curso (inBatch): sus tickets comparten este valor */
+    private ?string $batch = null;
+
+    /**
+     * Varias altas que se revisan como un solo ticket (importación por CSV): sus tickets comparten `batch`.
+     * La lista del backoffice los enseña en una fila y se aceptan todos a la vez (approveBatch).
+     */
+    public function inBatch(string $batch, Closure $callback): mixed
+    {
+        $previous = $this->batch;
+        $this->batch = $batch;
+
+        try {
+            return $callback();
+        } finally {
+            $this->batch = $previous;
+        }
+    }
+
+    /** @return int Tickets aceptados ahora (0 si ya estaban todos resueltos) */
+    public function approveBatch(string $batch, User $admin): int
+    {
+        return EntityRevision::query()->pending()->where('batch', $batch)->orderBy('id')->get()
+            ->filter(fn(EntityRevision $revision) => $this->approve($revision, $admin))
+            ->count();
+    }
+
     /**
      * Ejecuta $changes y deja UN solo ticket con todo lo que ha cambiado (campos, relaciones e imagen).
      *
@@ -147,6 +174,7 @@ class RevisionService
             'user_id'     => $user?->id,
             'reviewed_by' => $pending ? null : $user?->id,
             'reviewed_at' => $pending ? null : now(),
+            'batch'       => $this->batch,
         ]);
 
         $revision->forceFill([

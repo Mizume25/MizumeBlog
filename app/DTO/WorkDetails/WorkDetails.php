@@ -5,6 +5,7 @@ namespace App\DTO\WorkDetails;
 use App\Enums\AnimeMedium;
 use App\Enums\BookMedium;
 use App\Enums\LightNovelMedium;
+use App\Enums\WebNovelMedium;
 use App\Enums\MangaMedium;
 use App\Enums\MediumState;
 use App\Enums\MovieMedium;
@@ -37,6 +38,7 @@ class WorkDetails
             WorkMedium::Manga        => [MangaMedium::class, MediumState::class],
             WorkMedium::NovelaLigera => [LightNovelMedium::class, MediumState::class],
             WorkMedium::NovelaVisual => [VisualNovelMedium::class, MediumState::class],
+            WorkMedium::NovelaWeb    => [WebNovelMedium::class, MediumState::class],
             WorkMedium::Pelicula     => [MovieMedium::class],
             WorkMedium::Libro,
             WorkMedium::Poema,

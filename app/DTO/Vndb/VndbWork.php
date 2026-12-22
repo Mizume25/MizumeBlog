@@ -33,9 +33,11 @@ final readonly class VndbWork
         public array $links,
         /** { url, thumbnail, sexual, violence, votecount } */
         public ?array $image,
+        /** Tiene lanzamientos con contenido erótico (Vndb::fetch lo averigua) */
+        public bool $isAdult = false,
     ) {}
 
-    public static function fromApi(array $novel): self
+    public static function fromApi(array $novel, bool $isAdult = false): self
     {
         return new self(
             id: $novel['id'],
@@ -52,6 +54,7 @@ final readonly class VndbWork
             tags: $novel['tags'] ?? [],
             links: $novel['extlinks'] ?? [],
             image: $novel['image'] ?? null,
+            isAdult: $isAdult,
         );
     }
 }

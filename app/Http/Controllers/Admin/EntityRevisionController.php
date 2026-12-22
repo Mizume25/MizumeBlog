@@ -69,6 +69,8 @@ class EntityRevisionController extends Controller
                     default                  => $entity?->cover_url ?? $entity?->profile_url,
                 },
                 'edit_url'    => $revision->entityIsGone() ? null : $this->editUrl($entity),
+                // Parte de una importación por CSV: se vuelve a ella
+                'batch'       => $revision->batch,
             ],
             // Aceptar uno los cierra todos: se avisa de cuántos más hay
             'others' => EntityRevision::query()->pending()->whereKeyNot($revision->id)
@@ -92,6 +94,54 @@ class EntityRevisionController extends Controller
                 ]),
             ...$this->context(),
         ]);
+    }
+
+    /**
+     * Importación por CSV: un solo ticket con una obra por fila. Se acepta entera (approveBatch)
+     * o se abre cada obra en su ficha.
+     */
+    public function batch(string $batch): Response
+    {
+        $tickets = EntityRevision::query()->where('batch', $batch)
+            ->with(['user:id,uuid,name,email', 'revisable'])
+            ->orderBy('id')
+            ->get();
+
+        abort_if($tickets->isEmpty(), 404);
+
+        $first = $tickets->first();
+
+        return Inertia::render('panel/backoffice/tickets/batch', [
+            'batch' => [
+                'id'         => $batch,
+                ...EntityRevision::batchSummaries([$batch])->get($batch),
+                'user'       => $first->user?->only(['id', 'uuid', 'name', 'email']),
+                'created_at' => $first->created_at?->format('Y-m-d H:i'),
+            ],
+            'tickets' => $tickets->map(fn(EntityRevision $revision) => [
+                'id'         => $revision->id,
+                'type'       => $revision->revisable_type,
+                'name'       => $revision->entityName(),
+                'action'     => $revision->action,
+                'status'     => $revision->status,
+                'source'     => $revision->source,
+                'fields'     => $revision->changedFields(),
+                'flagged'    => $revision->isFlagged(),
+                'user'       => $revision->user?->only(['name', 'email']),
+                'created_at' => $revision->created_at?->format('Y-m-d H:i'),
+                'batch'      => null,
+            ]),
+            ...$this->context(),
+        ]);
+    }
+
+    public function approveBatch(Request $request, string $batch, RevisionService $revisions): RedirectResponse
+    {
+        $count = $revisions->approveBatch($batch, $request->user());
+
+        return $count > 0
+            ? back()->with('success', trans_choice('entities.tickets.batch_approved', $count, ['count' => $count]))
+            : back()->with('error', __('entities.tickets.not_pending'));
     }
 
     public function approve(Request $request, EntityRevision $revision, RevisionService $revisions): RedirectResponse

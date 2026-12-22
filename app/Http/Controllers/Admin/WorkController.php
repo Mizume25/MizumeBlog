@@ -98,6 +98,11 @@ class WorkController extends Controller
     {
         $this->revisions->record($work, RevisionAction::Update, fn(Work $work) => $this->save($work, $request));
 
+        // Un editor menor que la marca para adultos deja de poder abrirla
+        if (! $request->user()->can('update', $work)) {
+            return to_route('works.index')->with('success', __('entities.works.edit', ['name' => $work->title]));
+        }
+
         return back()->with('success', __('entities.works.edit', ['name' => $work->title]));
     }
 
@@ -137,6 +142,8 @@ class WorkController extends Controller
             'details'      => $data['details'] ?? [],
             'links'        => $data['links'] ?? [],
             'publish_date' => $data['publish_date'] ?? null,
+            // Marcarla, cualquier editor; desmarcarla, solo un administrador (WorkPolicy::unmarkAdult)
+            'is_adult'     => (bool) ($data['is_adult'] ?? false) || ($work->is_adult && ! $request->user()->can('unmarkAdult', $work)),
             // Si su serie está en la papelera no sale en el formulario: se conserva, por si se restaura
             'series_id'    => $data['series_id'] ?? ($work->series()->exists() ? null : $work->series_id),
         ])->save();

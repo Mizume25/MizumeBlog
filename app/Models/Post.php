@@ -225,6 +225,27 @@ class Post extends Model implements HasMedia
             ->orWhere(fn(Builder $own) => $own->featured()));
     }
 
+    /**
+     * Lo que puede ver $viewer: sin los posts de obras para adultos ni las biografías de sus autores
+     * si no tiene edad (User::canSeeAdultContent). Los demás posts no tienen obra ni autor y no cambian.
+     */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): Builder
+    {
+        return $query->when(! User::canSeeAdult($viewer), fn(Builder $q) => $q
+            ->whereDoesntHave('work', fn(Builder $work) => $work->where('is_adult', true))
+            ->whereDoesntHave('author', fn(Builder $author) => $author->whereHas('works', fn(Builder $work) => $work->where('is_adult', true))));
+    }
+
+    /** Si es de una obra para adultos o la biografía de un autor que tiene alguna */
+    public function isAdult(): bool
+    {
+        return match (true) {
+            $this->work_id !== null   => (bool) $this->work?->is_adult,
+            $this->author_id !== null => (bool) $this->author?->hasAdultWorks(),
+            default                   => false,
+        };
+    }
+
     public function scopePublishPosts(Builder $query): Builder
     {
         return $query
@@ -319,10 +340,17 @@ class Post extends Model implements HasMedia
         };
     }
 
-    /** Publicado, o quien puede escribirlo: los únicos que ven el post antes de publicarse */
+    /** Publicado, o quien puede escribirlo: los únicos que ven el post antes de publicarse. Nunca el de una obra para adultos a quien no tiene edad */
     public function isVisibleTo(?User $viewer): bool
     {
-        return $this->isPublished() || ($viewer !== null && $this->canBeWrittenBy($viewer));
+        return ($this->isPublished() || ($viewer !== null && $this->canBeWrittenBy($viewer)))
+            && $this->isAdultVisibleTo($viewer);
+    }
+
+    /** Obra para adultos (o biografía de un autor con alguna): solo para quien tiene edad (User::canSeeAdultContent) */
+    public function isAdultVisibleTo(?User $viewer): bool
+    {
+        return User::canSeeAdult($viewer) || ! $this->isAdult();
     }
 
     public function isFeatured(): bool

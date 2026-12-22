@@ -43,7 +43,7 @@ class AniListApiController extends ExternalWorkController
         $search = $request->validate(['search' => ['required', 'string', 'min:2', 'max:100']])['search'];
 
         try {
-            $found = $this->service->search($search);
+            $found = $this->service->search($search, adult: AniList::allowsAdult($request->user()));
         } catch (RuntimeException $e) {
             return $this->unavailable($e);
         }
@@ -51,12 +51,12 @@ class AniListApiController extends ExternalWorkController
         return $this->results(collect($found)->map(AniListMapper::searchResult(...)), AniList::MEDIUMS);
     }
 
-    public function show(int $media): JsonResponse
+    public function show(Request $request, int $media): JsonResponse
     {
         $this->ensureAvailable();
 
         try {
-            $found = $this->service->fetch($media);
+            $found = $this->service->fetch($media, AniList::allowsAdult($request->user()));
         } catch (RuntimeException $e) {
             return $this->unavailable($e);
         }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Models\AccessibilityReview;
 use App\Models\Claim;
 use App\Models\EditorRequest;
 use App\Models\EntityRevision;
@@ -30,9 +31,12 @@ trait SharesBackofficeContext
                 $claims  = Claim::awaitingReview()->count();
                 $tickets = EntityRevision::pendingCount();
                 $requests = EditorRequest::pending()->count();
+                // Aviso de accesibilidad multilenguaje sin revisar: 0 o 1 (uno al día)
+                $accessibility = AccessibilityReview::pending()->count();
 
                 return [
-                    'admin'   => $tickets + $reports + $claims + $requests,
+                    'admin'   => $tickets + $reports + $claims + $requests + $accessibility,
+                    'accessibility' => $accessibility,
                     'tickets' => $tickets,
                     'reports' => $reports,
                     'claims'  => $claims,

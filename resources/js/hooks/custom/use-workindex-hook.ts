@@ -1,6 +1,6 @@
 import { WorkRecord } from "@/types/definitions";
 import { useEffect, useMemo, useState } from "react";
-import { CategorySelect, MEDIUM_VALUES_TYPE, WorkFilters } from "@/types/custom/work-index-types"
+import { AdultFilter, CategorySelect, MEDIUM_VALUES_TYPE, WorkFilters } from "@/types/custom/work-index-types"
 import { DATA_WORK_INDEX_TYPE } from "@/constants/work-index-constants";
 import { router } from "@inertiajs/react";
 import type { RequestPayload } from "@inertiajs/core";
@@ -58,6 +58,9 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
     // Serie o universo. La URL lo trae como texto
     const [seriesId, setSeriesId] = useState<number | null>(filters.series ? Number(filters.series) : null);
 
+    // Filtro para adultos: solo lo ve quien puede verlas (el servidor lo ignora a los demás)
+    const [adult, setAdult] = useState<AdultFilter>(filters.adult ?? "all");
+
     const [orderBy, setOrderBy] = useState<ValueOrder>(ORDER_DEFAULT);
 
     const lang = useLangStore((l) => l.lang);
@@ -72,6 +75,7 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
             medium: medium === "todos" ? undefined : medium,
             tags: selectTags,
             series: seriesId ?? undefined,
+            adult: adult === "all" ? undefined : adult,
         }
 
         visit(query);
@@ -125,6 +129,7 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
         setMedium("todos");
         setSearch("");
         setSeriesId(null);
+        setAdult("all");
         setSelectTags(DATA.values.tags);
         setOrderBy(ORDER_DEFAULT);
         setOrderRevert(false);
@@ -149,6 +154,8 @@ export function useWorkIndex(works: WorkRecord[], DATA: DATA_WORK_INDEX_TYPE, fi
         onTag,
         seriesId,
         setSeriesId,
+        adult,
+        setAdult,
         orderBy,
         setOrderBy,
         orderRevert,

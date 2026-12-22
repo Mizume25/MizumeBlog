@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Inspiring;
+use App\Models\AccessibilityReview;
 use App\Models\EditorRequest;
 use App\Models\EntityRevision;
 use App\Models\Media;
@@ -23,8 +24,15 @@ Schedule::command('model:prune', ['--model' => [EntityRevision::class]])->hourly
 
 /**
  * Faltas caducadas y solicitudes de editor resueltas hace más de 12 meses (la política de privacidad promete conservarlas ese tiempo).
+ * Avisos de accesibilidad multilenguaje cerrados hace más de 30 días.
  */
-Schedule::command('model:prune', ['--model' => [ViolationLog::class, EditorRequest::class]])->daily()->withoutOverlapping();
+Schedule::command('model:prune', ['--model' => [ViolationLog::class, EditorRequest::class, AccessibilityReview::class]])->daily()->withoutOverlapping();
+
+/**
+ * Accesibilidad multilenguaje (AuditTranslations): cada mañana, un aviso con lo que falta en español o en inglés.
+ * El del día anterior se cierra solo.
+ */
+Schedule::command('accessibility:translations')->dailyAt('05:00')->withoutOverlapping();
 
 /** Trabajos fallidos de hace más de 30 días. Los recientes los cuenta el backoffice (pestaña de administración) */
 Schedule::command('queue:prune-failed', ['--hours' => 24 * 30])->daily()->withoutOverlapping();
@@ -49,6 +57,19 @@ Schedule::call(fn () => Media::unused()->eachById(fn (Media $media) => $media->d
     ->name('media-unused')
     ->daily()
     ->withoutOverlapping();
+
+/**
+ * public/sitemap.xml (GenerateSiteMap): cada noche, después de la home automática. Las obras, autores
+ * y posts del día entran al día siguiente; para hacerlo al momento: php artisan sitemap:generate
+ */
+Schedule::command('sitemap:generate')->dailyAt('04:00')->withoutOverlapping();
+
+/**
+ * Copias de seguridad (spatie/laravel-backup, config/backup.php): base + storage/app en un zip cada noche.
+ * Antes se borran las viejas según backup.cleanup (todas 7 días, luego una al día, a la semana, al mes…)
+ */
+Schedule::command('backup:clean')->dailyAt('01:00')->withoutOverlapping();
+Schedule::command('backup:run')->dailyAt('01:30')->withoutOverlapping();
 
 /**
  * Home automática: solo mientras el admin la tenga encendida (ScheduleController).

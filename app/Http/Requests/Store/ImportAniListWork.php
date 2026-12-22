@@ -33,7 +33,7 @@ class ImportAniListWork extends ImportExternalWork
 
     protected function fetch(): ?ImportedWork
     {
-        $media = app(AniList::class)->fetch($this->integer('id'));
+        $media = app(AniList::class)->fetch($this->integer('id'), AniList::allowsAdult($this->user()));
 
         return $media ? AniListMapper::toImported($media) : null;
     }

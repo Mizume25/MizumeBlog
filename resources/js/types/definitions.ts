@@ -14,7 +14,7 @@ export type Category = 'literatura' | 'animemanga';
  * @enum Medium
  * Medios de cada obra
  */
-export type Medium = "libro" | "poema" | "novela_ligera" | "novela" | "anime" | "manga" | "pelicula" | "novela_visual"
+export type Medium = "libro" | "poema" | "novela_ligera" | "novela" | "anime" | "manga" | "pelicula" | "novela_visual" | "novela_web"
 
 
 /**
@@ -224,6 +224,8 @@ export type Work = Field & SoftDeletes & {
     /** Curación de la home (admin): null = no sale en la home */
     home_at: string | null,
     home_order: number | null,
+    /** Para mayores de 18: solo la reciben quienes pueden verla (y en la home nunca) */
+    is_adult: boolean,
 }
 
 /**
@@ -242,6 +244,8 @@ export type Author = Field & SoftDeletes & {
     status: EntityStatus,
     verified_at: string | null,
     created_by: number | null,
+    /** Tiene obras para adultos y quien mira no puede abrir su ficha: el nombre va sin enlace (Author::withRestriction) */
+    restricted?: boolean | number,
 }
 
 

@@ -113,7 +113,9 @@ class ProfileController extends Controller
      */
     public function history()
     {
+        // Sin los de obras para adultos si ya no puede verlas (p. ej. se marcó la obra después): llevan su título
         $comments = Auth::user()->comments()
+            ->whereHas('post', fn($q) => $q->visibleTo(Auth::user()))
             ->with(['post', 'replies.user:id,uuid,name,avatar'])
             ->latest('id')
             ->get();

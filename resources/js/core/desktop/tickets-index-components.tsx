@@ -39,19 +39,29 @@ interface TicketRowProps {
     DATA: DATA_TICKETS_TYPE,
 }
 
+/** Color del texto: el de la tabla por defecto; otro fondo (tarjetas de tickets/batch) pasa el suyo */
+interface TicketTextProps extends TicketRowProps {
+    textClass?: string,
+}
+
+const TABLE_TEXT = "text-mizume-primary-foreground"
+
 interface TicketActionsProps extends TicketRowProps {
     processing: boolean,
     onApprove: (id: number) => void,
+    /** Importación por CSV: se acepta entera */
+    onApproveBatch: (batch: string) => void,
 }
 
-/** Ver y, si está pendiente, Aceptar sin abrirlo */
-const TicketActions = ({ ticket, DATA, processing, onApprove }: TicketActionsProps) => {
-    const name = `${ticket.name ?? DATA.noName} (#${ticket.id})`
+/** Ver y, si está pendiente, Aceptar sin abrirlo. Una importación se abre y se acepta entera */
+export const TicketActions = ({ ticket, DATA, processing, onApprove, onApproveBatch }: TicketActionsProps) => {
+    const batch = ticket.batch
+    const name = batch ? DATA.batch.name : `${ticket.name ?? DATA.noName} (#${ticket.id})`
 
     return (
         <div className="flex gap-2">
             <Link
-                href={route("panel.backoffice.tickets.show", ticket.id)}
+                href={batch ? route("panel.backoffice.tickets.batch", batch.id) : route("panel.backoffice.tickets.show", ticket.id)}
                 title={DATA.index.view}
                 aria-label={`${DATA.index.view}: ${name}`}
                 className={`${ICON_BTN} bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info`}
@@ -62,9 +72,9 @@ const TicketActions = ({ ticket, DATA, processing, onApprove }: TicketActionsPro
                 <button
                     type="button"
                     disabled={processing}
-                    onClick={() => onApprove(ticket.id)}
-                    title={DATA.accept}
-                    aria-label={`${DATA.accept}: ${name}`}
+                    onClick={() => batch ? onApproveBatch(batch.id) : onApprove(ticket.id)}
+                    title={batch ? DATA.batch.accept : DATA.accept}
+                    aria-label={`${batch ? DATA.batch.accept : DATA.accept}: ${name}`}
                     className={`${ICON_BTN} cursor-pointer bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground hover:text-btn-success disabled:cursor-not-allowed disabled:opacity-50`}
                 >
                     <Check size={16} aria-hidden />
@@ -74,16 +84,24 @@ const TicketActions = ({ ticket, DATA, processing, onApprove }: TicketActionsPro
     )
 }
 
-const TicketEntity = ({ ticket, DATA }: TicketRowProps) => (
-    <span className="flex min-w-0 flex-col gap-0.5 text-mizume-primary-foreground">
-        <span title={ticket.name ?? undefined} className="max-w-[14rem] xl:max-w-xs truncate text-sm font-semibold">{ticket.name ?? DATA.noName}</span>
-        <span className="text-[11px]">{DATA.TYPE_LABELS[ticket.type]}</span>
-    </span>
-)
+/** Ficha del ticket o, si es una importación, cuántas obras, autores y etiquetas lleva */
+export const TicketEntity = ({ ticket, DATA, textClass = TABLE_TEXT }: TicketTextProps) => {
+    const batch = ticket.batch
+    const name = batch ? DATA.batch.name : ticket.name ?? DATA.noName
+
+    return (
+        <span className={`flex min-w-0 flex-col gap-0.5 ${textClass}`}>
+            <span title={name} className="max-w-[14rem] xl:max-w-xs truncate text-sm font-semibold">{name}</span>
+            <span className="text-[11px]">
+                {batch ? DATA.batch.counts(batch.works, batch.authors, batch.tags) : DATA.TYPE_LABELS[ticket.type]}
+            </span>
+        </span>
+    )
+}
 
 /** Acción, alerta y campos que cambian */
-const TicketChange = ({ ticket, DATA }: TicketRowProps) => (
-    <span className="flex min-w-0 flex-col gap-1 text-mizume-primary-foreground">
+export const TicketChange = ({ ticket, DATA, textClass = TABLE_TEXT }: TicketTextProps) => (
+    <span className={`flex min-w-0 flex-col gap-1 ${textClass}`}>
         <span className="flex flex-wrap items-center gap-1">
             <TicketBadge>{DATA.ACTION_LABELS[ticket.action]}</TicketBadge>
             {ticket.flagged && (
@@ -94,6 +112,9 @@ const TicketChange = ({ ticket, DATA }: TicketRowProps) => (
         </span>
         {ticket.action === "update" && (
             <span className="max-w-[16rem] truncate text-[11px]">{ticket.fields.map((field) => fieldLabel(field, DATA)).join(", ")}</span>
+        )}
+        {ticket.batch && ticket.batch.pending > 0 && ticket.batch.pending < ticket.batch.works && (
+            <span className="text-[11px]">{DATA.batch.pending(ticket.batch.pending)}</span>
         )}
     </span>
 )
@@ -129,7 +150,7 @@ type TicketsTableProps = ReturnType<typeof useTicketsIndex> & {
 
 export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onReset }: TicketsTableProps) {
     const TEXT = DATA.index
-    const { processing, approve } = useTicketResolve()
+    const { processing, approve, approveBatch } = useTicketResolve()
 
     const userName = (ticket: TicketListItem) => ticket.user?.name ?? DATA.noUser
 
@@ -229,7 +250,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
                                     </td>
                                     <td className="px-4 xl:px-5 py-4"><TicketStatusBadge status={ticket.status} DATA={DATA} /></td>
                                     <td className="px-4 xl:px-5 py-4 text-sm font-light whitespace-nowrap text-mizume-primary-foreground">{ticket.created_at}</td>
-                                    <td className="px-4 xl:px-5 py-4"><TicketActions ticket={ticket} DATA={DATA} processing={processing} onApprove={approve} /></td>
+                                    <td className="px-4 xl:px-5 py-4"><TicketActions ticket={ticket} DATA={DATA} processing={processing} onApprove={approve} onApproveBatch={approveBatch} /></td>
                                 </tr>
                             ))}
                         </tbody>
@@ -247,7 +268,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
                             <TicketChange ticket={ticket} DATA={DATA} />
                             <span><TicketStatusBadge status={ticket.status} DATA={DATA} /></span>
                         </div>
-                        <TicketActions ticket={ticket} DATA={DATA} processing={processing} onApprove={approve} />
+                        <TicketActions ticket={ticket} DATA={DATA} processing={processing} onApprove={approve} onApproveBatch={approveBatch} />
                     </li>
                 ))}
             </ul>

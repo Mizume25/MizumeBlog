@@ -14,6 +14,15 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 abstract class ApiSource
 {
+    /**
+     * Si $user puede buscar e importar obras para adultos: con la función encendida (ADULT_CONTENT_ENABLED)
+     * y edad para verlas. Si no, AniList y VNDB las excluyen en la propia consulta.
+     */
+    public static function allowsAdult(?\App\Models\User $user): bool
+    {
+        return config('content.adult_enabled') && \App\Models\User::canSeeAdult($user);
+    }
+
     /** Nombre del Servicio */
     protected string $name;
     protected string $url;

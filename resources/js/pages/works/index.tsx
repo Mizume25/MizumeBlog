@@ -33,7 +33,8 @@ function WorksIndex({ paginated, tags, filters, series }: WorksIndexProps) {
 
   const { auth } = usePage<SharedData>().props;
 
-  const isEditor = auth.user?.role === "editor"
+  // Editor o administrador, como WorkPolicy::update. Las obras para adultos ya no salen a quien no puede verlas
+  const canEdit = ["editor", "admin"].includes(auth.user?.role ?? "")
 
   const DATA = DATA_WORK_INDEX[lang]
 
@@ -54,8 +55,8 @@ function WorksIndex({ paginated, tags, filters, series }: WorksIndexProps) {
               {lang === "es" ? `Ver ${selectWork.title}` : `Show ${selectWork.title}`}
             </Button>
 
-            {/* Editar: work seleccionado y usuario con rol editor (auth.user es null si es invitado) */}
-            {isEditor && (
+            {/* Editar: work seleccionado y usuario editor o administrador (auth.user es null si es invitado) */}
+            {canEdit && (
               <Button className="col-span-full w-full bg-mizume-tertiary text-mizume-tertiary-foreground cursor-pointer text-md py-6" onClick={() => router.get(route("panel.works.edit", selectWork.slug))}>
                 <Edit2 />
                 {lang === "es" ? `Editar ${selectWork.title}` : `Edit ${selectWork.title}`}

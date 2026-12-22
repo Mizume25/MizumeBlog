@@ -25,8 +25,9 @@ use Throwable;
  *
  * 1. preview(): lee y valida el archivo sin escribir nada. Devuelve, fila a fila, qué se creará y qué se reutiliza
  *    (autores y etiquetas que ya existen, obras parecidas). Si todo es válido, guarda lo leído en la caché con un token.
- * 2. import(): crea exactamente lo que se confirmó (lo de la caché, no un archivo nuevo). Un ticket por obra,
- *    como las importaciones de Hardcover (RevisionService::import): aceptarlo verifica lo creado con ella.
+ * 2. import(): crea exactamente lo que se confirmó (lo de la caché, no un archivo nuevo). Cada obra deja su ticket,
+ *    como las importaciones de Hardcover (RevisionService::import), y todos comparten `batch`: en el backoffice
+ *    la importación es un solo ticket que se acepta entero y verifica lo creado con ella.
  *
  * Un CSV no lleva imágenes: portadas y fotos se suben después (panel.works.images).
  * Todo o nada: con una sola fila mal, no se crea ninguna; se corrige el archivo y se vuelve a subir.
@@ -36,11 +37,24 @@ class CsvWorkImportService
     /** Filas por archivo: cada una es un ticket que alguien tiene que revisar */
     public const int MAX_ROWS = 50;
 
+    /**
+     * Sinopsis importada: solo los primeros 255 caracteres, venga lo que venga en la celda. Se recorta al leer,
+     * así la vista previa ya enseña lo que se guardará. La completa se escribe después en la ficha.
+     */
+    public const int SINOPSI_MAX = 255;
+
     /** Lo confirmado se guarda 30 minutos */
     private const int TOKEN_TTL = 1800;
 
     /** Separador de las listas dentro de una celda: «Frank Herbert | Brian Herbert» */
     public const string LIST_SEPARATOR = '|';
+
+    /**
+     * Etiquetas: por comas («Misterio, Sobrenatural») o por «|». La celda llega entera aunque el CSV separe
+     * columnas por comas: al contener comas va entre comillas, y Excel o Google Sheets las ponen solos.
+     * Los autores siguen solo con «|»: un nombre puede llevar coma («Herbert, Frank»).
+     */
+    private const string TAG_SEPARATORS = '/[,|]/';
 
     /**
      * Plantilla que se descarga (public/Plantilla.csv): Title, Category, Medium, Publish Date, Author, Tags, Synopsis.
@@ -75,8 +89,15 @@ class CsvWorkImportService
         'sinopsis'             => 'sinopsi',
     ];
 
-    /** Otros nombres de medio que también valen (en slug): la web llama «Poesía» a lo que por dentro es `poema` */
-    private const array MEDIUM_ALIASES = ['poesia' => WorkMedium::Poema->value];
+    /**
+     * Otros nombres de medio que también valen (en slug): la web llama «Poesía» a lo que por dentro es `poema`,
+     * y la novela web se escribe a veces a la inglesa («novel_web», «Web novel»)
+     */
+    private const array MEDIUM_ALIASES = [
+        'poesia'    => WorkMedium::Poema->value,
+        'novel-web' => WorkMedium::NovelaWeb->value,
+        'web-novel' => WorkMedium::NovelaWeb->value,
+    ];
 
     public function __construct(private RevisionService $revisions) {}
 
@@ -150,7 +171,6 @@ class CsvWorkImportService
             'valid'          => $valid,
             'total'          => $preview->count(),
             'rows'           => $preview->all(),
-            // Lo nuevo, una vez aunque salga en varias filas
             'new_authors'    => $preview->flatMap(fn($row) => collect($row['authors'])->whereNull('existing')->pluck('name'))->unique(fn($n) => StringList::key($n))->values()->all(),
             'new_tags'       => $preview->flatMap(fn($row) => collect($row['tags'])->whereNull('existing')->pluck('name'))->unique(fn($n) => StringList::key($n))->values()->all(),
             'has_duplicates' => $preview->contains(fn($row) => $row['duplicates'] !== []),
@@ -181,38 +201,41 @@ class CsvWorkImportService
     {
         $created = ['works' => [], 'authors' => []];
 
-        DB::transaction(function () use ($rows, &$created) {
-            foreach ($rows as $row) {
-                $new = [];
+        // Un solo ticket en el backoffice para toda la importación. Closure normal (no fn): $created va por referencia
+        $this->revisions->inBatch((string) Str::uuid(), function () use ($rows, &$created) {
+            DB::transaction(function () use ($rows, &$created) {
+                foreach ($rows as $row) {
+                    $new = [];
 
-                $work = $this->revisions->import(function (Work $work) use ($row, &$new) {
-                    $authors = array_map(fn(string $name) => $this->existingAuthor($name) ?? $this->createAuthor($name), $row['authors']);
-                    $tags = array_map(fn(string $name) => Tag::findOrCreateNormalized($name), $row['tags']);
+                    $work = $this->revisions->import(function (Work $work) use ($row, &$new) {
+                        $authors = array_map(fn(string $name) => $this->existingAuthor($name) ?? $this->createAuthor($name), $row['authors']);
+                        $tags = array_map(fn(string $name) => Tag::findOrCreateNormalized($name), $row['tags']);
 
-                    // En el idioma de la vista previa. Sin sinopsis: vacía, no NULL (como el formulario)
-                    $work->replaceTranslations('title', [$row['locale'] => $row['title']]);
-                    $work->replaceTranslations('sinopsi', $row['sinopsi'] !== null ? [$row['locale'] => $row['sinopsi']] : []);
+                        // En el idioma de la vista previa. Sin sinopsis: vacía, no NULL (como el formulario)
+                        $work->replaceTranslations('title', [$row['locale'] => $row['title']]);
+                        $work->replaceTranslations('sinopsi', $row['sinopsi'] !== null ? [$row['locale'] => $row['sinopsi']] : []);
 
-                    $work->fill([
-                        'category'     => $row['category'],
-                        'medium'       => $row['medium'],
-                        'publish_date' => $row['publish_date'],
-                    ])->save();
+                        $work->fill([
+                            'category'     => $row['category'],
+                            'medium'       => $row['medium'],
+                            'publish_date' => $row['publish_date'],
+                        ])->save();
 
-                    $work->authors()->sync(array_unique(array_map(fn(Author $a) => $a->id, $authors)));
-                    $work->tags()->sync(array_unique(array_map(fn(Tag $t) => $t->id, $tags)));
+                        $work->authors()->sync(array_unique(array_map(fn(Author $a) => $a->id, $authors)));
+                        $work->tags()->sync(array_unique(array_map(fn(Tag $t) => $t->id, $tags)));
 
-                    // Solo lo creado ahora: lo reutilizado conserva su estado y sus tickets
-                    return $new = array_values(array_filter([...$authors, ...$tags], fn($entity) => $entity->wasRecentlyCreated));
-                });
+                        // Solo lo creado ahora: lo reutilizado conserva su estado y sus tickets
+                        return $new = array_values(array_filter([...$authors, ...$tags], fn($entity) => $entity->wasRecentlyCreated));
+                    });
 
-                $created['works'][] = $work->id;
-                foreach ($new as $entity) {
-                    if ($entity instanceof Author) {
-                        $created['authors'][] = $entity->id;
+                    $created['works'][] = $work->id;
+                    foreach ($new as $entity) {
+                        if ($entity instanceof Author) {
+                            $created['authors'][] = $entity->id;
+                        }
                     }
                 }
-            }
+            });
         });
 
         // Un token, un alta: volver a enviarlo no duplica nada
@@ -230,7 +253,7 @@ class CsvWorkImportService
         $text = fn(string $column) => filled($value = Str::squish((string) ($cells[$column] ?? ''))) ? $value : null;
         // La sinopsis conserva sus saltos de línea
         $long = fn(string $column) => filled($value = trim(str_replace("\r\n", "\n", (string) ($cells[$column] ?? '')))) ? $value : null;
-        $list = fn(string $column) => StringList::clean(explode(self::LIST_SEPARATOR, (string) ($cells[$column] ?? '')));
+        $list = fn(string $column, string $separators) => StringList::clean(preg_split($separators, (string) ($cells[$column] ?? '')));
 
         return [
             'row'          => $line,
@@ -240,9 +263,9 @@ class CsvWorkImportService
             'category'     => $this->enumValue(WorkCategory::class, $text('category')),
             'medium'       => $this->mediumValue($text('medium')),
             'publish_date' => $this->date($text('publish_date')),
-            'sinopsi'      => $long('sinopsi'),
-            'authors'      => $list('authors'),
-            'tags'         => $list('tags'),
+            'sinopsi'      => $this->sinopsi($long('sinopsi')),
+            'authors'      => $list('authors', '/' . preg_quote(self::LIST_SEPARATOR, '/') . '/'),
+            'tags'         => $list('tags', self::TAG_SEPARATORS),
         ];
     }
 
@@ -347,6 +370,12 @@ class CsvWorkImportService
         }
 
         return $value;
+    }
+
+    /** Caracteres, no bytes (mb_substr): una tilde o un kanji cuentan como uno. Sin espacios sueltos al final */
+    private function sinopsi(?string $value): ?string
+    {
+        return $value === null ? null : rtrim(mb_substr($value, 0, self::SINOPSI_MAX));
     }
 
     private function mediumValue(?string $value): ?string

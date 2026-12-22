@@ -63,6 +63,8 @@ export const DATA_WORK_SHOW = {
                 own: { text: "Ya tienes una publicación sobre esta obra.", link: "Ver tu publicación" },
                 user: { text: "Para publicar lecturas necesitas el rol de editor.", link: "Solicitar ser editor" },
                 guest: { text: "Únete a la comunidad para comentar y publicar tus lecturas.", link: "Crear cuenta" },
+                /** Editores y administradores: la ficha de la obra (/works/{work}/edit) */
+                edit: "Editar la obra",
             },
         },
         /** Botones de solo icono */
@@ -191,6 +193,7 @@ export const DATA_WORK_SHOW = {
                 own: { text: "You already have a post about this work.", link: "View your post" },
                 user: { text: "You need the editor role to publish readings.", link: "Request editor role" },
                 guest: { text: "Join the community to comment and publish your readings.", link: "Sign up" },
+                edit: "Edit the work",
             },
         },
         /** Botones de solo icono */

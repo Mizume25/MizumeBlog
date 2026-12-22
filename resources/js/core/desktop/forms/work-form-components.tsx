@@ -12,7 +12,7 @@ import SearchSelect from "@/components/search-select"
 import { Accordion, Dialog } from '@animate-ui/react/primitives/radix-ui';
 import { useState } from "react"
 import { Book, Calendar, Check, ChevronDown, ImageIcon, Languages, Library, LetterText, Pencil, Plus, Search, Tags, X, XIcon } from "lucide-react"
-import { Control, Controller, FieldErrors, UseFormRegister, useController } from "react-hook-form"
+import { Control, Controller, FieldErrors, UseFormRegister, useController, useFormState } from "react-hook-form"
 import {
     Button as AriaButton,
     ListBox,
@@ -30,6 +30,9 @@ import { WORK_DETAILS } from "@/constants/work-details-constants"
 import { WorkDetailsFields, WorkLinksField } from "@/core/desktop/forms/work-details-fields"
 import HelpForms from "@/components/help-forms"
 import { Lang } from "@/store/lang-store"
+import { Checkbox, CheckboxIndicator } from "@/components/animate-ui/primitives/radix/checkbox"
+import { usePage } from "@inertiajs/react"
+import { SharedData } from "@/types"
 
 interface WorkLangFieldsProps {
     DATA: WORK_FORM_TYPE
@@ -128,7 +131,7 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, ser
                     className="border-t border-white/15 pt-2"
                     lang={lang}
                     policies={["create-work", "import-works"]}
-                    notes={[DATA.hints.one_language, DATA.hints.title, DATA.hints.sinopsi, DATA.hints.abbreviation, DATA.hints.synonyms, ...WORK_DETAILS[lang].form.notes, DATA.hints.series]}
+                    notes={[DATA.hints.one_language, DATA.hints.title, DATA.hints.sinopsi, DATA.hints.abbreviation, DATA.hints.synonyms, ...WORK_DETAILS[lang].form.notes, DATA.hints.series, DATA.hints.is_adult]}
                 />
             </div>
         </section>
@@ -334,6 +337,37 @@ const LabelSelect = ({ DATA, control, authors, series, register, errors }: Label
                     />
                 )}
             />
+
+            <WorkAdultField DATA={DATA} control={control} />
+        </div>
+    )
+}
+
+/**
+ * «Obra para mayores de 18». Marcarla, cualquier editor; una vez guardada así, solo un administrador la desmarca
+ * (el servidor lo comprueba igual: WorkPolicy::unmarkAdult)
+ */
+const WorkAdultField = ({ DATA, control }: Pick<WorkLangFieldsProps, 'DATA' | 'control'>) => {
+    const { field } = useController({ control, name: 'is_adult' })
+    const { defaultValues } = useFormState({ control })
+    const isAdmin = usePage<SharedData>().props.auth.user?.role === 'admin'
+
+    const locked = defaultValues?.is_adult === true && !isAdmin
+
+    return (
+        <div className="flex items-center gap-3 text-mizume-primary-foreground">
+            <Checkbox
+                id="is_adult"
+                ref={field.ref}
+                checked={field.value === true}
+                disabled={locked}
+                onCheckedChange={(value) => field.onChange(value === true)}
+                onBlur={field.onBlur}
+                className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm border-2 border-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-60"
+            >
+                <CheckboxIndicator className="size-3.5" />
+            </Checkbox>
+            <label htmlFor="is_adult" className="cursor-pointer font-bold">{DATA.labels.is_adult}</label>
         </div>
     )
 }

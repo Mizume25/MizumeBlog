@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AccessibilityReviewController;
 use App\Http\Controllers\Admin\BackofficeController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\ClaimController;
 use App\Http\Controllers\Admin\ConsentTermController;
 use App\Http\Controllers\Admin\EditorRequestController;
@@ -83,9 +85,29 @@ Route::prefix('backoffice/reports')->controller(ReportController::class)->name('
 });
 
 /**
+ * Accesibilidad multilenguaje: el aviso del día se lista en la pestaña backoffice.accessibility; aquí se cierra
+ */
+Route::put('backoffice/accessibility/reviews/{review}/resolve', [AccessibilityReviewController::class, 'resolve'])
+    ->name('backoffice.accessibility.resolve');
+// Revisar ahora (accessibility:translations): recorre toda la base, así que con su propio límite
+Route::post('backoffice/accessibility/audit', [AccessibilityReviewController::class, 'audit'])
+    ->middleware('throttle:6,1')
+    ->name('backoffice.accessibility.audit');
+
+/**
+ * Copia de seguridad (spatie/laravel-backup: base + storage/app en un zip). Pestaña admin
+ */
+Route::post('backoffice/backups', [BackupController::class, 'store'])
+    ->middleware('throttle:3,1')
+    ->name('backoffice.backups.store');
+
+/**
  * Tickets: la lista es la pestaña backoffice.tickets; aquí su ficha, aceptarlo y restaurar lo borrado
  */
 Route::prefix('backoffice/tickets')->controller(EntityRevisionController::class)->name('backoffice.tickets.')->group(function () {
+    // Importación por CSV: un solo ticket para todas sus obras
+    Route::get('/imports/{batch}', 'batch')->whereUuid('batch')->name('batch');
+    Route::put('/imports/{batch}/approve', 'approveBatch')->whereUuid('batch')->name('batch.approve');
     Route::get('/{revision}', 'show')->name('show');
     Route::put('/{revision}/approve', 'approve')->name('approve');
     Route::put('/{revision}/restore', 'restore')->name('restore');

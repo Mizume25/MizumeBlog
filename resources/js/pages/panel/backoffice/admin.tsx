@@ -19,6 +19,9 @@ import { Pagination } from "@/components/paginator"
 import useBackofficeUsers from "@/hooks/custom/use-backoffice-users"
 import useBackofficeHome, { byHomeOrder, isOnHome } from "@/hooks/custom/use-backoffice-home"
 import { PaginatedText } from "@/lib/utils"
+import { BACKUP_CONSTANTS } from "@/constants/backup-constants"
+import { BackupPanel } from "@/core/desktop/backup-components"
+import useDatabaseBackup from "@/hooks/custom/forms/use-database-backup"
 
 const BTN = "flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:opacity-40 disabled:shadow-none"
 
@@ -60,7 +63,7 @@ function HomeActions({ TEXT, dirty, locked, saving, toggling, onSave, onReset, o
     )
 }
 
-function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userFilter, failedJobs }: BackofficeAdminProps) {
+function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userFilter, failedJobs, backups }: BackofficeAdminProps) {
 
     const lang = useLangStore((l) => l.lang)
 
@@ -70,6 +73,8 @@ function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userF
     const { search, setSearch, onFilter, roleTab, setRoleTab, onReset } = useBackofficeUsers(userFilter)
 
     const home = useBackofficeHome(works, homeSchedule)
+
+    const backup = useDatabaseBackup()
 
     const lastRun = homeSchedule.last_run_at
         ? new Date(homeSchedule.last_run_at).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" })
@@ -86,59 +91,9 @@ function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userF
                         <span>{DATA.failedJobs(failedJobs)} <code>php artisan queue:failed</code></span>
                     </p>
                 )}
-                <PinnedList<PinnedWork>
-                    items={home.list}
-                    onItemsChange={home.setList}
-                    getId={(w) => w.id}
-                    isPinned={isOnHome}
-                    setPinned={(w, pinned) => ({
-                        ...w,
-                        home_at: pinned ? (w.home_at ?? new Date().toISOString()) : null,
-                        home_order: pinned ? w.home_order : null,
-                    })}
-                    sortPinned={byHomeOrder}
-                    sortUnpinned={(a, b) => (home.baseIndex.get(a.id) ?? Infinity) - (home.baseIndex.get(b.id) ?? Infinity)}
-                    setOrder={(w, index) => ({ ...w, home_order: index })}
-                    renderItem={(w) => <PinnedWorkItem work={w} />}
-                    getLabel={(w) => w.title}
-                    pageSize={10}
-                    getSearchText={workSearchText}
-                    labels={HOME.list}
-                    // "contents": las dos secciones son las columnas del grid de WorkShopMain
-                    className="contents"
-                    unpinnedClassName="md:order-1"
-                    pinnedClassName="md:order-2"
-                    locked={home.locked}
-                    lockedNotice={
-                        <p role="status" className="mb-3 flex items-start gap-2 rounded-xl border-2 border-black bg-muted p-3 text-sm text-muted-foreground">
-                            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> {HOME.locked(lastRun)}
-                        </p>
-                    }
-                    pinnedFooter={
-                        <HomeActions
-                            TEXT={HOME}
-                            dirty={home.dirty}
-                            locked={home.locked}
-                            saving={home.saving}
-                            toggling={home.toggling}
-                            onSave={home.onSave}
-                            onReset={home.onReset}
-                            onAutomatic={home.onAutomatic}
-                        />
-                    }
-                />
 
-                {/* Citas: justo debajo de la curación de la home; se gestionan en un diálogo */}
-                <QuotesPanel
-                    count={quoteCount}
-                    quotes={quotes}
-                    lang={lang}
-                    TEXT={DATA_BACKOFFICE_QUOTES[lang]}
-                    className="md:col-span-2 md:order-3"
-                />
-
-                {/* Usuarios: a todo el ancho, debajo de las citas */}
-                <div className="md:col-span-2 md:order-4 w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
+                {/* Usuarios: a todo el ancho, lo primero de la pestaña */}
+                <div className="md:col-span-2 md:order-1 w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
                     <InfoUsersTable
                         users={users.data}
                         lang={lang}
@@ -162,6 +117,60 @@ function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userF
                         preserveState
                     />
                 </div>
+
+                <PinnedList<PinnedWork>
+                    items={home.list}
+                    onItemsChange={home.setList}
+                    getId={(w) => w.id}
+                    isPinned={isOnHome}
+                    setPinned={(w, pinned) => ({
+                        ...w,
+                        home_at: pinned ? (w.home_at ?? new Date().toISOString()) : null,
+                        home_order: pinned ? w.home_order : null,
+                    })}
+                    sortPinned={byHomeOrder}
+                    sortUnpinned={(a, b) => (home.baseIndex.get(a.id) ?? Infinity) - (home.baseIndex.get(b.id) ?? Infinity)}
+                    setOrder={(w, index) => ({ ...w, home_order: index })}
+                    renderItem={(w) => <PinnedWorkItem work={w} />}
+                    getLabel={(w) => w.title}
+                    pageSize={5}
+                    getSearchText={workSearchText}
+                    labels={HOME.list}
+                    // "contents": las dos secciones son las columnas del grid de WorkShopMain
+                    className="contents"
+                    unpinnedClassName="md:order-2"
+                    pinnedClassName="md:order-3"
+                    locked={home.locked}
+                    lockedNotice={
+                        <p role="status" className="mb-3 flex items-start gap-2 rounded-xl border-2 border-black bg-muted p-3 text-sm text-muted-foreground">
+                            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> {HOME.locked(lastRun)}
+                        </p>
+                    }
+                    pinnedFooter={
+                        <HomeActions
+                            TEXT={HOME}
+                            dirty={home.dirty}
+                            locked={home.locked}
+                            saving={home.saving}
+                            toggling={home.toggling}
+                            onSave={home.onSave}
+                            onReset={home.onReset}
+                            onAutomatic={home.onAutomatic}
+                        />
+                    }
+                />
+
+                {/* Citas: debajo de la curación de la home; se gestionan en un diálogo */}
+                <QuotesPanel
+                    count={quoteCount}
+                    quotes={quotes}
+                    lang={lang}
+                    TEXT={DATA_BACKOFFICE_QUOTES[lang]}
+                    className="md:col-span-2 md:order-4"
+                />
+
+                {/* Copias de seguridad: lo último */}
+                <BackupPanel backups={backups} TEXT={BACKUP_CONSTANTS[lang]} lang={lang} processing={backup.processing} onCreate={backup.create} className="md:order-5" />
             </WorkShopMain>
         </>
     )

@@ -29,7 +29,7 @@ class ImportVndbWork extends ImportExternalWork
 
     protected function fetch(): ?ImportedWork
     {
-        $novel = app(Vndb::class)->fetch($this->string('id')->value());
+        $novel = app(Vndb::class)->fetch($this->string('id')->value(), Vndb::allowsAdult($this->user()));
 
         return $novel ? VndbMapper::toImported($novel) : null;
     }

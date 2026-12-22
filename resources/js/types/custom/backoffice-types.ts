@@ -62,7 +62,18 @@ export interface QuoteRecord {
 }
 
 /** panel/backoffice/admin */
+/** Copia de seguridad de la base (DatabaseBackupService::all) */
+export interface DatabaseBackup {
+    name: string,
+    /** Bytes */
+    size: number,
+    /** ISO 8601 */
+    created_at: string,
+}
+
 export interface BackofficeAdminProps extends BackofficeContextProps {
+    /** Últimas copias de seguridad, la más reciente primero */
+    backups: DatabaseBackup[],
     /** Todas las obras (sin paginar): la paginación de PinnedList es en cliente */
     works: PinnedWork[],
     homeSchedule: HomeSchedule,
@@ -93,10 +104,43 @@ export interface BackofficeLegality {
     description: string | null,
     /** "Y-m-d" */
     updated_at: string | null,
+    /** Solo contenido legal: último día del aviso en la página de inicio ("Y-m-d"), null si no hay */
+    announced_until?: string | null,
 }
 
 /** panel/backoffice/accessibility */
+/** Tipo de ficha revisada: page = texto del sitio (legal, política, community) */
+export type AccessibilityItemType = "work" | "author" | "tag" | "page"
+
+/** Una ficha con algo sin traducir (TranslationAuditService::scan) */
+export interface AccessibilityItem {
+    type: AccessibilityItemType,
+    id: number,
+    name: string,
+    /** Campo → idiomas en los que está vacío: { sinopsi: ["en"] } */
+    missing: Record<string, string[]>,
+    /** Su formulario (null si la ficha ya no existe) */
+    edit_url: string | null,
+}
+
+/** Aviso diario de accesibilidad multilenguaje (BackofficeController::accessibilityReviews) */
+export interface AccessibilityReviewRecord {
+    id: number,
+    /** «Accesibilidad multilenguaje — AAAA-MM-DD» */
+    name: string,
+    date: string,
+    status: "pending" | "resolved",
+    total: number,
+    /** null en uno cerrado: lo cerró el sistema (hubo uno posterior o ya no faltaba nada) */
+    resolved_by: string | null,
+    resolved_at: string | null,
+    /** Solo el pendiente trae la lista */
+    items: AccessibilityItem[],
+}
+
 export interface BackofficeAccessibilityProps extends BackofficeContextProps {
+    /** Últimos avisos, el más reciente primero */
+    reviews: AccessibilityReviewRecord[],
     legalities: BackofficeLegality[],
     /** Términos y condiciones de uso (consent_terms), activos e inactivos */
     termsList: ConsentTermRecord[],

@@ -1,6 +1,7 @@
 import { DATA_AUTHOR_INDEX_TYPE } from "@/constants/authors-index-constants";
 import { AUTHOR_LABELS, BlogItems } from "@/core/desktop/utils-components";
 import UnmoderatedNotice from "@/components/unmoderated-notice";
+import { TurtleService } from "@/custom/services";
 import { Author } from "@/types/definitions";
 import { Link } from "@inertiajs/react";
 import { BookOpen, Pencil } from "lucide-react";
@@ -53,12 +54,20 @@ export default function AuthorCard({
     return (
         // h-full + mt-auto en las acciones: los botones quedan alineados en cada fila del grid
         <article className={`w-full h-full bg-card text-card-foreground rounded-2xl border-2 ${selected ? "border-mizume-tertiary shadow-xl" : "border-transparent"} flex flex-col items-center gap-4 p-6 transition duration-300 ease-out motion-safe:hover:-translate-y-1 hover:border-mizume-tertiary hover:shadow-xl motion-safe:focus-within:-translate-y-1 focus-within:border-mizume-tertiary focus-within:shadow-xl motion-reduce:transition-none`}>
-            <div className="shrink-0 w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-full overflow-hidden flex items-center justify-center">
-                {avatarUrl && (
+            {/* Sin foto: la tortuga sobre --item-active, oscuro en los dos temas */}
+            <div className={`shrink-0 w-24 h-24 sm:w-32 sm:h-32 ${avatarUrl ? "bg-white" : "bg-item-active"} rounded-full overflow-hidden flex items-center justify-center`}>
+                {avatarUrl ? (
                     <img
                         src={avatarUrl}
                         alt={name}
                         className="w-full h-full object-cover"
+                    />
+                ) : (
+                    <img
+                        src={TurtleService.onPath("smile")}
+                        alt=""
+                        aria-hidden
+                        className="w-3/4 h-3/4 object-contain"
                     />
                 )}
             </div>

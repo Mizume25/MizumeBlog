@@ -14,7 +14,6 @@ use App\Models\Work;
 use App\Services\MarkdownService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -237,19 +236,5 @@ class AuthorBiographyTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame($other->id, $post->fresh()->user_id);
-    }
-
-    public function test_la_migracion_pasa_las_de_los_editores_al_administrador(): void
-    {
-        $post = $this->biography();
-        DB::table('posts')->where('id', $post->id)
-            ->update(['user_id' => $this->editor->id, 'featured_at' => now(), 'featured_by' => $this->editor->id]);
-        $own = Post::factory()->ownedBy($this->editor)->forWork(Work::factory()->create())->create();
-
-        (require database_path('migrations/2026_12_13_100400_assign_author_posts_to_admin.php'))->up();
-
-        $this->assertSame($this->admin->id, $post->fresh()->user_id);
-        $this->assertNull($post->fresh()->featured_at);
-        $this->assertSame($this->editor->id, $own->fresh()->user_id);
     }
 }

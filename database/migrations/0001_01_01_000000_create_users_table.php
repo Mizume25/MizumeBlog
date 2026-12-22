@@ -4,11 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Bloque 1 · Cuentas: usuarios, recuperación de contraseña y sesiones.
+ * El resto de bloques depende de `users` (autoría, moderación, faltas).
+ */
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -17,6 +18,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
+            // Edad mínima y obras para adultos. Sin valor en las cuentas antiguas: se pide al entrar
+            $table->date('birth_date')->nullable();
             $table->string('password');
             $table->enum('role', ['admin', 'user', 'editor'])->default('user');
             $table->string('google_id')->nullable();
@@ -24,6 +27,8 @@ return new class extends Migration
             $table->unsignedTinyInteger('featured_quota')->default(1); // destacados propios permitidos (lo fija el admin)
             $table->rememberToken();
             $table->timestamps();
+            // Última versión de las condiciones de la comunidad que aceptó (fichas, imágenes)
+            $table->timestamp('community_terms_accepted_at')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -42,13 +47,10 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };

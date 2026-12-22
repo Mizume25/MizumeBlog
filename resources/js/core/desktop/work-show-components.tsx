@@ -50,7 +50,7 @@ import { cn, PaginatedText } from '@/lib/utils';
 import { Button as AriaButton, Select } from 'react-aria-components';
 
 /** Iconos */
-import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus, NotebookText, Users, UserPlus, Send, PenLine } from 'lucide-react';
+import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus, NotebookText, Users, UserPlus, Send, PenLine, Pencil } from 'lucide-react';
 
 /**
  * Barra de progreso de lectura del post por secciones.
@@ -553,7 +553,7 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
 
                         <div className="xl:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
                             <WorkAuthorsLinks work={work} DATA={DATA} />
-                            <WorkContextAction role={role} ownPost={community?.ownPost ?? null} DATA={DATA} />
+                            <WorkContextAction role={role} ownPost={community?.ownPost ?? null} workSlug={work.slug} DATA={DATA} />
                         </div>
 
                         <WorkGroups groups={work.groups ?? []} workId={work.id} TEXT={DATA.header.groups} />
@@ -747,10 +747,18 @@ const WorkAuthorsLinks = ({ work, DATA }: { work: WorkRecord, DATA: DATA_WORK_SH
             <ul className="flex flex-wrap gap-2">
                 {work.authors.map((author) => (
                     <li key={author.id}>
-                        <Link href={route('authors.show', author.slug)} prefetch className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground")}>
-                            <UserCircle2 aria-hidden className="size-4" />
-                            {authorName(author)}
-                        </Link>
+                        {/* Autor con obras para adultos que quien mira no puede ver: su nombre, sin enlace a su ficha */}
+                        {author.restricted ? (
+                            <span className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground cursor-default")}>
+                                <UserCircle2 aria-hidden className="size-4" />
+                                {authorName(author)}
+                            </span>
+                        ) : (
+                            <Link href={route('authors.show', author.slug)} prefetch className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground")}>
+                                <UserCircle2 aria-hidden className="size-4" />
+                                {authorName(author)}
+                            </Link>
+                        )}
                     </li>
                 ))}
             </ul>
@@ -758,12 +766,19 @@ const WorkAuthorsLinks = ({ work, DATA }: { work: WorkRecord, DATA: DATA_WORK_SH
     )
 }
 
+interface WorkContextActionProps {
+    role: UserType,
+    ownPost: string | null,
+    workSlug: string,
+    DATA: DATA_WORK_SHOW_TYPE,
+}
+
 /**
  * Botón según quién mira:
- * editor / admin → escribir sobre la obra (o ver la suya: solo se escribe una por obra)
+ * editor / admin → escribir sobre la obra (o ver la suya: solo se escribe una por obra) y editar su ficha
  * usuario → solicitar ser editor · invitado → crear cuenta
  */
-const WorkContextAction = ({ role, ownPost, DATA }: { role: UserType, ownPost: string | null, DATA: DATA_WORK_SHOW_TYPE }) => {
+const WorkContextAction = ({ role, ownPost, workSlug, DATA }: WorkContextActionProps) => {
     const TEXT = DATA.header.actions
 
     const action = role === "guest"
@@ -775,14 +790,24 @@ const WorkContextAction = ({ role, ownPost, DATA }: { role: UserType, ownPost: s
                 : { ...TEXT.editor, href: route('panel.posts.create'), icon: PenLine }
 
     const Icon = action.icon
+    // Como WorkPolicy::update: editor o superior. Una obra para adultos solo llega aquí si quien mira puede verla
+    const canEdit = role === "editor" || role === "admin"
 
     return (
         <div className="mt-auto flex flex-col items-start gap-2 border-t border-white/15 pt-3">
             <p className="text-sm opacity-90">{action.text}</p>
-            <Link href={action.href} className={cn(HEADER_LINK, "bg-mizume-fourthary text-mizume-fourthary-foreground")}>
-                <Icon aria-hidden className="size-4" />
-                {action.link}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+                <Link href={action.href} className={cn(HEADER_LINK, "bg-mizume-fourthary text-mizume-fourthary-foreground")}>
+                    <Icon aria-hidden className="size-4" />
+                    {action.link}
+                </Link>
+                {canEdit && (
+                    <Link href={route('panel.works.edit', workSlug)} className={cn(HEADER_LINK, "bg-mizume-tertiary text-mizume-tertiary-foreground")}>
+                        <Pencil aria-hidden className="size-4" />
+                        {TEXT.edit}
+                    </Link>
+                )}
+            </div>
         </div>
     )
 }

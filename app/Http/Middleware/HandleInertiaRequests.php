@@ -6,6 +6,7 @@ use App\Enums\PostType;
 use App\Models\EntityRevision;
 use App\Models\Post;
 use App\Models\Quote;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -57,6 +58,8 @@ class HandleInertiaRequests extends Middleware
                     'uuid',
                 ]),
             ],
+            // Si puede ver las obras para adultos y, si no, por qué: aviso fijo de las listas (allowed, guest, missing, minor, disabled)
+            'adultAccess' => fn() => User::adultAccessOf($request->user())->value,
             // Tickets sin revisar, para el menú del administrador; null para los demás. En caché (EntityRevision)
             'pendingTickets' => fn() => $request->user()?->isAdmin() ? EntityRevision::pendingCount() : null,
             'flash' => [

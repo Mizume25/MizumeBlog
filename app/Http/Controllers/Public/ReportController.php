@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Exceptions\AdultContentRestricted;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\StoreReport;
 use App\Models\Post;
@@ -18,6 +19,8 @@ class ReportController extends Controller
 {
     public function store(StoreReport $request, Work $work, Post $post): RedirectResponse
     {
+        AdultContentRestricted::unless($work->is_adult, $request->user());
+
         abort_unless($post->work_id === $work->id && $post->isPublished(), 404);
 
         $data = $request->validated();

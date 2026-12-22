@@ -46,6 +46,39 @@ export const LegalNoticeBanner = ({ notices, lang }: { notices: LegalNotice[], l
 }
 
 /** Página legal, solo administradores: poner o quitar el aviso. `until`: "Y-m-d", null si no hay */
+/**
+ * Backoffice (lista de contenido legal): el mismo aviso como megáfono junto al lápiz.
+ * Encendido (amarillo) mientras dura; pulsarlo lo pone o lo quita.
+ */
+export const LegalAnnounceIconButton = ({ postId, title, until, lang }: { postId: number, title: string, until: string | null, lang: Lang }) => {
+    const [processing, setProcessing] = useState(false)
+    const T = TEXT[lang]
+    const label = `${until ? T.remove : T.announce}: ${title}`
+    const hint = until ? `${label}. ${T.active(new Date(`${until}T00:00`).toLocaleDateString(lang, { dateStyle: "long" }))}` : label
+
+    const toggle = () => router.put(route("site-pages.announce", postId), { announce: until === null }, {
+        preserveScroll: true,
+        onStart: () => setProcessing(true),
+        onFinish: () => setProcessing(false),
+    })
+
+    return (
+        <button
+            type="button"
+            onClick={toggle}
+            disabled={processing}
+            aria-label={label}
+            aria-pressed={until !== null}
+            title={hint}
+            className={`flex w-11 shrink-0 items-center justify-center rounded-xl border border-border transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${FOCUS_RING} ${until
+                ? "bg-mizume-tertiary text-mizume-tertiary-foreground hover:bg-mizume-tertiary/85"
+                : "bg-mizume-fourthary text-mizume-fourthary-foreground hover:bg-item-active"}`}
+        >
+            <Megaphone size={16} aria-hidden="true" />
+        </button>
+    )
+}
+
 export const LegalAnnounceButton = ({ postId, until, lang }: { postId: number, until: string | null, lang: Lang }) => {
     const [processing, setProcessing] = useState(false)
     const T = TEXT[lang]

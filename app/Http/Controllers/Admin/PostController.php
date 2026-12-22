@@ -53,18 +53,19 @@ class PostController extends Controller
         $user = $workRequest->user();
 
         return Inertia::render('panel/workshop/entities/post/create', [
-            'works' => Inertia::optional(fn() => (new WorkFilters($workRequest->validated()))
+            'works' => Inertia::optional(fn() => (new WorkFilters($workRequest->filters()))
                 ->apply(
                     Work::query()
+                        ->visibleTo($user)
                         ->with('media', 'tags', 'authors')
                         ->whereDoesntHave('posts', fn($q) => $q->withTrashed()->where('user_id', $user->id))
                 )
                 ->paginate(6)
                 ->withQueryString()),
-            'workTags' => Inertia::optional(fn() => Tag::whereHas('works')->alphabetical()->get()),
-            'workSeries' => Inertia::optional(fn() => Series::filterOptions()),
+            'workTags' => Inertia::optional(fn() => Tag::whereHas('works', fn($q) => $q->visibleTo($user))->alphabetical()->get()),
+            'workSeries' => Inertia::optional(fn() => Series::filterOptions($user)),
             'authors' => Inertia::optional(fn() => (new AuthorFilter($authorRequest->validated()))
-                ->apply(Author::query()->whereDoesntHave('article', fn($q) => $q->withTrashed()))
+                ->apply(Author::query()->visibleTo($user)->whereDoesntHave('article', fn($q) => $q->withTrashed()))
                 ->paginate(6)
                 ->withQueryString()),
 

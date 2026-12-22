@@ -1,0 +1,76 @@
+{
+    "terms": [
+        {
+            "context": "post_create",
+            "position": 1,
+            "active": true,
+            "body": {
+                "es": "Autoría. Confirmo que he escrito yo este texto o que tengo el permiso expreso de su autor para publicarlo aquí. No copio reseñas, artículos, resúmenes ni traducciones de otras webs, libros o personas, ni enteros ni por partes, para presentarlos como míos.",
+                "en": "Authorship. I confirm that I wrote this text myself, or that I have its author's express permission to publish it here. I don't copy reviews, articles, summaries or translations from other websites, books or people, in whole or in part, to present them as my own."
+            }
+        },
+        {
+            "context": "post_create",
+            "position": 2,
+            "active": true,
+            "body": {
+                "es": "Responsabilidad. Soy el único responsable de lo que publico: opiniones, datos, afirmaciones, imágenes y enlaces. Si una publicación mía perjudica a alguien o incumple la ley, la responsabilidad es mía y no de MizumeBlog.",
+                "en": "Responsibility. I am solely responsible for what I publish: opinions, facts, claims, images and links. If a post of mine harms someone or breaks the law, the responsibility is mine, not MizumeBlog's."
+            }
+        },
+        {
+            "context": "post_create",
+            "position": 3,
+            "active": true,
+            "body": {
+                "es": "Contenido de otras personas. Solo uso imágenes, capturas y citas ajenas si tengo permiso o como cita breve para comentar la obra, e indico su origen (autor, obra o web). Si su titular lo reclama y la reclamación se acepta, mi publicación se corrige o se retira y recibo una falta media.",
+                "en": "Other people's content. I only use other people's images, screenshots and quotes with permission or as a short quotation to discuss the work, and I state where they come from (author, work or website). If their owner files a claim and it is accepted, my post is corrected or removed and I receive a medium strike."
+            }
+        },
+        {
+            "context": "post_create",
+            "position": 4,
+            "active": true,
+            "body": {
+                "es": "Normas de la comunidad. Mi publicación no contiene acoso, insultos, discurso de odio, contenido sexual explícito, violencia gratuita ni nada ilegal, y no revela datos personales de nadie. Aviso de los spoilers antes de que aparezcan. El contenido ofensivo u obsceno, confirmado por un administrador, es una falta severa, y dos faltas severas bloquean la cuenta para siempre.",
+                "en": "Community rules. My post contains no harassment, insults, hate speech, explicit sexual content, gratuitous violence or anything illegal, and it doesn't reveal anyone's personal data. I warn about spoilers before they appear. Offensive or obscene content, once confirmed by an administrator, is a severe strike, and two severe strikes block the account permanently."
+            }
+        },
+        {
+            "context": "post_create",
+            "position": 5,
+            "active": true,
+            "body": {
+                "es": "Moderación. Acepto que mi publicación se revise después de publicarla y que los administradores puedan ocultarla, corregirla o retirarla si incumple estas condiciones o los términos y condiciones de uso, y añadir faltas a mi cuenta según la gravedad. Si no estoy de acuerdo con una falta, puedo reclamarla en contacto@mizumeblog.es.",
+                "en": "Moderation. I accept that my post is reviewed after it is published, and that administrators may hide, correct or remove it if it breaks these conditions or the terms and conditions of use, and add strikes to my account depending on how serious it is. If I disagree with a strike, I can appeal it at contacto@mizumeblog.es."
+            }
+        },
+        {
+            "context": "entity_contribution",
+            "position": 1,
+            "active": true,
+            "body": {
+                "es": "Las fichas son de la comunidad. Entiendo que las obras, autores, etiquetas, series e imágenes que creo o edito no son mías: hacerlo no me da su propiedad ni ningún derecho especial sobre ellas. Cualquier editor puede mejorarlas después, igual que yo puedo mejorar las de los demás.",
+                "en": "Entries belong to the community. I understand that the works, authors, tags, series and images I create or edit are not mine: doing so gives me no ownership or special rights over them. Any editor can improve them later, just as I can improve other people's."
+            }
+        },
+        {
+            "context": "entity_contribution",
+            "position": 2,
+            "active": true,
+            "body": {
+                "es": "Datos reales y neutros. Solo aporto información real y comprobable (títulos, fechas, autores, sinopsis que describen la obra). No invento obras ni personas, no copio sinopsis de otras webs, no incluyo datos privados de nadie y dejo mis opiniones para mis publicaciones, no para las fichas. Una ficha nueva descartada por un administrador es una falta leve.",
+                "en": "Real, neutral data. I only provide real, verifiable information (titles, dates, authors, synopses that describe the work). I don't invent works or people, I don't copy synopses from other websites, I don't include anyone's private data, and I keep my opinions for my posts, not for the entries. A new entry discarded by an administrator is a minor strike."
+            }
+        },
+        {
+            "context": "entity_contribution",
+            "position": 3,
+            "active": true,
+            "body": {
+                "es": "Revisión e historial. Acepto que mis cambios se publiquen al momento con el aviso «sin moderar» hasta que un administrador los revise, que este pueda aceptarlos, corregirlos o deshacerlos, y que cada cambio quede guardado en el historial con mi nombre de usuario. Borrar fichas válidas es una falta media.",
+                "en": "Review and history. I accept that my changes go live immediately with the \"unmoderated\" notice until an administrator reviews them, that the administrator may accept, correct or undo them, and that every change is kept in the history under my username. Deleting valid entries is a medium strike."
+            }
+        }
+    ]
+}

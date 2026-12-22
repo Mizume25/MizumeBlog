@@ -75,7 +75,7 @@ Route::middleware('auth')->prefix('/authors/{author}')->controller(AuthorControl
 
 
 
-/** Rutas Works (públicas; crear/editar están en el taller: routes/private/panel.php) */
+/** Rutas Works (públicas; crear está en el taller y editar en /works/{work}/edit: routes/private/panel.php) */
 Route::get('/works', [WorkController::class, 'index'])->middleware('throttle:search')->name('works.index');
 
 Route::get('/works/{work}', [WorkController::class, 'show'])->name('works.show');

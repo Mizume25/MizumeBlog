@@ -30,7 +30,7 @@ final class Vndb extends ApiSource
         . 'tags{name,category,rating,spoiler,lie},extlinks{name,label,url},' . self::IMAGE;
 
     /**
-     * Sin obras para adultos (hasta tener el filtro por edad): ningún lanzamiento con contenido erótico.
+     * Sin obras para adultos, salvo que se pidan (ApiSource::allowsAdult): ningún lanzamiento con contenido erótico.
      * No se usa `minage`: Steins;Gate tiene lanzamientos de 18 años sin ese contenido.
      */
     private const array NOT_ADULT = ['release', '!=', ['has_ero', '=', 1]];
@@ -40,7 +40,7 @@ final class Vndb extends ApiSource
     private const int NOVEL_TTL = 3600;
     /** Cambiar la versión cuando cambien los campos: lo guardado antes ya no sirve */
     public const string SEARCH_CACHE = 'vndb.search.v1.';
-    public const string NOVEL_CACHE = 'vndb.novel.v1.';
+    public const string NOVEL_CACHE = 'vndb.novel.v2.';
 
     /** VNDB permite 200 llamadas cada 5 minutos (comprobado el 2026-12-20): con esto no pasamos de 100 */
     protected float $minInterval = 3.0;
@@ -58,14 +58,15 @@ final class Vndb extends ApiSource
 
     /** Las 10 que más se parecen, tal como llegan. Para pedir una entera: fetch($result['id']) */
     #[Override]
-    public function search(string $search): array
+    public function search(string $search, bool $adult = false): array
     {
         $search = trim($search);
 
-        return Cache::remember(self::SEARCH_CACHE . md5(mb_strtolower($search)), self::SEARCH_TTL, fn() => $this->novels(
+        return Cache::remember(self::SEARCH_CACHE . ($adult ? 'adult.' : '') . md5(mb_strtolower($search)), self::SEARCH_TTL, fn() => $this->novels(
             ['search', '=', $search],
             self::SEARCH_FIELDS,
             ['sort' => 'searchrank', 'results' => 10],
+            $adult,
         ));
     }
 
@@ -73,23 +74,31 @@ final class Vndb extends ApiSource
      * Elegir y añadir piden la misma obra: la segunda vez sale de la caché, sin llamar a VNDB.
      * null si no existe o es para adultos: el filtro va en la propia petición, así que enviar el id a mano no lo salta.
      */
-    public function fetch(string $id): ?VndbWork
+    public function fetch(string $id, bool $adult = false): ?VndbWork
     {
         if (preg_match('/^' . self::ID . '$/D', $id) !== 1) {
             return null;
         }
 
-        return Cache::remember(self::NOVEL_CACHE . $id, self::NOVEL_TTL, function () use ($id) {
+        return Cache::remember(self::NOVEL_CACHE . ($adult ? 'adult.' : '') . $id, self::NOVEL_TTL, function () use ($id, $adult) {
             $novel = $this->novels(['id', '=', $id], self::NOVEL_FIELDS, ['results' => 1])[0] ?? null;
 
-            return $novel ? VndbWork::fromApi($novel) : null;
+            if ($novel) {
+                return VndbWork::fromApi($novel);
+            }
+
+            // VNDB no dice si una obra es para adultos: si con el filtro no llega y sin él sí, lo es
+            $novel = $adult ? ($this->novels(['id', '=', $id], self::NOVEL_FIELDS, ['results' => 1], true)[0] ?? null) : null;
+
+            return $novel ? VndbWork::fromApi($novel, isAdult: true) : null;
         });
     }
 
-    private function novels(array $filter, string $fields, array $options): array
+    /** @param bool $adult Sin el filtro de obras para adultos */
+    private function novels(array $filter, string $fields, array $options, bool $adult = false): array
     {
         return $this->send("{$this->url}/vn", [
-            'filters' => ['and', $filter, self::NOT_ADULT],
+            'filters' => $adult ? $filter : ['and', $filter, self::NOT_ADULT],
             'fields'  => $fields,
             ...$options,
         ])['results'] ?? [];

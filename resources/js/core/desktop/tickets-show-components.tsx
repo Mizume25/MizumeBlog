@@ -142,10 +142,12 @@ export const TicketResolutionCard = ({ ticket, others, DATA }: TicketCardProps &
                         <Check aria-hidden className="size-5" />{DATA.accept}
                     </button>
                 )}
+                {/* En otra pestaña: se corrige la ficha sin perder el ticket */}
                 {ticket.edit_url && (
-                    <Link href={ticket.edit_url} className={`${ACTION} bg-mizume-tertiary text-mizume-tertiary-foreground`}>
+                    <a href={ticket.edit_url} target="_blank" rel="noopener noreferrer" className={`${ACTION} bg-mizume-tertiary text-mizume-tertiary-foreground`}>
                         <Pencil aria-hidden className="size-5" />{TEXT.fix}
-                    </Link>
+                        <span className="sr-only"> {TEXT.newTab}</span>
+                    </a>
                 )}
                 {ticket.restorable && (
                     <button

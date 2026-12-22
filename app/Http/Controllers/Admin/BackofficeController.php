@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ClaimStatus;
 use App\Enums\PostType;
 use App\Enums\ReportStatus;
+use App\Enums\RevisionStatus;
 use App\Enums\ViolationSeverity;
 use App\Filters\ClaimFilter;
 use App\Filters\ReportFilter;
@@ -15,6 +16,9 @@ use App\Http\Requests\Filters\ClaimFilterRequest;
 use App\Http\Requests\Filters\ReportFilterRequest;
 use App\Http\Requests\Filters\RevisionFilterRequest;
 use App\Http\Requests\Filters\UserFilterRequest;
+use App\Models\AccessibilityReview;
+use App\Services\BackupService;
+use App\Models\Author;
 use App\Models\BannedUser;
 use App\Models\Claim;
 use App\Models\ConsentTerm;
@@ -69,6 +73,8 @@ class BackofficeController extends Controller
             'userFilter' => (object) $filters,
             // Trabajos en cola que han fallado todas las veces: correos, copias a Drive… (queue:failed)
             'failedJobs' => fn() => app('queue.failer')->count(),
+            // Copias de seguridad (spatie/laravel-backup): las últimas, la más reciente primero
+            'backups'    => fn() => array_slice(app(BackupService::class)->all(), 0, 3),
             ...$this->context(),
         ]);
     }
@@ -133,7 +139,9 @@ class BackofficeController extends Controller
      */
     private function homeWorks(): Collection
     {
+        // Las obras para adultos nunca van a la home
         return Work::query()
+            ->forEveryone()
             ->with(['media', 'authors:authors.id,authors.name,authors.last_name,authors.pseudonym'])
             ->get(['id', 'title', 'home_at', 'home_order'])
             ->map(fn(Work $work) => [
@@ -169,6 +177,7 @@ class BackofficeController extends Controller
     /**
      * Pestaña de tickets: cambios de los editores en las fichas, etiquetas e imágenes. Sin filtros,
      * los pendientes por orden de llegada. El detalle, en EntityRevisionController::show.
+     * Una importación por CSV es una sola fila (onePerBatch); su detalle, en EntityRevisionController::batch.
      */
     public function tickets(RevisionFilterRequest $request): Response|RedirectResponse
     {
@@ -176,9 +185,12 @@ class BackofficeController extends Controller
 
         $paginated = (new RevisionFilter($filters))
             ->apply(EntityRevision::query())
+            ->onePerBatch()
             ->with(['user:id,name,email', 'revisable'])
             ->paginate(10)
             ->withQueryString();
+
+        $batches = EntityRevision::batchSummaries($paginated->getCollection()->pluck('batch')->filter()->unique()->values()->all());
 
         // Al resolver el último ticket de la última página, esa página deja de existir
         if ($paginated->currentPage() > $paginated->lastPage()) {
@@ -191,7 +203,11 @@ class BackofficeController extends Controller
                 'type'       => $revision->revisable_type,
                 'name'       => $revision->entityName(),
                 'action'     => $revision->action,
-                'status'     => $revision->status,
+                // La importación sigue pendiente mientras le quede una obra sin aceptar
+                'status'     => ($batch = $batches->get($revision->batch))
+                    ? ($batch['pending'] > 0 ? RevisionStatus::Pending : RevisionStatus::Approved)
+                    : $revision->status,
+                'batch'      => $batch ? ['id' => $revision->batch, ...$batch] : null,
                 'source'     => $revision->source,
                 'fields'     => $revision->changedFields(),
                 'flagged'    => $revision->isFlagged(),
@@ -322,16 +338,56 @@ class BackofficeController extends Controller
     }
 
     /**
-     * Pestaña de accesibilidad web (pendiente de implementar)
+     * Pestaña de accesibilidad web: aviso diario de traducciones (accessibility:translations), contenido legal
+     * y términos de consentimiento.
      */
     public function accessibility(): Response
     {
         return Inertia::render('panel/backoffice/accessibility', [
+            'reviews'    => fn() => $this->accessibilityReviews(),
             'legalities' => fn() => $this->legalities(),
             // No se llama consentTerms: ese nombre lo lee useConsentTerms como checkbox de formulario
             'termsList'  => fn() => $this->consentTerms(),
             ...$this->context(),
         ]);
+    }
+
+    /**
+     * Últimos avisos de accesibilidad multilenguaje, el más reciente primero. Solo el pendiente lleva su lista
+     * (los cerrados ya están dentro de uno posterior), cada ficha con el enlace a su formulario, calculado ahora.
+     */
+    private function accessibilityReviews(): Collection
+    {
+        $reviews = AccessibilityReview::with('resolver:id,name')->latest('reviewed_on')->limit(10)->get();
+
+        $items = collect($reviews->first(fn(AccessibilityReview $review) => $review->isPending())?->items ?? []);
+        $ids = fn(string $type) => $items->where('type', $type)->pluck('id')->all();
+        // Obras y autores se editan por slug: una consulta por tipo
+        $slugs = [
+            'work'   => Work::withTrashed()->whereKey($ids('work'))->pluck('slug', 'id'),
+            'author' => Author::withTrashed()->whereKey($ids('author'))->pluck('slug', 'id'),
+        ];
+
+        $editUrl = fn(array $item) => match ($item['type']) {
+            'work'   => ($slug = $slugs['work']->get($item['id'])) ? route('panel.works.edit', $slug) : null,
+            'author' => ($slug = $slugs['author']->get($item['id'])) ? route('panel.authors.edit', $slug) : null,
+            'tag'    => route('panel.tags.manage', ['search' => $item['name']]),
+            'page'   => route('panel.posts.edit', $item['id']),
+            default  => null,
+        };
+
+        return $reviews->map(fn(AccessibilityReview $review) => [
+            'id'          => $review->id,
+            'name'        => $review->name(),
+            'date'        => $review->reviewed_on->toDateString(),
+            'status'      => $review->status,
+            'total'       => $review->total,
+            'resolved_by' => $review->resolver?->name,
+            'resolved_at' => $review->resolved_at?->format('Y-m-d H:i'),
+            'items'       => $review->isPending()
+                ? collect($review->items)->map(fn(array $item) => [...$item, 'edit_url' => $editUrl($item)])->values()
+                : [],
+        ])->toBase();
     }
 
     /**
@@ -364,12 +420,14 @@ class BackofficeController extends Controller
         return Post::query()
             ->ofType(PostType::Legality)
             ->latest('updated_at')
-            ->get(['id', 'title', 'description', 'updated_at'])
+            ->get(['id', 'type', 'title', 'description', 'announced_at', 'updated_at'])
             ->map(fn(Post $post) => [
                 'id'          => $post->id,
                 'title'       => $post->title,
                 'description' => $post->description,
                 'updated_at'  => $post->updated_at?->format('Y-m-d'),
+                // Aviso del cambio en la página de inicio (megáfono de la lista): último día, o null
+                'announced_until' => $post->announcedUntil(),
             ])
             ->toBase();
     }

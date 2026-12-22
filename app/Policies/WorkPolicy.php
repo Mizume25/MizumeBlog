@@ -17,14 +17,21 @@ class WorkPolicy
         return $user->hasRoleAtLeast(UserRole::Editor);
     }
 
+    /** Una obra para adultos, solo quien puede verla (un editor puede tener menos de 18) */
     public function update(User $user, Work $work): bool
     {
-        return $user->hasRoleAtLeast(UserRole::Editor);
+        return $user->hasRoleAtLeast(UserRole::Editor) && (! $work->is_adult || $user->canSeeAdultContent());
     }
 
     public function delete(User $user, Work $work): bool
     {
-        return $user->hasRoleAtLeast(UserRole::Editor);
+        return $this->update($user, $work);
+    }
+
+    /** Marcarla para adultos, cualquier editor; desmarcarla, solo un administrador */
+    public function unmarkAdult(User $user, Work $work): bool
+    {
+        return $user->isAdmin();
     }
 
     public function restore(User $user, Work $work): bool

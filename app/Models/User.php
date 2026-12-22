@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use App\Enums\MediaType;
 use App\Enums\UserRole;
 use App\Enums\ConsentContext;
+use App\Enums\AdultAccess;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Database\Eloquent\Builder;
@@ -250,6 +251,45 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     public function hasRoleAtLeast(UserRole $role): bool
     {
         return $this->role?->atLeast($role) ?? false;
+    }
+
+    // --- Obras para adultos (.claude/plans/ultimate/09-contenido-adultos.md) ---
+
+    /**
+     * Regla única: si puede ver las obras para adultos (Work::visibleTo y los demás scopes).
+     * Administrador, siempre. Los demás, con la función encendida y 18 años según su fecha de nacimiento:
+     * el acceso se abre solo el día que los cumple y se recalcula al cambiar la fecha.
+     */
+    public function canSeeAdultContent(): bool
+    {
+        return $this->adultAccess()->allowed();
+    }
+
+    public function adultAccess(): AdultAccess
+    {
+        return match (true) {
+            $this->isAdmin()                         => AdultAccess::Allowed,
+            ! config('content.adult_enabled')        => AdultAccess::Disabled,
+            $this->birth_date === null               => AdultAccess::Missing,
+            // Mismo cálculo que BirthDate: cumple los 18 el día de su cumpleaños, no antes
+            $this->birth_date->gt(today()->subYearsNoOverflow((int) config('content.adult_age'))) => AdultAccess::Minor,
+            default                                  => AdultAccess::Allowed,
+        };
+    }
+
+    /** La misma, también para invitados */
+    public static function adultAccessOf(?self $user): AdultAccess
+    {
+        return match (true) {
+            $user !== null                    => $user->adultAccess(),
+            ! config('content.adult_enabled') => AdultAccess::Disabled,
+            default                           => AdultAccess::Guest,
+        };
+    }
+
+    public static function canSeeAdult(?self $user): bool
+    {
+        return static::adultAccessOf($user)->allowed();
     }
 
     // --- Baneo ---

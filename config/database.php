@@ -60,6 +60,13 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // Copias de seguridad (spatie/laravel-backup → mysqldump). Todas las tablas son InnoDB:
+            // una sola transacción, sin bloquear la web mientras se copia
+            'dump' => array_filter([
+                'dump_binary_path' => env('DB_DUMP_PATH'),     // carpeta de mysqldump si no está en el PATH
+                'use_single_transaction' => true,
+                'timeout' => 300,
+            ]),
         ],
 
         'mariadb' => [

@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\AdultContentRestricted;
 use App\Http\Middleware\EnsureNotBanned;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RoleMiddleware;
@@ -61,6 +62,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash(['birth_date']);
 
         $exceptions->respond(function (Response $response, Throwable $exceptions, Request $request) {
+            // Obra para adultos sin edad para verla: su propia página, sin faltas ni la página de error genérica
+            if ($exceptions instanceof AdultContentRestricted) {
+                return $response;
+            }
+
             // Faltas automáticas: exceso de peticiones y accesos sin permiso. No cambia la respuesta
             if (in_array($response->getStatusCode(), [403, 429], true)) {
                 app(StrikeService::class)->blockedRequest($request, $exceptions, $response->getStatusCode());

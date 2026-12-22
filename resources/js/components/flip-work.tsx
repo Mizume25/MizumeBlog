@@ -7,6 +7,7 @@ import { BlogItems } from '@/core/desktop/utils-components'
 import { type WORK_LABELS } from '@/core/desktop/utils-components'
 import { WORK_FORM_CONSTANT } from '@/constants/work-form-constants'
 import { type Lang, useLangStore } from '@/store/lang-store'
+import { AdultBadge } from '@/blocs/bloc-adult-content'
 
 /** El medio con su nombre traducido, no el valor interno («poema» se enseña como «Poesía») */
 const mediumLabel = (work: WorkRecord, lang: Lang) => WORK_FORM_CONSTANT[lang].select_medium.options[work.medium]
@@ -61,6 +62,7 @@ const CardHeader = ({ work, labels, lang }: { work: WorkRecord, labels: WORK_LAB
             {work.title.replaceAll('-', ' ')}
         </h2>
         <div className="flex shrink-0 items-center gap-1">
+            {work.is_adult && <AdultBadge className="text-[0.6rem]" />}
             <VerifiedBadge work={work} labels={labels} />
             <span className="rounded-full bg-badge text-badge-foreground px-3 py-1 text-[0.6rem] font-bold uppercase">
                 {mediumLabel(work, lang)}
@@ -153,16 +155,30 @@ interface CardSectionLeftProps {
 }
 
 
+/**
+ * Portada entera (contain) en un hueco de tamaño fijo: todas las tarjetas miden lo mismo. Lo que sobra
+ * lo tapa la misma imagen, ampliada y desenfocada, así el hueco toma los colores de cada portada.
+ * Es la misma URL: se descarga una vez. Si una portada enlazada falla, las dos pasan a la tortuga (linked-covers).
+ */
 const CardSectionLeft = ({ work }: CardSectionLeftProps) => {
     return (
-        <section className="w-full shrink-0 overflow-hidden bg-[#e5e5e5] lg:w-[35%] lg:border-r-2 lg:border-black/20">
+        <section className="relative w-full shrink-0 overflow-hidden bg-mizume-secondary lg:w-[35%] lg:border-r-2 lg:border-black/20">
             {work.cover_url ? (
-                <img
-                    data-cover={work.slug}
-                    src={work.cover_url}
-                    alt={`Portada de ${work.title}`}
-                    className="h-full w-full  object-cover object-top"
-                />
+                <>
+                    <img
+                        src={work.cover_url}
+                        alt=""
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-xl brightness-75"
+                    />
+                    {/* data-cover: la transición de página busca esta imagen, no la del fondo */}
+                    <img
+                        data-cover={work.slug}
+                        src={work.cover_url}
+                        alt={`Portada de ${work.title}`}
+                        className="relative h-full w-full object-contain object-center"
+                    />
+                </>
             ) : (
                 <div className="flex h-full w-full items-center justify-center text-2xl opacity-30">📖</div>
             )}

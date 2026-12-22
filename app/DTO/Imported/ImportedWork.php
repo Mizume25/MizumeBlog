@@ -46,6 +46,8 @@ final readonly class ImportedWork
         public array $details = [],
         /** Enlaces [{ label, url }]: Wikipedia o página oficial (WorkLink) */
         public array $links = [],
+        /** Para mayores de 18 según la fuente (AniList isAdult, VNDB con lanzamientos eróticos): se marca sola */
+        public bool $isAdult = false,
     ) {}
 
     public function toArray(): array
@@ -68,6 +70,7 @@ final readonly class ImportedWork
             'is_volume'    => $this->isVolume,
             'details'      => $this->details,
             'links'        => $this->links,
+            'is_adult'     => $this->isAdult,
         ];
     }
 }

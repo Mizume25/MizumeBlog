@@ -37,9 +37,10 @@ function WorkEdit({ ...props }: WorkEditProps) {
   // Sin título en el idioma activo, el que resuelve el servidor
   const head = PAGE.head + (work.title[lang] || displayTitle)
 
+  // Se llega desde la obra (/works/{work}/edit): Obras › la obra › Editar
   const routes: Route[] = [
-    { label: BREADCRUMBS[lang].workshop, url: route("panel.workshop") },
-    { label: BREADCRUMBS[lang].posts, url: route("panel.workshop.posts") },
+    { label: BREADCRUMBS[lang].works, url: route("works.index") },
+    { label: work.title[lang] || displayTitle, url: route("works.show", work.slug) },
     { label: head, url: route("panel.works.edit", work.slug) },
   ]
 
@@ -63,6 +64,7 @@ function WorkEdit({ ...props }: WorkEditProps) {
         details: Object.fromEntries(Object.entries(work.details ?? {}).map(([field, value]) => [field, String(value)])),
         links: work.links ?? [],
         series_id: work.series_id,
+        is_adult: work.is_adult,
         authors: work.authors.map((author) => author.id),
         medium: work.medium,
         sinopsi:{

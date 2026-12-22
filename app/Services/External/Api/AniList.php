@@ -15,7 +15,7 @@ use Override;
 final class AniList extends ApiSource
 {
     /**
-     * Lo justo para elegir. Sin obras para adultos (hasta tener el filtro por edad) ni vídeos musicales.
+     * Lo justo para elegir. Sin vídeos musicales ni, salvo que se pidan (ApiSource::allowsAdult), obras para adultos.
      * La consulta es fija: del navegador solo llega el texto.
      */
     private const string SEARCH = <<<'GQL'
@@ -25,6 +25,7 @@ final class AniList extends ApiSource
           id
           type
           format
+          isAdult
           siteUrl
           title { romaji english }
           startDate { year }
@@ -46,6 +47,7 @@ final class AniList extends ApiSource
           id
           type
           format
+          isAdult
           status
           siteUrl
           title { romaji english native }
@@ -86,8 +88,11 @@ final class AniList extends ApiSource
     private const int SEARCH_TTL = 86400;
     private const int MEDIA_TTL = 3600;
     /** Cambiar la versión cuando cambien los campos: lo guardado antes ya no sirve */
-    private const string SEARCH_CACHE = 'anilist.search.v2.';
-    private const string MEDIA_CACHE = 'anilist.media.v1.';
+    private const string SEARCH_CACHE = 'anilist.search.v3.';
+    private const string MEDIA_CACHE = 'anilist.media.v2.';
+
+    /** Lo que excluye las obras para adultos de las dos consultas */
+    private const string NOT_ADULT = 'isAdult: false, ';
 
     /** AniList permite 30 llamadas por minuto (comprobado el 2026-12-20): con esto no pasamos de 20 */
     protected float $minInterval = 3.0;
@@ -109,29 +114,35 @@ final class AniList extends ApiSource
      * @param self::ANIME|self::MANGA|null $type
      */
     #[Override]
-    public function search(string $search, ?string $type = null): array
+    public function search(string $search, ?string $type = null, bool $adult = false): array
     {
         $search = trim($search);
 
         // Con «type: null» AniList no devuelve nada: si no hay tipo, la variable no se envía
         $variables = ['search' => $search, ...($type !== null ? ['type' => $type] : [])];
 
-        $key = self::SEARCH_CACHE . strtolower($type ?? 'all') . '.' . md5(mb_strtolower($search));
+        $key = self::SEARCH_CACHE . ($adult ? 'adult.' : '') . strtolower($type ?? 'all') . '.' . md5(mb_strtolower($search));
 
-        return Cache::remember($key, self::SEARCH_TTL, fn() => $this->graphql(self::SEARCH, $variables)['Page']['media'] ?? []);
+        return Cache::remember($key, self::SEARCH_TTL, fn() => $this->graphql(self::query(self::SEARCH, $adult), $variables)['Page']['media'] ?? []);
     }
 
     /** Elegir y añadir piden la misma obra: la segunda vez sale de la caché. null si no existe, es para adultos o un vídeo musical */
-    public function fetch(int $id): ?AniListWork
+    public function fetch(int $id, bool $adult = false): ?AniListWork
     {
         if ($id < 1 || $id > self::MAX_ID) {
             return null;
         }
 
-        return Cache::remember(self::MEDIA_CACHE . $id, self::MEDIA_TTL, function () use ($id) {
-            $media = $this->graphql(self::MEDIA, ['id' => $id])['Page']['media'][0] ?? null;
+        return Cache::remember(self::MEDIA_CACHE . ($adult ? 'adult.' : '') . $id, self::MEDIA_TTL, function () use ($id, $adult) {
+            $media = $this->graphql(self::query(self::MEDIA, $adult), ['id' => $id])['Page']['media'][0] ?? null;
 
             return $media ? AniListWork::fromApi($media) : null;
         });
+    }
+
+    /** Con $adult, sin el filtro de obras para adultos (llegan marcadas con isAdult) */
+    private static function query(string $query, bool $adult): string
+    {
+        return $adult ? str_replace(self::NOT_ADULT, '', $query) : $query;
     }
 }

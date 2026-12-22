@@ -396,6 +396,23 @@ class Media extends BaseMedia implements Moderated
     }
 
     /** Portada de la obra + galerías de sus posts. No incluye las fotos de sus autores. */
+    /**
+     * Sin las imágenes de obras para adultos (portadas, galerías de sus posts, fotos de sus autores)
+     * si $viewer no puede verlas. Las demás (biblioteca, usuarios, series) no cambian.
+     */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): Builder
+    {
+        if (User::canSeeAdult($viewer)) {
+            return $query;
+        }
+
+        $models = [Work::class, Post::class, Author::class];
+
+        return $query->where(fn(Builder $q) => $q
+            ->whereNotIn('model_type', array_map(fn(string $model) => (new $model)->getMorphClass(), $models))
+            ->orWhereHasMorph('model', $models, fn(Builder $m) => $m->visibleTo($viewer)));
+    }
+
     public function scopeOfWork(Builder $query, int $workId): Builder
     {
         return $query->whereHasMorph(

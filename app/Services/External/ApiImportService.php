@@ -131,6 +131,7 @@ class ApiImportService
             $work->replaceTranslations('sinopsi', $imported->sinopsi !== null ? [self::LOCALE => $imported->sinopsi] : []);
 
             $work->fill([
+                'is_adult'     => $imported->isAdult,
                 'category'     => $category,
                 'medium'       => $medium,
                 'publish_date' => $imported->publishDate,

@@ -53,6 +53,14 @@ class UserFactory extends Factory
         ]);
     }
 
+    /** Entre 14 y 17 años: no ve las obras para adultos */
+    public function minor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'birth_date' => now()->subYears(16)->toDateString(),
+        ]);
+    }
+
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [

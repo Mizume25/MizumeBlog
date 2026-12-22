@@ -161,6 +161,31 @@ class Author extends Model implements HasMedia, Moderated
 
     // --- Scopes ---
 
+    /**
+     * Lo que puede ver $viewer: un autor con alguna obra para adultos queda oculto, con su biografía,
+     * aunque tenga otras normales. Esas obras se ven, con su nombre sin enlace (withRestriction).
+     */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): Builder
+    {
+        return $query->when(! User::canSeeAdult($viewer), fn(Builder $q) => $q->whereDoesntHave('works', fn(Builder $work) => $work->where('is_adult', true)));
+    }
+
+    /**
+     * Añade «restricted»: true si $viewer no puede abrir su ficha. El frontend pone entonces el nombre sin enlace.
+     * Para las listas de autores de una obra (works.authors).
+     */
+    public function scopeWithRestriction(Builder $query, ?User $viewer): Builder
+    {
+        return User::canSeeAdult($viewer)
+            ? $query
+            : $query->withExists(['works as restricted' => fn(Builder $work) => $work->where('is_adult', true)]);
+    }
+
+    public function hasAdultWorks(): bool
+    {
+        return $this->works()->where('is_adult', true)->exists();
+    }
+
     public function scopeWithoutArticle(Builder $query): Builder
     {
         return $query->whereDoesntHave('article');

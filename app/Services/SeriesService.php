@@ -67,9 +67,11 @@ class SeriesService
                 $series->fill($attributes)->save();
 
                 if ($works !== null) {
-                    $series->works()->whereNotIn('id', $works)->update(['series_id' => null]);
+                    // Solo las que puede ver quien edita: un editor menor no ve las obras para adultos y no debe sacarlas ni meterlas
+                    $viewer = auth()->user();
+                    $series->works()->visibleTo($viewer)->whereNotIn('id', $works)->update(['series_id' => null]);
                     // Una obra está en una sola serie: elegirla aquí la saca de la que tuviera
-                    Work::whereKey($works)->update(['series_id' => $series->id]);
+                    Work::visibleTo($viewer)->whereKey($works)->update(['series_id' => $series->id]);
                 }
 
                 if ($cover) {

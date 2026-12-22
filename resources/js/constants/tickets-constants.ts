@@ -103,10 +103,25 @@ const es = {
             ? "Hay otro ticket pendiente de esta ficha: se aceptará también."
             : `Hay otros ${n} tickets pendientes de esta ficha: se aceptarán también.`,
         fix: "Corregir",
+        /** Solo para lectores de pantalla: el formulario se abre en otra pestaña */
+        newTab: "(se abre en otra pestaña)",
         restore: "Restaurar",
         cancel: "Cancelar",
         confirmRestore: { title: "¿Restaurar la ficha?", text: "Saldrá de la papelera y volverá a verse en la web. Quien la borró recibirá una falta media automática." },
         resolved: "Este ticket ya está resuelto. Se borra a las 24 horas.",
+        backToBatch: "Volver a la importación",
+    },
+    /** Importación por CSV: un solo ticket para todas sus obras */
+    batch: {
+        name: "Importación CSV",
+        counts: (works: number, authors: number, tags: number) =>
+            `${works} ${works === 1 ? "obra" : "obras"} · ${authors} ${authors === 1 ? "autor" : "autores"} · ${tags} ${tags === 1 ? "etiqueta" : "etiquetas"}`,
+        pending: (n: number) => n === 1 ? "Queda 1 obra sin aceptar." : `Quedan ${n} obras sin aceptar.`,
+        title: "Importación por CSV",
+        hint: "Todo ya está publicado. Aceptar la importación acepta cada obra y verifica los autores y etiquetas que se crearon con ellas. Si una obra está mal, ábrela y corrige su ficha.",
+        resolved: "Importación ya aceptada. Sus tickets se borran a las 24 horas.",
+        accept: "Aceptar la importación",
+        works: "Obras de la importación",
     },
 }
 
@@ -199,10 +214,23 @@ const en: typeof es = {
             ? "There is another pending ticket for this entry: it will be accepted too."
             : `There are ${n} other pending tickets for this entry: they will be accepted too.`,
         fix: "Fix",
+        newTab: "(opens in a new tab)",
         restore: "Restore",
         cancel: "Cancel",
         confirmRestore: { title: "Restore the entry?", text: "It will leave the trash and be shown on the site again. Whoever deleted it will get an automatic medium strike." },
         resolved: "This ticket is already resolved. It is deleted after 24 hours.",
+        backToBatch: "Back to the import",
+    },
+    batch: {
+        name: "CSV import",
+        counts: (works, authors, tags) =>
+            `${works} ${works === 1 ? "work" : "works"} · ${authors} ${authors === 1 ? "author" : "authors"} · ${tags} ${tags === 1 ? "tag" : "tags"}`,
+        pending: (n) => n === 1 ? "1 work is still unaccepted." : `${n} works are still unaccepted.`,
+        title: "CSV import",
+        hint: "Everything is already published. Accepting the import accepts every work and verifies the authors and tags created with them. If a work is wrong, open it and fix its entry.",
+        resolved: "Import already accepted. Its tickets are deleted after 24 hours.",
+        accept: "Accept the import",
+        works: "Works in the import",
     },
 }
 

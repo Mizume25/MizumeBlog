@@ -32,10 +32,13 @@ class HomeCurationService
         $ids = array_values(array_unique(array_map('intval', $ids)));
 
         DB::transaction(function () use ($ids) {
-            Work::query()->whereNotNull('home_at')->whereNotIn('id', $ids)
+            // Salen las que no están en la lista y, aunque estén, las obras para adultos
+            Work::query()->whereNotNull('home_at')
+                ->where(fn($q) => $q->whereNotIn('id', $ids)->orWhere('is_adult', true))
                 ->update(['home_at' => null, 'home_order' => null]);
 
-            $works = Work::query()->whereKey($ids)->get()->keyBy('id');
+            // Las obras para adultos nunca entran en la home
+            $works = Work::query()->forEveryone()->whereKey($ids)->get()->keyBy('id');
 
             foreach ($ids as $order => $id) {
                 $works->get($id)?->showOnHome($order);
@@ -55,6 +58,7 @@ class HomeCurationService
         $since = now()->subDays(self::AUTO_DAYS)->toDateString();
 
         $ids = Work::query()
+            ->forEveryone()
             ->whereHas('posts', fn ($q) => $q->publishPosts())
             ->withCount(['posts as recent_posts' => fn ($q) => $q->publishPosts()->whereDate('publish_date', '>=', $since)])
             ->withMax(['posts as last_publish' => fn ($q) => $q->publishPosts()], 'publish_date')

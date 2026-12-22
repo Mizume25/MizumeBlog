@@ -18,7 +18,8 @@ class HomeController extends Controller
     public function home()
     {
         return Inertia::render('main', [
-            'works' => Work::onHome()->with(['tags', 'authors'])->get(),
+            // Nunca obras para adultos, para nadie (también las filtra la rotación y la curación)
+            'works' => Work::onHome()->forEveryone()->with(['tags', 'authors' => fn($q) => $q->withRestriction(auth()->user())])->get(),
             // Textos legales que han cambiado hace poco
             'legalNotices' => Post::announced()->latest('announced_at')->get(['id', 'title', 'code'])
                 ->map(fn(Post $post) => ['code' => $post->code, 'title' => $post->title]),

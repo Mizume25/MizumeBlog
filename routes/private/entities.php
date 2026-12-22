@@ -31,7 +31,7 @@ Route::prefix('works')->controller(WorkImportController::class)->name('works.')-
 Route::prefix('works')->controller(WorkController::class)->name('works.')->group(function () {
     Route::get('/create', 'create')->name('create');
     Route::post('/', 'store')->middleware('throttle:revisions')->name('store');
-    Route::get('/edit/{work}', 'edit')->name('edit');
+    // La edición se abre desde la obra: /works/{work}/edit (routes/private/panel.php, fuera del prefijo panel)
     Route::put('/{work}', 'update')->middleware('throttle:revisions')->name('update');
     Route::delete('/{work}', 'destroy')->middleware('throttle:revisions')->name('destroy');
 });
@@ -77,7 +77,7 @@ Route::prefix('posts')->controller(PostController::class)->name('posts.')->group
 Route::prefix('authors')->controller(AuthorController::class)->name('authors.')->group(function () {
     Route::get('/create', 'create')->name('create');
     Route::post('/', 'store')->middleware('throttle:revisions')->name('store');
-    Route::get('/edit/{author}', 'edit')->name('edit');
+    // La edición se abre desde el autor: /authors/{author}/edit (routes/private/panel.php, fuera del prefijo panel)
     Route::put('/{author}', 'update')->middleware('throttle:revisions')->name('update');
     Route::delete('/{author}', 'destroy')->middleware('throttle:revisions')->name('destroy');
 });

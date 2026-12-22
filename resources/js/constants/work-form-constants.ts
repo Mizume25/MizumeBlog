@@ -7,7 +7,7 @@ export type CATEGORY_VALUE = (typeof CATEGORY_SELECT)[number]
 /** Medios que admite cada categoría: el select de medio solo ofrece los de la categoría elegida */
 export const MEDIUM_BY_CATEGORY = {
     literatura: ["libro", "poema", "novela"],
-    animemanga: ["novela_ligera", "anime", "manga", "pelicula", "novela_visual"],
+    animemanga: ["novela_ligera", "anime", "manga", "pelicula", "novela_visual", "novela_web"],
 } as const satisfies Record<CATEGORY_VALUE, readonly Medium[]>
 
 /**
@@ -43,6 +43,7 @@ export const WORK_FORM_CONSTANT = {
             medium: "Medio",
             publish_date: "Fecha de publicación",
             series: "Serie",
+            is_adult: "Obra para mayores de 18",
             cover: "Portada",
             tags: "Etiquetas",
             author: "Autores",
@@ -68,6 +69,7 @@ export const WORK_FORM_CONSTANT = {
             abbreviation: "Opcional. Siempre en inglés, la que usa la comunidad (Attack on Titan → AOT).",
             locked: (source: string) => `Texto de ${source}: no se cambia. Escribe la sinopsis en español en su pestaña.`,
             synonyms: "Opcional. Otros nombres con los que se conoce la obra, en cualquier idioma: el buscador la encuentra por todos. Escribe uno y pulsa Intro.",
+            is_adult: "Obra para mayores de 18: márcala si tiene contenido sexual explícito. Se oculta, con sus posts y sus autores, a los menores y a quien no ha iniciado sesión. Nunca subas imágenes ni textos explícitos. Desmarcarla solo puede un administrador.",
             series: "Serie: opcional. Une las obras de una misma historia y sus adaptaciones: la novela visual, el manga y el anime de Umineko van en la serie «Umineko». Si no está en la lista, créala en el taller, en la pestaña Series. Las temporadas y los volúmenes no son obras aparte.",
         },
         synonyms: {
@@ -95,6 +97,7 @@ export const WORK_FORM_CONSTANT = {
                 manga: "Manga",
                 pelicula: "Película",
                 novela_visual: "Novela visual",
+                novela_web: "Novela web",
             } satisfies Record<Medium, string>,
         },
         select_author: {
@@ -204,6 +207,7 @@ export const WORK_FORM_CONSTANT = {
             medium: "Medium",
             publish_date: "Publish date",
             series: "Series",
+            is_adult: "Work for adults (18+)",
             cover: "Cover",
             tags: "Tags",
             author: "Autores",
@@ -229,6 +233,7 @@ export const WORK_FORM_CONSTANT = {
             abbreviation: "Optional. Always in English, the one the community uses (Attack on Titan → AOT).",
             locked: (source: string) => `Text from ${source}: it cannot be changed. Write the Spanish synopsis in its tab.`,
             synonyms: "Optional. Other names the work is known by, in any language: search finds it by all of them. Type one and press Enter.",
+            is_adult: "Work for adults (18+): tick it if it has explicit sexual content. It is hidden, with its posts and authors, from minors and from anyone not logged in. Never upload explicit images or texts. Only an administrator can untick it.",
             series: "Series: optional. It links the works of one story and its adaptations: the Umineko visual novel, manga and anime all go in the “Umineko” series. If it is not on the list, create it in the workshop, on the Series tab. Seasons and volumes are not separate works.",
         },
         synonyms: {
@@ -256,6 +261,7 @@ export const WORK_FORM_CONSTANT = {
                 manga: "Manga",
                 pelicula: "Movie",
                 novela_visual: "Visual novel",
+                novela_web: "Web novel",
             } satisfies Record<Medium, string>,
         },
         select_author: {

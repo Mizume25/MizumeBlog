@@ -22,7 +22,9 @@ class ScheduleController extends Controller
         return DB::transaction(function () {
             $current = Work::onHome()->get();
 
+            // Nunca obras para adultos en la home
             $next = Work::verified()
+                ->forEveryone()
                 ->whereKeyNot($current->modelKeys())
                 ->inRandomOrder()
                 ->take(self::HOME_WORKS)

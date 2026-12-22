@@ -14,6 +14,7 @@ use App\Models\Concerns\HasLocalizedTranslations;
 use App\Models\Concerns\Revisionable;
 use App\Models\Contracts\Moderated;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,6 +51,12 @@ class Work extends Model implements HasMedia, Moderated
     /** Para la portada enlazada (cover_url): una consulta por listado, no una por obra. No viaja en el JSON */
     protected $with = ['externalReference'];
     protected $hidden = ['externalReference'];
+
+    /** Valores del filtro para adultos (?adult=) */
+    public const string ADULT_ALL = 'all';
+    public const string ADULT_SAFE = 'safe';
+    public const string ADULT_EXPLICIT = 'explicit';
+    public const array ADULT_FILTERS = [self::ADULT_ALL, self::ADULT_SAFE, self::ADULT_EXPLICIT];
 
     /** Títulos alternativos: hasta 30, de 1 a 150 caracteres (WorkSchema) */
     public const int MAX_SYNONYMS = 30;
@@ -97,6 +104,8 @@ class Work extends Model implements HasMedia, Moderated
         'series_id',
         'details',
         'links',
+        // Lo marca cualquier editor; desmarcarlo, solo un administrador (Admin\WorkController::save)
+        'is_adult',
     ];
 
     protected function casts(): array
@@ -110,6 +119,7 @@ class Work extends Model implements HasMedia, Moderated
             'links'        => WorkLinks::class,
             'home_at'      => 'datetime',
             'home_order'   => 'integer',
+            'is_adult'     => 'boolean',
         ];
     }
 
@@ -154,12 +164,54 @@ class Work extends Model implements HasMedia, Moderated
         return $this->hasMany(Post::class);
     }
 
+    /**
+     * Posts publicados de esta obra, el más reciente primero y con su autor. Sin borradores,
+     * programados ni borrados.
+     *
+     * @return EloquentCollection<int, Post>
+     */
+    public function publishedPosts(): EloquentCollection
+    {
+        return $this->posts()->publishPosts()->with('user')->latest('publish_date')->latest('id')->get();
+    }
+
+    /** Si la obra tiene algún post publicado. Una consulta EXISTS: no carga los posts */
+    public function hasPosts(): bool
+    {
+        return $this->posts()->publishPosts()->exists();
+    }
+
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'works_tags')->withTimestamps();
     }
 
     // --- Scopes ---
+
+    /**
+     * Lo que puede ver $viewer: sin las obras para adultos si no tiene edad (User::canSeeAdultContent).
+     * Explícito y no global: tickets, copias y comandos deben verlas todas.
+     */
+    public function scopeVisibleTo(Builder $query, ?User $viewer): Builder
+    {
+        return $query->when(! User::canSeeAdult($viewer), fn(Builder $q) => $q->where($q->qualifyColumn('is_adult'), false));
+    }
+
+    /** Las que nunca salen en la home, para nadie */
+    public function scopeForEveryone(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('is_adult'), false);
+    }
+
+    /** Filtro «Todo / Sin contenido explícito / Solo contenido explícito» del índice (WorkFilters) */
+    public function scopeAdultFilter(Builder $query, string $value): Builder
+    {
+        return match ($value) {
+            self::ADULT_SAFE     => $query->where($query->qualifyColumn('is_adult'), false),
+            self::ADULT_EXPLICIT => $query->where($query->qualifyColumn('is_adult'), true),
+            default              => $query,
+        };
+    }
 
     public function scopeOfCategory(Builder $query, WorkCategory $category): Builder
     {
@@ -244,12 +296,12 @@ class Work extends Model implements HasMedia, Moderated
     }
 
     /**
-     * Opciones de un select de obra: {id, title}, ordenadas por título. Si el título se repite, con su medio: «Umineko · Manga».
+     * Opciones de un select de obra: {id, title}, ordenadas por título. Sin las que no puede ver quien edita. Si el título se repite, con su medio: «Umineko · Manga».
      * Sin modelos completos se evita la consulta de cover_url por obra.
      */
     public static function options(): Collection
     {
-        $works = static::query()->get(['id', 'title', 'medium'])->toBase();
+        $works = static::query()->visibleTo(auth()->user())->get(['id', 'title', 'medium'])->toBase();
         $repeated = $works->countBy(fn(Work $work) => StringList::key($work->title))->filter(fn(int $count) => $count > 1);
 
         return $works
@@ -270,6 +322,7 @@ class Work extends Model implements HasMedia, Moderated
     public static function gallery(): Collection
     {
         return static::query()
+            ->visibleTo(auth()->user())
             ->with('media')
             ->get(['id', 'title', 'abbreviation', 'synonyms', 'medium', 'series_id'])
             ->map(fn(Work $work) => [

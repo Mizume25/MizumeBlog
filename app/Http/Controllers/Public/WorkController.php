@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Exceptions\AdultContentRestricted;
 use App\Filters\UserFilter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\WorkFilterRequest;
@@ -29,17 +30,19 @@ class WorkController extends Controller
      */
     public function index(WorkFilterRequest $request)
     {
-        $filters = $request->validated();
+        $filters = $request->filters();
+        $user = $request->user();
 
         $filter = new WorkFilters($filters);
 
+        // Sin las obras para adultos si no tiene edad: ni en la lista, ni en el total, ni en las páginas
         $paginated = $filter
-            ->apply(Work::query()->with('media', 'tags', 'authors'))
+            ->apply(Work::query()->visibleTo($user)->with(['media', 'tags', 'authors' => fn($q) => $q->withRestriction($user)]))
             ->paginate(6)
             ->withQueryString();
 
-
-        $tags = Tag::whereHas('works')->alphabetical()->get();
+        // Las etiquetas usadas solo en obras para adultos tampoco salen en los filtros
+        $tags = Tag::whereHas('works', fn($q) => $q->visibleTo($user))->alphabetical()->get();
 
         // filled() descarta null, '' y arrays vacíos (tags: [])
         $active = array_filter($filters, fn($v) => filled($v));
@@ -54,7 +57,7 @@ class WorkController extends Controller
             'paginated' => $paginated,
             'tags'      => $tags,
             'filters'   => (object) $filters,
-            'series'    => Series::filterOptions(),
+            'series'    => Series::filterOptions($user),
         ]);
     }
 
@@ -63,8 +66,12 @@ class WorkController extends Controller
      */
     public function show(PostFilterRequest $request, Work $work, MarkdownService $markdown)
     {
-        
-        $work->load('authors');
+        $user = $request->user();
+
+        // Obra para adultos sin edad para verla: página de no disponible, sin título, portada ni sinopsis
+        AdultContentRestricted::unless($work->is_adult, $user);
+
+        $work->load(['authors' => fn($q) => $q->withRestriction($user)]);
 
         // Crédito de la portada (p. ej. «Hardcover», con enlace a su ficha). La tortuga y las subidas sin artista no tienen
         $work->setAttribute('cover_credit', $work->getFirstMedia('cover')?->credit);
@@ -78,7 +85,7 @@ class WorkController extends Controller
         ] : null);
         
         // Su serie y su universo, con las demás obras
-        $work->setAttribute('groups', Series::groupsOf($work));
+        $work->setAttribute('groups', Series::groupsOf($work, $user));
         $work->unsetRelation('series');
 
         $filters = $request->validated();
@@ -158,6 +165,7 @@ class WorkController extends Controller
                 'medium'   => __("filters.works.mediums.{$v}"),
                 'tags'     => $tags->whereIn('id', array_map('intval', $v))->pluck('name')->implode(', '),
                 'series'   => $series?->name,
+                'adult'    => __("filters.works.adult.{$v}"),
                 default    => $v,
             };
 

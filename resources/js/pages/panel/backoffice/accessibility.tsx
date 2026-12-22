@@ -1,5 +1,6 @@
 /**
- * panel/backoffice/accessibility: dos listas planas, cada recuadro entero es un enlace a su formulario.
+ * panel/backoffice/accessibility: el aviso diario de traducciones y dos listas planas (cada recuadro entero es un enlace a su formulario).
+ * - Accesibilidad multilenguaje: lo que falta en español o en inglés (accessibility:translations).
  * - Contenido legal: posts legality → PostForm (sin selector de tema).
  * - Términos y condiciones de uso: consent_terms → ConsentTermForm.
  */
@@ -10,7 +11,11 @@ import { confirmDelete } from "@/types"
 import { handleRequest } from "@/types/request"
 import { DATA_BACKOFFICE, DATA_LEGALITIES } from "@/constants/backoffice-constants"
 import { CONSENT_TERM_CONSTANTS } from "@/constants/consent-term-constants"
+import { ACCESSIBILITY_REVIEW_CONSTANTS } from "@/constants/accessibility-review-constants"
+import { AccessibilityReviews } from "@/core/desktop/accessibility-review-components"
+import useAccessibilityResolve from "@/hooks/custom/forms/use-accessibility-resolve"
 import { CreateLink, DeleteButton, LinkCard, ListSection } from "@/core/desktop/backoffice-components"
+import { LegalAnnounceIconButton } from "@/core/desktop/legal-notice-components"
 import { WorkShopMain } from "@/core/desktop/workshop-components"
 import BackofficeLayout from "@/layouts/app/backoffice-layout"
 import { useLangStore } from "@/store/lang-store"
@@ -18,7 +23,7 @@ import { BackofficeAccessibilityProps } from "@/types/custom/backoffice-types"
 
 const BADGE = "text-[11px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
 
-function BackofficeAccessibility({ legalities, termsList }: BackofficeAccessibilityProps) {
+function BackofficeAccessibility({ reviews, legalities, termsList }: BackofficeAccessibilityProps) {
 
     const lang = useLangStore((l) => l.lang)
 
@@ -29,6 +34,10 @@ function BackofficeAccessibility({ legalities, termsList }: BackofficeAccessibil
     const TERM = CONSENT_TERM_CONSTANTS[lang]
 
     const CONTEXTS = TERM.CONTEXT_LABELS
+
+    const REVIEW = ACCESSIBILITY_REVIEW_CONSTANTS[lang]
+
+    const { processing: resolving, resolve, audit } = useAccessibilityResolve()
 
     // Borrado desde la lista: confirma y, al volver (redirect a esta página), sale el mensaje del servidor
     const [deleting, setDeleting] = useState(false)
@@ -49,10 +58,18 @@ function BackofficeAccessibility({ legalities, termsList }: BackofficeAccessibil
         <>
             <Head title={DATA.heads.accessibility} />
             <WorkShopMain>
+                {/* Aviso del día: traducciones pendientes */}
+                <AccessibilityReviews reviews={reviews} TEXT={REVIEW} processing={resolving} onResolve={resolve} onAudit={audit} />
+
                 {/* Contenido legal (posts legality) */}
                 <ListSection title={TEXT.title} subtitle={TEXT.subtitle} empty={TEXT.empty}>
                     {legalities.map((post) => (
-                        <LinkCard key={post.id} href={route("panel.posts.edit", post.id)} label={`${TEXT.edit}: ${post.title}`}>
+                        <LinkCard
+                            key={post.id}
+                            href={route("panel.posts.edit", post.id)}
+                            label={`${TEXT.edit}: ${post.title}`}
+                            actions={<LegalAnnounceIconButton postId={post.id} title={post.title} until={post.announced_until ?? null} lang={lang} />}
+                        >
                             <p className="truncate font-semibold">{post.title}</p>
                             <p className="mt-1 line-clamp-2 text-sm font-light opacity-80">
                                 {post.description || TEXT.noDescription}

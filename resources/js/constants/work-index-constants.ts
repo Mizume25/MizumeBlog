@@ -11,9 +11,9 @@ import { ORDER_TEXT, orderOptions } from "@/lib/order"
  * por eso no se traducen. Solo se traducen las etiquetas.
  */
 const NAV_VALUES: NAV_VALUES_TYPE[] = ['todos', 'literatura', 'animemanga']
-const SELECT_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula", "novela_visual"]
+const SELECT_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela_ligera", "novela", "anime", "manga", "pelicula", "novela_visual", "novela_web"]
 const LITERATURA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "libro", "poema", "novela"]
-const ANIMEMANGA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "novela_ligera", "anime", "manga", "pelicula", "novela_visual"]
+const ANIMEMANGA_VALUES: MEDIUM_VALUES_TYPE[] = ["todos", "novela_ligera", "anime", "manga", "pelicula", "novela_visual", "novela_web"]
 
 /**
  * Meta Objeto aglomerado
@@ -42,6 +42,7 @@ export const DATA_WORK_INDEX = {
             manga: "manga",
             pelicula: "película",
             novela_visual: "novela visual",
+            novela_web: "novela web",
         } as Record<MEDIUM_VALUES_TYPE, string>,
         filter: {
             tag: "Tags",
@@ -58,6 +59,11 @@ export const DATA_WORK_INDEX = {
             apply: "Aplicar",
             reset: "Resetear",
             selectTag: "Tags Seleccionados",
+            /** Paginador de las etiquetas (de 6 en 6, sin peticiones) */
+            tagPages: { prev: "Etiquetas anteriores", next: "Etiquetas siguientes", page: "Página" },
+            /** Buscador de etiquetas: filtra en el cliente las de la página, no pide nada */
+            tagSearch: { label: "Buscar entre las etiquetas", placeholder: "Buscar etiqueta…", empty: "Ninguna etiqueta coincide" },
+            adult: { label: "Contenido", options: { all: "Todo", safe: "Sin contenido explícito", explicit: "Solo contenido explícito" } },
             series: { label: "Serie o universo", universe: "Universo", placeholder: "Todas", search: "Buscar por nombre…", empty: "Ninguna serie con ese nombre", clear: "Quitar el filtro de serie" },
         },
         values: {
@@ -91,6 +97,7 @@ export const DATA_WORK_INDEX = {
             manga: "manga",
             pelicula: "movie",
             novela_visual: "visual novel",
+            novela_web: "web novel",
         } as Record<MEDIUM_VALUES_TYPE, string>,
         filter: {
             tag: "Tags",
@@ -107,6 +114,9 @@ export const DATA_WORK_INDEX = {
             apply: "Apply",
             reset: "Reset",
             selectTag: "Select Tags",
+            tagPages: { prev: "Previous tags", next: "Next tags", page: "Page" },
+            tagSearch: { label: "Search the tags", placeholder: "Search tag…", empty: "No tags match" },
+            adult: { label: "Content", options: { all: "All", safe: "No explicit content", explicit: "Explicit content only" } },
             series: { label: "Series or universe", universe: "Universe", placeholder: "All", search: "Search by name…", empty: "No series with that name", clear: "Remove the series filter" },
         },
         values: {

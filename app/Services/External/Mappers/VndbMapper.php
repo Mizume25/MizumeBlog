@@ -45,6 +45,7 @@ final class VndbMapper extends ApiMapper
             titleEs: self::spanishTitle($novel->titles),
             details: self::details($novel),
             links: self::links($novel->links),
+            isAdult: $novel->isAdult,
         );
     }
 

@@ -15,6 +15,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use App\Enums\ConsentContext;
+use App\Models\ConsentTerm;
+use App\Services\ConsentTermRecipeService;
 use Tests\TestCase;
 
 /** Varias obras desde un CSV (WorkImportController): vista previa → crear → imágenes */
@@ -114,6 +117,71 @@ class WorkCsvImportTest extends TestCase
 
         $this->preview($this->csv([self::HEADER, ['Umineko', 'animemanga', 'manga', '', 'Ryukishi07', 'Misterio', '']]))
             ->assertJsonPath('valid', true)->assertJsonPath('has_duplicates', true);
+    }
+
+    public function test_las_etiquetas_se_separan_por_comas_dentro_de_su_celda(): void
+    {
+        // fputcsv pone comillas a la celda con comas, como Excel: las columnas no se descuadran
+        $this->preview($this->csv([
+            self::HEADER,
+            ['Shiki', 'animemanga', 'novela_ligera', '', 'Fuyumi Ono', 'Misterio, Sobrenatural,Terror', ''],
+            ['Dune', 'literatura', 'libro', '', 'Frank Herbert', 'Ciencia ficción | Clásicos', ''],
+        ]))->assertOk()
+            ->assertJsonPath('valid', true)
+            ->assertJsonPath('rows.0.tags.*.name', ['Misterio', 'Sobrenatural', 'Terror'])
+            ->assertJsonPath('rows.0.authors.*.name', ['Fuyumi Ono'])
+            ->assertJsonPath('rows.1.tags.*.name', ['Ciencia ficción', 'Clásicos']);
+    }
+
+    public function test_importar_exige_aceptar_los_terminos_de_las_fichas(): void
+    {
+        app(ConsentTermRecipeService::class)->install();
+        $ids = ConsentTerm::activeIds(ConsentContext::EntityContribution);
+
+        $token = $this->preview($this->csv([
+            self::HEADER,
+            ['Dune', 'literatura', 'libro', '', 'Frank Herbert', 'Clásicos', ''],
+        ]))->assertOk()->json('token');
+
+        // Sin marcarlos: no se importa
+        $this->post(route('panel.works.import'), ['token' => $token])->assertSessionHasErrors('accept_terms');
+        $this->assertSame(0, Work::count());
+
+        $this->post(route('panel.works.import'), ['token' => $token, 'accept_terms' => $ids])->assertSessionHasNoErrors();
+        $this->assertSame(1, Work::count());
+        $this->assertNotNull(auth()->user()->fresh()->community_terms_accepted_at);
+    }
+
+    public function test_la_sinopsis_importada_se_recorta_a_255_caracteres(): void
+    {
+        $long = str_repeat('Ñandú en la sabana. ', 25); // 500 caracteres, con tildes
+
+        $token = $this->preview($this->csv([
+            self::HEADER,
+            ['Dune', 'literatura', 'libro', '', 'Frank Herbert', 'Clásicos', $long],
+        ]))->assertOk()
+            ->assertJsonPath('valid', true)
+            ->json('token');
+
+        $this->post(route('panel.works.import'), ['token' => $token])->assertSessionHasNoErrors();
+
+        $sinopsi = Work::sole()->getTranslation('sinopsi', 'es');
+        $this->assertLessThanOrEqual(CsvWorkImportService::SINOPSI_MAX, mb_strlen($sinopsi));
+        $this->assertSame(rtrim(mb_substr($long, 0, CsvWorkImportService::SINOPSI_MAX)), $sinopsi);
+    }
+
+    public function test_el_medio_admite_novel_web_como_novela_web(): void
+    {
+        $this->preview($this->csv([
+            self::HEADER,
+            ['Mushoku Tensei', 'animemanga', 'novel_web', '', 'Rifujin na Magonote', 'Fantasía', ''],
+            ['Re:Zero', 'animemanga', 'Web novel', '', 'Tappei Nagatsuki', 'Fantasía', ''],
+            ['Overlord', 'animemanga', 'Novela web', '', 'Kugane Maruyama', 'Fantasía', ''],
+        ]))->assertOk()
+            ->assertJsonPath('valid', true)
+            ->assertJsonPath('rows.0.medium', 'novela_web')
+            ->assertJsonPath('rows.1.medium', 'novela_web')
+            ->assertJsonPath('rows.2.medium', 'novela_web');
     }
 
     public function test_el_medio_admite_poesia_y_poema(): void
@@ -289,5 +357,74 @@ class WorkCsvImportTest extends TestCase
 
         $this->actingAs($this->editor)->get(route('panel.works.create'))->assertOk()
             ->assertInertia(fn($page) => $page->where('csvTemplate', asset(CsvWorkImportService::TEMPLATE)));
+    }
+
+    public function test_la_importacion_es_un_solo_ticket_que_se_acepta_entero(): void
+    {
+        $tag = Tag::factory()->create(['name' => ['es' => 'Ciencia ficción']]);
+        $loose = Work::factory()->create();
+        app(RevisionService::class)->record($loose, RevisionAction::Update, fn(Work $work) => $work->update(['publish_date' => '2001-01-01']));
+
+        $token = $this->preview($this->csv([
+            self::HEADER,
+            ['Dune', 'literatura', 'libro', '', 'Frank Herbert', 'Ciencia ficción | Clásicos', ''],
+            ['Neuromancer', 'literatura', 'novela', '', 'William Gibson', 'Cyberpunk', ''],
+            ['Hyperion', 'literatura', 'novela', '', 'Dan Simmons', 'Ciencia ficción', ''],
+        ]))->json('token');
+        $this->post(route('panel.works.import'), ['token' => $token])->assertSessionHasNoErrors();
+
+        // Tres tickets de obra con el mismo batch
+        $batch = EntityRevision::whereNotNull('batch')->value('batch');
+        $this->assertSame(3, EntityRevision::where('batch', $batch)->count());
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+        $single = EntityRevision::pending()->whereNull('batch')->count();
+        $this->assertGreaterThan(0, $single);
+
+        // En la lista: la importación es UNA fila, después de los tickets sueltos anteriores
+        $this->get(route('panel.backoffice.tickets'))->assertInertia(fn(Assert $page) => $page
+            ->where('paginated.total', $single + 1)
+            ->where('paginated.data.0.batch', null)
+            ->where("paginated.data.{$single}.batch.id", $batch)
+            ->where("paginated.data.{$single}.batch.works", 3)
+            ->where("paginated.data.{$single}.batch.pending", 3)
+            ->where("paginated.data.{$single}.batch.authors", 3)
+            ->where("paginated.data.{$single}.batch.tags", 3)
+            ->where("paginated.data.{$single}.status", 'pending'));
+
+        $this->get(route('panel.backoffice.tickets.batch', $batch))->assertInertia(fn(Assert $page) => $page
+            ->component('panel/backoffice/tickets/batch')
+            ->has('tickets', 3)
+            ->where('batch.user.id', $this->editor->id));
+
+        // Aceptarla acepta todas sus obras y verifica lo creado con ellas
+        $this->put(route('panel.backoffice.tickets.batch.approve', $batch))->assertSessionHas('success');
+        $this->assertSame(0, EntityRevision::pending()->where('batch', $batch)->count());
+        $this->assertTrue(Work::whereNot('id', $loose->id)->get()->every(fn(Work $work) => $work->status === EntityStatus::Verified));
+        $this->assertTrue(Author::all()->every(fn(Author $author) => $author->status === EntityStatus::Verified));
+        $this->assertSame(EntityStatus::Verified, Tag::where('id', '!=', $tag->id)->first()->status);
+
+        // El ticket suelto sigue pendiente; la importación ya no sale entre los pendientes
+        $this->assertTrue(EntityRevision::pending()->whereNull('batch')->exists());
+        $this->get(route('panel.backoffice.tickets'))->assertInertia(fn(Assert $page) => $page->where('paginated.total', $single));
+
+        // Otra vez: ya está resuelta
+        $this->put(route('panel.backoffice.tickets.batch.approve', $batch))->assertSessionHas('error');
+    }
+
+    public function test_la_importacion_solo_la_ven_los_administradores(): void
+    {
+        $token = $this->preview($this->csv([self::HEADER, ['Dune', 'literatura', 'libro', '', 'Frank Herbert', 'Clásicos', '']]))->json('token');
+        $this->post(route('panel.works.import'), ['token' => $token]);
+        $batch = EntityRevision::whereNotNull('batch')->value('batch');
+
+        // Un editor no entra en el backoffice
+        $this->get(route('panel.backoffice.tickets.batch', $batch))->assertRedirect();
+        $this->put(route('panel.backoffice.tickets.batch.approve', $batch))->assertRedirect();
+        $this->assertTrue(EntityRevision::pending()->where('batch', $batch)->exists());
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('panel.backoffice.tickets.batch', '00000000-0000-4000-8000-000000000000'))->assertNotFound();
     }
 }

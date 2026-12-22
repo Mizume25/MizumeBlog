@@ -49,6 +49,7 @@ final class AniListMapper extends ApiMapper
             cover: self::cover($media->cover),
             details: self::details($media, $medium),
             links: self::links($media->links),
+            isAdult: $media->isAdult,
         );
     }
 
@@ -66,6 +67,7 @@ final class AniListMapper extends ApiMapper
             'cover'   => self::cover($media['coverImage']['large'] ?? null),
             'url'     => self::url($media['id'], $media['type'] ?? null, $media['siteUrl'] ?? null),
             'medium'  => self::medium($media['type'] ?? null, $media['format'] ?? null)->value,
+            'is_adult' => (bool) ($media['isAdult'] ?? false),
         ];
     }
 

@@ -64,10 +64,16 @@ return [
     // Entry form errors (works, authors)
     'duplicates' => '{1} A similar entry already exists: :names. If it is not the same one, tick the box and submit again.|[2,*] Similar entries already exist: :names. If it is none of them, tick the box and submit again.',
     'in_trash' => '(in the trash)',
+    'backups' => [
+        'created' => 'Backup saved.',
+        'failed'  => 'The backup failed. The reason is in the log (storage/logs).',
+    ],
+
     'tickets' => [
         'approved'       => 'Ticket accepted: “:name” is now moderated.',
         'restored'       => '“:name” has been restored.',
         'not_pending'    => 'This ticket was already resolved.',
+        'batch_approved' => 'Import accepted: :count work is now moderated.|Import accepted: :count works are now moderated.',
         'not_restorable' => 'It cannot be restored: it is no longer in the trash.',
     ],
     // Create works from an external API (Hardcover, AniList, VNDB): ExternalWorkController and ImportExternalWork
@@ -107,7 +113,9 @@ return [
         'edit'      => 'The work “:name” was saved successfully.',
         'delete'    => 'The work “:name” was deleted successfully.',
         'has_posts' => '“:name” cannot be deleted: there are posts written about it.',
+        'hidden_duplicate' => 'a work you cannot see because of your age',
         'fields'    => [
+            'is_adult'     => 'work for adults (18+)',
             'title'        => 'title',
             'abbreviation' => 'abbreviation',
             'synonyms'     => 'alternative titles',

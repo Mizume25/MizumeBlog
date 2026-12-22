@@ -52,6 +52,8 @@ trait ValidatesWorkForm
             'authors.*'    => ['integer', 'distinct', Rule::exists('authors', 'id')->withoutTrashed()],
             'tags'         => ['required', 'array', 'min:1', 'max:10'],
             'tags.*'       => ['integer', 'distinct', Rule::exists('tags', 'id')->withoutTrashed()],
+            // Obra para mayores de 18. Desmarcarla solo puede un administrador (Admin\WorkController::save)
+            'is_adult'     => ['nullable', 'boolean'],
             'cover'        => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120', 'safe_image'],
         ];
     }
@@ -70,7 +72,10 @@ trait ValidatesWorkForm
             ->filter(fn($title) => is_string($title) && filled($title))
             ->flatMap(fn(string $title) => Work::possibleDuplicates($title, $this->input('abbreviation'), (array) $this->input('synonyms', []), $medium)->limit(5)->get())
             ->unique('id')
-            ->map(fn(Work $work) => $this->duplicateName($work))
+            // Una obra para adultos que no puede ver: se avisa sin decir su título
+            ->map(fn(Work $work) => $work->is_adult && ! $this->user()->canSeeAdultContent()
+                ? __('entities.works.hidden_duplicate')
+                : $this->duplicateName($work))
             ->values()
             ->all();
     }

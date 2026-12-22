@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Rules\BirthDate;
+use App\Services\ConsentTermRecipeService;
 use App\Services\SiteContentService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
@@ -12,7 +13,8 @@ use Illuminate\Validation\Rules\Password;
 
 /**
  * Crea un usuario desde la consola. En una instalación nueva, el primero debe ser el administrador:
- * al crearlo se suben los textos legales, community y las políticas de database/recipes (SiteContentService).
+ * al crearlo se suben los textos legales, community y las políticas de database/recipes (SiteContentService)
+ * y los términos de aceptación de los formularios (ConsentTermRecipeService).
  *
  *   php artisan migrate → php artisan app:create-user
  *
@@ -24,7 +26,7 @@ class CreateAdminUser extends Command
 
     protected $description = 'Crea un usuario (por defecto, administrador) pidiendo sus datos';
 
-    public function handle(SiteContentService $content): int
+    public function handle(SiteContentService $content, ConsentTermRecipeService $terms): int
     {
         if (! $this->input->isInteractive()) {
             $this->error('Este comando pide la contraseña: ejecútalo en una terminal interactiva.');
@@ -66,6 +68,7 @@ class CreateAdminUser extends Command
         // Instalación nueva: los textos del sitio necesitan un administrador. Solo crea los que falten
         if ($user->isAdmin() && User::admins()->count() === 1) {
             $this->info('Textos del sitio creados: ' . count($content->install()['created']));
+            $this->info('Términos de los formularios: ' . (implode(', ', $terms->install()['created']) ?: 'ya estaban'));
         }
 
         return self::SUCCESS;

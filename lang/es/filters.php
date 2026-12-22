@@ -17,11 +17,13 @@ return [
     ],
 
     'works' => [
+        'adult' => ['all' => 'Todo', 'safe' => 'Sin contenido explícito', 'explicit' => 'Solo contenido explícito'],
         'messages' => [
             'search'   => 'Búsqueda',
             'category' => 'Categoría',
             'medium'   => 'Formato',
             'series'   => 'Serie',
+            'adult'    => 'Contenido',
             'tags'     => 'Etiquetas',
         ],
         // Valores de App\Enums\WorkCategory
@@ -39,6 +41,7 @@ return [
             'manga'         => 'Manga',
             'pelicula'      => 'Película',
             'novela_visual' => 'Novela visual',
+            'novela_web'    => 'Novela web',
         ],
         'applied' => 'Filtros aplicados (:filters) — :total obra|Filtros aplicados (:filters) — :total obras',
     ],

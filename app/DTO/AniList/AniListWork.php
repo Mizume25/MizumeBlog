@@ -37,6 +37,7 @@ final readonly class AniListWork
         /** [{ site, url, type }] */
         public array $links,
         public ?string $cover,
+        public bool $isAdult = false,
     ) {}
 
     public static function fromApi(array $media): self
@@ -61,6 +62,7 @@ final readonly class AniListWork
             staff: $media['staff']['edges'] ?? [],
             links: $media['externalLinks'] ?? [],
             cover: $media['coverImage']['extraLarge'] ?? null,
+            isAdult: (bool) ($media['isAdult'] ?? false),
         );
     }
 }

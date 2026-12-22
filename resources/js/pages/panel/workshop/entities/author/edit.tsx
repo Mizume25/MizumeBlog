@@ -1,4 +1,5 @@
 import { AUTHOR_FORM_CONSTANTS, AUTHOR_PAGES } from "@/constants/author-form-constants"
+import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
 import AuthorForm from "@/core/forms/author-form"
 import useEntityDelete from "@/hooks/custom/forms/use-entity-delete"
 import useAuthorEdit from "@/hooks/custom/forms/use-author-edit"
@@ -33,19 +34,11 @@ function AuthorEdit({ author, works, displayName, articleId, imported }: AuthorE
 
   const head = `${PAGE.head} ${displayName}`
 
+  // Se llega desde el autor (/authors/{author}/edit): Autores › el autor › Editar
   const routes: Route[] = [
-    {
-      label: DATA.routes.workshop,
-      url: route("panel.workshop")
-    },
-    {
-      label: DATA.routes.posts,
-      url: route("panel.workshop.posts"),
-    },
-    {
-      label: head,
-      url: route("panel.authors.edit", author.slug)
-    }
+    { label: BREADCRUMBS[lang].authors, url: route("authors.index") },
+    { label: displayName, url: route("authors.show", author.slug) },
+    { label: head, url: route("panel.authors.edit", author.slug) },
   ]
 
   return (

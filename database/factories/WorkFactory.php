@@ -61,6 +61,12 @@ class WorkFactory extends Factory
         ]);
     }
 
+    /** Para mayores de 18 */
+    public function adult(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_adult' => true]);
+    }
+
     /** Activada en la home por el admin. */
     public function onHome(int $order = 0): static
     {

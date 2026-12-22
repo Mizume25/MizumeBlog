@@ -150,10 +150,13 @@ class Series extends Model implements HasMedia, Moderated
      *
      * @return Collection<int, array{id: int, name: string, parent: string|null, universe: bool}>
      */
-    public static function filterOptions(): Collection
+    public static function filterOptions(?User $viewer = null): Collection
     {
+        // Sin las que solo tienen obras para adultos, si quien mira no puede verlas
+        $visible = fn(Builder $work) => $work->visibleTo($viewer);
+
         return static::query()
-            ->where(fn(Builder $q) => $q->whereHas('works')->orWhereHas('children', fn(Builder $child) => $child->whereHas('works')))
+            ->where(fn(Builder $q) => $q->whereHas('works', $visible)->orWhereHas('children', fn(Builder $child) => $child->whereHas('works', $visible)))
             ->with('parent:id,name')
             ->withExists('children')
             ->orderBy('name')
@@ -172,22 +175,27 @@ class Series extends Model implements HasMedia, Moderated
      *
      * @return array<int, array{id: int, name: string, cover_url: string|null, total: int, works: array, series: array}>
      */
-    public static function groupsOf(Work $work): array
+    public static function groupsOf(Work $work, ?User $viewer = null): array
     {
         $own = $work->series;
 
-        return $own === null ? [] : array_values(array_filter([$own->group(), $own->parent?->group($own)]));
+        return $own === null ? [] : array_values(array_filter([$own->group($viewer), $own->parent?->group($viewer, $own)]));
     }
 
-    /** @param self|null $except La serie desde la que se sube: ya tiene su propio grupo */
-    private function group(?self $except = null): array
+    /**
+     * Sin las obras que $viewer no puede ver, tampoco en los totales.
+     *
+     * @param self|null $except La serie desde la que se sube: ya tiene su propio grupo
+     */
+    private function group(?User $viewer, ?self $except = null): array
     {
         return [
             'id'        => $this->id,
             'name'      => $this->name,
             'cover_url' => $this->cover_url,
-            'total'     => $this->works()->count(),
+            'total'     => $this->works()->visibleTo($viewer)->count(),
             'works'     => $this->works()
+                ->visibleTo($viewer)
                 ->orderByRaw('publish_date IS NULL')
                 ->orderBy('publish_date')
                 ->orderBy('id')
@@ -203,9 +211,9 @@ class Series extends Model implements HasMedia, Moderated
                 ])
                 ->all(),
             'series' => $this->children()
-                ->whereHas('works')
+                ->whereHas('works', fn(Builder $work) => $work->visibleTo($viewer))
                 ->when($except, fn(Builder $q) => $q->whereKeyNot($except->id))
-                ->withCount('works')
+                ->withCount(['works' => fn(Builder $work) => $work->visibleTo($viewer)])
                 ->orderBy('name')
                 ->get()
                 ->toBase()

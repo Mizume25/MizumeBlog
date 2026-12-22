@@ -12,6 +12,7 @@ export const DETAILS_BY_MEDIUM: Record<Medium, readonly WorkDetailField[]> = {
     manga: ["volumes", "chapters", "state"],
     novela_ligera: ["volumes", "state"],
     novela_visual: ["duration", "developer", "state"],
+    novela_web: ["chapters", "state"],
     pelicula: ["duration", "studio"],
     libro: ["pages"],
     novela: ["pages"],

@@ -4,7 +4,10 @@ namespace App\Http\Requests\Concerns;
 
 use App\Enums\PolicyAudience;
 use App\Enums\PostType;
+use App\Models\Author;
 use App\Models\Post;
+use App\Models\Work;
+use Closure;
 use App\Services\MarkdownService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -72,13 +75,13 @@ trait ValidatesPostForm
             // Artículo: exactamente uno de work_id / author_id (CHECK de la tabla). El resto de tipos, ninguno
             'work_id'   => $article && ! $biography
                 ? ['nullable', 'integer', 'required_without:author_id', 'prohibits:author_id', Rule::exists('works', 'id')->withoutTrashed(),
-                   Rule::unique('posts', 'work_id')->where('user_id', $owner)->ignore($post?->id)]
+                   Rule::unique('posts', 'work_id')->where('user_id', $owner)->ignore($post?->id), $this->visibleToAuthor(Work::class, $post?->work_id)]
                 : ['prohibited'],
             'author_id' => $biography
                 ? ['required', 'integer', Rule::in([$post->author_id])]
                 : ($article && $post === null
                 ? ['nullable', 'integer', 'required_without:work_id', Rule::exists('authors', 'id')->withoutTrashed(),
-                   Rule::unique('posts', 'author_id')]
+                   Rule::unique('posts', 'author_id'), $this->visibleToAuthor(Author::class)]
                 : ['prohibited']),
 
             // Políticas: a quién van dirigidas
@@ -200,5 +203,24 @@ trait ValidatesPostForm
                 __('entities.posts.gallery.crop')
             ),
         ];
+    }
+
+    /**
+     * La obra o el autor elegidos deben poder verse: un editor menor no escribe sobre obras para adultos
+     * aunque envíe el id a mano. La que ya tenía el post se conserva.
+     *
+     * @param class-string<Work|Author> $model
+     */
+    private function visibleToAuthor(string $model, ?int $current = null): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($model, $current) {
+            if ($value === null || (int) $value === $current) {
+                return;
+            }
+
+            if ($model::query()->visibleTo($this->user())->whereKey($value)->doesntExist()) {
+                $fail(__('validation.exists', ['attribute' => $attribute]));
+            }
+        };
     }
 }

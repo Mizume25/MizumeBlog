@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Enums\ArticleType;
+use App\Exceptions\AdultContentRestricted;
 use App\Http\Controllers\Concerns\SavesPostContent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Posts\PostContentRequest;
@@ -145,6 +146,9 @@ class WorkPostController extends Controller
      */
     private function context(Work $work, Post $post): array
     {
+        // Antes que el 404: el enlace a un post de una obra para adultos lleva a la página de no disponible
+        AdultContentRestricted::unless($work->is_adult, Auth::user());
+
         abort_unless($post->work_id === $work->id && $post->isVisibleTo(Auth::user()), 404);
 
         $work->load('authors');
@@ -162,6 +166,8 @@ class WorkPostController extends Controller
     public function pdf(Request $request, string $id, PostPdfService $pdf)
     {
         $post = Post::findOrFail($id);
+
+        AdultContentRestricted::unless($post->isAdult(), $request->user());
 
         abort_unless($post->isVisibleTo($request->user()), 404);
 

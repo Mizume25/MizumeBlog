@@ -11,6 +11,7 @@
  * lo inyecta ella con useWorkShowSlots.
  */
 
+import { AdultMeta } from "@/blocs/bloc-adult-content";
 import { BREADCRUMBS } from '@/constants/breadcrumb-constants'
 import { createContext, DependencyList, PropsWithChildren, ReactNode, useContext, useEffect, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
@@ -146,6 +147,8 @@ export default function WorkShowLayout({ children, work, post, community }: Prop
  
     return (
         <BlogLayout routes={routes}>
+            {/* Obra para adultos: sin indexar */}
+            <AdultMeta adult={work.is_adult} />
             <SlotsContext.Provider value={setSlots}>
                 <BlogShow
                     asideTitle={post?.title ?? ''}

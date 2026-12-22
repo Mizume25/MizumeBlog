@@ -64,10 +64,16 @@ return [
     // Errores de los formularios de fichas (obras, autores)
     'duplicates' => '{1} Ya existe una ficha parecida: :names. Si no es la misma, marca la casilla y vuelve a enviar.|[2,*] Ya existen fichas parecidas: :names. Si no es ninguna de ellas, marca la casilla y vuelve a enviar.',
     'in_trash' => '(en la papelera)',
+    'backups' => [
+        'created' => 'Copia de seguridad guardada.',
+        'failed'  => 'La copia de seguridad ha fallado. El motivo está en el log (storage/logs).',
+    ],
+
     'tickets' => [
         'approved'       => 'Ticket aceptado: «:name» ya está moderado.',
         'restored'       => '«:name» se ha restaurado.',
         'not_pending'    => 'Este ticket ya estaba resuelto.',
+        'batch_approved' => 'Importación aceptada: :count obra ya está moderada.|Importación aceptada: :count obras ya están moderadas.',
         'not_restorable' => 'No se puede restaurar: ya no está en la papelera.',
     ],
     // Crear obras desde una API externa (Hardcover, AniList, VNDB): ExternalWorkController e ImportExternalWork
@@ -107,7 +113,9 @@ return [
         'edit'      => 'La obra «:name» se ha guardado correctamente.',
         'delete'    => 'La obra «:name» se ha borrado correctamente.',
         'has_posts' => 'No se puede borrar «:name»: hay publicaciones escritas sobre ella.',
+        'hidden_duplicate' => 'una obra que no puedes ver por tu edad',
         'fields'    => [
+            'is_adult'     => 'obra para mayores de 18',
             'title'        => 'título',
             'abbreviation' => 'abreviatura',
             'synonyms'     => 'títulos alternativos',

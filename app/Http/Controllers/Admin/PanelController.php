@@ -186,11 +186,12 @@ class PanelController extends Controller
         $filters = $request->validated();
 
         // model: lo consulta MediaPolicy::update. No se envía (makeHidden)
-        $query = Media::query()->with('model')->latest('id');
+        $user = $request->user();
+
+        // Sin las imágenes de obras para adultos si quien mira no puede verlas
+        $query = Media::query()->visibleTo($user)->with('model')->latest('id');
 
         (new MediaFilter($filters))->apply($query);
-
-        $user = $request->user();
 
         // can_update / can_delete: los botones de cada tarjeta (MediaPolicy)
         $paginated = $query->paginate(12)->withQueryString()

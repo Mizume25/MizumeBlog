@@ -66,7 +66,12 @@ export interface SharedData {
     pendingTickets: number | null;
     flash: FlashMessage;
     terms: Terms[],
+    /** Si puede ver las obras para adultos y, si no, por qué (User::adultAccessOf) */
+    adultAccess: AdultAccess,
 }
+
+/** allowed: las ve · guest: invitado · missing: sin fecha de nacimiento · minor: menor de 18 · disabled: función apagada */
+export type AdultAccess = "allowed" | "guest" | "missing" | "minor" | "disabled"
 
 export type Reply = Comment & {
     user: User;

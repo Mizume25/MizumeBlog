@@ -36,7 +36,7 @@ class MediaLibraryController extends Controller
      */
     public function library(MediaRequest $request): JsonResponse
     {
-        $query = (new MediaFilter($request->validated()))->apply(Media::query()->latest('id'));
+        $query = (new MediaFilter($request->validated()))->apply(Media::query()->visibleTo($request->user())->latest('id'));
 
         return response()->json([
             'paginated' => $query->paginate(12),
