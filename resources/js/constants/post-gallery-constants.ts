@@ -87,7 +87,7 @@ const es = {
         missingList: "Sin subir",
     },
     /** Regla de publicación (Post::MIN_PUBLISH_LENGTH) */
-    publish: (min: number) => `Para publicar (fecha de hoy o pasada), el contenido necesita al menos ${min} caracteres de texto. Con menos, déjalo como borrador o prográmalo.`,
+    publish: (min: number) => `Para publicar o programar, el contenido necesita al menos ${min} caracteres de texto. Con menos, déjalo sin fecha: queda como borrador.`,
     publishCurrent: (length: number, min: number) => `Ahora tiene ${length} de ${min}.`,
     contentLocale: "Idioma del .md",
 }
@@ -172,7 +172,7 @@ const en: typeof es = {
         linkedList: "Found",
         missingList: "Not uploaded",
     },
-    publish: (min) => `To publish (today's or a past date), the content needs at least ${min} characters of text. With fewer, leave it as a draft or schedule it.`,
+    publish: (min) => `To publish or schedule, the content needs at least ${min} characters of text. With fewer, leave it without a date: it stays as a draft.`,
     publishCurrent: (length, min) => `It currently has ${length} of ${min}.`,
     contentLocale: ".md language",
 }

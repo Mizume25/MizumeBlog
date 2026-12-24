@@ -35,14 +35,12 @@ Se considera altercado mayor todo aquello que involucre:
 Debido a la naturaleza jerárquica que establecen estas reglas, se evidencia una clara discrepancia de permisos que hay que poner en rigor cuanto antes.
 
 ### Regla 1
-El editor tiene derecho a decidir qué hacer con su contenido: si preservarlo, promoverlo o guardarlo. Cuando se elimine una cuenta de editor, se le enviará un ZIP con todas las contribuciones que realizó en la página, junto con un mensaje de agradecimiento por su aportación.
+El editor tiene derecho a decidir qué pasa con sus publicaciones si deja de serlo. En su perfil elige si siguen visibles con su nombre (opción inicial) o si se borran a los 30 días. Sus borradores se borran en cualquier caso.
 
-Antes de eliminar la cuenta, se le notificará para que elija si prefiere borrar o mantener sus contribuciones en la página, y será su decisión la que determine el procedimiento a seguir.
-
-
+Al dejar de ser editor, o al borrar su cuenta, se le envía un ZIP con todas sus publicaciones. **Al borrar la cuenta, sus publicaciones y comentarios se borran con ella.** Si quiere conservarlas en la web, debe dejar el rol y mantener la cuenta.
 
 ### Regla 2
-En caso de que la pérdida de privilegios o el borrado de la cuenta se deba a motivos disciplinarios por un uso de mala fe de dichos privilegios, se le restringirán todos los derechos antes mencionados, acompañado de un baneo permanente tanto de su correo electrónico como de su dirección IP.
+En caso de que la pérdida de privilegios se deba a motivos disciplinarios por un uso de mala fe, se le restringirán todos los derechos antes mencionados y se bloqueará su correo electrónico. El bloqueo puede ser automático, por acumular faltas, o decidirlo un administrador. Si es permanente, su contenido se oculta y se borra a los 30 días, sin envío del ZIP.
 
 
 ### Regla 3

@@ -27,6 +27,8 @@ class EditorRequestController extends Controller
             'sent_at'  => $last?->created_at->format('Y-m-d'),
             'retry_at' => $last?->retryAt()?->format('Y-m-d'),
             'reply'    => $state === 'waiting' ? $last->reply : null,
+            // Si lo era y ya no: por qué. Aquí acaba al intentar entrar al taller
+            'editorLeft' => $request->user()?->editorLeft(),
             'limits'   => ['min' => EditorRequest::MESSAGE_MIN, 'max' => EditorRequest::MESSAGE_MAX],
         ]);
     }

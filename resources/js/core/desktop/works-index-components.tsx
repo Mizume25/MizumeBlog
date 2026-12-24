@@ -110,7 +110,7 @@ export const WorkFilterTags = ({ DATA, onTag, selectTags, tags }: WorkFilterTags
                     id={t.id}
                     value={t.name}
                     onCheckedChange={onTag}
-                    className="flex items-center gap-2 rounded-md px-2 py-1 bg-tag-accent text-tag-accent-foreground cursor-pointer"
+                    className="flex max-w-full wrap-anywhere items-center gap-2 rounded-md px-2 py-1 bg-tag-accent text-tag-accent-foreground cursor-pointer"
                 />
             ))}
 
@@ -133,7 +133,7 @@ export const WorkFilterTags = ({ DATA, onTag, selectTags, tags }: WorkFilterTags
                             value={t.name}
                             checked={selectTags.includes(t.id)}
                             onCheckedChange={onTag}
-                            className="flex items-center gap-2 rounded-md px-2 py-1 bg-tag-accent text-tag-accent-foreground cursor-pointer"
+                            className="flex max-w-full wrap-anywhere items-center gap-2 rounded-md px-2 py-1 bg-tag-accent text-tag-accent-foreground cursor-pointer"
                         />
                     )
                 }

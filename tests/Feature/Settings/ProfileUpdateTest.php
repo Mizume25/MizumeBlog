@@ -79,6 +79,7 @@ class ProfileUpdateTest extends TestCase
     public function test_user_can_delete_their_account()
     {
         $user = User::factory()->create();
+        User::factory()->admin()->create(); // heredaría las páginas y citas de la cuenta
 
         $response = $this
             ->actingAs($user)

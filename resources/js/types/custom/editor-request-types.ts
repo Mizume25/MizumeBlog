@@ -4,6 +4,7 @@
 
 import type { Paginated } from "../definitions"
 import type { BackofficeContextProps } from "./backoffice-types"
+import type { EditorLeft } from "./profile-types"
 
 /** En qué punto está el usuario (EditorRequest::stateFor). Solo con `open` se enseña el formulario */
 export type EditorRequestState = "guest" | "editor" | "unverified" | "pending" | "waiting" | "strikes" | "open"
@@ -17,6 +18,8 @@ export interface RequestRoleProps {
     retry_at: string | null,
     /** Respuesta del administrador al rechazo */
     reply: string | null,
+    /** Si lo era y ha dejado de serlo */
+    editorLeft: EditorLeft | null,
     limits: { min: number, max: number },
 }
 

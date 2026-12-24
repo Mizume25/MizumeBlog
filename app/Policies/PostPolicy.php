@@ -33,14 +33,14 @@ class PostPolicy
     }
 
     /**
-     * Enviar a la papelera: un artículo, solo su autor; una política, un administrador. El resto de páginas
+     * Enviar a la papelera: un artículo, solo su autor mientras sea editor; una política, un administrador. El resto de páginas
      * del sitio (legality, community) no se borran.
      * Una biografía, solo un administrador: es la única de ese autor en toda la web.
      */
     public function delete(User $user, Post $post): bool
     {
         return match ($post->type) {
-            PostType::Article => $post->isAuthorArticle() ? $user->isAdmin() : $post->isOwnedBy($user),
+            PostType::Article => $post->isAuthorArticle() ? $user->isAdmin() : $post->canBeWrittenBy($user),
             PostType::Policy  => $user->isAdmin(),
             default           => false,
         };

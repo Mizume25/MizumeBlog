@@ -41,6 +41,7 @@ export const POST_CONSTANTS_DATA = {
                 description: "Resumen breve que se muestra en las listas y al compartir el post.",
             },
             hints: {
+                draft: "La publicación se crea como borrador. Después escribes su contenido y le pones fecha para publicarla.",
                 publish_date: "Vacía = borrador. Con una fecha futura queda programado hasta ese día.",
                 content: "Solo archivos .md, de hasta 5 MB.",
                 contentEdit: "Si no eliges archivo, se conserva el contenido actual.",
@@ -116,7 +117,7 @@ export const POST_CONSTANTS_DATA = {
                         value: "after",
                         header: "¿Cuándo se publica?",
                         items: [
-                            "Sin fecha de publicación, la publicación queda como borrador.",
+                            "Al crearla queda siempre como borrador. La fecha se pone después, al editarla.",
                             "Con una fecha futura, queda programada hasta ese día.",
                         ],
                     },
@@ -172,6 +173,7 @@ export const POST_CONSTANTS_DATA = {
                 description: "Short summary shown in lists and when sharing the post.",
             },
             hints: {
+                draft: "The post is created as a draft. Then you write its content and set a date to publish it.",
                 publish_date: "Empty = draft. With a future date it stays scheduled until that day.",
                 content: "Only .md files, up to 5 MB.",
                 contentEdit: "If you don't choose a file, the current content is kept.",
@@ -247,7 +249,7 @@ export const POST_CONSTANTS_DATA = {
                         value: "after",
                         header: "When is it published?",
                         items: [
-                            "Without a publish date, the post stays as a draft.",
+                            "When you create it, it is always a draft. You set the date afterwards, when editing it.",
                             "With a future date, it stays scheduled until that day.",
                         ],
                     },

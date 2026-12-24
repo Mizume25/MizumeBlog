@@ -5,14 +5,17 @@
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { useId } from "react";
 import { usePage } from "@inertiajs/react";
-import { Lang } from "@/store/lang-store";
-import { Filter, Flag, Pencil, RotateCcwIcon, Trash2, UserRound } from 'lucide-react';
+import { Lang, useLangStore } from "@/store/lang-store";
+import { Filter, Flag, FlagOff, Pencil, RotateCcwIcon, Trash2 } from 'lucide-react';
 import { Button } from '@/components/animate-ui/components/buttons/button';
 import { FilterSearch } from "@/core/desktop/utils-components";
 import { BACKOFFICE_USER_TABS, BackofficeUserTab, DATA_USERS_TABLE, DATA_USERS_TABLE_TYPE, USER_ROLES, UserRoleType } from "@/constants/backoffice-constants";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import InputError from "@/components/input-error";
 import useBackofficeUserEdit from "@/hooks/custom/use-backoffice-user-edit";
+import useUserModeration from "@/hooks/custom/use-user-moderation";
+import { BAN_REASON_MAX, MODERATION_DATA } from "@/constants/moderation-constants";
+import { DIALOG_BTN, FIELD, UserBanDialog, UserDeleteDialog } from "@/core/desktop/user-moderation-components";
 import { SharedData } from "@/types/interfaces";
 import { BackofficeUser } from "@/types/custom/backoffice-types";
 import { BlocSelectTabs, BlocTabs } from "./bloc-manage-info";
@@ -71,9 +74,6 @@ const UserAvatar = ({ user }: { user: BackofficeUser }) => (
 /** Base común: mismo tamaño en todos los botones (más grande en mobile para tocar con el dedo) */
 const actionBtn = "size-9 md:size-8 p-0 shrink-0 flex items-center justify-center border border-border rounded transition-colors cursor-pointer"
 
-const FIELD = "w-full rounded-md bg-input px-3 py-2 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-60"
-const DIALOG_BTN = "flex items-center justify-center gap-2 rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-40 disabled:shadow-none"
-
 /** Diálogo de edición: rol y límite de destacados. Se pinta una vez por UserActions (useId evita ids repetidos) */
 const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA_USERS_TABLE_TYPE, edit: ReturnType<typeof useBackofficeUserEdit> }) => {
     const uid = useId()
@@ -81,6 +81,7 @@ const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA
     const T = DATA.edit
     const isSelf = auth.user.id === user.id
     const becomesAdmin = edit.role === "admin" && user.role !== "admin"
+    const leavesEditor = edit.role === "user" && user.role !== "user"
 
     return (
         <Dialog open={edit.open} onOpenChange={edit.onOpenChange}>
@@ -113,6 +114,24 @@ const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA
                         <InputError message={edit.errors.role} />
                     </div>
 
+                    {/* Va en el correo que le avisa de que ya no es editor */}
+                    {leavesEditor && (
+                        <div className="flex flex-col gap-1">
+                            <label htmlFor={`${uid}-reason`} className="text-sm font-bold">{T.reason}</label>
+                            <textarea
+                                id={`${uid}-reason`}
+                                value={edit.reason}
+                                onChange={(e) => edit.setReason(e.target.value)}
+                                maxLength={BAN_REASON_MAX}
+                                rows={3}
+                                required
+                                aria-invalid={Boolean(edit.errors.reason)}
+                                className={FIELD}
+                            />
+                            <InputError message={edit.errors.reason} />
+                        </div>
+                    )}
+
                     <div className="flex flex-col gap-1">
                         <label htmlFor={`${uid}-quota`} className="text-sm font-bold">{T.quota}</label>
                         <input
@@ -133,18 +152,6 @@ const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA
 
                     <p className="text-sm font-semibold">{T.strikes(user.strikes.light, user.strikes.medium, user.strikes.severe)}</p>
 
-                    {user.banned && (
-                        <label className="flex items-center gap-2 text-sm font-bold">
-                            <input
-                                type="checkbox"
-                                checked={edit.unban}
-                                onChange={(e) => edit.setUnban(e.target.checked)}
-                                className="size-4 shrink-0 cursor-pointer"
-                            />
-                            {T.unban}
-                        </label>
-                    )}
-
                     <div className="flex flex-wrap justify-end gap-2">
                         <button type="button" onClick={() => edit.onOpenChange(false)} disabled={edit.processing} className={`${DIALOG_BTN} bg-secondary text-secondary-foreground`}>
                             {T.cancel}
@@ -159,9 +166,11 @@ const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA
     )
 }
 
-/** Acciones de cada usuario: editar (rol y destacados), ver perfil, reportar, borrar cuenta (los tres últimos pendientes de conectar) */
+/** Acciones de cada usuario: editar (rol y destacados), banear o levantar el baneo y borrar la cuenta */
 const UserActions = ({ user, DATA }: { user: BackofficeUser, DATA: DATA_USERS_TABLE_TYPE }) => {
     const edit = useBackofficeUserEdit(user)
+    const moderation = useUserModeration(user)
+    const TEXT = MODERATION_DATA[useLangStore((l) => l.lang)]
 
     return (
         <div className="flex shrink-0 gap-2">
@@ -175,27 +184,37 @@ const UserActions = ({ user, DATA }: { user: BackofficeUser, DATA: DATA_USERS_TA
                 <Pencil size={16} aria-hidden />
             </Button>
             <UserEditDialog user={user} DATA={DATA} edit={edit} />
-            <Button
-                title={DATA.actions.profile}
-                aria-label={`${DATA.actions.profile}: ${user.name}`}
-                className={`${actionBtn} bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info hover:border-muted-foreground`}
-            >
-                <UserRound size={16} />
-            </Button>
-            <Button
-                title={DATA.actions.report}
-                aria-label={`${DATA.actions.report}: ${user.name}`}
-                className={`${actionBtn} bg-btn-warning text-btn-warning-foreground hover:bg-btn-warning-foreground hover:text-btn-warning hover:border-muted-foreground`}
-            >
-                <Flag size={16} />
-            </Button>
-            <Button
-                title={DATA.actions.delete}
-                aria-label={`${DATA.actions.delete}: ${user.name}`}
-                className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger`}
-            >
-                <Trash2 size={16} />
-            </Button>
+            {/* A un administrador, o a uno mismo, no se le puede banear ni borrar */}
+            {user.can_moderate && (
+                <>
+                    <Button
+                        type="button"
+                        title={user.banned ? TEXT.unban.action : TEXT.ban.action}
+                        aria-label={`${user.banned ? TEXT.unban.action : TEXT.ban.action}: ${user.name}`}
+                        disabled={moderation.processing}
+                        onClick={() => user.banned
+                            ? moderation.unban({ title: TEXT.unban.title(user.name), text: TEXT.unban.text, ok: TEXT.unban.action, cancel: TEXT.cancel })
+                            : moderation.open("ban")}
+                        className={`${actionBtn} ${user.banned
+                            ? "bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground hover:text-btn-success"
+                            : "bg-btn-warning text-btn-warning-foreground hover:bg-btn-warning-foreground hover:text-btn-warning"} hover:border-muted-foreground`}
+                    >
+                        {user.banned ? <FlagOff size={16} aria-hidden /> : <Flag size={16} aria-hidden />}
+                    </Button>
+                    <Button
+                        type="button"
+                        title={user.deletion_requested ? TEXT.deleteAccount.pending : TEXT.deleteAccount.action}
+                        aria-label={`${user.deletion_requested ? TEXT.deleteAccount.pending : TEXT.deleteAccount.action}: ${user.name}`}
+                        disabled={moderation.processing || user.deletion_requested}
+                        onClick={() => moderation.open("delete")}
+                        className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger disabled:cursor-not-allowed disabled:opacity-50`}
+                    >
+                        <Trash2 size={16} aria-hidden />
+                    </Button>
+                    <UserBanDialog user={user} TEXT={TEXT} moderation={moderation} />
+                    <UserDeleteDialog user={user} TEXT={TEXT} moderation={moderation} />
+                </>
+            )}
         </div>
     )
 }

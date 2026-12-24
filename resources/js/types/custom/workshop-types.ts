@@ -4,6 +4,7 @@
 import type { ReportReasonType, ReportStatusType } from "@/constants/reports-constants"
 import { WORKSHOP_POST_ORDER_TYPE, WORKSHOP_POST_TABS_TYPE } from "@/constants/workshop-constants"
 import { MediaFilter } from "@/constants/media-constants"
+import type { ReportOutcomeFields } from "./reports-types"
 import { Media, Paginated, PostRecord, Work } from "../definitions"
 
 /** Pestañas del taller: valores fijos, no se traducen (solo sus labels) */
@@ -80,7 +81,7 @@ export interface WorkShopMediaProps extends WorkShopContextProps {
 
 /** panel/workshop/reports */
 export type WorkShopReportsProps = WorkShopContextProps & {
-    paginated: Paginated<{
+    paginated: Paginated<ReportOutcomeFields & {
         id: number,
         reason: ReportReasonType,
         status: ReportStatusType,
@@ -88,7 +89,9 @@ export type WorkShopReportsProps = WorkShopContextProps & {
         /** "Y-m-d" */
         created_at: string,
         /** edit_url: null si está en la papelera */
-        post: { title: string, edit_url: string | null } | null,
+        post: { title: string, edit_url: string | null, view_url: string | null } | null,
+        /** Pendiente de él y aún no ha avisado */
+        can_mark_done: boolean,
     }>,
 }
 

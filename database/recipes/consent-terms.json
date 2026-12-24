@@ -46,6 +46,15 @@
             }
         },
         {
+            "context": "post_create",
+            "position": 6,
+            "active": true,
+            "body": {
+                "es": "Permanencia. Acepto que mis publicaciones sigan visibles, con mi nombre, si dejo de ser editor. Puedo cambiarlo cuando quiera en mi perfil.",
+                "en": "Permanence. I agree that my posts stay visible, under my name, if I stop being an editor. I can change this at any time in my profile."
+            }
+        },
+        {
             "context": "entity_contribution",
             "position": 1,
             "active": true,

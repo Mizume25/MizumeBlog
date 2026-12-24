@@ -38,6 +38,8 @@ class ProfileUpdateRequest extends FormRequest
                 $this->user()->birth_date ? 'required' : 'nullable',
                 new BirthDate,
             ],
+            // «Conservar mis publicaciones»: solo para quien es o ha sido editor
+            'keeps_posts' => $this->user()->keeps_posts === null ? ['exclude'] : ['sometimes', 'boolean'],
         ];
     }
 

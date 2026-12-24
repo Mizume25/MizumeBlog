@@ -10,6 +10,8 @@ enum ViolationType: string
     case RateLimit = 'rate_limit';
     case ReportMinor = 'report_minor';
     case DiscardedEntry = 'discarded_entry';
+    /** No corregir en plazo lo pedido tras un reporte (ReportService) */
+    case ReportIgnored = 'report_ignored';
 
     // Medias
     case ApiAbuse = 'api_abuse';
@@ -24,7 +26,7 @@ enum ViolationType: string
     public function severity(): ViolationSeverity
     {
         return match ($this) {
-            self::CommentProfanity, self::RateLimit, self::ReportMinor, self::DiscardedEntry => ViolationSeverity::Light,
+            self::CommentProfanity, self::RateLimit, self::ReportMinor, self::DiscardedEntry, self::ReportIgnored => ViolationSeverity::Light,
             self::ApiAbuse, self::Spam, self::Copyright, self::Vandalism, self::UnauthorizedAccess => ViolationSeverity::Medium,
             self::OffensiveContent => ViolationSeverity::Severe,
         };

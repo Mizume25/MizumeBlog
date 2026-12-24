@@ -39,6 +39,9 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             $table->timestamp('terms_accepted_at')->nullable(); // condiciones aceptadas al publicar
+            // Oculto (retirado, baja o baneo de su autor): desde cuándo, para los 30 días, y por qué (PostHiddenReason)
+            $table->timestamp('hidden_at')->nullable()->index();
+            $table->string('hidden_reason', 20)->nullable();
 
             $table->unique(['user_id', 'work_id']);             // los NULL no colisionan
             $table->unique('author_id');

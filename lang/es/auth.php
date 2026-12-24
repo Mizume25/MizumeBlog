@@ -14,5 +14,7 @@ return [
     'birth_date_invalid' => 'Escribe una fecha de nacimiento válida.',
     'minimum_age' => 'Debes tener al menos :age años para tener una cuenta. Si crees que es un error, escríbenos al correo del aviso legal.',
 
-    'delete_with_content' => 'Tu cuenta tiene publicaciones en la web. Escribe a :email para eliminarla y decidir qué hacer con ellas.',
+    'admin_cannot_delete' => 'Un administrador no puede borrar su propia cuenta: antes, otro administrador tiene que quitarte el rol.',
+    'account_deleting' => 'Esta cuenta se está borrando: ya no se puede entrar.',
+    'deletion_requested' => 'Tu cuenta se va a borrar. Si tenías publicaciones, te enviaremos una copia por correo.',
 ];

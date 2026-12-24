@@ -23,3 +23,6 @@ La revisa un administrador. Si se acepta, tu cuenta pasa a ser de editor y tendr
 
 ### 2.3 Si eres editor
 Tus cambios en las fichas de la comunidad se publican y después se revisan. Los privilegios se pueden retirar por un uso indebido, como explica el apartado 2.2 de los [términos y condiciones](/legal/terminos-condiciones).
+
+### 2.4 Si quieres dejarlo
+Puedes dejar de ser editor cuando quieras desde [la configuración de tu cuenta](/settings/profile), sin pedirlo. Te enviamos una copia de tus publicaciones. Las publicadas siguen visibles con tu nombre, salvo que lo desmarques en tu perfil; en ese caso, y con los borradores, se borran a los 30 días. Para volver, envía otra solicitud.

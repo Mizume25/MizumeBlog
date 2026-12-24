@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Update;
 
 use App\Enums\UserRole;
+use App\Models\BannedUser;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,10 +22,13 @@ class UpdateUser extends FormRequest
 
     public function rules(): array
     {
+        // Quitar el rol de editor o administrador exige decir por qué: lo lee él (correo y web)
+        $revoking = $this->input('role') === UserRole::User->value && $this->route('user')->hasRoleAtLeast(UserRole::Editor);
+
         return [
             'role'           => ['required', Rule::enum(UserRole::class)],
             'featured_quota' => ['required', 'integer', 'between:0,255'],
-            'unban'          => ['sometimes', 'boolean'],   // levanta el baneo y caduca las faltas
+            'reason'         => [$revoking ? 'required' : 'nullable', 'string', 'max:1000'],
         ];
     }
 
@@ -37,6 +41,19 @@ class UpdateUser extends FormRequest
 
                 if ($target->is($this->user()) && $this->input('role') !== $target->role?->value) {
                     $validator->errors()->add('role', __('entities.users.own_role'));
+                }
+
+                // Darle un rol ahora dejaría el borrado a medias (un administrador no se borra)
+                if ($target->deletion_requested_at !== null) {
+                    $validator->errors()->add('role', __('entities.users.being_deleted'));
+                }
+
+                // Un permanente está pendiente de perder el rol y su contenido: antes hay que levantarlo
+                $role = UserRole::tryFrom((string) $this->input('role'));
+
+                if ($role && $target->role !== $role && $role->atLeast($target->role)
+                    && BannedUser::activeFor($target->email)?->isPermanent()) {
+                    $validator->errors()->add('role', __('entities.users.banned_role'));
                 }
             },
         ];

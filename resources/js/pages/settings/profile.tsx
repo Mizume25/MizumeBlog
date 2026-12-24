@@ -1,9 +1,13 @@
-import { Route, type SharedData } from '@/types';
+import { confirmAction, Route, type SharedData } from '@/types';
+import type { ProfileProps } from '@/types/custom/profile-types';
 import { Transition } from '@headlessui/react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
 import DeleteUser from '@/components/delete-user';
+import HelpForms from '@/components/help-forms';
+import EditorLeftNotice from '@/components/editor-left-notice';
+import LeaveEditorRole from '@/components/leave-editor-role';
 import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -12,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import SettingsLayout from '@/layouts/settings/layout';
 import { BlogLayout } from '@/layouts/app';
 import { useLangStore } from '@/store/lang-store';
+import { EDITOR_ROLE_DATA } from '@/constants/editor-role-constants';
 import { PROFILE_DATA } from '@/constants/profile-constants';
 
 
@@ -19,19 +24,22 @@ import { PROFILE_DATA } from '@/constants/profile-constants';
 
 
 
-export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVerifyEmail: boolean; status?: string; birthDate: string | null }) {
+export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft, editorRole, accountSummary }: ProfileProps) {
     const { auth } = usePage<SharedData>().props;
 
 
     const lang = useLangStore((l) => l.lang)
 
     const DATA = PROFILE_DATA[lang];
+    const ROLE = EDITOR_ROLE_DATA[lang];
 
     const { data, setData, patch, errors, processing, recentlySuccessful, reset } = useForm({
         name: auth.user.name,
         email: auth.user.email,
         birth_date: birthDate ?? '',
         current_password: '',
+        // Solo lo guarda el servidor en quien es o ha sido editor
+        keeps_posts: editorRole?.keepsPosts ?? true,
     });
 
     // El servidor también la exige: con el correo se recupera la cuenta
@@ -40,7 +48,16 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        patch(route('profile.update'), { onSuccess: () => reset('current_password') });
+        const save = () => patch(route('profile.update'), { onSuccess: () => reset('current_password') });
+
+        // En quien ya no es editor, desmarcarla oculta sus publicaciones al momento
+        if (editorRole && !editorRole.isEditor && editorRole.keepsPosts && !data.keeps_posts) {
+            const { title, text, ok, cancel } = ROLE.keeps.confirm;
+
+            return confirmAction(title, text(editorRole.purgeDays), { confirm: ok, cancel }, save);
+        }
+
+        save();
     };
 
     const routes : Route [] = [
@@ -126,6 +143,39 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
                             <InputError className="mt-2" message={errors.birth_date} />
                         </div>
 
+                        <EditorLeftNotice left={editorLeft} lang={lang} />
+
+                        {editorRole && (
+                            <div className="grid gap-3">
+                                <label className="flex cursor-pointer items-start gap-3 text-sm font-medium">
+                                    <input
+                                        type="checkbox"
+                                        checked={data.keeps_posts}
+                                        onChange={(e) => setData('keeps_posts', e.target.checked)}
+                                        className="mt-0.5 size-4 shrink-0 cursor-pointer"
+                                    />
+                                    {editorRole.isEditor ? ROLE.keeps.label : ROLE.keeps.labelFormer}
+                                </label>
+
+                                <InputError message={errors.keeps_posts} />
+
+                                {editorRole.hiddenPending > 0 && (
+                                    <p role="status" className="text-sm font-semibold">{ROLE.keeps.pending(editorRole.hiddenPending)}</p>
+                                )}
+
+                                <div className="rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground">
+                                    <HelpForms
+                                        className=""
+                                        lang={lang}
+                                        links={false}
+                                        helpText={ROLE.keeps.help}
+                                        notes={ROLE.keeps.notes(editorRole.purgeDays)}
+                                        policies={['editor-request']}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
                         {mustVerifyEmail === null && (
                             <div>
                                 <p className="mt-2 text-sm text-header-foreground">
@@ -166,7 +216,9 @@ export default function Profile({ mustVerifyEmail, status, birthDate }: { mustVe
                     </form>
                 </div>
 
-                <DeleteUser  DATA={DATA} lang={lang} />
+                {editorRole?.isEditor && <LeaveEditorRole role={editorRole} lang={lang} />}
+
+                <DeleteUser DATA={DATA} lang={lang} summary={accountSummary} isEditor={editorRole?.isEditor ?? false} />
             </SettingsLayout>
         </BlogLayout>
     );

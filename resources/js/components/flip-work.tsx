@@ -219,7 +219,7 @@ const CardSectionInfo = ({ work, info, labels, className }: CardSectionInfoProps
                     {work.tags.map((tag) => (
                         <span
                             key={tag.id}
-                            className="rounded-lg bg-tag px-2 py-0.5 text-xs text-tag-foreground"
+                            className="max-w-full wrap-anywhere rounded-lg bg-tag px-2 py-0.5 text-xs text-tag-foreground"
                         >
                             {tag.name}
                         </span>

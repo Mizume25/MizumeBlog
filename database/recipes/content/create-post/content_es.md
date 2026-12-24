@@ -42,6 +42,10 @@ Queda **terminantemente prohibido**:
 
 
 
+### Si dejas de ser editor
+
+Tus publicaciones siguen visibles con tu nombre, salvo que lo desmarques en [tu perfil](/settings/profile). Te enviamos una copia de todas. Ver [Solicitud de editor](/politicas/editor-request), apartado 2.4.
+
 ---
 
 ## Uso de creación y/o gestión

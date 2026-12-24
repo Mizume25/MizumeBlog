@@ -6,6 +6,7 @@
 import { Head, Link, useForm } from "@inertiajs/react"
 import { FormEvent } from "react"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
+import EditorLeftNotice from "@/components/editor-left-notice"
 import HelpForms from "@/components/help-forms"
 import InputError from "@/components/input-error"
 import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
@@ -17,7 +18,7 @@ import { RequestRoleProps } from "@/types/custom/editor-request-types"
 
 const BTN = "inline-flex items-center justify-center rounded-md bg-mizume-tertiary px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors hover:bg-mizume-tertiary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
 
-function RequestRole({ state, sent_at, retry_at, reply, limits }: RequestRoleProps) {
+function RequestRole({ state, sent_at, retry_at, reply, editorLeft, limits }: RequestRoleProps) {
 
   const lang = useLangStore((l) => l.lang)
 
@@ -55,6 +56,8 @@ function RequestRole({ state, sent_at, retry_at, reply, limits }: RequestRolePro
           <h1 className="form_title">{DATA.form.title}</h1>
           <p className="text-sm">{DATA.form.intro}</p>
         </div>
+
+        <EditorLeftNotice left={editorLeft} lang={lang} />
 
         {state === "open" ? (
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">

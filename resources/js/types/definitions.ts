@@ -281,6 +281,8 @@ export type Post = Field & SoftDeletes & {
     article_type: ArticleType | null,
     /** Destacado si no es null */
     featured_at: string | null,
+    /** Por qué está oculto; solo llega a las listas del taller. moderation = retirado por un administrador */
+    hidden_reason?: "author_left" | "banned" | "account_deletion" | "moderation" | null,
 }
 
 /**

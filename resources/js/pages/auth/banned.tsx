@@ -32,7 +32,12 @@ export default function Banned({ ban, contact }: BannedProps) {
                     <p role="status" className="mb-2 break-words text-sm font-semibold">
                         {ban.permanent || !until ? DATA.permanent : DATA.temporary(until)}
                     </p>
-                    <p className="mb-2 text-sm">{DATA.reason}</p>
+                    <p className="mb-2 text-sm">{ban.reason ? DATA.manual : DATA.automatic}</p>
+                    {ban.reason && (
+                        <p className="mb-2 whitespace-pre-line text-sm wrap-anywhere">
+                            <strong>{DATA.reason}:</strong> {ban.reason}
+                        </p>
+                    )}
                     <p className="mb-6 break-words text-sm">
                         {DATA.appeal}{' '}
                         <a href={`mailto:${contact}`} className="font-semibold underline">{contact}</a>

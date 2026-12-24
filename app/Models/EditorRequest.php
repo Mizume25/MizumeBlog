@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EditorRequestStatus;
 use App\Enums\UserRole;
 use App\Enums\ViolationSeverity;
+use App\Services\EditorRoleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
@@ -113,7 +114,8 @@ class EditorRequest extends Model
 
             // Solo sube de usuario a editor: a un administrador no le baja el rol
             if ($accept && ! $this->user->hasRoleAtLeast(UserRole::Editor)) {
-                $this->user->forceFill(['role' => UserRole::Editor])->save();
+                // Vuelven a verse los posts que tuviera ocultos. Su correo es el de la solicitud
+                app(EditorRoleService::class)->grant($this->user);
             }
 
             return true;

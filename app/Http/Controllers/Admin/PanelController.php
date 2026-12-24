@@ -11,10 +11,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Filters\MediaRequest;
 use App\Http\Requests\Filters\PostFilterRequest;
 use App\Http\Requests\Filters\SeriesFilterRequest;
+use App\Http\Requests\Update\MarkReportDone;
 use App\Models\Comment;
 use App\Models\Media;
 use App\Models\Post;
 use App\Services\MarkdownService;
+use App\Services\ReportService;
 use App\Models\Report;
 use App\Models\Series;
 use App\Models\Work;
@@ -33,7 +35,7 @@ use Inertia\Response;
  * Todas las pestañas comparten el layout persistente WorkShopLayout,
  * por eso todas reciben `counts`. Cada página añade solo los datos de SU vista:
  * manage → resumen de actividad · posts → publicaciones · media → mediateca · series → series y universos
- * reports → reportes de sus posts, solo lectura
+ * reports → reportes de sus posts y «ya lo he corregido»
  */
 class PanelController extends Controller
 {
@@ -48,7 +50,9 @@ class PanelController extends Controller
             'posts' => fn() => $this->content()
                 ->with(['work.tags', 'media', 'comments'])
                 ->latest()
-                ->get(),
+                ->get()
+                // Retirado: su autor lo ve en el taller
+                ->each(fn(Post $post) => $post->makeVisible('hidden_reason')),
         ]);
     }
 
@@ -76,7 +80,7 @@ class PanelController extends Controller
 
         $paginated = $query->paginate(8)->withQueryString()
             // Etiquetas ES / EN: idiomas con contenido (solo los posts de esta página)
-            ->through(fn(Post $post) => $post->setAttribute('locales', $markdown->locales($post)));
+            ->through(fn(Post $post) => $post->setAttribute('locales', $markdown->locales($post))->makeVisible('hidden_reason'));
 
         // Al borrar o restaurar el último post de una página, se vuelve a la última que existe
         if ($paginated->isEmpty() && $paginated->currentPage() > 1) {
@@ -142,7 +146,7 @@ class PanelController extends Controller
     }
 
     /**
-     * Pestaña de reportes: los de los posts del usuario, los pendientes primero. Solo lectura.
+     * Pestaña de reportes: los de los posts del usuario, los pendientes primero.
      * Nunca quién reportó, su mensaje ni las notas del administrador.
      */
     public function reports(): Response
@@ -165,9 +169,16 @@ class PanelController extends Controller
                     'status'      => $report->status,
                     'media_count' => $report->media_count,
                     'created_at'  => $report->created_at?->format('Y-m-d'),
+                    'outcome'        => $report->outcome,
+                    'author_message' => $report->author_message,
+                    'author_due_at'  => $report->author_due_at?->format('Y-m-d'),
+                    'author_done_at' => $report->author_done_at?->format('Y-m-d'),
+                    // Botón «Ya lo he corregido» (panel.workshop.reports.done)
+                    'can_mark_done'  => $report->isAwaitingAuthor(),
                     'post'        => $post ? [
                         'title'    => $post->title,
                         'edit_url' => $post->trashed() ? null : route('panel.posts.edit', $post),
+                        'view_url' => $post->trashed() ? null : $post->showUrl(Auth::user()),
                     ] : null,
                 ];
             });
@@ -175,6 +186,13 @@ class PanelController extends Controller
         return Inertia::render('panel/workshop/reports', [...$this->context(), 'paginated' => $paginated]);
     }
 
+    /** El autor avisa de que ha corregido lo que le pedía un reporte */
+    public function reportDone(MarkReportDone $request, Report $report, ReportService $reports): RedirectResponse
+    {
+        return $reports->markDone($report)
+            ? back()->with('success', __('entities.reports.done'))
+            : back()->with('error', __('entities.reports.not_awaiting'));
+    }
 
     /**
      * Pestaña de mediateca: imágenes paginadas, filtrables por nombre, artista, obra y tipo
@@ -275,8 +293,8 @@ class PanelController extends Controller
         $base  = $this->content();
 
         return [
-            'publish'  => (clone $base)->whereNotNull('publish_date')->whereDate('publish_date', '<=', $today)->count(),
-            'pending'  => (clone $base)->whereDate('publish_date', '>', $today)->count(),
+            'publish'  => (clone $base)->whereNull('hidden_at')->whereNotNull('publish_date')->whereDate('publish_date', '<=', $today)->count(),
+            'pending'  => (clone $base)->whereNull('hidden_at')->whereDate('publish_date', '>', $today)->count(),
             'drafts'   => (clone $base)->whereNull('publish_date')->count(),
             'trash'    => (clone $base)->onlyTrashed()->count(),
             'comments' => Comment::whereIn('post_id', $this->content()->select('posts.id'))->count(),

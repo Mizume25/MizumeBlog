@@ -21,7 +21,7 @@ class StartDriveBackup extends DriveJob
             // De un intento anterior o de una copia que se quedó a medias
             $backups->dropPending($connection);
 
-            $posts = DriveBackupService::postsOf($connection->user)->get(['id', 'publish_date']);
+            $posts = DriveBackupService::postsOf($connection->user)->get(['id', 'publish_date', 'hidden_at']); // hidden_at: los ocultos van a Borradores
             $root = $drive->createFolder($connection, DriveBackupService::PENDING_NAME);
             $connection->update(['pending_folder_id' => $root]);
 

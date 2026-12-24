@@ -9,6 +9,13 @@ import { Lang } from "@/store/lang-store"
 export const REPORT_STATUSES = ["pending", "resolved", "rejected"] as const
 export type ReportStatusType = typeof REPORT_STATUSES[number]
 
+/** Cómo quedó un reporte fundado (enum ReportOutcome del backend) */
+export const REPORT_OUTCOMES = ["corrected", "author_action", "withdrawn"] as const
+export type ReportOutcomeType = typeof REPORT_OUTCOMES[number]
+
+/** Máximo del mensaje para el autor (ResolveReport) */
+export const AUTHOR_MESSAGE_MAX = 2000
+
 /** Pestañas del filtro de estado: "all" = sin filtro */
 export const REPORT_TABS = ["all", ...REPORT_STATUSES] as const
 export type ReportTab = typeof REPORT_TABS[number]
@@ -41,6 +48,17 @@ const es = {
         resolved: "Fundado",
         rejected: "Rechazado",
     } as Record<ReportStatusType, string>,
+    OUTCOME_LABELS: {
+        corrected: "Corregido",
+        author_action: "Pendiente del autor",
+        withdrawn: "Retirado",
+    } as Record<ReportOutcomeType, string>,
+    /** Plazo del autor: taller y backoffice */
+    deadline: {
+        until: "Hasta el",
+        done: "Avisó de que está corregido el",
+        overdue: "Fuera de plazo",
+    },
     /** Taller: los de los posts propios */
     workshop: {
         title: "Reportes de tus publicaciones",
@@ -48,10 +66,18 @@ const es = {
         rules: "Cómo funcionan los reportes",
         empty: "Nadie ha reportado tus publicaciones.",
         review: "Revisar la publicación",
+        outcomes: {
+            corrected: "Lo hemos corregido nosotros. No tienes que hacer nada.",
+            author_action: "Corrige la publicación y avísanos desde aquí antes de la fecha límite. Si no, recibirás una falta leve.",
+            withdrawn: "Hemos retirado la publicación: ya no se ve en la web.",
+        } as Record<ReportOutcomeType, string>,
+        message: "Mensaje del administrador",
+        done: "Ya lo he corregido",
+        confirmDone: { title: "¿Ya has corregido la publicación?", text: "Un administrador lo comprobará.", cancel: "Cancelar" },
     },
     index: {
         title: "Reportes",
-        intro: "Avisos de la comunidad sobre posts que incumplen las normas. Darlos por fundados pone una falta automática al autor del post; rechazarlos solo deja constancia. Si hay que corregir o retirar contenido, hazlo desde el taller.",
+        intro: "Avisos de la comunidad sobre posts que incumplen las normas. Darlos por fundados pone una falta automática al autor del post; rechazarlos solo deja constancia. Al cerrarlos se avisa al autor por correo del resultado.",
         header: ["Motivo", "Post", "Reportado por", "Estado", "Recibido", "Acciones"],
         search: "Buscar por post o por quien reporta...",
         allReasons: "Todos los motivos",
@@ -69,6 +95,7 @@ const es = {
         deletedUser: "Cuenta borrada",
         media: "imágenes",
         view: "Ver",
+        awaiting: "Solo pendientes del autor",
     },
     show: {
         back: "Volver a reportes",
@@ -93,9 +120,18 @@ const es = {
         credit: "Arte de",
         resolution: {
             title: "Resolución",
-            hint: "Cerrar el reporte no se puede deshacer. Si es fundado, el autor del post recibe una falta automática (severa si es ofensivo, media si es spam, leve en el resto); corrige o retira el contenido desde el taller. Si lo rechazas, solo queda constancia.",
-            notes: "Notas de resolución",
-            notesHint: "Obligatorias al rechazar.",
+            hint: "Cerrar el reporte no se puede deshacer. Si es fundado, el autor del post recibe una falta automática (severa si es ofensivo, media si es spam, leve en el resto) y un correo con el resultado que elijas. Si lo rechazas, solo queda constancia.",
+            outcome: "Resultado, si es fundado",
+            outcomes: {
+                corrected: "Ya lo he corregido yo",
+                author_action: "Lo tiene que corregir su autor, en 7 días",
+                withdrawn: "Retirar la publicación de la web",
+            } as Record<ReportOutcomeType, string>,
+            authorMessage: "Mensaje para el autor",
+            authorMessageHint: "obligatorio si lo corrige él o se retira",
+            authorPlaceholder: "Qué está mal y qué tiene que cambiar...",
+            notes: "Notas internas",
+            notesHint: "El autor no las ve. Obligatorias al rechazar.",
             placeholder: "Qué se ha comprobado y qué se ha hecho...",
             resolve: "Fundado",
             reject: "Rechazar",
@@ -116,16 +152,34 @@ const en: typeof es = {
         resolved: "Founded",
         rejected: "Rejected",
     },
+    OUTCOME_LABELS: {
+        corrected: "Corrected",
+        author_action: "Waiting for the author",
+        withdrawn: "Withdrawn",
+    },
+    deadline: {
+        until: "Until",
+        done: "They said it was corrected on",
+        overdue: "Overdue",
+    },
     workshop: {
         title: "Reports on your posts",
         intro: "Notices from the community about what you have published. An administrator reviews them; meanwhile, you can correct the post.",
         rules: "How reports work",
         empty: "No one has reported your posts.",
         review: "Review the post",
+        outcomes: {
+            corrected: "We have corrected it ourselves. You don't have to do anything.",
+            author_action: "Correct the post and let us know from here before the deadline. Otherwise, you will get a light strike.",
+            withdrawn: "We have withdrawn the post: it is no longer visible on the site.",
+        },
+        message: "Message from the administrator",
+        done: "I have corrected it",
+        confirmDone: { title: "Have you corrected the post?", text: "An administrator will check it.", cancel: "Cancel" },
     },
     index: {
         title: "Reports",
-        intro: "Community warnings about posts that break the rules. Marking them as founded gives the post author an automatic strike; rejecting them only records the decision. To fix or remove content, do it from the workshop.",
+        intro: "Community warnings about posts that break the rules. Marking them as founded gives the post author an automatic strike; rejecting them only records the decision. When you close one, the author is emailed the outcome.",
         header: ["Reason", "Post", "Reported by", "Status", "Received", "Actions"],
         search: "Search by post or reporter...",
         allReasons: "All reasons",
@@ -143,6 +197,7 @@ const en: typeof es = {
         deletedUser: "Deleted account",
         media: "images",
         view: "View",
+        awaiting: "Only waiting for the author",
     },
     show: {
         back: "Back to reports",
@@ -166,9 +221,18 @@ const en: typeof es = {
         credit: "Art by",
         resolution: {
             title: "Resolution",
-            hint: "Closing the report cannot be undone. If it is founded, the post author gets an automatic strike (severe if offensive, medium if spam, light otherwise); fix or remove the content from the workshop. If you reject it, it is only recorded.",
-            notes: "Resolution notes",
-            notesHint: "Required when rejecting.",
+            hint: "Closing the report cannot be undone. If it is founded, the post author gets an automatic strike (severe if offensive, medium if spam, light otherwise) and an email with the outcome you choose. If you reject it, it is only recorded.",
+            outcome: "Outcome, if founded",
+            outcomes: {
+                corrected: "I have already corrected it",
+                author_action: "Its author has to correct it, within 7 days",
+                withdrawn: "Withdraw the post from the site",
+            },
+            authorMessage: "Message for the author",
+            authorMessageHint: "required if they correct it or it is withdrawn",
+            authorPlaceholder: "What is wrong and what they need to change...",
+            notes: "Internal notes",
+            notesHint: "The author does not see them. Required when rejecting.",
             placeholder: "What was checked and what was done...",
             resolve: "Founded",
             reject: "Reject",

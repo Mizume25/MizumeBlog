@@ -29,6 +29,16 @@ return new class extends Migration
             $table->timestamps();
             // Última versión de las condiciones de la comunidad que aceptó (fichas, imágenes)
             $table->timestamp('community_terms_accepted_at')->nullable();
+            $table->string('locale', 2)->nullable();                    // idioma de sus correos
+            // Conservar sus posts si deja de ser editor; null = nunca lo fue
+            $table->boolean('keeps_posts')->nullable();
+            $table->timestamp('keeps_posts_announced_at')->nullable();  // aviso único (editors:announce-keeps-posts)
+            // Por qué dejó de ser editor (se le enseña). Se vacía si vuelve a serlo
+            $table->timestamp('editor_left_at')->nullable();
+            $table->text('editor_left_reason')->nullable();             // null si lo pidió él
+            $table->boolean('editor_left_by_admin')->default(false);
+            $table->timestamp('deletion_requested_at')->nullable();     // cuenta a la espera del ZIP
+            $table->timestamp('contributions_exported_at')->nullable(); // último ZIP generado con éxito
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

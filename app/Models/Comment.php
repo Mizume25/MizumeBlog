@@ -63,6 +63,22 @@ class Comment extends Model
         return !is_null($this->parent_id);
     }
 
+    /** Borra los comentarios de un usuario y, como al borrar uno, sus respuestas, sean de quien sean */
+    public static function purgeThreadsOf(User $user): void
+    {
+        $ids = static::query()->where('user_id', $user->id)->pluck('id');
+
+        // Respuestas a respuestas: se baja hasta que no quedan más
+        for ($level = $ids; $level->isNotEmpty(); ) {
+            $level = static::query()->whereIn('parent_id', $level)->pluck('id')->diff($ids);
+            $ids = $ids->merge($level);
+        }
+
+        // parent_id no deja borrar a quien tiene respuestas: primero se sueltan
+        static::query()->whereKey($ids)->toBase()->update(['parent_id' => null]);
+        static::query()->whereKey($ids)->delete();
+    }
+
     /**
      * @return User
      * Comentarios relativos a un Usuario

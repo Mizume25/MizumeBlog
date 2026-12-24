@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ArticleType;
 use App\Enums\PolicyAudience;
 use App\Enums\PostFilterType;
+use App\Enums\PostHiddenReason;
 use App\Enums\PostType;
 use App\Enums\UserRole;
 use App\Models\Concerns\HasLocalizedTranslations;
@@ -45,7 +46,7 @@ class Post extends Model implements HasMedia
 
     /**
      * Caracteres de texto (sin imágenes ni espacios repetidos) que necesita el contenido para publicarse
-     * (publish_date de hoy o pasada). Por debajo solo puede quedar como borrador o programado.
+     * o programarse. Por debajo solo puede quedar como borrador.
      * Ver MarkdownService::textLength y PostFormRules (StorePost / UpdatePost).
      */
     public const MIN_PUBLISH_LENGTH = 500;
@@ -54,6 +55,9 @@ class Post extends Model implements HasMedia
     public array $translatable = ['title', 'description'];
 
     protected $appends = ['article_type'];
+
+    /** No llegan al navegador: el taller los pide con makeVisible() */
+    protected $hidden = ['hidden_at', 'hidden_reason'];
 
     /** featured_at no es asignable: se cambia con feature() / unfeature(). */
     /** Días que la home avisa de un cambio en un texto legal */
@@ -84,6 +88,9 @@ class Post extends Model implements HasMedia
             'featured_at' => 'datetime',
             // Cuándo aceptó su autor las condiciones de post_create (se piden en cada post)
             'terms_accepted_at' => 'datetime',
+            // Oculto: no es público (publishPosts, isPublished). Ver hide() / unhide()
+            'hidden_at'     => 'datetime',
+            'hidden_reason' => PostHiddenReason::class,
         ];
     }
 
@@ -250,7 +257,33 @@ class Post extends Model implements HasMedia
     {
         return $query
             ->whereNotNull('publish_date')
-            ->where('publish_date', '<=', now());
+            ->where('publish_date', '<=', now())
+            ->whereNull('hidden_at');
+    }
+
+    /** Ya estaban publicados cuando se ocultaron (no eran borrador ni programado) */
+    public function scopePublishedWhenHidden(Builder $query): Builder
+    {
+        return $query->whereNotNull('publish_date')->whereRaw('publish_date <= DATE(hidden_at)');
+    }
+
+    /**
+     * Ocultos de un ex editor que se borran a los 30 días (ContentPurgeService): los de motivo author_left y,
+     * si los tenía que borrar igualmente (no quiere conservarlos, o eran borrador o programado), los retirados.
+     */
+    public function scopeAwaitingAuthorPurge(Builder $query): Builder
+    {
+        return $query->ofArticleType(ArticleType::Work)
+            ->whereNotNull('hidden_at')
+            ->whereHas('user', fn(Builder $user) => $user->where('role', UserRole::User))
+            ->where(fn(Builder $q) => $q
+                ->where('hidden_reason', PostHiddenReason::AuthorLeft)
+                ->orWhere(fn(Builder $withdrawn) => $withdrawn
+                    ->where('hidden_reason', PostHiddenReason::Moderation)
+                    ->where(fn(Builder $gone) => $gone
+                        ->whereHas('user', fn(Builder $user) => $user->where('keeps_posts', false))
+                        ->orWhereNull('publish_date')
+                        ->orWhereRaw('publish_date > DATE(hidden_at)'))));
     }
 
     /** Lo que se puede reclamar (Public\ClaimController / StoreClaim): artículos publicados */
@@ -271,8 +304,8 @@ class Post extends Model implements HasMedia
         $today = now()->toDateString();
 
         return match ($type) {
-            PostFilterType::Publish  => $query->whereNotNull('publish_date')->whereDate('publish_date', '<=', $today),
-            PostFilterType::Pendings => $query->whereDate('publish_date', '>', $today),
+            PostFilterType::Publish  => $query->whereNull('hidden_at')->whereNotNull('publish_date')->whereDate('publish_date', '<=', $today),
+            PostFilterType::Pendings => $query->whereNull('hidden_at')->whereDate('publish_date', '>', $today),
             PostFilterType::Drafts   => $query->whereNull('publish_date'),
             PostFilterType::Trash    => $query->onlyTrashed(),
             PostFilterType::All      => $query,
@@ -296,13 +329,13 @@ class Post extends Model implements HasMedia
         return $this->author_id !== null;
     }
 
-    /** Quién escribe el contenido: en una biografía, cualquier editor; en una política o una página del sitio, cualquier administrador; en el resto, solo su autor */
+    /** Quién escribe el contenido: en una biografía, cualquier editor; en una política o una página del sitio, cualquier administrador; en el resto, solo su autor y mientras sea editor */
     public function canBeWrittenBy(User $user): bool
     {
         return match (true) {
             $this->isAuthorArticle()           => $user->hasRoleAtLeast(UserRole::Editor),
             $this->type !== PostType::Article  => $user->isAdmin(),
-            default                            => $this->isOwnedBy($user),
+            default                            => $this->isOwnedBy($user) && $user->hasRoleAtLeast(UserRole::Editor),
         };
     }
 
@@ -314,7 +347,8 @@ class Post extends Model implements HasMedia
 
     public function isPublished(): bool
     {
-        return $this->publish_date !== null && $this->publish_date <= now()->toDateString();
+        return $this->hidden_at === null
+            && $this->publish_date !== null && $this->publish_date <= now()->toDateString();
     }
 
     /**
@@ -340,10 +374,14 @@ class Post extends Model implements HasMedia
         };
     }
 
-    /** Publicado, o quien puede escribirlo: los únicos que ven el post antes de publicarse. Nunca el de una obra para adultos a quien no tiene edad */
+    /**
+     * Publicado, o quien puede escribirlo: los únicos que ven el post antes de publicarse. Uno retirado lo abre
+     * además un administrador, para revisarlo (solo lectura). Nunca el de una obra para adultos a quien no tiene edad.
+     */
     public function isVisibleTo(?User $viewer): bool
     {
-        return ($this->isPublished() || ($viewer !== null && $this->canBeWrittenBy($viewer)))
+        return ($this->isPublished() || ($viewer !== null && ($this->canBeWrittenBy($viewer)
+                || ($viewer->isAdmin() && $this->hidden_reason === PostHiddenReason::Moderation))))
             && $this->isAdultVisibleTo($viewer);
     }
 
@@ -356,6 +394,57 @@ class Post extends Model implements HasMedia
     public function isFeatured(): bool
     {
         return $this->featured_at !== null;
+    }
+
+    // --- Oculto ---
+
+    /**
+     * Deja de ser público sin tocar updated_at ni la fecha de publicación. Un post retirado (moderation)
+     * conserva ese motivo aunque después se oculte por otro; la fecha sí se renueva, porque desde ella
+     * cuentan los 30 días. Retirar uno ya oculto no reinicia esa cuenta.
+     */
+    public function hide(PostHiddenReason $reason): void
+    {
+        $this->forceFill([
+            'hidden_at'     => $reason === PostHiddenReason::Moderation ? ($this->hidden_at ?? now()) : now(),
+            'hidden_reason' => $this->hidden_reason === PostHiddenReason::Moderation ? PostHiddenReason::Moderation : $reason,
+        ]);
+
+        static::withoutTimestamps(fn() => $this->save());
+    }
+
+    /** @param PostHiddenReason|null $remaining Si aún debe seguir oculto por otra causa: conserva la fecha */
+    public function unhide(?PostHiddenReason $remaining = null): void
+    {
+        $this->forceFill(['hidden_at' => $remaining ? $this->hidden_at : null, 'hidden_reason' => $remaining]);
+
+        static::withoutTimestamps(fn() => $this->save());
+    }
+
+    /**
+     * Motivo por el que debe seguir oculto al levantar el que tiene (volver a mostrar, levantar un baneo),
+     * según cómo esté su autor ahora; null = puede verse.
+     */
+    public function remainingHiddenReason(User $author): ?PostHiddenReason
+    {
+        return match (true) {
+            $author->deletion_requested_at !== null => PostHiddenReason::AccountDeletion,
+            BannedUser::purgePending($author->email) => PostHiddenReason::Banned,
+            ! $author->hasRoleAtLeast(UserRole::Editor) && (
+                $author->keeps_posts === false
+                || $this->publish_date === null
+                || $this->publish_date > $this->hidden_at->toDateString()
+            ) => PostHiddenReason::AuthorLeft,
+            default => null,
+        };
+    }
+
+    /** Nombre de archivo en las copias (Drive y ZIP). El id evita que dos posts con el mismo título se confundan */
+    public function fileName(string $locale): string
+    {
+        $title = Str::slug(Str::limit($this->getTranslation('title', $locale), 100, '')) ?: 'post';
+
+        return "{$title}-{$this->id}";
     }
 
     // --- Destacados ---

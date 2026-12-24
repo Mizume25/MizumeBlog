@@ -199,7 +199,7 @@ export function InfoTagsContent({ posts, lang, limit = 8 }: InfoTagsContentProps
                             <div
                                 key={i}
                                 title={`${percent}%`}
-                                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs italic capitalize transition-colors
+                                className={`flex max-w-full wrap-anywhere items-center gap-1.5 rounded-2xl border px-2.5 py-1 text-xs italic capitalize transition-colors
                                     ${strong
                                         ? 'bg-card-muted-foreground text-card border-card-muted-foreground'
                                         : 'bg-card-muted text-card-foreground border-card-foreground/40 hover:bg-card-muted-foreground hover:text-card'
@@ -515,16 +515,18 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
             publish: "Publicada",
             draft: "Borrador",
             pending: "Pendiente",
-            trash: "Papelera"
+            trash: "Papelera",
+            withdrawn: "Retirada"
         },
         en: {
             publish: "Published",
             draft: "Draft",
             pending: "Pending",
-            trash: "Trash"
+            trash: "Trash",
+            withdrawn: "Withdrawn"
         }
     }
-    {/* Cuatro estados: Draft | Publish | Pending | Trash (borrado) */ }
+    {/* Cinco estados: Draft | Publish | Pending | Trash (borrado) | Withdrawn (retirado por un administrador) */ }
 
     const DATA = TEXT[lang]
 
@@ -544,6 +546,10 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
         trash: {
             text: DATA.trash,
             css: "text-btn-danger-foreground bg-btn-danger border-btn-danger"
+        },
+        withdrawn: {
+            text: DATA.withdrawn,
+            css: "text-btn-warning-foreground bg-btn-warning border-btn-warning"
         }
     }
     type BadgeStatusType = typeof BadgeStatus.pending
@@ -551,6 +557,8 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
 
     if (post.deleted_at) {
         result = BadgeStatus.trash
+    } else if (post.hidden_reason) {
+        result = BadgeStatus.withdrawn
     } else if (post.publish_date) {
         result = today < publishDay(post.publish_date) ? BadgeStatus.pending : BadgeStatus.publish
     } else {

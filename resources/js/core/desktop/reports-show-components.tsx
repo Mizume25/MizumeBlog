@@ -4,9 +4,9 @@
  */
 
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
-import { DATA_REPORTS_TYPE, REPORT_REASON_TEXT } from "@/constants/reports-constants"
+import { AUTHOR_MESSAGE_MAX, DATA_REPORTS_TYPE, REPORT_OUTCOMES, REPORT_REASON_TEXT } from "@/constants/reports-constants"
 import { MediaTile, MUTED, PostRow, RemovedMediaList, Section } from "@/core/desktop/claims-show-components"
-import { ReportReasonBadge, ReportStatusBadge } from "@/core/desktop/reports-index-components"
+import { ReportDeadline, ReportOutcomeBadge, ReportReasonBadge, ReportStatusBadge } from "@/core/desktop/reports-index-components"
 import useReportResolve from "@/hooks/custom/forms/use-report-resolve"
 import { Lang } from "@/store/lang-store"
 import { ReportRecord } from "@/types/custom/reports-types"
@@ -75,18 +75,29 @@ interface ReportResolutionCardProps {
 }
 
 /**
- * - pendiente → notas + Fundado / Rechazar (con confirmación)
- * - cerrado   → quién, cuándo y sus notas (solo lectura: no se reabre)
+ * - pendiente → resultado, mensaje para el autor y notas internas + Fundado / Rechazar (con confirmación)
+ * - cerrado   → quién, cuándo, el resultado, el mensaje y las notas (solo lectura: no se reabre)
  */
 export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutionCardProps) => {
     const TEXT = DATA.show.resolution
-    const { notes, setNotes, error, processing, close } = useReportResolve(report.id)
+    const { notes, setNotes, outcome, setOutcome, authorMessage, setAuthorMessage, errors, processing, close } = useReportResolve(report.id)
 
     if (!report.reviewable) {
         return (
             <Section title={TEXT.title} className="md:col-span-2">
-                <ReportStatusBadge status={report.status} DATA={DATA} />
+                <div className="flex flex-wrap items-center gap-2">
+                    <ReportStatusBadge status={report.status} DATA={DATA} />
+                    <ReportOutcomeBadge outcome={report.outcome} DATA={DATA} />
+                    <ReportDeadline report={report} overdue={report.overdue} DATA={DATA} />
+                </div>
                 <p className="text-sm">{TEXT.resolvedBy} <strong>{report.resolver?.name ?? "—"}</strong> {TEXT.resolvedAt} {report.resolved_at ?? "—"}</p>
+                {report.author_message && (
+                    <>
+                        <h3 className="font-bold">{TEXT.authorMessage}</h3>
+                        <p className="whitespace-pre-line break-words">{report.author_message}</p>
+                    </>
+                )}
+                <h3 className="font-bold">{TEXT.notes}</h3>
                 <p className="whitespace-pre-line break-words">{report.resolution_notes || <span className={MUTED}>{TEXT.noNotes}</span>}</p>
             </Section>
         )
@@ -97,6 +108,43 @@ export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutio
     return (
         <Section title={TEXT.title} className="md:col-span-2">
             <p className={MUTED}>{TEXT.hint}</p>
+
+            <fieldset className="flex flex-col gap-2">
+                <legend className="mb-2 font-semibold">{TEXT.outcome}</legend>
+                {REPORT_OUTCOMES.map((option) => (
+                    <label key={option} className="flex w-fit cursor-pointer items-center gap-2 text-sm">
+                        <input
+                            type="radio"
+                            name="report-outcome"
+                            checked={outcome === option}
+                            onChange={() => setOutcome(option)}
+                            className="size-4 shrink-0 cursor-pointer"
+                        />
+                        {TEXT.outcomes[option]}
+                    </label>
+                ))}
+                <span role="alert" className="text-xs font-semibold text-btn-danger">{errors.outcome}</span>
+            </fieldset>
+
+            <label htmlFor="report-author-message" className="font-semibold">
+                {TEXT.authorMessage} <span className="text-xs font-normal opacity-80">({TEXT.authorMessageHint})</span>
+            </label>
+            <textarea
+                id="report-author-message"
+                value={authorMessage}
+                onChange={(e) => setAuthorMessage(e.target.value)}
+                maxLength={AUTHOR_MESSAGE_MAX}
+                rows={4}
+                placeholder={TEXT.authorPlaceholder}
+                aria-invalid={errors.author_message ? true : undefined}
+                aria-describedby={errors.author_message ? "report-author-message-error" : undefined}
+                className="w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            />
+            <div className="flex justify-between gap-2 text-xs">
+                <span id="report-author-message-error" role="alert" className="font-semibold text-btn-danger">{errors.author_message}</span>
+                <span className="opacity-80">{authorMessage.length}/{AUTHOR_MESSAGE_MAX}</span>
+            </div>
+
             <label htmlFor="report-notes" className="font-semibold">
                 {TEXT.notes} <span className="text-xs font-normal opacity-80">({TEXT.notesHint})</span>
             </label>
@@ -107,12 +155,12 @@ export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutio
                 maxLength={notesMax}
                 rows={4}
                 placeholder={TEXT.placeholder}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? "report-notes-error" : undefined}
+                aria-invalid={errors.notes ? true : undefined}
+                aria-describedby={errors.notes ? "report-notes-error" : undefined}
                 className="w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
             <div className="flex justify-between gap-2 text-xs">
-                <span id="report-notes-error" role="alert" className="font-semibold text-btn-danger">{error}</span>
+                <span id="report-notes-error" role="alert" className="font-semibold text-btn-danger">{errors.notes}</span>
                 <span className="opacity-80">{notes.length}/{notesMax}</span>
             </div>
             <div className="grid grid-cols-2 gap-3">

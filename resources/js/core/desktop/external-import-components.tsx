@@ -363,7 +363,7 @@ function ConfirmStep({ T, lang, source, preview, form, terms, processing, onBack
                     : (
                         <ul className="flex flex-wrap gap-2">
                             {preview.tags.map((tag) => (
-                                <li key={tag.name} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm">
+                                <li key={tag.name} className="inline-flex max-w-full wrap-anywhere items-center gap-2 rounded-2xl border border-border px-3 py-1 text-sm">
                                     {tag.existing?.name ?? tag.name}
                                     <Badge tone={tag.existing ? "neutral" : "new"}>{tag.existing ? T.confirm.existing : T.confirm.new_tag}</Badge>
                                 </li>

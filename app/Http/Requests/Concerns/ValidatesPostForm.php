@@ -19,8 +19,9 @@ use Illuminate\Validation\Validator;
  * - content: .md opcional en el idioma content_locale. En crear, sin él se empieza de cero.
  * - images: gestor de imágenes (PostGalleryService). La lista es la galería final, en orden.
  *   En editar solo se aplica con sync_gallery = 1 (sin gestor, la galería no se toca).
- * - Publicar (publish_date de hoy o pasada) exige Post::MIN_PUBLISH_LENGTH caracteres de texto.
- *   Con menos solo puede quedar como borrador (sin fecha) o programado (fecha futura).
+ * - Poner fecha (publicar o programar) exige Post::MIN_PUBLISH_LENGTH caracteres de texto: lo programado
+ *   se publica solo. Con menos, solo puede quedar como borrador (sin fecha).
+ *   Un artículo se crea siempre sin fecha (StorePost): solo se comprueba al editarlo.
  *
  * - El tema no cambia de tipo al editar: una biografía sigue siendo la de su autor (es de la comunidad) y un
  *   post de obra no pasa a ser una biografía. Además, su contenido está en carpetas distintas.
@@ -154,9 +155,7 @@ trait ValidatesPostForm
             return;
         }
 
-        $date = $this->input('publish_date');
-
-        if (blank($date) || $date > now()->toDateString()) {
+        if (blank($this->input('publish_date'))) {
             return;
         }
 

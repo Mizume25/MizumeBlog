@@ -39,6 +39,8 @@ export interface ClaimPost {
     subject: string | null,
     owner: UserRef | null,
     published: boolean,
+    /** moderation = retirado por un administrador; los demás, oculto por la baja o el baneo de su autor */
+    hidden_reason: "author_left" | "banned" | "account_deletion" | "moderation" | null,
     /** Borrado (soft delete) después de reclamarlo */
     deleted: boolean,
     /** null si no tiene página pública (p. ej. artículo de autor sin publicar, o borrado) */

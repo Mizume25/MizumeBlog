@@ -11,6 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Crear un artículo desde el taller (panel.posts.store). Reglas en ValidatesPostForm.
  * Las condiciones de post_create se piden en cada post (ValidatesConsentTerms).
+ * Nace siempre como borrador: la fecha se pone al editarlo, cuando ya tiene contenido.
  */
 class StorePost extends FormRequest
 {
@@ -20,6 +21,12 @@ class StorePost extends FormRequest
     public function authorize(): bool
     {
         return $this->user()->can('create', Post::class);
+    }
+
+    /** Una fecha enviada a mano se ignora */
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['publish_date' => null]);
     }
 
     protected function editingPost(): ?Post

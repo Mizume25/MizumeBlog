@@ -177,7 +177,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
               {work.tags.map((tag) => (
                 <span
                   key={tag.id}
-                  className="rounded-lg bg-tag px-2 py-1 text-xs text-tag-foreground @xl:px-3 @xl:text-sm"
+                  className="max-w-full wrap-anywhere rounded-lg bg-tag px-2 py-1 text-xs text-tag-foreground @xl:px-3 @xl:text-sm"
                 >
                   {tag.name}
                 </span>

@@ -14,6 +14,10 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    // public/build/licenses.md: avisos de copyright del JavaScript que se distribuye. Se enlaza en /credits
+    build: {
+        license: { fileName: 'licenses.md' },
+    },
     define: {
         PACKAGE_VERSION: JSON.stringify('3.2.1'),
     },

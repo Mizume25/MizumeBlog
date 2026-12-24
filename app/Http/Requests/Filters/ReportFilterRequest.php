@@ -27,6 +27,7 @@ class ReportFilterRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::enum(ReportStatus::class)],
             'reason' => ['nullable', Rule::enum(ReportReason::class)],
+            'awaiting' => ['nullable', 'boolean'],
         ];
     }
 }

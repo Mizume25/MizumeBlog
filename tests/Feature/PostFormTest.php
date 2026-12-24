@@ -171,36 +171,50 @@ class PostFormTest extends TestCase
 
     // --- Publicar: longitud mínima ---
 
-    public function test_con_poco_contenido_no_se_puede_publicar(): void
+    public function test_se_crea_sin_contenido_y_siempre_como_borrador(): void
     {
-        $this->store(['publish_date' => now()->toDateString()])->assertSessionHasErrors('publish_date');
-        $this->store(['publish_date' => now()->subDay()->toDateString(), 'content' => $this->md('Poco texto')])
-            ->assertSessionHasErrors('publish_date');
+        // Aunque la fecha se envíe a mano
+        $this->store(['publish_date' => now()->toDateString()])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseCount('posts', 0);
+        $this->assertNull(Post::sole()->publish_date);
+        $this->assertFalse(Post::sole()->isPublished());
     }
 
-    public function test_con_poco_contenido_puede_quedar_programado_o_en_borrador(): void
+    public function test_con_poco_contenido_no_se_publica_ni_se_programa(): void
     {
-        $this->store(['publish_date' => now()->addWeek()->toDateString()])->assertSessionHasNoErrors();
+        $post = $this->ownPost();
 
-        $this->assertDatabaseCount('posts', 1);
+        $this->update($post, ['publish_date' => now()->toDateString()])->assertSessionHasErrors('publish_date');
+        $this->update($post, ['publish_date' => now()->subDay()->toDateString(), 'content' => $this->md('Poco texto')])
+            ->assertSessionHasErrors('publish_date');
+        $this->update($post, ['publish_date' => now()->addWeek()->toDateString()])->assertSessionHasErrors('publish_date');
+        $this->update($post, ['publish_date' => now()->addWeek()->toDateString(), 'content' => $this->md($this->longText())])
+            ->assertSessionHasNoErrors();
     }
 
     public function test_las_imagenes_no_cuentan_como_contenido(): void
     {
         $images = str_repeat('![una imagen con un texto alternativo largo](https://example.com/a.png) ', 30);
 
-        $this->store(['publish_date' => now()->toDateString(), 'content' => $this->md($images)])
+        $this->update($this->ownPost(), ['publish_date' => now()->toDateString(), 'content' => $this->md($images)])
             ->assertSessionHasErrors('publish_date');
     }
 
-    public function test_con_contenido_suficiente_se_publica(): void
+    public function test_creado_escribe_su_contenido_y_despues_lo_publica(): void
     {
-        $this->store(['publish_date' => now()->toDateString(), 'content' => $this->md($this->longText())])
-            ->assertSessionHasNoErrors();
+        $this->store()->assertSessionHasNoErrors();
+        $post = Post::sole();
 
-        $this->assertTrue(Post::sole()->isPublished());
+        // Su autor lo abre en borrador y guarda desde el editor
+        $this->get(route('works.posts.show', [$this->work, $post]))->assertOk();
+        $this->putJson(route('works.posts.content.update', [$this->work, $post]), [
+            'content' => $this->longText(),
+            'locale'  => 'es',
+            'version' => app(MarkdownService::class)->source($post, 'es')['version'],
+        ])->assertOk();
+
+        $this->update($post, ['publish_date' => now()->toDateString()])->assertSessionHasNoErrors();
+        $this->assertTrue($post->fresh()->isPublished());
     }
 
     // --- Editar ---

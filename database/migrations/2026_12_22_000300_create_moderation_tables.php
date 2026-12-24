@@ -56,6 +56,12 @@ return new class extends Migration
             $table->foreignId('resolved_by')->nullable()->constrained('users')->restrictOnDelete()->cascadeOnUpdate();
             $table->text('resolution_notes')->nullable();
             $table->timestamp('resolved_at')->nullable();
+            // Si es fundado: resultado (ReportOutcome), mensaje al autor y su plazo para corregir
+            $table->string('outcome', 20)->nullable();
+            $table->text('author_message')->nullable();
+            $table->timestamp('author_due_at')->nullable();
+            $table->timestamp('author_done_at')->nullable();
+            $table->timestamp('ignored_checked_at')->nullable(); // plazo vencido ya atendido: una sola vez
             $table->timestamps();
         });
 
@@ -120,7 +126,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        /** Faltas automáticas y manuales, con gravedad y caducidad. Borrar la cuenta o el post las borra */
+        /** Faltas automáticas, con gravedad y caducidad. Borrar la cuenta las borra; si se borra el post, se quedan sin él */
         Schema::create('violation_logs', function (Blueprint $table) {
             $table->id();
             $table->string('action');                           // ViolationType
@@ -139,6 +145,7 @@ return new class extends Migration
             $table->string('ip_address')->nullable()->index();
             $table->text('reason');
             $table->timestamp('expires_at')->nullable();
+            $table->timestamp('purge_at')->nullable();          // permanentes: cuándo se borra su contenido
             $table->foreignId('banned_by')->nullable()->constrained('users');
             $table->timestamps();
         });

@@ -249,7 +249,7 @@ const Badge = ({ tag, selectTag, setTag }: BadgeProps) => {
     const CHECKED = selectTag?.id === tag.id ? "bg-card-foreground text-card hover:bg-accent-foreground hover:text-accent" : "bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground"
 
     return (
-        <div className={`font-bold italic p-4 rounded-2xl w-full min-w-0 cursor-pointer duration-300 transition-transform hover:scale-105 text-center ${CHECKED}`}
+        <div className={`font-bold italic p-4 rounded-2xl w-full min-w-0 wrap-anywhere cursor-pointer duration-300 transition-transform hover:scale-105 text-center ${CHECKED}`}
         onClick={() => setTag(tag)}
         >
             {tag.name}

@@ -23,6 +23,6 @@ Se puede discutir de libros, anime o manga sin faltar al respeto. No se permite 
 No uses bots ni programas que copien el contenido o envíen peticiones en masa, y no intentes entrar en zonas sin permiso.
 
 ### 2.3 Darte de baja
-Puedes eliminar tu cuenta desde [su configuración](/settings/profile) o pidiéndolo a contacto@mizumeblog.es. Qué ocurre con tus datos está en la [política de privacidad](/legal/politica-privacidad).
+Puedes eliminar tu cuenta desde [su configuración](/settings/profile) o pidiéndolo a contacto@mizumeblog.es. Se borran también tus publicaciones y tus comentarios; antes te enviamos por correo una copia de tus publicaciones. Si eres editor y solo quieres dejar de publicar, puedes dejar el rol y conservar la cuenta. Qué ocurre con tus datos está en la [política de privacidad](/legal/politica-privacidad).
 
 Las normas completas están en los [términos y condiciones](/legal/terminos-condiciones), que son los que mandan.

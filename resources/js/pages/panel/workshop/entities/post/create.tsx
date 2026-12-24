@@ -4,16 +4,16 @@ import usePostForm from "@/hooks/custom/forms/use-post-form"
 import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
-import { PostProps } from "@/types/custom/post-types"
 import { Head } from "@inertiajs/react"
 
 
 /**
  * panel/workshop/entities/post/create: crea un artículo.
  * El gestor de imágenes empieza vacío: las que se suben se ordenan y se editan antes de enviar,
- * y el .md (opcional) las cita por su nombre de archivo. Al crear se pasa a editar el post.
+ * y el .md (opcional) las cita por su nombre de archivo.
+ * Sin fecha: nace como borrador. Al crear se pasa a editar el post, donde se escribe y se publica.
  */
-function PostCreate({ minPublishLength }: PostProps) {
+function PostCreate() {
 
     const lang = useLangStore((l) => l.lang)
 
@@ -47,7 +47,6 @@ function PostCreate({ minPublishLength }: PostProps) {
                 processing={processing}
                 head={DATA.head}
                 submitLabel={DATA.form.submit.create}
-                minPublishLength={minPublishLength}
             />
         </BlogLayout>
     )

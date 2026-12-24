@@ -9,8 +9,8 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Aviso de baneo automático: temporal (hasta una fecha) o permanente. Dice que es automático
- * y que una persona lo revisa si se escribe al correo de reclamaciones.
+ * Aviso de baneo, temporal (hasta una fecha) o permanente. El automático dice que lo es; el de un administrador
+ * (banned_by) lleva su motivo. Los permanentes avisan de cuándo se borra el contenido.
  */
 class BannedNotification extends Notification implements ShouldQueue
 {
@@ -31,14 +31,27 @@ class BannedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $line = $this->ban->isPermanent()
-            ? __('strikes.mail.ban_permanent')
-            : __('strikes.mail.ban_temporary', ['date' => $this->ban->expires_at->format('d/m/Y')]);
+        $manual = $this->ban->banned_by !== null;
+        $key = 'strikes.mail.ban_' . ($manual ? 'manual_' : '') . ($this->ban->isPermanent() ? 'permanent' : 'temporary');
 
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject(__('strikes.mail.ban_subject'))
             ->greeting(__('strikes.mail.greeting', ['name' => $notifiable->name]))
-            ->line($line)
-            ->line(__('strikes.mail.ban_automatic', ['email' => config('mail.claims')]));
+            ->line(__($key, ['date' => $this->ban->expires_at?->format('d/m/Y')]));
+
+        if ($manual) {
+            $mail->line(__('strikes.mail.ban_reason'));
+
+            // Una línea por párrafo: MailMessage junta los saltos de línea
+            foreach (preg_split('/\R+/u', trim($this->ban->reason)) as $paragraph) {
+                $mail->line($paragraph);
+            }
+        }
+
+        if ($this->ban->isPermanent() && $this->ban->purge_at) {
+            $mail->line(__('strikes.mail.ban_purge', ['date' => $this->ban->purge_at->format('d/m/Y')]));
+        }
+
+        return $mail->line(__('strikes.mail.' . ($manual ? 'ban_contact' : 'ban_automatic'), ['email' => config('mail.claims')]));
     }
 }

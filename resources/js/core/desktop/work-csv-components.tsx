@@ -263,7 +263,7 @@ function Chips({ label, children }: { label: string, children: ReactNode }) {
 /** Nuevo = se creará con la obra; si no, se reutiliza la ficha que ya existe */
 function Chip({ isNew, newLabel, T, children }: { isNew: boolean, newLabel: string, T: Texts, children: ReactNode }) {
     return (
-        <li className={cn("rounded-full px-2 py-0.5 text-xs font-bold", isNew ? "bg-mizume-tertiary text-mizume-tertiary-foreground" : "border border-border")}>
+        <li className={cn("max-w-full wrap-anywhere rounded-2xl px-2 py-0.5 text-xs font-bold", isNew ? "bg-mizume-tertiary text-mizume-tertiary-foreground" : "border border-border")}>
             {children}
             <span className="sr-only"> ({isNew ? newLabel : T.preview.existing})</span>
             {isNew && <span aria-hidden="true"> · {newLabel}</span>}

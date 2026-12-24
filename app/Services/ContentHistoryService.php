@@ -78,6 +78,12 @@ class ContentHistoryService
 
     private function directory(Post $post, string $locale): string
     {
-        return "history/{$post->id}-{$post->code}/{$locale}";
+        return $this->folder($post) . "/{$locale}";
+    }
+
+    /** Carpeta del historial de un post, con todos sus idiomas */
+    public function folder(Post $post): string
+    {
+        return "history/{$post->id}-{$post->code}";
     }
 }

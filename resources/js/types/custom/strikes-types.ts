@@ -5,7 +5,7 @@
 export type StrikeSeverity = "light" | "medium" | "severe"
 
 export type ViolationType =
-    | "comment_profanity" | "rate_limit" | "report_minor" | "discarded_entry"
+    | "comment_profanity" | "rate_limit" | "report_minor" | "report_ignored" | "discarded_entry"
     | "api_abuse" | "spam" | "copyright" | "vandalism" | "unauthorized_access"
     | "offensive_content"
 
@@ -35,6 +35,7 @@ export interface StrikesProps {
 
 /** auth/banned */
 export interface BannedProps {
-    ban: { permanent: boolean, until: string | null },
+    /** reason: lo que escribió el administrador; null = bloqueo automático por faltas */
+    ban: { permanent: boolean, until: string | null, reason?: string | null },
     contact: string,
 }

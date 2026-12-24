@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\PostHiddenReason;
 use App\Enums\ViolationSeverity;
 use App\Enums\ViolationType;
 use App\Models\BannedUser;
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Throwable;
 
 /**
- * Faltas automáticas: cada acción de mala fe se registra aquí, nadie las pone a mano.
+ * Faltas automáticas: cada acción de mala fe se registra aquí, nadie las pone a mano. Los baneos sí pueden ser
+ * también de un administrador (AccountModerationService).
  *
  * 10 leves → baneo temporal; 5 medias o 2 severas → permanente (config/strikes.php).
  * Cada falta caduca a los 3 meses. Los administradores nunca reciben faltas ni baneos.
@@ -33,8 +35,11 @@ class StrikeService
      *
      * Si es la misma falta que otra reciente (cooldown) o ya hay una activa del mismo post (decisiones de
      * moderación), no crea otra: la devuelve, con wasRecentlyCreated = false.
+     * Si la falta provoca un baneo, la devuelta lleva la relación `causedBan`.
+     *
+     * @param bool $notifyStrike false: no manda el correo de la falta (va dentro de otro). El del baneo sale siempre
      */
-    public function record(User $user, ViolationType $type, ?Post $post = null, int $attempts = 1): ?ViolationLog
+    public function record(User $user, ViolationType $type, ?Post $post = null, int $attempts = 1, bool $notifyStrike = true): ?ViolationLog
     {
         if ($user->isAdmin()) {
             return null;
@@ -42,7 +47,7 @@ class StrikeService
 
         $notify = null;
 
-        $log = DB::transaction(function () use ($user, $type, $post, $attempts, &$notify) {
+        $log = DB::transaction(function () use ($user, $type, $post, $attempts, $notifyStrike, &$notify) {
             // Un solo hilo a la vez por usuario: los contadores y el baneo no se pisan
             User::whereKey($user->id)->lockForUpdate()->value('id');
 
@@ -67,15 +72,19 @@ class StrikeService
 
             $notify = match (true) {
                 $ban !== null => new BannedNotification($ban),
-                $log->severity !== ViolationSeverity::Light => new StrikeNotification($log, $this->count($user, $log->severity)),
+                $notifyStrike && $log->severity !== ViolationSeverity::Light => new StrikeNotification($log, $this->count($user, $log->severity)),
                 default => null,
             };
+
+            if ($ban !== null) {
+                $log->setRelation('causedBan', $ban);
+            }
 
             return $log;
         });
 
         if ($notify && $log->wasRecentlyCreated) {
-            $user->notify($notify->locale(app()->getLocale())->afterCommit());
+            $user->notify($notify->locale($user->mailLocale())->afterCommit());
         }
 
         return $log;
@@ -142,12 +151,19 @@ class StrikeService
         ];
     }
 
-    /** Levanta los baneos en vigor y da por caducadas sus faltas (la decisión de un administrador) */
+    /**
+     * Levanta los baneos en vigor y da por caducadas sus faltas (la decisión de un administrador). Se cancela el
+     * borrado y vuelven a verse los posts ocultos por el baneo, salvo que deban seguir ocultos por otra causa.
+     */
     public function lift(User $user): void
     {
         DB::transaction(function () use ($user) {
             BannedUser::forEmail($user->email)->active()->update(['expires_at' => now()]);
+            BannedUser::forEmail($user->email)->update(['purge_at' => null]);
             ViolationLog::forUser($user)->active()->update(['expires_at' => now()]);
+
+            Post::withTrashed()->ownedBy($user)->where('hidden_reason', PostHiddenReason::Banned)->get()
+                ->each(fn(Post $post) => $post->unhide($post->remainingHiddenReason($user)));
         });
     }
 
@@ -192,6 +208,11 @@ class StrikeService
     /** La falta anterior de la que esta es repetición, si la hay */
     private function repeated(User $user, ViolationType $type, ?Post $post): ?ViolationLog
     {
+        // Una por reporte: de eso se encarga ReportService. Ni se juntan entre reportes ni las frena el cooldown
+        if ($type === ViolationType::ReportIgnored) {
+            return null;
+        }
+
         $query = ViolationLog::forUser($user)->where('action', $type)->latest('id');
 
         if ($type->isPostModeration()) {
@@ -218,12 +239,21 @@ class StrikeService
 
         $days = (int) config('strikes.ban_days');
 
-        return BannedUser::create([
+        // Nunca dos en vigor: el permanente sustituye al temporal
+        BannedUser::forEmail($user->email)->active()->update(['expires_at' => now()]);
+
+        $ban = BannedUser::create([
             'email'      => $user->email,
             'reason'     => __("strikes.reason.{$log->severity->value}", ['count' => $log->severity->limit(), 'days' => $days], config('app.locale')),
             'banned_by'  => null,
             'expires_at' => $permanent ? null : now()->addDays($days),
         ]);
+
+        if ($permanent) {
+            $ban->schedulePurge($user);
+        }
+
+        return $ban;
     }
 
     private function lastAutomaticBan(User $user): mixed

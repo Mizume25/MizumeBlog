@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ConsentTermController;
 use App\Http\Controllers\Admin\EditorRequestController;
 use App\Http\Controllers\Admin\EntityRevisionController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\PostModerationController;
 use App\Http\Controllers\Admin\HomeWorkController;
 use App\Http\Controllers\Admin\QuoteController;
 use App\Http\Controllers\Admin\ScheduleController;
@@ -34,9 +35,12 @@ Route::put('backoffice/home-works', [HomeWorkController::class, 'update'])->name
 Route::put('backoffice/schedule/home-works', [ScheduleController::class, 'homeWorks'])->name('backoffice.schedule.home-works');
 
 /**
- * Usuarios (pestaña admin): rol y cupo de destacados
+ * Usuarios (pestaña admin): rol, cupo de destacados, baneos y borrado de cuentas
  */
 Route::put('backoffice/users/{user}', [UserController::class, 'update'])->name('backoffice.users.update');
+Route::put('backoffice/users/{user}/ban', [UserController::class, 'ban'])->name('backoffice.users.ban');
+Route::delete('backoffice/users/{user}/ban', [UserController::class, 'unban'])->name('backoffice.users.unban');
+Route::delete('backoffice/users/{user}', [UserController::class, 'destroy'])->name('backoffice.users.destroy');
 
 /**
  * Solicitudes de editor: la lista es la pestaña backoffice.requests, y se resuelven en ella
@@ -48,6 +52,14 @@ Route::put('backoffice/requests/{editorRequest}', [EditorRequestController::clas
  */
 Route::get('backoffice/policies/create', [PostController::class, 'createPolicy'])->name('backoffice.policies.create');
 Route::post('backoffice/policies', [PostController::class, 'storePolicy'])->name('backoffice.policies.store');
+
+/**
+ * Retirar un artículo de obra sin mandarlo a la papelera (su autor no puede recuperarlo) y volver a mostrarlo
+ */
+Route::prefix('backoffice/posts/{post}')->controller(PostModerationController::class)->name('backoffice.posts.')->group(function () {
+    Route::put('/withdraw', 'withdraw')->name('withdraw');
+    Route::put('/republish', 'republish')->name('republish');
+});
 
 /**
  * Citas: se gestionan en un diálogo de la pestaña admin (la lista es su prop opcional `quotes`)

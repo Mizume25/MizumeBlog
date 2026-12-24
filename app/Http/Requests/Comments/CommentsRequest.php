@@ -30,7 +30,11 @@ class CommentsRequest extends FormRequest
             'body'      => ['required', 'string', 'min:5', 'max:' . Comment::MAX_LENGTH],
             // Solo donde se puede leer: ni borradores ajenos ni posts de la papelera
             'post_id'   => ['bail', 'required', 'integer', function (string $attribute, mixed $value, Closure $fail) {
-                if (! Post::find($value)?->isVisibleTo($this->user())) {
+                $post = Post::find($value);
+
+                // Uno oculto lo abre un administrador solo para revisarlo: no se comenta
+                if (! $post?->isVisibleTo($this->user())
+                    || ($post->hidden_at !== null && ! $post->canBeWrittenBy($this->user()))) {
                     $fail('validation.exists')->translate();
                 }
             }],

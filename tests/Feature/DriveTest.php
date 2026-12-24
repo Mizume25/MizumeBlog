@@ -131,7 +131,7 @@ class DriveTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create());
         $this->get(route('drive.show'))->assertOk();
-        $this->put(route('panel.backoffice.users.update', $this->user), ['role' => 'user', 'featured_quota' => 0])->assertSessionHas('success');
+        $this->put(route('panel.backoffice.users.update', $this->user), ['role' => 'user', 'featured_quota' => 0, 'reason' => 'Inactividad'])->assertSessionHas('success');
 
         $this->assertSame([self::TOKEN], $this->drive->revoked);
         $this->assertSame([], $this->drive->deleted);
@@ -157,6 +157,7 @@ class DriveTest extends TestCase
     public function test_borrar_la_cuenta_revoca_el_permiso_aunque_google_falle(): void
     {
         $this->connection();
+        User::factory()->admin()->create(); // hereda las páginas y citas que tuviera la cuenta
         $this->drive->failOn = ['revoke' => DriveError::Temporary];
 
         $this->delete(route('profile.destroy'), ['password' => 'password'])->assertRedirect('/');
@@ -173,6 +174,9 @@ class DriveTest extends TestCase
         $draft = $this->makePost('Borrador', ['es'], ['publish_date' => null]);
         $future = $this->makePost('Programado', ['en'], ['publish_date' => now()->addWeek()->toDateString()]);
         $this->makePost('Ajeno', user: User::factory()->editor()->create());
+        // Oculto: va con los borradores
+        $withdrawn = $this->makePost('Retirado');
+        $withdrawn->hide(\App\Enums\PostHiddenReason::Moderation);
         $this->makePost('Papelera')->delete();
         $both->addMedia(UploadedFile::fake()->image('foto.jpg'))->usingName('foto')->toMediaCollection('gallery');
 
@@ -184,10 +188,12 @@ class DriveTest extends TestCase
             "{$root}/PDFs/dos-idiomas-{$both->id}-es.pdf",
             "{$root}/PDFs/dos-idiomas-en-{$both->id}-en.pdf",
             "{$root}/PDFs/Borradores/borrador-{$draft->id}-es.pdf",
+            "{$root}/PDFs/Borradores/retirado-{$withdrawn->id}-es.pdf",
             "{$root}/PDFs/Borradores/programado-en-{$future->id}-en.pdf",
             "{$root}/Markdown/dos-idiomas-{$both->id}-es.md",
             "{$root}/Markdown/dos-idiomas-en-{$both->id}-en.md",
             "{$root}/Markdown/Borradores/borrador-{$draft->id}-es.md",
+            "{$root}/Markdown/Borradores/retirado-{$withdrawn->id}-es.md",
             "{$root}/Markdown/Borradores/programado-en-{$future->id}-en.md",
         ], array_keys($this->drive->tree()));
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ArticleType;
 use App\Enums\ClaimStatus;
 use App\Enums\PostType;
 use App\Enums\ReportStatus;
@@ -37,6 +38,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -85,13 +87,18 @@ class BackofficeController extends Controller
      */
     private function users(array $filters): LengthAwarePaginator
     {
+        $admin = Auth::user();
+
         $search = $filters['search'] ?? null;
         $role   = $filters['role'] ?? null;
 
-        return User::query()
-            ->select(['id', 'uuid', 'name', 'email', 'role', 'avatar', 'featured_quota', 'email_verified_at', 'created_at'])
+        $paginated = User::query()
+            ->select(['id', 'uuid', 'name', 'email', 'role', 'avatar', 'featured_quota', 'email_verified_at', 'created_at', 'deletion_requested_at'])
             ->withCount([
                 'posts',
+                // Lo que se borraría con la cuenta o con un baneo permanente: artículos de obra, también en la papelera
+                'posts as erasable_posts_count' => fn(Builder $q) => $q->withTrashed()->ofArticleType(ArticleType::Work),
+                'comments',
                 // Destacados que consumen cupo: los puestos por el propio autor (una sola consulta para toda la página)
                 'posts as featured_count' => fn(Builder $q) => $q->featured(),
                 // Faltas activas por gravedad (en la misma consulta)
@@ -110,8 +117,16 @@ class BackofficeController extends Controller
             ->when(filled($role), fn(Builder $query) => $query->where('role', $role))
             ->latest()
             ->paginate(8)
-            ->withQueryString()
-            ->through(fn(User $user) => [
+            ->withQueryString();
+
+        // Los baneos en vigor de la página, en una sola consulta: el permanente y, si no, el que dura más
+        $bans = BannedUser::query()->active()
+            ->whereIn('email', $paginated->getCollection()->pluck('email'))
+            ->get()
+            ->groupBy('email')
+            ->map(fn(Collection $bans) => $bans->first->isPermanent() ?? $bans->sortByDesc('expires_at')->first());
+
+        return $paginated->through(fn(User $user) => [
                 'id'                => $user->id,
                 'uuid'              => $user->uuid,
                 'name'              => $user->name,
@@ -124,6 +139,18 @@ class BackofficeController extends Controller
                 'created_at'        => $user->created_at?->format('Y-m-d'),
                 'posts_count'       => $user->posts_count,
                 'banned'            => (bool) $user->banned,
+                'erasable_posts_count' => $user->erasable_posts_count,
+                'comments_count'    => $user->comments_count,
+                'ban'               => ($ban = $bans->get($user->email)) ? [
+                    'permanent' => $ban->isPermanent(),
+                    'until'     => $ban->expires_at?->format('Y-m-d'),
+                    'reason'    => $ban->reason,
+                    'manual'    => $ban->banned_by !== null,
+                    'purge_at'  => $ban->purge_at?->format('Y-m-d'),
+                ] : null,
+                'deletion_requested' => $user->deletion_requested_at !== null,
+                // Banear y borrar: ni a otro administrador ni a uno mismo
+                'can_moderate'       => ! $user->isAdmin() && ! $user->is($admin),
                 'strikes'           => [
                     'light'  => $user->light_strikes,
                     'medium' => $user->medium_strikes,
@@ -246,6 +273,11 @@ class BackofficeController extends Controller
                 'post_title'  => $report->posts->first()?->title,
                 'media_count' => $report->media_count,
                 'created_at'  => $report->created_at?->format('Y-m-d'),
+                'outcome'        => $report->outcome,
+                'author_message' => $report->author_message,
+                'author_due_at'  => $report->author_due_at?->format('Y-m-d'),
+                'author_done_at' => $report->author_done_at?->format('Y-m-d'),
+                'overdue'        => $report->isOverdue(),
             ]);
 
         return Inertia::render('panel/backoffice/reports', [

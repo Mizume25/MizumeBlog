@@ -10,15 +10,20 @@ import { Label } from '@/components/ui/label';
 import HeadingSmall from '@/components/heading-small';
 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { EDITOR_ROLE_DATA } from '@/constants/editor-role-constants';
 import { PROFILE_DATA_TYPE } from '@/constants/profile-constants';
 import { Lang } from '@/store/lang-store';
+import type { AccountSummary } from '@/types/custom/profile-types';
 
 interface DeleteUserPorps {
     DATA:PROFILE_DATA_TYPE,
-    lang: Lang
+    lang: Lang,
+    summary: AccountSummary,
+    isEditor: boolean
 }
 
-export default function DeleteUser({ DATA , lang} : DeleteUserPorps) {
+export default function DeleteUser({ DATA, lang, summary, isEditor }: DeleteUserPorps) {
+    const TEXT = EDITOR_ROLE_DATA[lang].deletion;
     const passwordInput = useRef<HTMLInputElement>(null);
     const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm({ password: '' });
 
@@ -37,6 +42,15 @@ export default function DeleteUser({ DATA , lang} : DeleteUserPorps) {
         clearErrors();
         reset();
     };
+
+    // Primero otro administrador tiene que quitarle el rol: la web no puede quedarse sin ninguno
+    if (summary.isAdmin) {
+        return (
+            <div className="space-y-6 bg-mizume-fourthary p-4 rounded-xl">
+                <HeadingSmall title={DATA.profile.delete.title} description={TEXT.admin} />
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-6 bg-mizume-fourthary p-4 rounded-xl">
@@ -58,6 +72,11 @@ export default function DeleteUser({ DATA , lang} : DeleteUserPorps) {
                         <DialogDescription className="text-mizume-secondary-foreground/80">
                           {DATA.profile.delete.modal.message}
                         </DialogDescription>
+                        <ul className="list-disc space-y-1 pl-5 text-sm">
+                            <li>{TEXT.loses(summary.posts, summary.comments, summary.contributions)}</li>
+                            {summary.posts > 0 && <li>{TEXT.copy}</li>}
+                            {isEditor && <li>{TEXT.alternative}</li>}
+                        </ul>
                         <form className="space-y-6" onSubmit={deleteUser}>
                             <div className="grid gap-2">
                                 <Label htmlFor="password" className="sr-only">

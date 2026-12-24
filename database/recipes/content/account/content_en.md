@@ -23,6 +23,6 @@ You can argue about books, anime or manga without being disrespectful. Harassmen
 Don't use bots or programs that copy the content or send mass requests, and don't try to enter areas without permission.
 
 ### 2.3 Closing your account
-You can delete your account from [its settings](/settings/profile) or by asking at contacto@mizumeblog.es. What happens to your data is explained in the [privacy policy](/legal/politica-privacidad).
+You can delete your account from [its settings](/settings/profile) or by asking at contacto@mizumeblog.es. Your posts and comments are deleted too; we email you a copy of your posts first. If you are an editor and only want to stop publishing, you can leave the role and keep your account. What happens to your data is explained in the [privacy policy](/legal/politica-privacidad).
 
 The full rules are in the [terms and conditions](/legal/terminos-condiciones), which prevail.

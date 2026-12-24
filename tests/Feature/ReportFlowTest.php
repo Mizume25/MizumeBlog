@@ -133,7 +133,7 @@ class ReportFlowTest extends TestCase
         $this->actingAs($admin)->put(route('panel.backoffice.reports.reject', $report), ['notes' => ''])
             ->assertSessionHasErrors('notes');
 
-        $this->actingAs($admin)->put(route('panel.backoffice.reports.resolve', $report), ['notes' => 'Retirado el spoiler.'])
+        $this->actingAs($admin)->put(route('panel.backoffice.reports.resolve', $report), ['notes' => 'Retirado el spoiler.', 'outcome' => 'corrected'])
             ->assertSessionHas('success');
 
         $report->refresh();

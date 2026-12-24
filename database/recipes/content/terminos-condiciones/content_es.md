@@ -9,7 +9,7 @@ Estos términos regulan el uso de https://mizumeblog.es («el sitio»), cuyo tit
 El sitio ofrece contenido de lectura gratuito, comentarios y, para usuarios registrados, funciones de cuenta. El titular puede modificar, suspender o retirar cualquier parte del servicio, con o sin aviso previo, cuando exista una razón técnica, legal o de seguridad.
 
 ### 1.3 Cuentas de usuario
-Debes tener al menos **14 años** para registrarte; por eso te pedimos la fecha de nacimiento, también si entras con Google. La información que facilites debe ser veraz y mantenerse actualizada. Eres responsable de custodiar tus credenciales y de lo que ocurra desde tu cuenta; avísanos en contacto@mizumeblog.es si sospechas un acceso no autorizado. No puedes ceder tu cuenta ni crear cuentas para eludir un bloqueo. Puedes darte de baja en cualquier momento desde [la configuración de tu cuenta](/settings/profile) o escribiendo a contacto@mizumeblog.es; si tienes publicaciones, solo por correo.
+Debes tener al menos **14 años** para registrarte; por eso te pedimos la fecha de nacimiento, también si entras con Google. La información que facilites debe ser veraz y mantenerse actualizada. Eres responsable de custodiar tus credenciales y de lo que ocurra desde tu cuenta; avísanos en contacto@mizumeblog.es si sospechas un acceso no autorizado. No puedes ceder tu cuenta ni crear cuentas para eludir un bloqueo. Puedes darte de baja en cualquier momento desde [la configuración de tu cuenta](/settings/profile) o escribiendo a contacto@mizumeblog.es. Con la cuenta se borran tus publicaciones y tus comentarios; antes te enviamos una copia de tus publicaciones.
 
 ## 2. Comentarios, editores y uso del sitio
 
@@ -37,21 +37,31 @@ Los editores reciben privilegios para publicar y gestionar contenido. Deben usar
 
 El uso indebido puede dar lugar a la retirada inmediata de privilegios, la suspensión de la cuenta y, cuando proceda, acciones legales. Las actuaciones de los editores pueden registrarse con fines de seguridad (ver Política de Privacidad).
 
+**Dejar de ser editor.** Puedes dejarlo cuando quieras desde [la configuración de tu cuenta](/settings/profile), y un administrador puede retirarte el rol. En ambos casos te enviamos por correo un enlace para descargar tus publicaciones, válido 30 días, y ocurre lo siguiente:
+
+- **Tus publicaciones siguen visibles con tu nombre** si así lo tienes marcado en tu perfil, que es la opción inicial. Si no, se ocultan y se borran a los 30 días. Puedes cambiarlo cuando quieras.
+- **Tus borradores y publicaciones programadas** se borran a los 30 días.
+- **Las fichas y las biografías** son de la comunidad y se quedan.
+
+Si vuelves a ser editor antes de los 30 días, recuperas lo que estuviera pendiente de borrar.
+
 ### 2.3 Uso aceptable del sitio
 No está permitido enviar peticiones en volumen que sobrecarguen el sitio, ni usar bots, scraping masivo o herramientas automatizadas sin autorización. Tampoco está permitido intentar acceder a áreas, cuentas o datos para los que no tengas permiso, probar vulnerabilidades sin autorización o interferir en el funcionamiento del sitio o en sus sistemas de seguridad.
 
 ## 3. Seguridad, responsabilidad y condiciones generales
 
 ### 3.1 Medidas de seguridad, bloqueo y suspensión
-Para proteger el sitio y a sus usuarios, el titular puede **bloquear direcciones IP, suspender o cancelar cuentas** y conservar los registros necesarios como prueba cuando detecte un uso abusivo o fraudulento. Los bloqueos de direcciones IP los decide una persona; los de cuentas pueden ser automáticos, por acumular faltas.
+Para proteger el sitio y a sus usuarios, el titular puede **bloquear direcciones IP, suspender o cancelar cuentas** y conservar los registros necesarios como prueba cuando detecte un uso abusivo o fraudulento. Los bloqueos de direcciones IP los decide una persona; los de cuentas pueden ser automáticos, por acumular faltas, o decidirlos un administrador ante un incumplimiento grave o que el sistema automático no detecta.
 
 **Sistema de faltas.** Algunos usos indebidos añaden una falta a tu cuenta de forma automática. Cada falta caduca a los 3 meses y puedes consultar las tuyas en [la configuración de tu cuenta](/settings/strikes).
 
 | Gravedad | Ejemplos | Consecuencia |
 | :--- | :--- | :--- |
-| **Leve** | Palabras ofensivas en un comentario, insistir tras superar los límites de peticiones, un reporte confirmado por spoiler o información falsa, una ficha nueva descartada por un administrador | 10 faltas: bloqueo de 7 días |
+| **Leve** | Palabras ofensivas en un comentario, insistir tras superar los límites de peticiones, un reporte confirmado por spoiler o información falsa, no corregir a tiempo lo que se te pide tras un reporte, una ficha nueva descartada por un administrador | 10 faltas: bloqueo de 7 días |
 | **Media** | Abusar del buscador de servicios externos, spam confirmado, una reclamación de derechos aceptada sobre tu publicación, borrar fichas válidas, intentar de forma repetida acciones sin permiso | 5 faltas: bloqueo permanente |
 | **Severa** | Publicar contenido ofensivo u obsceno, confirmado por un administrador | 2 faltas: bloqueo permanente |
+
+**Qué pasa con tu contenido.** Un bloqueo temporal no lo cambia. Con uno permanente, tus publicaciones se ocultan y, a los 30 días, se borran junto con tus comentarios. Si el bloqueo se levanta antes, vuelven a verse.
 
 **Cómo reclamar.** Si no estás de acuerdo con una falta o con un bloqueo, escribe a contacto@mizumeblog.es indicando tu cuenta o IP y el momento aproximado. Lo revisará una persona, que puede anularlo.
 
@@ -70,4 +80,4 @@ Podemos actualizar estos términos y avisaremos de los cambios relevantes en el 
 ### 3.6 Legislación aplicable y contacto
 Estos términos se rigen por la legislación española. Para cualquier controversia, serán competentes los juzgados y tribunales de Tarragona, salvo que la ley atribuya otro fuero; si eres consumidor, se aplicará el fuero que la ley te reconozca. Contacto: contacto@mizumeblog.es.
 
-**Última actualización:** 20 de diciembre de 2026
+**Última actualización:** 23 de diciembre de 2026

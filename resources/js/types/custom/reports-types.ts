@@ -3,7 +3,7 @@
  * y backoffice (BackofficeController::reports, Admin\ReportController::show)
  */
 
-import type { ReportReasonType, ReportStatusType } from "@/constants/reports-constants"
+import type { ReportOutcomeType, ReportReasonType, ReportStatusType } from "@/constants/reports-constants"
 import type { Paginated, User } from "../definitions"
 import type { BackofficeContextProps } from "./backoffice-types"
 import type { ClaimMedia, ClaimPost, RemovedMedia } from "./claims-types"
@@ -18,8 +18,21 @@ export interface ReportFormProps {
     limits: { messageMin: number, messageMax: number },
 }
 
+/** Resultado de un reporte fundado y plazo del autor. Todo null si está pendiente o rechazado */
+export interface ReportOutcomeFields {
+    outcome: ReportOutcomeType | null,
+    /** Lo que se le dijo al autor */
+    author_message: string | null,
+    /** "Y-m-d". Solo en author_action */
+    author_due_at: string | null,
+    /** "Y-m-d". Cuándo avisó de que lo había corregido */
+    author_done_at: string | null,
+}
+
 /** Fila de la lista */
-export interface ReportListItem {
+export interface ReportListItem extends ReportOutcomeFields {
+    /** Pasó el plazo sin que el autor avisara */
+    overdue: boolean,
     id: number,
     reason: ReportReasonType,
     status: ReportStatusType,
@@ -37,12 +50,15 @@ export interface ReportFilter {
     search?: string,
     status?: ReportStatusType,
     reason?: ReportReasonType,
+    /** Solo los pendientes del autor */
+    awaiting?: boolean,
 }
 
 type UserRef = Pick<User, "id" | "uuid" | "name">
 
 /** Ficha completa (fechas "Y-m-d H:i") */
-export interface ReportRecord {
+export interface ReportRecord extends ReportOutcomeFields {
+    overdue: boolean,
     id: number,
     reason: ReportReasonType,
     status: ReportStatusType,

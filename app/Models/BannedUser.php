@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\ArticleType;
+use App\Enums\PostHiddenReason;
+use App\Services\ContentPurgeService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,8 +12,9 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
- * Baneo de un email. Los automáticos (StrikeService) tienen banned_by = null y nunca llevan IP (se comparten).
- * expires_at = null es permanente.
+ * Baneo de un email. Los automáticos (StrikeService) tienen banned_by = null y los de un administrador
+ * (AccountModerationService), su id. Ninguno lleva IP (se comparten). expires_at = null es permanente.
+ * purge_at: cuándo se borra el contenido (solo en los permanentes; null = nada que borrar).
  */
 class BannedUser extends Model
 {
@@ -22,11 +26,12 @@ class BannedUser extends Model
         'reason',
         'banned_by',
         'expires_at',
+        'purge_at',
     ];
 
     protected function casts(): array
     {
-        return ['expires_at' => 'datetime'];
+        return ['expires_at' => 'datetime', 'purge_at' => 'datetime'];
     }
 
     public function bannedBy(): BelongsTo
@@ -62,6 +67,26 @@ class BannedUser extends Model
     public function isPermanent(): bool
     {
         return $this->expires_at === null;
+    }
+
+    // --- Borrado del contenido (permanentes) ---
+
+    /**
+     * Empieza la cuenta atrás: el contenido se borra a los 30 días y los posts que se veían se ocultan ya.
+     * Los que ya estaban ocultos conservan su motivo; el borrado se los lleva igualmente.
+     */
+    public function schedulePurge(User $user): void
+    {
+        $this->forceFill(['purge_at' => now()->addDays(ContentPurgeService::RETENTION_DAYS)])->save();
+
+        Post::withTrashed()->ownedBy($user)->ofArticleType(ArticleType::Work)->whereNull('hidden_at')->get()
+            ->each(fn(Post $post) => $post->hide(PostHiddenReason::Banned));
+    }
+
+    /** Si ese correo tiene un baneo en vigor cuyo borrado aún no ha terminado */
+    public static function purgePending(string $email): bool
+    {
+        return static::query()->forEmail($email)->active()->whereNotNull('purge_at')->exists();
     }
 
     // --- Consulta principal ---

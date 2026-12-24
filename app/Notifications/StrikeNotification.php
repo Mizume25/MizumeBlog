@@ -10,7 +10,7 @@ use Illuminate\Notifications\Notification;
 
 /**
  * Aviso de una falta media o severa (las leves no mandan correo): tipo, gravedad, cuántas lleva,
- * cuándo caduca y cómo reclamar. En el idioma de quien provocó la falta (->locale()).
+ * cuándo caduca y cómo reclamar. En el idioma del usuario (User::mailLocale).
  */
 class StrikeNotification extends Notification implements ShouldQueue
 {

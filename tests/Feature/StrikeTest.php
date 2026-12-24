@@ -76,7 +76,7 @@ class StrikeTest extends TestCase
     public function test_cada_tipo_tiene_su_gravedad(): void
     {
         $expected = [
-            'light'  => ['comment_profanity', 'rate_limit', 'report_minor', 'discarded_entry'],
+            'light'  => ['comment_profanity', 'rate_limit', 'report_minor', 'discarded_entry', 'report_ignored'],
             'medium' => ['api_abuse', 'spam', 'copyright', 'vandalism', 'unauthorized_access'],
             'severe' => ['offensive_content'],
         ];
@@ -87,7 +87,7 @@ class StrikeTest extends TestCase
             }
         }
 
-        $this->assertCount(10, ViolationType::cases());
+        $this->assertCount(11, ViolationType::cases());
 
         // Se guarda con su gravedad
         $log = $this->strikes->record($this->editor, ViolationType::Vandalism);
@@ -398,7 +398,7 @@ class StrikeTest extends TestCase
         $report = Report::factory()->create(['reason' => ReportReason::Offensive]);
         $report->posts()->attach(array_map(fn(Post $p) => $p->id, $posts));
 
-        $this->actingAs($this->admin)->put(route('panel.backoffice.reports.resolve', $report), ['notes' => 'Fundado'])->assertSessionHas('success');
+        $this->actingAs($this->admin)->put(route('panel.backoffice.reports.resolve', $report), ['notes' => 'Fundado', 'outcome' => 'corrected'])->assertSessionHas('success');
 
         $this->assertSame(2, ViolationLog::where('user_id', $this->editor->id)->where('action', 'offensive_content')->count());
         $this->assertSame(1, ViolationLog::where('user_id', $other->id)->count());
@@ -406,7 +406,7 @@ class StrikeTest extends TestCase
         $this->assertSame(ViolationSeverity::Severe, ViolationLog::first()->severity);
 
         // Cerrado una vez: un segundo cierre no repite nada
-        $this->put(route('panel.backoffice.reports.resolve', $report), ['notes' => 'Otra vez'])->assertSessionHas('error');
+        $this->put(route('panel.backoffice.reports.resolve', $report), ['notes' => 'Otra vez', 'outcome' => 'corrected'])->assertSessionHas('error');
         $this->assertSame(3, ViolationLog::count());
     }
 
@@ -417,7 +417,7 @@ class StrikeTest extends TestCase
         foreach ([[ReportReason::Spam, 'spam'], [ReportReason::Spoiler, 'report_minor'], [ReportReason::Other, 'report_minor']] as [$reason, $type]) {
             $post = $this->makePost();
             $report = Report::factory()->forPost($post)->create(['reason' => $reason]);
-            $this->put(route('panel.backoffice.reports.resolve', $report), ['notes' => null]);
+            $this->put(route('panel.backoffice.reports.resolve', $report), ['notes' => null, 'outcome' => 'corrected']);
             $this->assertSame($type, ViolationLog::where('post_id', $post->id)->sole()->action->value);
         }
 
@@ -512,14 +512,14 @@ class StrikeTest extends TestCase
         $this->assertTrue(BannedUser::isBanned($this->editor->email));
 
         $this->actingAs($this->admin)
-            ->put(route('panel.backoffice.users.update', $this->editor), ['role' => 'editor', 'featured_quota' => 0, 'unban' => true])
-            ->assertSessionHasNoErrors();
+            ->delete(route('panel.backoffice.users.unban', $this->editor))
+            ->assertSessionHas('success');
 
         $this->assertFalse(BannedUser::isBanned($this->editor->email));
         $this->assertSame(0, ViolationLog::forUser($this->editor)->active()->count());
         $this->assertSame(2, ViolationLog::count());
 
-        // Sin unban, no se toca nada
+        // Editar el usuario no toca baneos ni faltas
         $this->strikes->record($this->editor, ViolationType::Vandalism);
         $this->put(route('panel.backoffice.users.update', $this->editor), ['role' => 'editor', 'featured_quota' => 0])->assertSessionHasNoErrors();
         $this->assertSame(1, ViolationLog::forUser($this->editor)->active()->count());
@@ -598,16 +598,10 @@ class StrikeTest extends TestCase
 
         $this->assertNull($user->fresh());
         $this->assertSame(['Otro'], Comment::pluck('description')->all());
-
-        // Con publicaciones no se borra, y la sesión sigue abierta
-        $this->actingAs($post->user)->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasErrors('password');
-        $this->assertNotNull($post->user->fresh());
-        $this->assertAuthenticatedAs($post->user);
     }
 
     public function test_borrar_la_cuenta_con_faltas(): void
     {
-        // Sin posts propios (esos impiden borrar la cuenta desde antes): la falta es por un post ajeno
         $user = User::factory()->create();
         $this->strikes->record($user, ViolationType::Spam, $this->makePost());
         $this->assertSame(1, ViolationLog::count());

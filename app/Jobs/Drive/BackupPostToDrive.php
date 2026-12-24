@@ -3,14 +3,12 @@
 namespace App\Jobs\Drive;
 
 use App\Models\DriveConnection;
-use App\Models\Post;
 use App\Services\Drive\DriveBackupService;
 use App\Services\Drive\DriveClient;
 use App\Services\MarkdownService;
 use App\Services\PostPdfService;
 use Illuminate\Bus\Batchable;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 
 /** Sube un post en PDF y en Markdown, en cada idioma en el que tiene contenido. */
 class BackupPostToDrive extends DriveJob
@@ -34,30 +32,16 @@ class BackupPostToDrive extends DriveJob
 
             // Solo los idiomas que existen: source() y make() recurren al otro si falta el pedido
             foreach (array_keys(array_filter($markdown->locales($post))) as $locale) {
-                $name = $this->fileName($post, $locale);
+                $name = "{$post->fileName($locale)}-{$locale}";
 
                 $this->once("{$locale}.md", fn() => $drive->upload(
-                    $connection, $this->folders['md'], "{$name}.md", $this->withAbsoluteUrls($markdown->source($post, $locale)['content']), 'text/markdown',
+                    $connection, $this->folders['md'], "{$name}.md", $markdown->withAbsoluteUrls($markdown->source($post, $locale)['content']), 'text/markdown',
                 ));
                 $this->once("{$locale}.pdf", fn() => $drive->upload(
                     $connection, $this->folders['pdf'], "{$name}.pdf", $pdf->make($post, $locale)->output(), 'application/pdf',
                 ));
             }
         });
-    }
-
-    /** Fuera de la web, una ruta como /storage/… no abre nada */
-    private function withAbsoluteUrls(string $content): string
-    {
-        return preg_replace('#\]\(/(?!/)#', '](' . url('/') . '/', $content) ?? $content;
-    }
-
-    /** El id evita que dos posts con el mismo título se confundan: Drive admite nombres repetidos */
-    private function fileName(Post $post, string $locale): string
-    {
-        $title = Str::slug(Str::limit($post->getTranslation('title', $locale), 100, '')) ?: 'post';
-
-        return "{$title}-{$post->id}-{$locale}";
     }
 
     /** Al reintentar, no vuelve a subir lo que ya está: quedaría duplicado */

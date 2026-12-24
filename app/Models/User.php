@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Comment;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -27,7 +28,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  * @property string|null $uuid
  * @property \Illuminate\Support\Carbon|null $birth_date
  */
-class User extends Authenticatable implements MustVerifyEmail, HasMedia
+class User extends Authenticatable implements MustVerifyEmail, HasMedia, HasLocalePreference
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, MustVerifyEmailTrait, InteractsWithMedia;
@@ -66,6 +67,14 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         'role',
         'featured_quota',
         'community_terms_accepted_at',
+        'keeps_posts',
+        'editor_left_at',
+        'editor_left_reason',
+        'editor_left_by_admin',
+        'locale',
+        'deletion_requested_at',
+        'contributions_exported_at',
+        'keeps_posts_announced_at',
     ];
 
     /**
@@ -82,6 +91,12 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
             'role' => UserRole::class,
             'featured_quota' => 'integer',
             'community_terms_accepted_at' => 'datetime',
+            'keeps_posts' => 'boolean',
+            'editor_left_at' => 'datetime',
+            'editor_left_by_admin' => 'boolean',
+            'deletion_requested_at' => 'datetime',
+            'contributions_exported_at' => 'datetime',
+            'keeps_posts_announced_at' => 'datetime',
         ];
     }
 
@@ -123,6 +138,13 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         static::creating(function (User $user) {
             if (empty($user->uuid)) $user->uuid = Str::uuid();
         });
+
+        // Al ser editor, sus posts se quedan aunque deje de serlo. Lo que haya elegido (false) no se pisa
+        static::saving(function (User $user) {
+            if ($user->keeps_posts === null && $user->hasRoleAtLeast(UserRole::Editor)) {
+                $user->keeps_posts = true;
+            }
+        });
     }
 
     /** Devolvemos uuid publico */
@@ -153,18 +175,31 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
         return $this->hasMany(Report::class, 'resolved_by');
     }
 
+    // --- Idioma de sus correos ---
+
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    /** El suyo y, si aún no se ha guardado, el activo: el worker no conoce la cookie 'lang' de la petición */
+    public function mailLocale(): string
+    {
+        return $this->preferredLocale() ?? app()->getLocale();
+    }
+
     // --- Emails de cuenta (en cola) ---
-    // El idioma se fija aquí: el worker no conoce la cookie 'lang' de la petición (SetLocale).
+    // El idioma se fija aquí (ver mailLocale).
 
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify((new VerifyEmailNotification)->locale(app()->getLocale()));
+        $this->notify((new VerifyEmailNotification)->locale($this->mailLocale()));
     }
 
     /** @param string $token */
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
-        $this->notify((new ResetPasswordNotification($token))->locale(app()->getLocale()));
+        $this->notify((new ResetPasswordNotification($token))->locale($this->mailLocale()));
     }
 
     // --- Fichas y revisiones ---
@@ -214,6 +249,32 @@ class User extends Authenticatable implements MustVerifyEmail, HasMedia
     {
         $this->forceFill(['community_terms_accepted_at' => now()])->save();
         $this->needsCommunityTermsCache = false;
+    }
+
+    // --- Baja como editor ---
+
+    /** Apunta cuándo y por qué deja de ser editor. No guarda: va con el cambio de rol */
+    public function markEditorLeft(?string $reason, bool $byAdmin): static
+    {
+        return $this->forceFill([
+            'editor_left_at'       => now(),
+            'editor_left_reason'   => $byAdmin ? $reason : null,
+            'editor_left_by_admin' => $byAdmin,
+        ]);
+    }
+
+    /**
+     * Lo que se le enseña a él (perfil y solicitud de editor). Sin decir qué administrador fue.
+     *
+     * @return array{date: string, byAdmin: bool, reason: string|null}|null null si no lo ha dejado
+     */
+    public function editorLeft(): ?array
+    {
+        return $this->editor_left_at === null || $this->hasRoleAtLeast(UserRole::Editor) ? null : [
+            'date'    => $this->editor_left_at->format('Y-m-d'),
+            'byAdmin' => $this->editor_left_by_admin,
+            'reason'  => $this->editor_left_reason,
+        ];
     }
 
     // --- Destacados ---

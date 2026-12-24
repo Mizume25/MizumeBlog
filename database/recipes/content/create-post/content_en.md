@@ -42,6 +42,10 @@ The following is **strictly prohibited**:
 
 
 
+### If you stop being an editor
+
+Your posts stay visible under your name, unless you untick it in [your profile](/settings/profile). We send you a copy of all of them. See [Editor request](/politicas/editor-request), section 2.4.
+
 ---
 
 ## Creation and/or Management Usage

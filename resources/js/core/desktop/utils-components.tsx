@@ -372,7 +372,7 @@ export const BlogCardWork = ({ work }: BlogCardWorkProps) => {
                     <h2 className="truncate pr-2 text-sm font-bold tracking-tight uppercase">{work.title.replaceAll('-', ' ')}</h2>
                     <div className="flex shrink-0 gap-1">
                         {work.tags.slice(0, 1).map((g, i) => (
-                            <span key={i} className="rounded-full bg-tag px-3 py-1 text-[0.6rem] font-bold text-tag-foreground uppercase shadow-sm">
+                            <span key={i} className="max-w-32 truncate rounded-full bg-tag px-3 py-1 text-[0.6rem] font-bold text-tag-foreground uppercase shadow-sm">
                                 {g.name}
                             </span>
                         ))}

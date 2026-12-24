@@ -17,6 +17,10 @@ export const CreditsNotice = ({ notice }: { notice: DATA_CREDITS_INDEX_TYPE["not
             <Link href={route("legality.show", "service-api")} className={`inline-block rounded font-bold underline underline-offset-2 hover:opacity-80 ${FOCUS}`}>
                 {notice.link}
             </Link>
+            {/* Lo genera `npm run build` (vite.config, build.license) */}
+            <a href="/build/licenses.md" target="_blank" rel="noopener noreferrer" className={`block w-fit rounded font-bold underline underline-offset-2 hover:opacity-80 ${FOCUS}`}>
+                {notice.licenses}
+            </a>
         </div>
     </aside>
 )

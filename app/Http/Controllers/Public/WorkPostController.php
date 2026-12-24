@@ -51,8 +51,8 @@ class WorkPostController extends Controller
             'build' => fn() => $this->markdown->build($post, ArticleType::Work),
             // Etiquetas ES / EN de la cabecera (se recarga al guardar: puede nacer una versión nueva)
             'locales' => fn() => $this->markdown->locales($post),
-            // Contenido para el editor: solo lo recibe el autor del post
-            'source' => fn() => Auth::check() && $post->isOwnedBy(Auth::user())
+            // Contenido para el editor: solo lo recibe quien puede escribirlo (su autor, mientras sea editor)
+            'source' => fn() => Auth::check() && $post->canBeWrittenBy(Auth::user())
                 ? $this->markdown->source($post, $editLocale)
                 : null,
         ]);

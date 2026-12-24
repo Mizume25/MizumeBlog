@@ -18,12 +18,21 @@ export type BackofficeUser = Pick<User, "id" | "uuid" | "name" | "email" | "avat
     /** "Y-m-d" */
     created_at: string,
     posts_count: number,
+    /** Artículos de obra, también en la papelera: lo que se borraría con la cuenta o un baneo permanente */
+    erasable_posts_count: number,
+    comments_count: number,
     /** Destacados propios que puede tener a la vez (0..255; lo fija el admin) */
     featured_quota: number,
     /** Destacados propios puestos por él mismo: los que consumen cupo */
     featured_count: number,
     /** Su email está en banned_users */
     banned: boolean,
+    /** El baneo en vigor. manual = lo puso un administrador; purge_at = cuándo se borra su contenido */
+    ban: { permanent: boolean, until: string | null, reason: string | null, manual: boolean, purge_at: string | null } | null,
+    /** Cuenta a la espera de borrarse */
+    deletion_requested: boolean,
+    /** false para administradores y uno mismo: no se les puede banear ni borrar */
+    can_moderate: boolean,
     /** Faltas activas por gravedad */
     strikes: StrikeCounts,
 }

@@ -6,11 +6,11 @@
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
 import { Button } from "@/components/animate-ui/components/buttons/button"
-import { DATA_REPORTS_TYPE, REPORT_REASON_TEXT, REPORT_REASONS, REPORT_TABS, ReportReasonType, ReportStatusType } from "@/constants/reports-constants"
+import { DATA_REPORTS_TYPE, REPORT_REASON_TEXT, REPORT_REASONS, REPORT_TABS, ReportOutcomeType, ReportReasonType, ReportStatusType } from "@/constants/reports-constants"
 import { FilterSearch } from "@/core/desktop/utils-components"
 import type useReportsIndex from "@/hooks/custom/use-reports-index"
 import { Lang } from "@/store/lang-store"
-import { ReportListItem } from "@/types/custom/reports-types"
+import { ReportListItem, ReportOutcomeFields } from "@/types/custom/reports-types"
 import { Link } from "@inertiajs/react"
 import { Eye, Filter, Images, RotateCcwIcon } from "lucide-react"
 
@@ -29,6 +29,31 @@ export const ReportStatusBadge = ({ status, DATA }: { status: ReportStatusType, 
 export const ReportReasonBadge = ({ reason, lang }: { reason: ReportReasonType, lang: Lang }) => (
     <span className={`${badge} text-accent-foreground bg-accent border-accent`}>{REPORT_REASON_TEXT[lang][reason].label}</span>
 )
+
+const OUTCOME_CSS: Record<ReportOutcomeType, string> = {
+    corrected: "text-btn-success-foreground bg-btn-success border-btn-success",
+    author_action: "text-btn-warning-foreground bg-btn-warning border-btn-warning",
+    withdrawn: "text-btn-danger-foreground bg-btn-danger border-btn-danger",
+}
+
+/** Resultado de un reporte fundado. Nada si está pendiente o rechazado */
+export const ReportOutcomeBadge = ({ outcome, DATA }: { outcome: ReportOutcomeType | null, DATA: DATA_REPORTS_TYPE }) => (
+    outcome ? <span className={`${badge} ${OUTCOME_CSS[outcome]}`}>{DATA.OUTCOME_LABELS[outcome]}</span> : null
+)
+
+/** Plazo del autor: cuándo avisó o hasta cuándo tiene */
+export const ReportDeadline = ({ report, overdue = false, DATA }: { report: ReportOutcomeFields, overdue?: boolean, DATA: DATA_REPORTS_TYPE }) => {
+    if (report.outcome !== "author_action") return null
+
+    return (
+        <span className="text-[11px]">
+            {report.author_done_at
+                ? `${DATA.deadline.done} ${report.author_done_at}`
+                : `${DATA.deadline.until} ${report.author_due_at ?? "—"}`}
+            {overdue && <strong> · {DATA.deadline.overdue}</strong>}
+        </span>
+    )
+}
 
 const ReportView = ({ report, DATA }: { report: ReportListItem, DATA: DATA_REPORTS_TYPE }) => (
     <Link
@@ -59,7 +84,7 @@ type ReportsTableProps = ReturnType<typeof useReportsIndex> & {
     lang: Lang,
 }
 
-export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter, statusTab, onTab, reason, onReason, onReset }: ReportsTableProps) {
+export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter, statusTab, onTab, reason, onReason, awaiting, onAwaiting, onReset }: ReportsTableProps) {
     const TEXT = DATA.index
 
     const reporterName = (report: ReportListItem) => report.reporter?.name ?? TEXT.deletedUser
@@ -111,6 +136,11 @@ export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter,
                     </select>
                 </label>
 
+                <label className="col-span-2 @2xl:col-span-4 @5xl:order-last @5xl:col-span-5 flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-mizume-primary-foreground">
+                    <input type="checkbox" checked={awaiting} onChange={(e) => onAwaiting(e.target.checked)} className="size-4 shrink-0 cursor-pointer" />
+                    {TEXT.awaiting}
+                </label>
+
                 <Button className="w-full bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground hover:text-btn-success" onClick={onFilter}>
                     <Filter />
                     {TEXT.apply}
@@ -143,7 +173,13 @@ export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter,
                                         <p className="max-w-[12rem] truncate text-sm font-semibold text-mizume-primary-foreground">{reporterName(report)}</p>
                                         {report.reporter && <p className="max-w-[12rem] truncate text-[11px] font-light text-mizume-primary-foreground">{report.reporter.email}</p>}
                                     </td>
-                                    <td className="px-4 xl:px-5 py-4"><ReportStatusBadge status={report.status} DATA={DATA} /></td>
+                                    <td className="px-4 xl:px-5 py-4">
+                                        <span className="flex flex-col items-start gap-1 text-mizume-primary-foreground">
+                                            <ReportStatusBadge status={report.status} DATA={DATA} />
+                                            <ReportOutcomeBadge outcome={report.outcome} DATA={DATA} />
+                                            <ReportDeadline report={report} overdue={report.overdue} DATA={DATA} />
+                                        </span>
+                                    </td>
                                     <td className="px-4 xl:px-5 py-4 text-sm font-light whitespace-nowrap text-mizume-primary-foreground">{report.created_at}</td>
                                     <td className="px-4 xl:px-5 py-4"><ReportView report={report} DATA={DATA} /></td>
                                 </tr>
@@ -163,7 +199,9 @@ export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter,
                             <span className="flex flex-wrap gap-1">
                                 <ReportReasonBadge reason={report.reason} lang={lang} />
                                 <ReportStatusBadge status={report.status} DATA={DATA} />
+                                <ReportOutcomeBadge outcome={report.outcome} DATA={DATA} />
                             </span>
+                            <span className="text-mizume-primary-foreground"><ReportDeadline report={report} overdue={report.overdue} DATA={DATA} /></span>
                         </div>
                         <ReportView report={report} DATA={DATA} />
                     </li>

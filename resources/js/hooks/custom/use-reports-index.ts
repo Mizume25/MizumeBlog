@@ -19,8 +19,10 @@ function useReportsIndex(filters: ReportFilter) {
     /** "" = todos los motivos */
     const [reason, setReason] = useState<ReportReasonType | "">(filters.reason ?? "")
 
+    const [awaiting, setAwaiting] = useState<boolean>(Boolean(filters.awaiting))
+
     /**
-     * Filtro en servidor: ?search=, ?status=, ?reason=. undefined = no se envía.
+     * Filtro en servidor: ?search=, ?status=, ?reason=, ?awaiting=1. undefined = no se envía.
      * Pestaña y motivo solo se eligen: se filtra al pulsar Aplicar (igual que la tabla de usuarios)
      */
     const onFilter = () => {
@@ -28,17 +30,19 @@ function useReportsIndex(filters: ReportFilter) {
             search: search.trim() || undefined,
             status: statusTab === "all" ? undefined : statusTab,
             reason: reason || undefined,
+            awaiting: awaiting ? 1 : undefined,
         }, VISIT);
     }
 
     const onReset = () => {
         setStatusTab("all")
         setReason("")
+        setAwaiting(false)
         setSearch("")
         router.get(route("panel.backoffice.reports"), {}, VISIT);
     }
 
-    return { search, setSearch, statusTab, onTab: setStatusTab, reason, onReason: setReason, onFilter, onReset }
+    return { search, setSearch, statusTab, onTab: setStatusTab, reason, onReason: setReason, awaiting, onAwaiting: setAwaiting, onFilter, onReset }
 }
 
 export default useReportsIndex

@@ -47,7 +47,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
                 <Separator className="my-6 md:hidden" />
 
-                <div className="flex-1 md:max-w-full h-screen">
+                <div className="min-w-0 flex-1">
                     <section className="max-w-full space-y-12">{children}</section>
                 </div>
             </div>

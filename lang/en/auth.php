@@ -14,5 +14,7 @@ return [
     'birth_date_invalid' => 'Enter a valid date of birth.',
     'minimum_age' => 'You must be at least :age years old to have an account. If you think this is a mistake, write to the email in the legal notice.',
 
-    'delete_with_content' => 'Your account has posts on the site. Write to :email to delete it and decide what to do with them.',
+    'admin_cannot_delete' => 'An administrator cannot delete their own account: another administrator has to remove your role first.',
+    'account_deleting' => 'This account is being deleted: you can no longer sign in.',
+    'deletion_requested' => 'Your account is going to be deleted. If you had posts, we will email you a copy.',
 ];

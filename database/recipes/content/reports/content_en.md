@@ -26,7 +26,13 @@ The reason and a message of 10 to 2,000 characters. Say where the problem is. If
 You can only have **one open report per post**. Once it is resolved you can send another one.
 
 ### 2.2 What happens next
-An administrator reviews it and decides whether it is justified. If it is, the author receives a strike depending on the reason, and the content is corrected or removed. The author is not told who reported it.
+An administrator reviews it and decides whether it is justified. If it is, the author receives a strike depending on the reason, and an email with the outcome. The author is not told who reported it.
+
+| Outcome | What it means |
+| :--- | :--- |
+| **Corrected** | An administrator has corrected it |
+| **Waiting for the author** | The author has **7 days** to correct it and say so from the workshop. If they don't, they receive a minor strike |
+| **Withdrawn** | The post is no longer visible |
 
 ### 2.3 Use it in good faith
 Don't report a post just because you disagree with it: that is what [comments](/politicas/comments) are for. Mass reporting or reporting with false information is a misuse of the site.

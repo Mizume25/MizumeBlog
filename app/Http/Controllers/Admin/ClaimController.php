@@ -82,6 +82,8 @@ class ClaimController extends Controller
                     'subject'      => $post->work?->title ?? $post->author?->display_name,
                     'owner'        => $post->user?->only(['id', 'uuid', 'name']),
                     'published'    => $post->isPublished(),
+                    // «Retirar» / «Volver a mostrar» (panel.backoffice.posts.*)
+                    'hidden_reason' => $post->hidden_reason,
                     'deleted'      => $post->trashed(),
                     'url'          => $post->trashed() ? null : $post->showUrl($admin),
                 ])->values(),

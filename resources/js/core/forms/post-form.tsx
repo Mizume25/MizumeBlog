@@ -120,6 +120,9 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
         setServerErrors: (serverErrors) => applyServerErrors(serverErrors, setError),
     }), [reset, setError]);
 
+    // Un artículo nuevo nace como borrador: la fecha se pone al editarlo, cuando ya tiene contenido
+    const dated = editing || policy
+
     return (
         <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -155,8 +158,8 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                 />
 
                 {/* Fecha de publicación + contenido .md (en móvil, apilados) */}
-                <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                    <div className="w-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
+                <div className={`mt-6 grid grid-cols-1 gap-4 ${dated ? "md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""}`}>
+                    {dated && <div className="w-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
                         <FormField
                             type="date"
                             id="publish_date"
@@ -180,7 +183,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                                 error={errors.audience?.message}
                             />
                         )}
-                    </div>
+                    </div>}
 
                     <PostContentField
                         T={DATA}
@@ -230,7 +233,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         policies={article ? ["create-post"] : []}
                         notes={[
                             DATA.note,
-                            DATA.hints.publish_date,
+                            dated ? DATA.hints.publish_date : DATA.hints.draft,
                             ...(policy ? [DATA.audience.hint] : []),
                             // Regla de publicación: con poco texto solo borrador o programado (lo comprueba el servidor)
                             ...(minPublishLength !== undefined

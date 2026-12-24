@@ -42,6 +42,8 @@ return [
                     storage_path('app/private/backups'),
                     storage_path('app/private/' . env('BACKUP_NAME', 'mizumeblog-backups')),
                     storage_path('app/backup-temp'),
+                    // ZIP de contribuciones: datos de quien se va, caducan a los 30 días
+                    storage_path('app/private/exports'),
                     storage_path('framework'),
                 ],
 

@@ -204,6 +204,33 @@ class MarkdownService
     }
 
     /**
+     * Cambia el destino de cada imagen, con su alt, título y tamaño intactos (ZIP de contribuciones).
+     *
+     * @param callable(string): ?string $replace Destino nuevo, o null para dejarlo como está
+     */
+    public function rewriteImages(string $content, callable $replace): string
+    {
+        return preg_replace_callback(self::IMAGE_ANY, function (array $m) use ($replace) {
+            $destination = ($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? '');
+            $new = $replace($destination);
+
+            return $new === null ? $m[0] : "![{$m[1]}]({$new}" . ($m[4] ?? '') . ')' . ($m[5] ?? '');
+        }, $content) ?? throw new RuntimeException('No se pudieron leer las imágenes: ' . preg_last_error_msg());
+    }
+
+    /** Fuera de la web, una ruta como /storage/… no abre nada (copias: Drive y ZIP) */
+    public function withAbsoluteUrls(string $content): string
+    {
+        return preg_replace('#\]\(/(?!/)#', '](' . url('/') . '/', $content) ?? $content;
+    }
+
+    /** Carpeta del contenido de un artículo, o null si no tiene code (sería la carpeta de todos los del usuario) */
+    public function folder(Post $post): ?string
+    {
+        return blank($post->code) ? null : rtrim($this->articleBase($post, $post->article_type), '/');
+    }
+
+    /**
      * Quita de todos los idiomas las imágenes ![alt](media:clave) de estas claves
      * (imágenes que el autor ha borrado de la galería): así no queda el aviso de "imagen no encontrada".
      *

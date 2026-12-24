@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ReportOutcome;
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
+use App\Services\ReportService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,6 +38,11 @@ class Report extends Model
             'status'      => ReportStatus::class,
             'reason'      => ReportReason::class,
             'resolved_at' => 'datetime',
+            // Solo en los fundados (ReportService)
+            'outcome'        => ReportOutcome::class,
+            'author_due_at'  => 'datetime',
+            'author_done_at' => 'datetime',
+            'ignored_checked_at' => 'datetime',
         ];
     }
 
@@ -81,6 +88,26 @@ class Report extends Model
         return $query->where('status', ReportStatus::Resolved);
     }
 
+    /** Fundados que el autor tiene que corregir y aún no ha avisado (vencidos incluidos) */
+    public function scopeAwaitingAuthor(Builder $query): Builder
+    {
+        return $query->where('status', ReportStatus::Resolved)
+            ->where('outcome', ReportOutcome::AuthorAction)
+            ->whereNull('author_done_at');
+    }
+
+    public function isAwaitingAuthor(): bool
+    {
+        return $this->status === ReportStatus::Resolved
+            && $this->outcome === ReportOutcome::AuthorAction
+            && $this->author_done_at === null;
+    }
+
+    public function isOverdue(): bool
+    {
+        return $this->isAwaitingAuthor() && (bool) $this->author_due_at?->isPast();
+    }
+
     // --- Resolución ---
     //
     // resolved = el reporte era fundado (se ha actuado o se actuará desde el taller)
@@ -92,9 +119,14 @@ class Report extends Model
         return $this->status === ReportStatus::Pending;
     }
 
-    public function resolve(User $admin, ?string $notes = null): void
+    /** @param string|null $authorMessage Lo que lee el autor; las notas son internas */
+    public function resolve(User $admin, ?string $notes = null, ?ReportOutcome $outcome = null, ?string $authorMessage = null): void
     {
-        $this->close(ReportStatus::Resolved, $admin, $notes);
+        $this->close(ReportStatus::Resolved, $admin, $notes, [
+            'outcome'        => $outcome,
+            'author_message' => $authorMessage,
+            'author_due_at'  => $outcome === ReportOutcome::AuthorAction ? now()->addDays(ReportService::AUTHOR_DAYS) : null,
+        ]);
     }
 
     public function reject(User $admin, ?string $notes = null): void
@@ -103,7 +135,7 @@ class Report extends Model
     }
 
     /** @throws LogicException si ya está cerrado */
-    private function close(ReportStatus $status, User $admin, ?string $notes): void
+    private function close(ReportStatus $status, User $admin, ?string $notes, array $result = []): void
     {
         if (! $this->isReviewable()) {
             throw new LogicException("El reporte {$this->id} ya está cerrado ({$this->status->value})");
@@ -114,6 +146,7 @@ class Report extends Model
             'resolved_by'      => $admin->id,
             'resolved_at'      => now(),
             'resolution_notes' => $notes,
+            ...$result,
         ])->save();
     }
 }

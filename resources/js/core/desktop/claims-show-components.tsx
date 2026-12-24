@@ -5,9 +5,12 @@
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { DATA_CLAIMS_TYPE } from "@/constants/claims-constants"
 import { ClaimStatusBadge } from "@/core/desktop/claims-index-components"
+import { MODERATION_DATA } from "@/constants/moderation-constants"
+import usePostModeration from "@/hooks/custom/use-post-moderation"
+import { useLangStore } from "@/store/lang-store"
 import useClaimResolve from "@/hooks/custom/forms/use-claim-resolve"
 import { ClaimMedia, ClaimPost, ClaimRecord, RemovedMedia } from "@/types/custom/claims-types"
-import { Check, ExternalLink, Hourglass, ImageOff, Link2, X } from "lucide-react"
+import { Check, ExternalLink, Eye, EyeOff, Hourglass, ImageOff, Link2, X } from "lucide-react"
 import { ReactNode } from "react"
 
 export const CARD = "w-full flex flex-col gap-3 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground"
@@ -77,8 +80,37 @@ export const ClaimMessageCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DA
 /** Textos que necesita PostRow: también los da la ficha de reportes */
 export type PostRowText = Pick<DATA_CLAIMS_TYPE["show"], "ARTICLE_LABELS" | "by" | "unpublished" | "deleted" | "open" | "noUrl">
 
+/** Retirar un artículo de obra o volver a mostrarlo. Las biografías son de la comunidad: se corrigen, no se retiran */
+const PostModeration = ({ post }: { post: ClaimPost }) => {
+    const TEXT = MODERATION_DATA[useLangStore((l) => l.lang)]
+    const { processing, send } = usePostModeration(post.id)
+    const withdrawn = post.hidden_reason === "moderation"
+
+    if (post.article_type !== "work" || post.deleted) return null
+
+    const label = withdrawn ? TEXT.post.republish : TEXT.post.withdraw
+    const Icon = withdrawn ? Eye : EyeOff
+
+    return (
+        <button
+            type="button"
+            disabled={processing}
+            aria-label={`${label}: ${post.title}`}
+            onClick={() => send(withdrawn ? "republish" : "withdraw", {
+                ...(withdrawn ? TEXT.post.confirmRepublish : TEXT.post.confirmWithdraw),
+                ok: label,
+                cancel: TEXT.cancel,
+            })}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-bold hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50 ${withdrawn ? "bg-btn-success text-btn-success-foreground" : "bg-btn-warning text-btn-warning-foreground"}`}
+        >
+            <Icon aria-hidden className="size-4" />{label}
+        </button>
+    )
+}
+
 export const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: { show: PostRowText } }) => {
     const TEXT = DATA.show
+    const { withdrawn } = MODERATION_DATA[useLangStore((l) => l.lang)].post
 
     return (
         <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-mizume-primary p-3 text-mizume-primary-foreground">
@@ -87,15 +119,18 @@ export const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: { show: PostRow
                 <p className="text-xs opacity-80">
                     {post.article_type && `${TEXT.ARTICLE_LABELS[post.article_type]}: `}{post.subject ?? "—"}
                     {post.owner && ` · ${TEXT.by} ${post.owner.name}`}
-                    {!post.published && ` · ${TEXT.unpublished}`}
+                    {post.hidden_reason === "moderation" ? ` · ${withdrawn}` : !post.published && ` · ${TEXT.unpublished}`}
                     {post.deleted && ` · ${TEXT.deleted}`}
                 </p>
             </div>
-            {post.url ? (
-                <a href={post.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
-                    <ExternalLink aria-hidden className="size-4" />{TEXT.open}
-                </a>
-            ) : <span className={MUTED}>{TEXT.noUrl}</span>}
+            <div className="flex flex-wrap items-center gap-2">
+                <PostModeration post={post} />
+                {post.url ? (
+                    <a href={post.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                        <ExternalLink aria-hidden className="size-4" />{TEXT.open}
+                    </a>
+                ) : <span className={MUTED}>{TEXT.noUrl}</span>}
+            </div>
         </li>
     )
 }

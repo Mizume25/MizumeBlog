@@ -7,7 +7,9 @@ use App\Models\EntityRevision;
 use App\Models\Media;
 use App\Models\ScheduledTask;
 use App\Models\ViolationLog;
+use App\Services\ContributionExportService;
 use App\Services\HomeCurationService;
+use App\Services\ReportService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use Spatie\MediaLibrary\MediaCollections\MediaRepository;
@@ -55,6 +57,23 @@ Schedule::call(fn (MediaRepository $media) => $media->getOrphans()->each(fn (Med
  */
 Schedule::call(fn () => Media::unused()->eachById(fn (Media $media) => $media->delete()))
     ->name('media-unused')
+    ->daily()
+    ->withoutOverlapping();
+
+/**
+ * Borrado definitivo (PurgeContent): lo que un ex editor no conserva, pasados 30 días. Después de la copia de seguridad.
+ */
+Schedule::command('content:purge')->dailyAt('02:30')->withoutOverlapping();
+
+/** Reportes «pendientes del autor» con el plazo vencido: una falta leve, una sola vez */
+Schedule::call(fn (ReportService $reports) => $reports->penalizeIgnored())
+    ->name('reports-ignored')
+    ->daily()
+    ->withoutOverlapping();
+
+/** ZIP de contribuciones de más de 30 días: su enlace ya ha caducado */
+Schedule::call(fn (ContributionExportService $exports) => $exports->prune())
+    ->name('contributions-prune')
     ->daily()
     ->withoutOverlapping();
 

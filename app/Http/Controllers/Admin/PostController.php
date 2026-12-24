@@ -69,7 +69,6 @@ class PostController extends Controller
                 ->paginate(6)
                 ->withQueryString()),
 
-            'minPublishLength' => Post::MIN_PUBLISH_LENGTH,
             ...$this->postTermsProps(),
         ]);
     }
@@ -80,6 +79,8 @@ class PostController extends Controller
      * Orden: primero la galería (gestor de imágenes, en el orden recibido) y después el .md,
      * para que sus imágenes del ordenador (![x](foto.png)) encuentren las subidas en esta petición.
      * Sin .md se empieza de cero: se crea el archivo del idioma elegido con el título como sección.
+     *
+     * Nace como borrador (StorePost): se abre su edición para escribir el contenido y ponerle fecha.
      *
      * La biografía de un autor no es de quien la escribe: se asocia a un administrador (Post::communityOwner).
      */
@@ -104,7 +105,7 @@ class PostController extends Controller
             return [$post, $this->fillNew($post, $request, $data)];
         });
 
-        return to_route('panel.posts.edit', $post)->with(...$this->message('create', $post, $removed));
+        return to_route('panel.posts.edit', $post)->with(...$this->message('create_draft', $post, $removed));
     }
 
     /** Crear una política: el mismo formulario, sin obra ni autor (backoffice → Políticas) */
@@ -172,6 +173,8 @@ class PostController extends Controller
                 'title'        => $post->getTranslations('title'),
                 'description'  => $post->getTranslations('description'),
                 'publish_date' => $post->publish_date,
+                // Retirado por un administrador u oculto (PostHiddenReason), o null
+                'hidden_reason' => $post->hidden_reason,
                 'type'         => $post->type,
                 'audience'     => $post->audience,
                 // Botón azul "Ver": su autor lo abre también sin publicar (allí escribe el contenido)
