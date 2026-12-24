@@ -1,6 +1,6 @@
 name: Deploy
 
-# fix → dev (en local) → push de dev → tests → main → build → servidor.
+
 
 on:
   push:
