@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-# De uno en uno: un push nuevo espera a que termine el despliegue anterior
+
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 
 
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a 
         with:
           php-version: '8.4'
           extensions: gd, exif, zip, intl, pdo_sqlite, pdo_mysql
@@ -30,7 +30,7 @@ jobs:
 
       - run: composer install --no-interaction --prefer-dist --no-progress
 
-      # SQLite en memoria (phpunit.xml): no necesita base de datos ni claves reales
+  
       - run: cp .env.example .env && php artisan key:generate
 
       - run: php artisan test tests/Feature/Main
@@ -47,7 +47,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Sin --force: si main tiene commits que no están en dev, se rechaza y no se despliega
+
       - run: git push origin "HEAD:refs/heads/main"
 
   deploy:
@@ -56,9 +56,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 
         with:
           node-version: '24'
           cache: npm
@@ -67,7 +67,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
 
-      # Interruptor: sin la variable DEPLOY_ENABLED=true se compila, pero no se toca el servidor
+   
       - name: Preparar la conexión
         if: vars.DEPLOY_ENABLED == 'true'
         env:
