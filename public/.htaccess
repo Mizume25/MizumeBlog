@@ -29,4 +29,7 @@
 # Las respuestas de Laravel llevan las suyas (SecurityHeaders)
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
+    # No decir qué versión de PHP se usa
+    Header unset X-Powered-By
+    Header always unset X-Powered-By
 </IfModule>
