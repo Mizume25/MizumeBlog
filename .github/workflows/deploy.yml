@@ -1,7 +1,7 @@
 name: Deploy
 
 # fix → dev (en local) → push de dev → tests → main → build → servidor.
-# main no se toca a mano: solo la mueve este flujo, y solo si pasan los tests.
+
 on:
   push:
     branches: [dev]
