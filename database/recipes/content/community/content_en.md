@@ -35,6 +35,71 @@ All of the app's improvements will be documented here.
 
 ### [Unreleased]
 
+### [1.4.0]
+The website has been almost completely rebuilt: a new database, a new interface and the move from a personal blog to a community with editors.
+
+#### Added
+
+**Catalog**
+
+- Works, authors, tags and series or universes, with their own pages, search and filters
+- Importing works from Hardcover, AniList and VNDB, with a preview and duplicate warnings
+- Importing works from a CSV file
+- Poetry as a type of literary work
+
+**Posts**
+
+- Visual editor built on Markdown, with mathematical formulas, and content in Spanish and English
+- Image gallery for each post and a media library, with cropping, alternative text and artist credits
+- History with the last 5 versions of each text
+- Featured posts, with a limit per editor
+- Trash to recover deleted posts, works and authors
+
+**Community**
+
+- Editor role, with an application form
+- Comment editing (previously they could only be created and deleted)
+- Content reports and authorship claims, with email verification
+- Community, policies, legal texts and credits pages
+
+**Panels**
+
+- Workshop for editors: posts, images, series and reports
+- Backoffice for administrators: users, applications, claims, reports, policies and accessibility
+- Review tickets for every change to the catalog
+- Home page with works chosen by hand or automatically, and quotes
+
+**Moderation**
+
+- Offensive language filter
+- Minor, medium and severe strikes, with automatic account suspension
+
+**Accounts**
+
+- Date of birth, with a minimum age of 14
+- Backup of posts to Google Drive and images picked from there
+- Cookie consent before loading Google Analytics
+
+#### Changed
+- Laravel 12 → 13, Inertia 2 → 3 and PHP 8.4 as the minimum version
+- Code organized by entity and by area (public and private)
+- Redesigned PDF, with images and a linked index
+- Interface adapted to mobile, tablet and desktop
+
+#### Security
+- Request limits on the routes that send data, with a notice of the waiting time
+- Security headers and content policy, in report-only mode for now
+- Images are validated by their content, size and dimensions
+- Changing the email requires the password, and changing the password closes all other sessions
+- New passwords must have at least 10 characters
+- Public pages and comments only include each user's name and photo
+
+#### Fixed
+- The PDF of a post with "/" in its title gave an error
+
+#### Tests
+- More than 440 automated tests
+
 ### Change - 2026-08-20
 #### Fixed
 Tablet interface fixed, user interface improved.

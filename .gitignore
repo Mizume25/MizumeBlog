@@ -29,7 +29,8 @@ UpdateBackups.bat
 
 .obsidian/
 public/build/
-
+composer.ps1
 # Log de sesiones de Claude
 .claude/*
 graphify-out
+docs/*
