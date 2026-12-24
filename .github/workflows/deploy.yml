@@ -1,37 +1,100 @@
-name: Build and Deploy
+name: Deploy
 
+# fix → dev (en local) → push de dev → tests → main → build → servidor.
+# main no se toca a mano: solo la mueve este flujo, y solo si pasan los tests.
 on:
   push:
-    branches: [main]
+    branches: [dev]
+
+permissions:
+  contents: read
+
+# De uno en uno: un push nuevo espera a que termine el despliegue anterior
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  test:
+    name: Tests (tests/Feature/Main)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: gd, exif, zip, intl, pdo_sqlite, pdo_mysql
+          coverage: none
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      # SQLite en memoria (phpunit.xml): no necesita base de datos ni claves reales
+      - run: cp .env.example .env && php artisan key:generate
+
+      - run: php artisan test tests/Feature/Main
+
+  merge:
+    name: dev → main
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      # Sin --force: si main tiene commits que no están en dev, se rechaza y no se despliega
+      - run: git push origin "HEAD:refs/heads/main"
+
+  deploy:
+    name: Build y servidor
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
 
-      - name: Audit dependencies
-        run: npm audit --omit=dev --audit-level=high
+      # Interruptor: sin la variable DEPLOY_ENABLED=true se compila, pero no se toca el servidor
+      - name: Preparar la conexión
+        if: vars.DEPLOY_ENABLED == 'true'
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy
+          printf 'Host servidor\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' \
+            "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
 
-      - name: Build assets
-        run: npm run build
+      - name: Subir el frontend por SFTP
+        if: vars.DEPLOY_ENABLED == 'true'
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh servidor "rm -rf '$DEPLOY_PATH/public/build-new'"
+          # -s: protocolo SFTP. A una carpeta aparte: la web no usa archivos a medio subir
+          scp -s -q -r public/build "servidor:$DEPLOY_PATH/public/build-new"
 
-      - name: Deploy to Hostinger
-        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./public/build/
-          server-dir: /public/build/
+      - name: Actualizar el servidor
+        if: vars.DEPLOY_ENABLED == 'true'
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: ssh servidor "bash -s -- '$DEPLOY_PATH' '$GITHUB_SHA'" < .github/scripts/deploy.sh
