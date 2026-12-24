@@ -13,7 +13,7 @@ import { BlocSectionPage } from "@/blocs/bloc-manage-info"
 import { DATA_WORK_SHOW } from "@/constants/work-show-constants"
 import { PageProgress, PostHeader, PostSections, PostSidebar } from "@/core/desktop/work-show-components"
 import usePostSections from "@/hooks/custom/use-post-sections"
-import { BlogShow } from "@/layouts/app/blog-show"
+import { BlogShow, BlogShowTrigger } from "@/layouts/app/blog-show"
 import { cn } from "@/lib/utils"
 import { useLangStore } from "@/store/lang-store"
 import { PostBuild, PostRecord } from "@/types/definitions"
@@ -98,6 +98,12 @@ export const BlocPostReader = ({ post, build, header, asideHeader, asideTitle, h
             {reader.progress}
 
             <div className={cn("bg-mizume-secondary relative min-h-screen w-full rounded-xl p-6", className)}>
+                {/* Móvil: única forma de abrir el índice. Al editar no hay índice que abrir */}
+                {!editor && (
+                    <div className="mb-3 flex justify-end lg:hidden">
+                        <BlogShowTrigger className="text-mizume-secondary-foreground" />
+                    </div>
+                )}
                 {reader.header}
                 {editor || reader.content}
             </div>

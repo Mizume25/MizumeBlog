@@ -88,7 +88,7 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, ser
                         { name: 'title', label: DATA.labels.title, icon: Book, placeholder: WORK_PLACEHOLDERS.title, autoFocus: true },
                     ]}
                 />
-                <WorkTagsField DATA={DATA} tags={tags} selectedTagIds={selectedTagIds} refreshTags={refreshTags} />
+                <WorkTagsField DATA={DATA} control={control} tags={tags} selectedTagIds={selectedTagIds} refreshTags={refreshTags} />
             </div>
             {/* Autor, categoría, medio y fecha de publicación */}
             <LabelSelect DATA={DATA} control={control} authors={authors} series={series} register={form.register} errors={form.errors} />
@@ -386,13 +386,16 @@ const normalize = (value: string) => value.toLowerCase().normalize('NFD').replac
  * Cabecera y estado vacío son Dialog.Trigger del mismo Root.
  * Todos los botones son type="button" para que no envíen el formulario.
  */
-export const WorkTagsField = ({ DATA, tags, selectedTagIds, refreshTags }: WorkTagsFieldProps) => {
+export const WorkTagsField = ({ DATA, control, tags, selectedTagIds, refreshTags }: WorkTagsFieldProps & Pick<WorkLangFieldsProps, 'control'>) => {
+    // field.ref va en el botón: al enviar con error, react-hook-form lleva el foco (y el scroll) hasta aquí
+    const { field, fieldState } = useController({ control, name: 'tags' })
+    const error = fieldState.error?.message
     const selected = tags.filter((tag) => selectedTagIds.has(tag.id))
     const T = DATA.tags_dialog
 
     return (
         <Dialog.Root>
-            <div className="w-full flex flex-col gap-3 rounded-2xl border-2 border-mizume-secondary bg-mizume-primary p-5 text-mizume-primary-foreground">
+            <div className={`w-full flex flex-col gap-3 rounded-2xl border-2 ${error ? 'border-red-600 dark:border-red-400' : 'border-mizume-secondary'} bg-mizume-primary p-5 text-mizume-primary-foreground`}>
                 <div className="flex items-center justify-between gap-3 border-b-2 pb-1">
                     <h3 className="flex items-center gap-2 text-xl font-bold italic">
                         <Tags className="size-5" aria-hidden="true" />
@@ -401,7 +404,7 @@ export const WorkTagsField = ({ DATA, tags, selectedTagIds, refreshTags }: WorkT
                             {selected.length}
                         </span>
                     </h3>
-                    <Dialog.Trigger type="button" className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80 ${FOCUS_RING}`}>
+                    <Dialog.Trigger ref={field.ref} type="button" aria-describedby={error ? 'work-tags-error' : undefined} className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80 ${FOCUS_RING}`}>
                         {selected.length ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                         {selected.length ? T.edit : T.add}
                     </Dialog.Trigger>
@@ -429,6 +432,7 @@ export const WorkTagsField = ({ DATA, tags, selectedTagIds, refreshTags }: WorkT
                     </Dialog.Trigger>
                 )}
             </div>
+            <InputError id="work-tags-error" role="alert" message={error} />
 
             <WorkTagsDialogContent DATA={DATA} tags={tags} selectedTagIds={selectedTagIds} refreshTags={refreshTags} />
         </Dialog.Root>
