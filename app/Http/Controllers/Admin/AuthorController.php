@@ -72,13 +72,13 @@ class AuthorController extends Controller
     }
 
     /**
-     * Editar un Author
+     * Editar un Author. Al guardar se vuelve al gestor de publicaciones del taller
      */
     public function update(UpdateAuthor $request, Author $author): RedirectResponse
     {
         $this->revisions->record($author, RevisionAction::Update, fn(Author $author) => $this->save($author, $request));
 
-        return back()->with('success', __('entities.authors.edit', ['name' => $author->display_name]));
+        return to_route('panel.workshop.posts')->with('success', __('entities.authors.edit', ['name' => $author->display_name]));
     }
 
     /**

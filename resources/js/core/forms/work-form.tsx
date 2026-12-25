@@ -70,10 +70,10 @@ export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
     )
 }
 
-/** Vuelta al taller desde la edición de obras y autores, que vive en rutas públicas (/works/{work}/edit, /authors/{author}/edit) */
+/** Vuelta al gestor de publicaciones del taller desde la edición de obras y autores, que vive en rutas públicas (/works/{work}/edit, /authors/{author}/edit) */
 export const WorkshopLink = ({ lang }: { lang: Lang }) => (
     <Link
-        href={route("panel.workshop")}
+        href={route("panel.workshop.posts")}
         className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-mizume-tertiary px-3 text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
     >
         <ArrowLeft size={16} aria-hidden="true" />

@@ -78,6 +78,8 @@ export default function AuthorCard({
                 <BlogItems
                     data={info}
                     formatKey={(key) => (labels as Record<string, string>)[key] ?? key.replace(/_/g, " ")}
+                    // La descripción, tal como se escribió: capitalize es para los nombres
+                    formatValue={(value, key) => key === "description" ? <span className="normal-case">{String(value)}</span> : String(value)}
                     keyClass="text-sm capitalize lg:text-md bg-card-muted text-card-muted-foreground rounded-lg p-1"
                     // wrap-anywhere y no break-words: en un grid, break-words deja que una palabra larga ensanche la columna
                     labelClass="justify-self-start wrap-anywhere rounded-lg px-2 py-1 text-sm capitalize lg:px-3 lg:text-md bg-card-muted rounded-lg p-1 text-card-muted-foreground"

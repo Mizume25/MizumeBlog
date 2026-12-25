@@ -92,18 +92,13 @@ class WorkController extends Controller
     }
 
     /**
-     * Editar un Work
+     * Editar un Work. Al guardar se vuelve al gestor de publicaciones del taller
      */
     public function update(UpdateWork $request, Work $work): RedirectResponse
     {
         $this->revisions->record($work, RevisionAction::Update, fn(Work $work) => $this->save($work, $request));
 
-        // Un editor menor que la marca para adultos deja de poder abrirla
-        if (! $request->user()->can('update', $work)) {
-            return to_route('works.index')->with('success', __('entities.works.edit', ['name' => $work->title]));
-        }
-
-        return back()->with('success', __('entities.works.edit', ['name' => $work->title]));
+        return to_route('panel.workshop.posts')->with('success', __('entities.works.edit', ['name' => $work->title]));
     }
 
     /**
