@@ -83,13 +83,14 @@ export const FlipWork = ({ work, labels, selectWork, onWork, href }: BlogCardWor
         typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
 
    
-    const info: Record<string, unknown> = {
+    // Lo que la obra no tiene no se enseña: ni su etiqueta ni un guion
+    const info: Record<string, unknown> = Object.fromEntries(Object.entries({
         category: work.category,
         abbreviation: work.abbreviation,
         publish_date: work.publish_date,
         medium: mediumLabel(work, lang),
         authors: work.authors,
-    }
+    }).filter(([, value]) => Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== ''))
 
     return (
         <div
