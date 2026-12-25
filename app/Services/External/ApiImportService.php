@@ -252,10 +252,10 @@ class ApiImportService
         ]);
     }
 
-    /** Misma etiqueta en cualquier idioma, sin mayúsculas ni tildes (como Tag::findOrCreateNormalized) */
+    /** Misma etiqueta en cualquier idioma, sin mayúsculas, tildes, espacios ni guiones (como Tag::findOrCreateNormalized) */
     private function existingTag(string $name): ?Tag
     {
-        return Tag::whereTranslationIs('name', $name)->first();
+        return Tag::named($name)->first();
     }
 
     private function createAuthor(ImportedAuthor $author): Author

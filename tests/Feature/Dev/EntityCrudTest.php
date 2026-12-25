@@ -359,6 +359,28 @@ class EntityCrudTest extends TestCase
         $this->assertSoftDeleted($tag);
     }
 
+    public function test_las_etiquetas_no_se_repiten_y_se_guardan_con_un_formato_unico(): void
+    {
+        $this->post(route('panel.tags.store'), ['name' => ['es' => '  recuentos   de la vida ', 'en' => 'slice of Life']])->assertSessionHas('success');
+        $tag = Tag::latest('id')->first();
+        $this->assertSame(['es' => 'Recuentos de la vida', 'en' => 'Slice of Life'], $tag->getTranslations('name'));
+
+        // Mayúsculas, guiones y el otro idioma
+        $this->post(route('panel.tags.store'), ['name' => ['es' => 'SLICE-OF-LIFE', 'en' => 'Other']])->assertSessionHasErrors('name.es');
+
+        // Editar: ella misma no cuenta como repetida, las demás sí
+        $this->put(route('panel.tags.update', $tag), ['name' => ['es' => 'RECUENTOS de la vida', 'en' => 'Slice of life']])->assertSessionHasNoErrors();
+        $other = Tag::factory()->create(['name' => ['es' => 'Miedo', 'en' => 'Horror']]);
+        $this->put(route('panel.tags.update', $other), ['name' => ['es' => 'Miedo', 'en' => 'slice of life']])->assertSessionHasErrors('name.en');
+
+        // Las importaciones la reutilizan; en la papelera también cuenta, y la importación la restaura
+        $this->assertTrue(Tag::findOrCreateNormalized('Slice-of-Life', 'en')->is($tag));
+        $tag->fresh()->delete();
+        $this->post(route('panel.tags.store'), ['name' => ['es' => 'Slice of life', 'en' => 'Other']])->assertSessionHasErrors('name.es');
+        $this->assertTrue(Tag::findOrCreateNormalized('slice of life', 'en')->is($tag));
+        $this->assertNotSoftDeleted($tag);
+    }
+
     // --- Imágenes ---
 
     /** Sube una imagen a la mediateca, sin usar */

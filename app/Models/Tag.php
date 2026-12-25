@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\StringList;
 use App\Models\Concerns\HasEntityStatus;
 use App\Models\Concerns\HasLocalizedTranslations;
 use App\Models\Concerns\Revisionable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /**
  * Tag de las obras: ficha neutra de bajo riesgo.
@@ -60,21 +62,56 @@ class Tag extends Model implements Moderated
         });
     }
 
+    // --- Nombre: cómo se guarda y cómo se compara ---
+
+    /** Como se guarda: sin espacios sobrantes y con la primera letra en mayúscula. El resto no se toca («LGBT») */
+    public static function formatName(string $name): string
+    {
+        return Str::ucfirst(Str::squish($name));
+    }
+
+    /** Para comparar: sin mayúsculas, tildes, espacios ni guiones («Slice-of-Life» = «slice of life») */
+    public static function nameKey(string $name): string
+    {
+        return str_replace([' ', '-', '_'], '', StringList::key($name));
+    }
+
+    /** Las que se llaman igual en cualquier idioma, comparando como nameKey */
+    public function scopeNamed(Builder $query, string $name): Builder
+    {
+        $key = static::nameKey($name);
+
+        // Solo signos: sin nada que comparar, tal cual
+        if ($key === '') {
+            return $query->whereTranslationIs('name', $name);
+        }
+
+        // Con tildes también: MariaDB las ignora, pero SQLite (tests) no
+        $accented = str_replace([' ', '-', '_'], '', mb_strtolower(Str::squish($name)));
+
+        return $query->where(function (Builder $q) use ($key, $accented) {
+            foreach (config('app.available_locales') as $locale) {
+                $sql = static::translationSql($q, 'name', $locale);
+                $q->orWhereRaw("REPLACE(REPLACE(REPLACE(LOWER({$sql}), ' ', ''), '-', ''), '_', '') IN (?, ?)", [$key, $accented]);
+            }
+        });
+    }
+
     /**
-     * Busca el tag por nombre en cualquier idioma (ignora mayúsculas y tildes) y, si no existe,
-     * lo crea en $locale (por defecto, el idioma actual). Si estaba borrado, lo restaura en vez de duplicarlo.
-     * Las importadas de una API llegan con $locale = 'en': el nombre se guarda tal cual, sin traducir.
+     * Busca el tag por nombre en cualquier idioma (scopeNamed) y, si no existe, lo crea en $locale
+     * (por defecto, el idioma actual). Si estaba borrado, lo restaura en vez de duplicarlo.
+     * Las importadas de una API llegan con $locale = 'en': el nombre se guarda tal cual, sin formato ni traducir.
      */
     public static function findOrCreateNormalized(string $name, ?string $locale = null): self
     {
         $name = trim($name);
 
-        $tag = static::withTrashed()->whereTranslationIs('name', $name)->first();
+        $tag = static::withTrashed()->named($name)->orderByRaw('deleted_at IS NOT NULL')->first();
 
         if ($tag?->trashed()) {
             $tag->restore();
         }
 
-        return $tag ?? static::create(['name' => $locale ? [$locale => $name] : $name]);
+        return $tag ?? static::create(['name' => $locale ? [$locale => $name] : static::formatName($name)]);
     }
 }

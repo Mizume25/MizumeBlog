@@ -197,6 +197,8 @@ return [
         'create' => 'The tag ":name" has been created successfully.',
         'edit'   => 'The tag ":old_name" has been renamed to ":new_name".',
         'delete' => 'The tag ":name" has been deleted successfully.',
+        'exists' => 'The tag ":name" already exists.',
+        'exists_trashed' => 'The tag ":name" already exists, but it is in the trash. An administrator can restore it.',
     ],
     'consent' => [
         'required' => 'You must accept all the terms to continue.',

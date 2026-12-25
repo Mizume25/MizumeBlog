@@ -6,10 +6,12 @@ use App\Models\Tag;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Http\Requests\Concerns\ValidatesConsentTerms;
+use App\Http\Requests\Concerns\ValidatesTagForm;
 
 class StoreTag extends FormRequest
 {
     use ValidatesConsentTerms;
+    use ValidatesTagForm;
 
     /**
      * Determine if the user is authorized to make this request.

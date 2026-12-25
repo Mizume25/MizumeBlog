@@ -309,7 +309,7 @@ class CsvWorkImportService
             ], $row['authors']),
             'tags'         => array_map(fn(string $name) => [
                 'name'     => $name,
-                'existing' => Tag::whereTranslationIs('name', $name)->first()?->only(['id', 'name']),
+                'existing' => Tag::named($name)->first()?->only(['id', 'name']),
             ], $row['tags']),
             'duplicates'   => $errors === [] ? $this->duplicatesOf($row) : [],
             'errors'       => $errors,

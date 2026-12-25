@@ -197,6 +197,8 @@ return [
         'create' => 'La etiqueta «:name» se ha creado correctamente.',
         'edit'   => 'La etiqueta «:old_name» ahora se llama «:new_name».',
         'delete' => 'La etiqueta «:name» se ha borrado correctamente.',
+        'exists' => 'Ya existe la etiqueta «:name».',
+        'exists_trashed' => 'La etiqueta «:name» ya existe, pero está en la papelera. Un administrador puede restaurarla.',
     ],
     'consent' => [
         'required' => 'Debes aceptar todas las condiciones para continuar.',

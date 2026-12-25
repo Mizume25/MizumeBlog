@@ -3,12 +3,14 @@
 namespace App\Http\Requests\Update;
 
 use App\Http\Requests\Concerns\ValidatesConsentTerms;
+use App\Http\Requests\Concerns\ValidatesTagForm;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateTag extends FormRequest
 {
     use ValidatesConsentTerms;
+    use ValidatesTagForm;
 
     /**
      * Determine if the user is authorized to make this request.

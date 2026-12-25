@@ -34,6 +34,17 @@ const showFlash = (flash?: FlashMessage | null) => {
     setTimeout(() => toast[current.type](current.message, { duration: TOAST_DURATION }), 0);
 };
 
+/**
+ * Enseña el flash de la página y lo vacía. Una recarga parcial que no lo pide (el paginador: only = ['paginated'])
+ * conserva las props anteriores: sin vaciarlo, el mismo mensaje saldría otra vez en cada página.
+ */
+const consumeFlash = (flash?: FlashMessage | null) => {
+    if (!resolveFlash(flash)) return;
+
+    showFlash(flash);
+    setTimeout(() => router.replaceProp('flash', {}), 0);
+};
+
 /** Mensaje del servidor, ya traducido y con el tiempo de espera. Llega como texto o como objeto */
 const throttledMessage = (data: unknown): string | null => {
     try {
@@ -55,10 +66,10 @@ const throttledMessage = (data: unknown): string | null => {
  */
 function FlashHandler({ initialFlash }: FlashHandlerProps) {
     useEffect(() => {
-        showFlash(initialFlash);
+        consumeFlash(initialFlash);
 
         const offSuccess = router.on('success', (event) => {
-            showFlash(event.detail.page.props.flash as FlashMessage | undefined);
+            consumeFlash(event.detail.page.props.flash as FlashMessage | undefined);
         });
 
         // Límite de peticiones superado (bootstrap/app.php): un aviso, sin salir de la página ni perder el formulario
