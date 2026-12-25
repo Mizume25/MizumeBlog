@@ -3,7 +3,16 @@
 #
 # Si falla antes de cerrar la web, no ha cambiado nada. Si falla después, la web se queda en mantenimiento
 # a propósito: mejor eso que código nuevo con una base antigua. Al arreglarlo: php artisan up
+#
+# Si la web ya estaba cerrada a mano (php artisan down --secret=…), sigue cerrada al terminar y con el mismo token.
 set -euo pipefail
+
+# ¿La cerró una persona? El cierre de este script se reconoce por no tener token y llevar --retry=60: si un
+# despliegue falló y dejó la web cerrada, el siguiente la vuelve a abrir. En la duda, se queda cerrada.
+closed_by_hand() {
+    [ -f storage/framework/down ] || return 1
+    php -r '$d = json_decode((string) file_get_contents("storage/framework/down"), true); exit(is_array($d) && empty($d["secret"]) && ($d["retry"] ?? null) == 60 ? 1 : 0);'
+}
 
 main() {
     cd "$1"
@@ -20,7 +29,8 @@ main() {
     git merge-base --is-ancestor HEAD "$commit" || { echo "El servidor tiene commits que no están en main"; exit 1; }
 
     # --- Web cerrada ---
-    php artisan down --retry=60
+    local keep_closed=false
+    if closed_by_hand; then keep_closed=true; else php artisan down --retry=60; fi
     git merge --ff-only --quiet "$commit"
     composer install --no-dev --optimize-autoloader --no-interaction --no-progress
     php artisan optimize:clear
@@ -40,8 +50,12 @@ main() {
 
     php artisan optimize
     php artisan queue:restart
-    php artisan up
-    echo "Desplegado $commit"
+    if [ "$keep_closed" = true ]; then
+        echo "Desplegado $commit. La web ya estaba en mantenimiento: sigue cerrada, con el mismo token"
+    else
+        php artisan up
+        echo "Desplegado $commit"
+    fi
 }
 
 # En una función: bash la lee entera antes de empezar, y ningún comando se come el resto del script
