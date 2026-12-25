@@ -32,8 +32,9 @@ const FACE_STYLE: React.CSSProperties = {
     WebkitBackfaceVisibility: 'hidden',
 }
 
-const DESKTOP_ONLY = 'hidden lg:flex'
-const MOBILE_ONLY  = 'flex lg:hidden'
+// desktop (app.css): ancho y ratón. En tablet y móvil, la portada delante y los datos detrás
+const DESKTOP_ONLY = 'hidden desktop:flex'
+const TOUCH_ONLY   = 'flex desktop:hidden'
 
 /**
  * Moderación de la ficha: fecha de la revisión; si no la hay, "Sin moderar".
@@ -145,7 +146,7 @@ export const FlipWork = ({ work, labels, selectWork, onWork, href }: BlogCardWor
                 <div className={`${FACE} ${work.id === selectWork?.id ? "border-4 border-mizume-tertiary rounded-lg" : "" }`} style={{ ...FACE_STYLE, transform: 'rotateY(180deg)' }}>
                     <CardHeader work={work} labels={labels} lang={lang} />
                     <CardSectionSinopsi className={DESKTOP_ONLY}  labels={labels} work={work} />
-                    <CardSectionInfo className={MOBILE_ONLY} info={info} labels={labels} work={work} />
+                    <CardSectionInfo className={TOUCH_ONLY} info={info} labels={labels} work={work} withSinopsi />
                     {href && (
                         <Link
                             href={href}
@@ -186,7 +187,7 @@ interface CardSectionLeftProps {
  */
 const CardSectionLeft = ({ work }: CardSectionLeftProps) => {
     return (
-        <section className="relative w-full shrink-0 overflow-hidden bg-mizume-secondary lg:w-[35%] lg:border-r-2 lg:border-black/20">
+        <section className="relative w-full shrink-0 overflow-hidden bg-mizume-secondary desktop:w-[35%] desktop:border-r-2 desktop:border-black/20">
             {work.cover_url ? (
                 <>
                     <img
@@ -214,10 +215,12 @@ interface CardSectionInfoProps {
     work: WorkRecord,
     info: Record<string, unknown>,
     labels: WORK_LABELS,
-    className: string
+    className: string,
+    /** Añade la sinopsis al final: en táctil no tiene cara propia */
+    withSinopsi?: boolean
 }
 
-const CardSectionInfo = ({ work, info, labels, className }: CardSectionInfoProps) => {
+const CardSectionInfo = ({ work, info, labels, className, withSinopsi = false }: CardSectionInfoProps) => {
     return (
         <section className={`${className} flex-1 flex-col gap-3 overflow-y-auto bg-card-muted p-4 text-card-muted-foreground [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-card-muted-foreground/20`}>
             <BlogItems
@@ -234,7 +237,7 @@ const CardSectionInfo = ({ work, info, labels, className }: CardSectionInfoProps
                     return String(value ?? '—').replaceAll('_', ' ')
                 }}
                 keyClass='text-sm capitalize lg:text-md'
-                labelClass='justify-self-start wrap-anywhere rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground lg:px-3 lg:text-md'
+                labelClass='justify-self-start wrap-anywhere rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground xl:px-3 lg:text-md'
             />
 
             {work.tags?.length > 0 && (
@@ -248,6 +251,13 @@ const CardSectionInfo = ({ work, info, labels, className }: CardSectionInfoProps
                             {tag.name}
                         </span>
                     ))}
+                </div>
+            )}
+
+            {withSinopsi && work.sinopsi && (
+                <div>
+                    <h3 className="mb-1 text-sm">{labels.sinopsi}:</h3>
+                    <p className="hyphens-auto wrap-anywhere text-sm leading-relaxed">{work.sinopsi}</p>
                 </div>
             )}
         </section>

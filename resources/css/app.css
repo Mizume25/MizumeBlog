@@ -10,6 +10,8 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @custom-variant dark (&:is(.dark *));
+/* Ordenador: 1024 px o más y, además, ratón. Una tablet moderna supera ese ancho, pero se maneja con el dedo */
+@custom-variant desktop (@media (width >= 1024px) and (hover: hover) and (pointer: fine));
 
 @theme {
     --font-sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';

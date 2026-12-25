@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { Author, Post, Work, WorkRecord } from "@/types/definitions";
 import React, { ReactNode, useMemo } from "react";
 import { Fragment } from 'react'
@@ -195,6 +196,8 @@ interface BlogItemsProps<T extends Record<string, unknown>> {
     formatKey?: (key: keyof T & string, data: T) => ReactNode;
     formatValue?: (value: T[keyof T], key: keyof T & string, data: T) => ReactNode;
     omit?: (keyof T & string)[];
+    /** Valores a todo el ancho y sin etiqueta visible (sigue para los lectores de pantalla) */
+    full?: (keyof T & string)[];
     keyClass: string,
     labelClass: string,
 }
@@ -205,6 +208,7 @@ export function BlogItems<T extends Record<string, unknown>>({
     formatKey = (key) => key,
     formatValue = (value) => String(value ?? "—"),
     omit = [],
+    full = [],
     keyClass,
     labelClass
 }: BlogItemsProps<T>) {
@@ -216,10 +220,10 @@ export function BlogItems<T extends Record<string, unknown>>({
         <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
             {entries.map((key) => (
                 <Fragment key={key}>
-                    <dt className={`${keyClass}`}>
+                    <dt className={full.includes(key) ? "sr-only" : keyClass}>
                         {formatKey(key, data)}
                     </dt>
-                    <dd className={`${labelClass}`}>
+                    <dd className={cn(labelClass, full.includes(key) && "col-span-full justify-self-stretch")}>
                         {formatValue(data[key], key, data)}
                     </dd>
                 </Fragment>

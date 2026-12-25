@@ -126,12 +126,13 @@ function MotionCarousel(props: PropType) {
   const FALLBACK_COVER = TurtleService.onPath('dead');
   const T = ARROWS[useLangStore((l) => l.lang)];
 
+  // --slide-size desde md: al menos el ancho de una portada de esa altura (0,7). Solo con el 30 % quedaba aplastada
   return (
     <div
   className="flex h-full w-full flex-col justify-center gap-3 rounded-2xl bg-mizume-fourthary p-3 md:p-4
   [--slide-height:16rem] sm:[--slide-height:20rem] md:[--slide-height:18rem]
   [--slide-spacing:0.75rem] md:[--slide-spacing:1.5rem]
-  [--slide-size:100%] max-md:[--slide-size:80%] lg:[--slide-size:30%]"
+  [--slide-size:80%] md:[--slide-size:max(30%,calc(var(--slide-height)*0.7))]"
 >
       <div className="overflow-hidden" ref={emblaRef}>
         <div className="flex touch-pan-y touch-pinch-zoom">

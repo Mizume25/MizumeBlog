@@ -77,6 +77,7 @@ export default function AuthorCard({
             <div className="w-full min-w-0">
                 <BlogItems
                     data={info}
+                    full={["description"]}
                     formatKey={(key) => (labels as Record<string, string>)[key] ?? key.replace(/_/g, " ")}
                     // La descripción, tal como se escribió: capitalize es para los nombres
                     formatValue={(value, key) => key === "description" ? <span className="normal-case">{String(value)}</span> : String(value)}

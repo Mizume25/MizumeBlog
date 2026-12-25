@@ -21,8 +21,12 @@ interface WorkIndexMainProps {
 }
 export const WorkIndexMain = ({ children }: WorkIndexMainProps) => {
     return (
-        <div className="mx-auto grid w-full max-w-8xl grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-5 sm:p-6 lg:grid-cols-3">
-            {children}
+        // Según el hueco real (@container), que cambia con el menú lateral abierto. En ordenador la card enseña portada y datos
+        // a la vez y necesita más ancho para la tercera columna
+        <div className="@container mx-auto w-full max-w-8xl">
+            <div className="grid grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-5 sm:p-6 @xl:grid-cols-2 @4xl:grid-cols-3 desktop:@4xl:@max-[1100px]:grid-cols-2">
+                {children}
+            </div>
         </div>
     )
 }
