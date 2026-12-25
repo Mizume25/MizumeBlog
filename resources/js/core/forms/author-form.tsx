@@ -5,7 +5,7 @@
 import { Button } from "@/components/animate-ui/components/buttons/button";
 import { AUTHOR_FORM_TYPE } from "@/constants/author-form-constants";
 import { AuthorFields } from "@/core/desktop/forms/author-form-components";
-import { StatusBadge } from "@/core/forms/work-form";
+import { StatusBadge, WorkshopLink } from "@/core/forms/work-form";
 import useWorkForm from "@/hooks/custom/forms/use-works-form";
 import { applyServerErrors } from "@/lib/form-errors";
 import { useLangStore } from "@/store/lang-store";
@@ -100,7 +100,12 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
                     <h2 className="form_title">
                         {head}
                     </h2>
-                    {status !== undefined && <StatusBadge lang={lang} status={status} />}
+                    {status !== undefined && (
+                        <div className="flex flex-wrap items-center gap-3">
+                            <WorkshopLink lang={lang} />
+                            <StatusBadge lang={lang} status={status} />
+                        </div>
+                    )}
                 </div>
 
                 <AuthorFields

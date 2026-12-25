@@ -12,6 +12,8 @@ import type { AuthorLocal } from "@/pages/panel/workshop/entities/work/create";
 import { applyServerErrors } from "@/lib/form-errors";
 import { Lang, useLangStore } from "@/store/lang-store";
 import { Button } from "@/components/animate-ui/components/buttons/button";
+import { Link } from "@inertiajs/react";
+import { ArrowLeft } from "lucide-react";
 /**
  * @inteface Propiedades props de edit y create
  */
@@ -67,6 +69,17 @@ export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
         </div>
     )
 }
+
+/** Vuelta al taller desde la edición de obras y autores, que vive en rutas públicas (/works/{work}/edit, /authors/{author}/edit) */
+export const WorkshopLink = ({ lang }: { lang: Lang }) => (
+    <Link
+        href={route("panel.workshop")}
+        className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-mizume-tertiary px-3 text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+    >
+        <ArrowLeft size={16} aria-hidden="true" />
+        <small className="font-bold leading-none">{lang === "es" ? "Volver al taller" : "Back to workshop"}</small>
+    </Link>
+)
 
 
 /**
@@ -171,10 +184,10 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
                         {head}
                     </h2>
                     {status !== undefined && (
-                        <StatusBadge
-                            lang={lang}
-                            status={status}
-                        />
+                        <div className="flex flex-wrap items-center gap-3">
+                            <WorkshopLink lang={lang} />
+                            <StatusBadge lang={lang} status={status} />
+                        </div>
                     )}
                 </div>
 

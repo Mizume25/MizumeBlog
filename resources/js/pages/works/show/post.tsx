@@ -8,7 +8,7 @@ import { useLangStore } from "@/store/lang-store"
 import { DATA_WORK_SHOW } from "@/constants/work-show-constants"
 import { WorkShowPostProps } from "@/types/custom/work-show-types"
 import { Head, Link, router } from "@inertiajs/react"
-import { Images } from "lucide-react"
+import { Images, SquarePen } from "lucide-react"
 import { useEffect, useState } from "react"
 import Switch from "react-switch"
 import LocaleBadges from "@/components/locale-badges"
@@ -87,13 +87,25 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
           </label>
         )}
 
+        {/* Formulario del post (título, fecha, imágenes…) */}
+        {isOwner && (
+          <Link
+            href={route("panel.posts.edit", post.id)}
+            title={DATA.editor.form}
+            aria-label={DATA.editor.form}
+            className="flex size-9 shrink-0 items-center justify-center rounded-md bg-mizume-tertiary text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+          >
+            <SquarePen size={16} aria-hidden="true" />
+          </Link>
+        )}
+
         {/* Guardar está solo en la barra del editor. Fuera de la edición, avisa de lo pendiente (el borrador se conserva) */}
         {isOwner && !edit && dirty && (
           <span role="status" className="text-xs font-bold text-btn-warning">{DATA.editor.unsaved}</span>
         )}
       </div>
     ),
-  }, [build, section, isMobile, lang, edit, isOwner, dirty, locales])
+  }, [build, section, isMobile, lang, edit, isOwner, dirty, locales, post.id])
 
   return (
     <>

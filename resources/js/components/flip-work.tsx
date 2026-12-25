@@ -1,7 +1,8 @@
 import * as React from 'react'
 import { easeOut, motion } from 'motion/react'
 import { formatDate } from '@/lib/utils'
-import { BadgeCheck, ShieldAlert } from 'lucide-react'
+import { BadgeCheck, Notebook, ShieldAlert } from 'lucide-react'
+import { Link, router } from '@inertiajs/react'
 import type { WorkRecord } from '@/types/definitions'
 import { BlogItems } from '@/core/desktop/utils-components'
 import { type WORK_LABELS } from '@/core/desktop/utils-components'
@@ -21,6 +22,8 @@ interface BlogCardWorkProps {
     labelsClass?: string,
     selectWork?: WorkRecord | null
     onWork?: (v: number) => void,
+    /** Ficha de la obra: se abre con doble clic o Enter y, en pantallas táctiles, con un botón detrás de la card */
+    href?: string,
 }
 
 const FACE = 'absolute inset-0 flex flex-col overflow-hidden rounded-[25px] border-2 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]   '
@@ -71,7 +74,7 @@ const CardHeader = ({ work, labels, lang }: { work: WorkRecord, labels: WORK_LAB
     </header>
 )
 
-export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps) => {
+export const FlipWork = ({ work, labels, selectWork, onWork, href }: BlogCardWorkProps) => {
     const lang = useLangStore((l) => l.lang)
     const [isFlipped, setIsFlipped] = React.useState(false)
 
@@ -90,10 +93,13 @@ export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps
 
     return (
         <div
-            role="button"
+            role={href ? "link" : "button"}
             tabIndex={0}
-            aria-pressed={isFlipped}
-            className="group relative h-96 w-full cursor-pointer focus:outline-none sm:h-80 "
+            aria-label={href ? `${labels.open}: ${work.title}` : undefined}
+            aria-pressed={href ? undefined : isFlipped}
+            title={href ? labels.open_hint : undefined}
+            // select-none: el doble clic no debe seleccionar el texto
+            className={`group relative h-96 w-full cursor-pointer rounded-[25px] focus:outline-none sm:h-80 ${href ? "select-none focus-visible:ring-2 focus-visible:ring-input-focus" : ""}`}
             style={{ perspective: 1000 }}
             onMouseEnter={() => canHover() && setIsFlipped(true)}
             onMouseLeave={() => canHover() && setIsFlipped(false)}
@@ -101,10 +107,18 @@ export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps
                 if (!canHover()) setIsFlipped((f) => !f)
                 onWork?.(work.id)
             }}
-            onFocus={() => setIsFlipped(true)}
-            onBlur={() => setIsFlipped(false)}
+            // En táctil el doble toque no abre: cada toque gira la card
+            onDoubleClick={() => { if (href && canHover()) router.visit(href) }}
+            // Solo con teclado: al tocar, el foco la giraría y el clic la devolvería
+            onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setIsFlipped(true) }}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsFlipped(false) }}
             onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                // Las teclas del botón «Ver obra» son suyas
+                if (e.target !== e.currentTarget) return
+
+                if (href && e.key === 'Enter') {
+                    router.visit(href)
+                } else if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
                     setIsFlipped((f) => !f)
                     onWork?.(work.id)
@@ -132,6 +146,16 @@ export const FlipWork = ({ work, labels, selectWork, onWork }: BlogCardWorkProps
                     <CardHeader work={work} labels={labels} lang={lang} />
                     <CardSectionSinopsi className={DESKTOP_ONLY}  labels={labels} work={work} />
                     <CardSectionInfo className={MOBILE_ONLY} info={info} labels={labels} work={work} />
+                    {href && (
+                        <Link
+                            href={href}
+                            tabIndex={isFlipped ? 0 : -1}
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex shrink-0 items-center justify-center gap-2 bg-btn-info px-4 py-3 font-bold text-btn-info-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-input-focus [@media(hover:hover)]:hidden"
+                        >
+                            <Notebook size={18} aria-hidden="true" /> {labels.open}
+                        </Link>
+                    )}
                 </div>
             </motion.div>
         </div>

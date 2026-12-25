@@ -65,6 +65,8 @@ export const DATA_WORK_SHOW = {
                 guest: { text: "Únete a la comunidad para comentar y publicar tus lecturas.", link: "Crear cuenta" },
                 /** Editores y administradores: la ficha de la obra (/works/{work}/edit) */
                 edit: "Editar la obra",
+                /** Según si la obra ya pertenece a una serie */
+                series: { create: "Crear serie", edit: "Editar serie" },
             },
         },
         /** Botones de solo icono */
@@ -79,6 +81,7 @@ export const DATA_WORK_SHOW = {
             saving: "Guardando…",
             saved: "Publicación guardada",
             unsaved: "Cambios sin guardar",
+            form: "Editar en el formulario",
             images: "Gestionar imágenes",
             imagesHint: "Ordenar, reemplazar o quitar las imágenes del post (formulario del post)",
             draft: "Aún no está publicado: solo tú puedes verlo. Escribe el contenido aquí y publícalo desde el formulario del post.",
@@ -194,6 +197,7 @@ export const DATA_WORK_SHOW = {
                 user: { text: "You need the editor role to publish readings.", link: "Request editor role" },
                 guest: { text: "Join the community to comment and publish your readings.", link: "Sign up" },
                 edit: "Edit the work",
+                series: { create: "Create series", edit: "Edit series" },
             },
         },
         /** Botones de solo icono */
@@ -208,6 +212,7 @@ export const DATA_WORK_SHOW = {
             saving: "Saving…",
             saved: "Post saved",
             unsaved: "Unsaved changes",
+            form: "Edit in the form",
             images: "Manage images",
             imagesHint: "Reorder, replace or remove the post images (post form)",
             draft: "Not published yet: only you can see it. Write the content here and publish it from the post form.",

@@ -1,6 +1,6 @@
 /**
  * @fileoverview Navegador de obras: bloque de filtrado + rejilla de FlipWork + paginación.
- * Lo comparten works.index (Ver / Editar) y el selector de obra de Crear Post (Elegir).
+ * Lo comparten works.index (cada card abre su obra) y el selector de obra de Crear Post (Elegir).
  */
 
 import { BlocContent, BlocLabel, BlocSection, BlocTopLeft, BlocTopRight } from "@/blocs/bloc-filter"
@@ -32,13 +32,15 @@ interface WorksBrowserProps {
     series: SeriesFilterOption[]
     /** A dónde van los filtros y qué props se recargan (ver useWorkIndex) */
     options?: WorkIndexOptions
-    /** Botones bajo los filtros para la obra seleccionada (Ver / Editar, Elegir…) */
+    /** Botones bajo los filtros para la obra seleccionada (Elegir…) */
     actions?: (selectWork: WorkRecord | null) => ReactNode
+    /** Las cards abren la obra en vez de seleccionarla: sin marco de selección */
+    openWork?: boolean
     /** Conserva el estado de la página al paginar (necesario dentro de un diálogo) */
     preserveState?: boolean
 }
 
-export const WorksBrowser = ({ paginated, tags, filters, series, options, actions, preserveState }: WorksBrowserProps) => {
+export const WorksBrowser = ({ paginated, tags, filters, series, options, actions, openWork = false, preserveState }: WorksBrowserProps) => {
 
     const lang = useLangStore((l) => l.lang)
 
@@ -173,7 +175,8 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
             <WorkIndexMain>
                 {Works.length !== 0 ? (
                     Works.map((work) => (
-                        <FlipWork key={work.id} work={work} labels={WORK} keyClass="" labelsClass="" selectWork={selectWork} onWork={onWork} />
+                        <FlipWork key={work.id} work={work} labels={WORK} keyClass="" labelsClass=""
+                            {...(openWork ? { href: route("works.show", work.slug) } : { selectWork, onWork })} />
                     ))
                 ) : (
                     <div className="col-span-full flex items-center justify-center flex-row gap-5">

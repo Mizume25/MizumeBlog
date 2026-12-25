@@ -50,7 +50,7 @@ import { cn, PaginatedText } from '@/lib/utils';
 import { Button as AriaButton, Select } from 'react-aria-components';
 
 /** Iconos */
-import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus, NotebookText, Users, UserPlus, Send, PenLine, Pencil } from 'lucide-react';
+import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus, NotebookText, Users, UserPlus, Send, PenLine, Pencil, Library } from 'lucide-react';
 
 /**
  * Barra de progreso de lectura del post por secciones.
@@ -553,7 +553,7 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
 
                         <div className="xl:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
                             <WorkAuthorsLinks work={work} DATA={DATA} />
-                            <WorkContextAction role={role} ownPost={community?.ownPost ?? null} workSlug={work.slug} DATA={DATA} />
+                            <WorkContextAction role={role} ownPost={community?.ownPost ?? null} workSlug={work.slug} seriesId={work.groups?.[0]?.id ?? null} DATA={DATA} />
                         </div>
 
                         <WorkGroups groups={work.groups ?? []} workId={work.id} TEXT={DATA.header.groups} />
@@ -770,15 +770,17 @@ interface WorkContextActionProps {
     role: UserType,
     ownPost: string | null,
     workSlug: string,
+    /** Serie de la obra; null si no pertenece a ninguna */
+    seriesId: number | null,
     DATA: DATA_WORK_SHOW_TYPE,
 }
 
 /**
  * Botón según quién mira:
- * editor / admin → escribir sobre la obra (o ver la suya: solo se escribe una por obra) y editar su ficha
+ * editor / admin → escribir sobre la obra (o ver la suya: solo se escribe una por obra), editar su ficha y crear o editar su serie
  * usuario → solicitar ser editor · invitado → crear cuenta
  */
-const WorkContextAction = ({ role, ownPost, workSlug, DATA }: WorkContextActionProps) => {
+const WorkContextAction = ({ role, ownPost, workSlug, seriesId, DATA }: WorkContextActionProps) => {
     const TEXT = DATA.header.actions
 
     const action = role === "guest"
@@ -802,10 +804,16 @@ const WorkContextAction = ({ role, ownPost, workSlug, DATA }: WorkContextActionP
                     {action.link}
                 </Link>
                 {canEdit && (
-                    <Link href={route('panel.works.edit', workSlug)} className={cn(HEADER_LINK, "bg-mizume-tertiary text-mizume-tertiary-foreground")}>
-                        <Pencil aria-hidden className="size-4" />
-                        {TEXT.edit}
-                    </Link>
+                    <>
+                        <Link href={route('panel.works.edit', workSlug)} className={cn(HEADER_LINK, "bg-mizume-tertiary text-mizume-tertiary-foreground")}>
+                            <Pencil aria-hidden className="size-4" />
+                            {TEXT.edit}
+                        </Link>
+                        <Link href={seriesId ? route('panel.series.edit', seriesId) : route('panel.series.create')} className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground")}>
+                            <Library aria-hidden className="size-4" />
+                            {seriesId ? TEXT.series.edit : TEXT.series.create}
+                        </Link>
+                    </>
                 )}
             </div>
         </div>

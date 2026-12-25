@@ -27,7 +27,9 @@ export const DATA_ENTITIES = {
             sinopsi: "Sinopsis",
             authors: "Autores",
             verified_at: "Moderada",
-            unverified: "Sin moderar"
+            unverified: "Sin moderar",
+            open: "Ver obra",
+            open_hint: "Doble clic para ver la obra"
         },
         post: {
             title: "Título",
@@ -57,7 +59,9 @@ export const DATA_ENTITIES = {
             tags: "Tags",
             sinopsi: "Synopsis",
             verified_at: "Moderated",
-            unverified: "Unmoderated"
+            unverified: "Unmoderated",
+            open: "View work",
+            open_hint: "Double-click to view the work"
         },
         post: {
             title: "Title",
