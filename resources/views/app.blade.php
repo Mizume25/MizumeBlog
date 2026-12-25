@@ -13,8 +13,6 @@
     @viteReactRefresh
     @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
     @inertiaHead
-    {{-- Las tipografías se sirven desde la propia web (app.css): así ningún tercero recibe la IP del visitante --}}
-    {{-- Google Analytics se carga desde resources/js/lib/analytics.ts, solo con consentimiento --}}
 </head>
 
 <body class="font-sans antialiased">

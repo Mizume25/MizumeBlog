@@ -28,6 +28,9 @@ const WORK_PATH = /^\/works\/[^/]+/;
 
 let loaded = false;
 
+/** Último permiso comunicado a gtag.js, para avisarle solo cuando cambia */
+let granted = false;
+
 /**
  * La página abierta es de una obra para adultos (o la de contenido no disponible): no se mide.
  * La dirección lleva el nombre de la obra. Se sabe por las props de la página (navigate).
@@ -70,6 +73,7 @@ const safeReferrer = () => {
 
 function load(consent: Consent) {
     loaded = true;
+    granted = true;
 
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () {
@@ -94,15 +98,44 @@ function load(consent: Consent) {
     document.head.appendChild(script);
 }
 
+/**
+ * Borra las cookies de Google Analytics (_ga y _ga_<ID>): sin permiso no pueden quedarse.
+ * Google las guarda en el dominio principal (.mizumeblog.es), y solo se borran indicando el mismo dominio.
+ */
+function clearAnalyticsCookies() {
+    const names = document.cookie
+        .split(';')
+        .map((cookie) => cookie.split('=')[0].trim())
+        .filter((name) => name === '_ga' || name.startsWith('_ga_'));
+    if (names.length === 0) return;
+
+    const parts = window.location.hostname.split('.');
+    const domains = ['', ...parts.map((_, i) => `; domain=.${parts.slice(i).join('.')}`)];
+
+    names.forEach((name) => domains.forEach((domain) => {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+    }));
+}
+
 /** Enciende o apaga la medición según el consentimiento y la página. Se llama también al responder al banner. */
 export function syncAnalytics(path: string = window.location.pathname) {
     const consent = readConsent();
-    const allowed = consent.analytics_storage === true && !isSensitive(path);
+    const accepted = consent.analytics_storage === true;
+    const allowed = accepted && !isSensitive(path);
 
     // Interruptor oficial de Google: con true, gtag.js no envía nada aunque ya esté cargado
     (window as unknown as Record<string, unknown>)[`ga-disable-${GA_ID}`] = !allowed;
 
     if (allowed && !loaded) load(consent);
+
+    // Ya cargado y cambia de opinión: que gtag.js deje de usar (o vuelva a usar) sus cookies
+    if (loaded && accepted !== granted) {
+        granted = accepted;
+        window.gtag('consent', 'update', { analytics_storage: accepted ? 'granted' : 'denied' });
+    }
+
+    // Rechazado, retirado, caducado o sin responder. En una página que no se mide pero con permiso, se conservan
+    if (!accepted) clearAnalyticsCookies();
 }
 
 /** ¿Ya respondió al banner? (y no ha caducado: initAnalytics borra lo de hace más de 12 meses) */
