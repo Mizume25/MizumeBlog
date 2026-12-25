@@ -260,7 +260,7 @@ class EntityCrudTest extends TestCase
         $work->authors()->attach($other);
         $other->delete();
 
-        $this->put(route('panel.works.update', $work), $this->work(['abbreviation' => 'AOT']))->assertSessionHasNoErrors()->assertRedirect(route('panel.workshop.posts'));
+        $this->put(route('panel.works.update', $work), $this->work(['abbreviation' => 'AOT']))->assertSessionHasNoErrors()->assertRedirect(route('works.index'));
 
         $other->restore();
         $this->assertCount(2, $work->authors()->get());
@@ -298,7 +298,7 @@ class EntityCrudTest extends TestCase
         $this->get(route('panel.authors.edit', $author))->assertOk();
 
         // Sin obras, el formulario no envía la lista
-        $this->put(route('panel.authors.update', $author), $this->author(['birth_year' => 1986]))->assertSessionHasNoErrors()->assertRedirect(route('panel.workshop.posts'));
+        $this->put(route('panel.authors.update', $author), $this->author(['birth_year' => 1986]))->assertSessionHasNoErrors()->assertRedirect(route('authors.index'));
         $this->assertSame(1986, $author->fresh()->birth_year);
         $this->assertCount(0, $author->works()->get());
 

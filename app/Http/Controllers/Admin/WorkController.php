@@ -92,13 +92,13 @@ class WorkController extends Controller
     }
 
     /**
-     * Editar un Work. Al guardar se vuelve al gestor de publicaciones del taller
+     * Editar un Work. Al guardar se vuelve al listado de obras
      */
     public function update(UpdateWork $request, Work $work): RedirectResponse
     {
         $this->revisions->record($work, RevisionAction::Update, fn(Work $work) => $this->save($work, $request));
 
-        return to_route('panel.workshop.posts')->with('success', __('entities.works.edit', ['name' => $work->title]));
+        return to_route('works.index')->with('success', __('entities.works.edit', ['name' => $work->title]));
     }
 
     /**
