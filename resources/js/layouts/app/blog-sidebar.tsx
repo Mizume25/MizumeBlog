@@ -9,7 +9,8 @@ import {
 } from '@/components/ui/breadcrumb';
 import { User, UserType } from '@/types/definitions';
 import { useSidebar } from '@/components/animate-ui/components/radix/sidebar';
-import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiLinkerd, SiGithub, SiKofi } from 'react-icons/si'
+import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiGithub, SiKofi } from 'react-icons/si'
+import { FaLinkedin } from 'react-icons/fa6'
 import {
   SidebarProvider,
   SidebarInset,
@@ -67,7 +68,7 @@ const NETWORKS = [
   },
   {
     url: "https://www.linkedin.com/in/gabriel-nivicela-86733035a/",
-    icon: SiLinkerd,
+    icon: FaLinkedin,
     name: "LinkedIn"
   },
   // Donaciones: solo un enlace, sin el widget de Ko-fi (cargaría cookies de terceros). Aviso legal, 1.3
@@ -82,7 +83,7 @@ const NETWORKS = [
     name: "Goodreads"
   },
   {
-    url: "https://www.tiktok.com/@m_gabi_?is_from_webapp=1&sender_device=pc",
+    url: "https://www.tiktok.com/@mi_zume_",
     icon: SiTiktok,
     name: "TikTok"
   }

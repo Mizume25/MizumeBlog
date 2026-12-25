@@ -12,7 +12,7 @@ import { EmblaOptionsType } from 'embla-carousel';
 import { Author, WorkRecord } from '@/types/definitions';
 import { ArrowRight } from 'lucide-react'
 import UnmoderatedNotice from '@/components/unmoderated-notice';
-import { formatDate } from '@/lib/utils';
+import { cn, formatDate, withoutEmpty } from '@/lib/utils';
 import { BlogItems, type DATA_ENTITIES_TYPE } from '@/core/desktop/utils-components';
 import { Lang } from '@/store/lang-store';
 import { WORK_FORM_CONSTANT } from '@/constants/work-form-constants';
@@ -117,15 +117,16 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
 
   const TEXT = MAIN_TEXT[lang]
   const LABELS = ENTITIES.work
+  const sinopsi = work.sinopsi?.trim()
 
-  const info: Record<string, unknown> = {
+  const info = withoutEmpty({
     category: work.category,
     medium: WORK_FORM_CONSTANT[lang].select_medium.options[work.medium],
     publish_date: work.publish_date,
     authors: work.authors ?? [],
-    // Fecha de verificación de la ficha; sin ella, "Sin moderar"
+    // Fecha de verificación de la ficha; sin ella, ya lo avisa UnmoderatedNotice en la cabecera
     verified_at: work.verified_at,
-  }
+  })
 
   return (
     <div className="flex h-full w-full flex-col gap-4 p-3 sm:p-4">
@@ -153,18 +154,20 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
 
       <div className="flex w-full flex-1 flex-col gap-4 rounded-2xl bg-mizume-primary p-3 text-mizume-primary-foreground sm:p-4 @xl:flex-row @xl:gap-0 @xl:p-6">
 
-        {/* Datos + tags */}
-        <div className="flex min-w-0 flex-col gap-3 border-b-2 border-mizume-primary-foreground/60 pb-4 @xl:w-1/2 @xl:justify-start @xl:gap-5 @xl:border-b-0 @xl:border-r-2 @xl:pb-0 @xl:pr-6">
+        {/* Datos + tags. Sin sinopsis ocupan todo el bloque, sin la línea que los separa de ella */}
+        <div className={cn(
+          "flex w-full min-w-0 flex-col gap-3 @xl:justify-start @xl:gap-5",
+          sinopsi && "border-b-2 border-mizume-primary-foreground/60 pb-4 @xl:w-1/2 @xl:border-b-0 @xl:border-r-2 @xl:pb-0 @xl:pr-6",
+        )}>
           <BlogItems
             data={info}
             formatKey={(key) => (LABELS as Record<string, string>)[key] ?? key}
             formatValue={(value, key) => {
-              if (key === 'publish_date' && typeof value === 'string') return formatDate(value)
-              if (key === 'verified_at') return typeof value === 'string' ? formatDate(value) : LABELS.unverified
+              if ((key === 'publish_date' || key === 'verified_at') && typeof value === 'string') return formatDate(value)
               if (key === 'authors' && Array.isArray(value)) {
-                return (value as Author[]).map(authorName).filter(Boolean).join(', ') || '—'
+                return (value as Author[]).map(authorName).filter(Boolean).join(', ')
               }
-              return String(value ?? '—').replaceAll('_', ' ')
+              return String(value).replaceAll('_', ' ')
             }}
             keyClass="text-sm capitalize @xl:text-lg"
             labelClass="justify-self-start break-words rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground @xl:px-3 @xl:text-base"
@@ -187,15 +190,17 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
         </div>
 
         {/* Sinopsis (llega ya en el idioma activo) */}
-        <div className="min-w-0 @xl:flex @xl:w-1/2 @xl:flex-col @xl:justify-center @xl:pl-6">
-          <h2 className="mb-2 text-xl font-bold @xl:text-2xl">{LABELS.sinopsi}</h2>
-          <p
-            lang={lang}
-            className="hyphens-auto break-words text-start text-sm leading-relaxed @xl:text-base"
-          >
-            {work.sinopsi}
-          </p>
-        </div>
+        {sinopsi && (
+          <div className="min-w-0 @xl:flex @xl:w-1/2 @xl:flex-col @xl:justify-center @xl:pl-6">
+            <h2 className="mb-2 text-xl font-bold @xl:text-2xl">{LABELS.sinopsi}</h2>
+            <p
+              lang={lang}
+              className="hyphens-auto break-words text-start text-sm leading-relaxed @xl:text-base"
+            >
+              {sinopsi}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   )

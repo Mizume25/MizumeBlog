@@ -2,6 +2,7 @@ import { DATA_AUTHOR_INDEX_TYPE } from "@/constants/authors-index-constants";
 import { AUTHOR_LABELS, BlogItems } from "@/core/desktop/utils-components";
 import UnmoderatedNotice from "@/components/unmoderated-notice";
 import { TurtleService } from "@/custom/services";
+import { withoutEmpty } from "@/lib/utils";
 import { Author } from "@/types/definitions";
 import { Link } from "@inertiajs/react";
 import { BookOpen, Pencil } from "lucide-react";
@@ -42,14 +43,13 @@ export default function AuthorCard({
     // Mismo criterio que display_name en el backend
     const name = author.pseudonym || [author.name, author.last_name].filter(Boolean).join(" ")
 
-    // Lo que el autor no tiene no se enseña: ni su etiqueta ni un guion
-    const info: Record<string, unknown> = Object.fromEntries(Object.entries({
+    const info = withoutEmpty({
         name: author.name,
         last_name: author.last_name,
         birth_year: author.birth_year,
         pseudonym: author.pseudonym,
         description: author.description,
-    }).filter(([, value]) => value !== null && value !== undefined && value !== ""))
+    })
 
     return (
         // h-full + mt-auto en las acciones: los botones quedan alineados en cada fila del grid

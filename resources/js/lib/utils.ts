@@ -38,3 +38,9 @@ export const goBack = () => {
 };
 /** Orden genérico de listados (ValueOrder, orderOptions, sortByOrder...) */
 export * from './order';
+
+/** Propiedades de una ficha sin las vacías (null, texto vacío o lista vacía): no se enseña ni su etiqueta ni un guion */
+export const withoutEmpty = (data: Record<string, unknown>): Record<string, unknown> =>
+    Object.fromEntries(Object.entries(data).filter(([, value]) =>
+        Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== ''
+    ))

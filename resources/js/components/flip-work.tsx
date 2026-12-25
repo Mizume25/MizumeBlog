@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { easeOut, motion } from 'motion/react'
-import { formatDate } from '@/lib/utils'
+import { formatDate, withoutEmpty } from '@/lib/utils'
 import { BadgeCheck, Notebook, ShieldAlert } from 'lucide-react'
 import { Link, router } from '@inertiajs/react'
 import type { WorkRecord } from '@/types/definitions'
@@ -83,14 +83,13 @@ export const FlipWork = ({ work, labels, selectWork, onWork, href }: BlogCardWor
         typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
 
    
-    // Lo que la obra no tiene no se enseña: ni su etiqueta ni un guion
-    const info: Record<string, unknown> = Object.fromEntries(Object.entries({
+    const info = withoutEmpty({
         category: work.category,
         abbreviation: work.abbreviation,
         publish_date: work.publish_date,
         medium: mediumLabel(work, lang),
         authors: work.authors,
-    }).filter(([, value]) => Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== ''))
+    })
 
     return (
         <div
