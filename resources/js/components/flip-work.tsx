@@ -235,7 +235,7 @@ const CardSectionInfo = ({ work, info, labels, className }: CardSectionInfoProps
                     return String(value ?? '—').replaceAll('_', ' ')
                 }}
                 keyClass='text-sm capitalize lg:text-md'
-                labelClass='justify-self-start break-words rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground lg:px-3 lg:text-md'
+                labelClass='justify-self-start wrap-anywhere rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground lg:px-3 lg:text-md'
             />
 
             {work.tags?.length > 0 && (

@@ -42,14 +42,14 @@ export default function AuthorCard({
     // Mismo criterio que display_name en el backend
     const name = author.pseudonym || [author.name, author.last_name].filter(Boolean).join(" ")
 
-    const info: Record<string, unknown> = {
+    // Lo que el autor no tiene no se enseña: ni su etiqueta ni un guion
+    const info: Record<string, unknown> = Object.fromEntries(Object.entries({
         name: author.name,
         last_name: author.last_name,
         birth_year: author.birth_year,
         pseudonym: author.pseudonym,
-        // Opcional: sin descripción no se pinta la fila
-        ...(author.description ? { description: author.description } : {}),
-    }
+        description: author.description,
+    }).filter(([, value]) => value !== null && value !== undefined && value !== ""))
 
     return (
         // h-full + mt-auto en las acciones: los botones quedan alineados en cada fila del grid
@@ -78,11 +78,9 @@ export default function AuthorCard({
                 <BlogItems
                     data={info}
                     formatKey={(key) => (labels as Record<string, string>)[key] ?? key.replace(/_/g, " ")}
-                    formatValue={(value) =>
-                        value === null || value === undefined || value === "" ? "—" : String(value)
-                    }
                     keyClass="text-sm capitalize lg:text-md bg-card-muted text-card-muted-foreground rounded-lg p-1"
-                    labelClass="justify-self-start break-words rounded-lg px-2 py-1 text-sm capitalize lg:px-3 lg:text-md bg-card-muted rounded-lg p-1 text-card-muted-foreground"
+                    // wrap-anywhere y no break-words: en un grid, break-words deja que una palabra larga ensanche la columna
+                    labelClass="justify-self-start wrap-anywhere rounded-lg px-2 py-1 text-sm capitalize lg:px-3 lg:text-md bg-card-muted rounded-lg p-1 text-card-muted-foreground"
                 />
             </div>
 
