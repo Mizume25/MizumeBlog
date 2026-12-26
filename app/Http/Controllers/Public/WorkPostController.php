@@ -17,6 +17,7 @@ use App\Models\Work;
 use App\Services\MarkdownService;
 use App\Services\PostGalleryService;
 use App\Services\PostPdfService;
+use App\Support\PageMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -55,7 +56,7 @@ class WorkPostController extends Controller
             'source' => fn() => Auth::check() && $post->canBeWrittenBy(Auth::user())
                 ? $this->markdown->source($post, $editLocale)
                 : null,
-        ]);
+        ])->withViewData('meta', fn() => PageMeta::forPost($post, $work));
     }
 
     /**

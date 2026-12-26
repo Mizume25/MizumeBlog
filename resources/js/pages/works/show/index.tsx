@@ -21,7 +21,7 @@ function WorkShowIndex({ work, paginated, filters }: WorkShowIndexProps) {
 
   return (
     <>
-      <Head title={DATA.heads.index} />
+      <Head title={work.title} />
       <PostsFilterHeader
         search={search}
         setSearch={setSearch}

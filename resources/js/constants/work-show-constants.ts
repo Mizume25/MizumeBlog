@@ -14,7 +14,6 @@ const POST_TABS: PostManageTab[] = ["posts", "comments", "reports"]
 export const DATA_WORK_SHOW = {
     es: {
         heads:{
-            index: "Publicaciones",
             comments: "Comentarios",
             reports:"Reportes"
         },
@@ -148,7 +147,6 @@ export const DATA_WORK_SHOW = {
     },
     en: {
         heads:{
-            index: "Works",
             comments: "Comments",
             reports:"Reports"
         },

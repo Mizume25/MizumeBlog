@@ -358,6 +358,30 @@ class MarkdownService
         return mb_strlen(trim(preg_replace('/\s+/u', ' ', $text) ?? $text));
     }
 
+    public function excerpt(Post $post): string
+    {
+        [$content] = $this->read($this->resolvePaths($post, $post->article_type));
+
+        return $this->plainText($content);
+    }
+
+    /**
+     * Markdown → texto seguido en una línea: sin encabezados, imágenes, tablas, código ni fórmulas.
+     * Solo mira el comienzo: es para resúmenes, no para el texto completo.
+     */
+    public function plainText(string $content): string
+    {
+        $content = preg_replace([self::IMAGE_ANY, self::ALIGN, '/\$\$.*?\$\$/s', '/\$[^$\n]+\$/'], '', $content) ?? $content;
+
+        $html = Str::markdown(mb_substr($content, 0, 5000), ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        $html = preg_replace('#<(h[1-6]|table|pre)\b.*?</\1>#s', ' ', $html) ?? $html;
+
+        // Espacio entre bloques: sin él, «fin.</p><p>Inicio» quedaría pegado
+        $text = html_entity_decode(strip_tags(preg_replace('#</(p|li|blockquote)>|<br\s*/?>#', ' ', $html) ?? $html), ENT_QUOTES | ENT_HTML5);
+
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
+    }
+
     /**
      * Longitud del texto (textLength) del idioma más completo del post; 0 si no tiene contenido.
      *

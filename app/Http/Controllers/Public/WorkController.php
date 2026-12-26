@@ -19,6 +19,7 @@ use App\Filters\PostFilter;
 use App\Http\Requests\Filters\PostFilterRequest;
 use App\Models\User;
 use App\Services\MarkdownService;
+use App\Support\PageMeta;
 use Storage;
 
 use function PHPUnit\Framework\isEmpty;
@@ -125,7 +126,7 @@ class WorkController extends Controller
             'users'     => $users,
             'filters'   => (object) $filters,
             'community' => $this->community($request, $work, $users->count()),
-        ]);
+        ])->withViewData('meta', fn() => PageMeta::forWork($work));
     }
 
     /**

@@ -82,7 +82,7 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
 
         {isOwner && (
           <label className="flex cursor-pointer items-center gap-3">
-            <span className="hidden @md:inline @3xl:hidden @5xl:inline">{DATA.editor.edit}</span>
+            <span className="hidden @xl:inline @3xl:hidden @5xl:inline">{DATA.editor.edit}</span>
             <Switch checked={edit} onChange={setEdit} aria-label={DATA.editor.edit} onColor="#a79101" offColor="#454545" checkedIcon={false} uncheckedIcon={false} />
           </label>
         )}

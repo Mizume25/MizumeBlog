@@ -1,5 +1,6 @@
 import { TurtleService } from '@/custom/services';
 import * as React from 'react';
+import { BlogSidebarNav, NavGroup } from './blog-sidebar-nav';
 import { RenderProfileGuest, RenderProfileAuth, BlogNavigation } from './blog-sidebar-help';
 import {
   Breadcrumb,
@@ -9,8 +10,8 @@ import {
 } from '@/components/ui/breadcrumb';
 import { User, UserType } from '@/types/definitions';
 import { useSidebar } from '@/components/animate-ui/components/radix/sidebar';
-import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiGithub, SiKofi, SiReddit, SiYoutube } from 'react-icons/si'
-import { FaLinkedin } from 'react-icons/fa6'
+import { SiGithub } from 'react-icons/si'
+import { FaCircleNodes, FaCircleUser, FaLinkedin } from 'react-icons/fa6'
 import {
   SidebarProvider,
   SidebarInset,
@@ -20,8 +21,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarRail,
-  SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -51,52 +50,10 @@ import { ROUTE } from '@/constants/routes';
 import { openCookieSettings } from '@/lib/analytics';
 
 const NETWORKS = [
-  {
-    url: "https://www.instagram.com/_mi_zume_/",
-    icon: SiInstagram,
-    name: "Instagram"
-  },
-  {
-    url: "https://x.com/Mizume230193",
-    icon: SiX,
-    name: "Twitter"
-  },
-  {
-    url: "https://github.com/Mizume25",
-    icon: SiGithub,
-    name: "GitHub"
-  },
-  {
-    url: "https://www.linkedin.com/in/gabriel-nivicela-86733035a/",
-    icon: FaLinkedin,
-    name: "LinkedIn"
-  },
-  {
-    url: "https://ko-fi.com/mi_zume",
-    icon: SiKofi,
-    name: "Ko-fi"
-  },
-  {
-    url: "https://www.goodreads.com/mizume",
-    icon: SiGoodreads,
-    name: "Goodreads"
-  },
-  {
-    url: "https://www.tiktok.com/@mi_zume_",
-    icon: SiTiktok,
-    name: "TikTok"
-  },
-  {
-    url: "https://www.reddit.com/user/PositionSafe9905/",
-    icon: SiReddit,
-    name: "Reddit"
-  },
-  {
-    url: "https://www.youtube.com/channel/UCBTBF8nmkuechvbSflBp32A",
-    icon: SiYoutube,
-    name: "YouTube"
-  }
-
+  { url: "https://github.com/Mizume25", icon: SiGithub, name: { es: "GitHub", en: "GitHub" } },
+  { url: "https://www.linkedin.com/in/gabriel-nivicela-86733035a/", icon: FaLinkedin, name: { es: "LinkedIn", en: "LinkedIn" } },
+  { url: "https://gnivicela.es/networks", icon: FaCircleNodes, name: { es: "Redes sociales", en: "Social networks" } },
+  { url: "https://gnivicela.es/", icon: FaCircleUser, name: { es: "Perfil de Gabriel Nivicela", en: "Gabriel Nivicela's profile" } },
 ]
 
 export const DATA = {
@@ -107,45 +64,27 @@ export const DATA = {
     cookies: "Configurar cookies",
     sidebar: {
       header: "Contenido Principal",
-      items: [
+      home: { name: 'Menú principal', url: ROUTE.main, icon: Home },
+      groups: [
         {
-          name: 'Comunidad',
-          url: ROUTE.community,
-          icon: TurtleIcon,
-
+          id: 'explore',
+          name: 'Explorar',
+          items: [
+            { name: 'Autores', url: ROUTE.authors.index, icon: UserCircle2 },
+            { name: 'Obras', url: ROUTE.work.index, icon: BookBookmark },
+          ],
         },
         {
-          name: 'Menú principal',
-          url: ROUTE.main,
-          icon: Home,
-
+          id: 'about',
+          name: 'Información',
+          items: [
+            { name: 'Comunidad', url: ROUTE.community, icon: TurtleIcon },
+            { name: 'Reclamaciones', url: ROUTE.claims.create, icon: FileWarning },
+            { name: 'Políticas', url: ROUTE.policies.index, icon: MegaphoneIcon },
+            { name: 'Créditos', url: ROUTE.credits.index, icon: CheckCheck },
+          ],
         },
-        {
-          name: 'Autores',
-          url: ROUTE.authors.index,
-          icon: UserCircle2,
-        },
-        {
-          name: 'Obras',
-          url: ROUTE.work.index,
-          icon: BookBookmark,
-        },
-        {
-          name: 'Reclamaciones',
-          url: ROUTE.claims.create,
-          icon: FileWarning,
-        },
-        {
-          name: 'Políticas',
-          url: ROUTE.policies.index,
-          icon: MegaphoneIcon,
-        },
-        {
-          name: 'Créditos',
-          url: ROUTE.credits.index,
-          icon: CheckCheck,
-        },
-      ],
+      ] satisfies NavGroup[],
       profile: {
         settings: "Perfil",
         workshop: {
@@ -179,49 +118,27 @@ export const DATA = {
 
     sidebar: {
       header: "Main Content",
-      items: [
+      home: { name: 'Home', url: ROUTE.main, icon: Home },
+      groups: [
         {
-          name: 'Community',
-          url: ROUTE.community,
-          icon: TurtleIcon,
-
+          id: 'explore',
+          name: 'Explore',
+          items: [
+            { name: 'Authors', url: ROUTE.authors.index, icon: UserCircle2 },
+            { name: 'Works', url: ROUTE.work.index, icon: BookBookmark },
+          ],
         },
         {
-          name: 'Home',
-          url: ROUTE.main,
-          icon: Home,
-
+          id: 'about',
+          name: 'About',
+          items: [
+            { name: 'Community', url: ROUTE.community, icon: TurtleIcon },
+            { name: 'Claims', url: ROUTE.claims.create, icon: FileWarning },
+            { name: 'Policy', url: ROUTE.policies.index, icon: MegaphoneIcon },
+            { name: 'Credits', url: ROUTE.credits.index, icon: CheckCheck },
+          ],
         },
-        {
-          name: 'Authors',
-          url: ROUTE.authors.index,
-          icon: UserCircle2,
-
-        },
-        {
-          name: 'Works',
-          url: ROUTE.work.index,
-          icon: BookBookmark,
-
-        },
-        {
-          name: 'Claims',
-          url: ROUTE.claims.create,
-          icon: FileWarning,
-
-        },
-        {
-          name: 'Policy',
-          url: ROUTE.policies.index,
-          icon: MegaphoneIcon,
-
-        },
-        {
-          name: 'Credits',
-          url: ROUTE.credits.index,
-          icon: CheckCheck,
-        },
-      ],
+      ] satisfies NavGroup[],
       profile: {
         settings: "Profile",
         workshop: {
@@ -283,18 +200,25 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
 
   const BlogFooter = ({ terms }: BlogFooterProps) => {
     return (
-      <footer className="w-full  text-header-foreground px-5 bg-header ">
+      <footer className="w-full text-header-foreground px-5 pt-4 bg-header">
 
         <div className="flex flex-col lg:flex-row justify-between items-center gap-4">
-          {quote ? (
-            <figure className="text-xs">
+          <Link href={ROUTE.main} className="flex shrink-0 items-center gap-3">
+            <img src={TurtleService.logo} alt="" className="size-10" />
+            <span className="grid leading-tight">
+              <span className="text-lg font-bold">{content.title}</span>
+              <span className="text-xs opacity-80">{content.subtitle}</span>
+            </span>
+          </Link>
+          {quote && (
+            <figure className="min-w-0 text-center text-xs">
               <blockquote className="inline italic">«{quote.quote}»</blockquote>
               <figcaption className="inline"> — {quote.author}, <cite>{quote.title}</cite></figcaption>
             </figure>
-          ) : <span />}
-          <div className="flex flex-row flex-wrap items-center justify-center gap-4">
+          )}
+          <div className="flex shrink-0 flex-row flex-wrap items-center justify-center gap-4">
             {NETWORKS.map((p) => (
-              <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name} title={p.name}>
+              <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name[lang]} title={p.name[lang]}>
                 <p.icon size={30} />
               </a>
             ))}
@@ -329,14 +253,14 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
         {role !== "guest" ? (
           <RenderProfileAuth isMobile={isMobile} role={role} user={user} content={content} />
         ) : (
-          <RenderProfileGuest content={content} open={open} />
+          <RenderProfileGuest content={content} open={open || isMobile} />
         )}
       </SidebarFooter>
     )
   }
 
   return (
-    <SidebarProvider className='bg-mizume-primary'>
+    <SidebarProvider defaultOpen={!document.cookie.includes('sidebar_state=false')} className='bg-mizume-primary'>
       <Sidebar collapsible="icon">
         <SidebarHeader>
           {/* Team Switcher */}
@@ -364,23 +288,12 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
         </SidebarHeader>
 
         <SidebarContent>
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel className='text-lg'>{content.sidebar.header}</SidebarGroupLabel>
-            <SidebarMenu >
-              {content.sidebar.items.map((item) => (
-
-                <SidebarMenuItem key={item.name}>
-                  <SidebarMenuButton size={'lg'} asChild isActive={isActive(item.url)}>
-                    <Link href={item.url} className='text-xl'>
-                      <item.icon />
-                      <span>{item.name}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          {/* Nav Project */}
+          <BlogSidebarNav
+            header={content.sidebar.header}
+            home={content.sidebar.home}
+            groups={content.sidebar.groups}
+            isActive={isActive}
+          />
         </SidebarContent>
 
         <RenderProfileType isMobile={isMobile} role={role} user={auth.user} />

@@ -107,6 +107,7 @@ require __DIR__ . '/auth.php';
 
 require __DIR__ . '/public/comments.php';
 require __DIR__ . '/public/exports.php';
+require __DIR__ . '/public/cards.php';
 require __DIR__ . '/public/claims.php';
 
 /**

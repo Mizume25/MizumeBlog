@@ -14,6 +14,7 @@ use App\Models\Author;
 use App\Services\MarkdownService;
 use App\Services\PostGalleryService;
 use App\Services\RevisionService;
+use App\Support\PageMeta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -85,7 +86,7 @@ class AuthorController extends Controller
             'source' => fn() => $user && $post->canBeWrittenBy($user)
                 ? $this->markdown->source($post, $this->editLocale($request))
                 : null,
-        ]);
+        ])->withViewData('meta', fn() => PageMeta::forAuthor($author));
     }
 
     /**

@@ -487,15 +487,20 @@ function HighlightItem<T extends React.ElementType>({
     'data-highlight': true,
   };
 
+  const { onMouseEnter, onMouseLeave } =
+    props as React.HTMLAttributes<HTMLDivElement>;
+
   const commonHandlers = hover
     ? {
         onMouseEnter: (e: React.MouseEvent<HTMLDivElement>) => {
           setActiveValue(childValue);
           element.props.onMouseEnter?.(e);
+          onMouseEnter?.(e);
         },
         onMouseLeave: (e: React.MouseEvent<HTMLDivElement>) => {
           setActiveValue(null);
           element.props.onMouseLeave?.(e);
+          onMouseLeave?.(e);
         },
       }
     : click

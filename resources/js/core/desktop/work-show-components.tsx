@@ -20,6 +20,7 @@ import { WORK_FORM_CONSTANT } from '@/constants/work-form-constants';
 import { detailRows, WORK_DETAILS } from "@/constants/work-details-constants"
 
 import MarkdownRenderer from '../post/MarkdownRenderer';
+import ShareDialog from '../post/ShareDialog';
 
 /** Utilidades */
 import { BlogProfile, FilterOrderBy, FilterSearch, WORK_LABELS } from './utils-components';
@@ -185,17 +186,17 @@ const PostItem = ({ record, work, lang }: PostItemProps) => {
             className='bg-card-header text-card-header-foreground flex flex-col justify-between p-5 rounded-xl gap-4 shadow-sm transition-transform duration-300 hover:scale-103 cursor-pointer'
         >
 
-            <div className='flex items-center justify-between w-full'>
-                <div>
+            <div className='flex items-center justify-between gap-3 w-full'>
+                <div className='min-w-0'>
                     <BlogProfile name={record.user.name} seed={record.user.uuid} className='w-10 h-10 rounded-full border-[3px] border-mizume-primary flex items-center justify-center  ' />
-                    <p>{record.user.name}</p>
+                    <p className='wrap-anywhere'>{record.user.name}</p>
                 </div>
-                <span className='text-sm opacity-80'>{record.publish_date}</span>
+                <span className='shrink-0 text-sm opacity-80'>{record.publish_date}</span>
             </div>
 
             {/* Título + idiomas con contenido (ES / EN) */}
-            <div className='flex items-start justify-between gap-3'>
-                <h2 className='text-xl font-semibold tracking-tight'>{record.title}</h2>
+            <div className='flex flex-wrap items-start justify-between gap-x-3 gap-y-1'>
+                <h2 className='min-w-0 text-xl font-semibold tracking-tight wrap-anywhere'>{record.title}</h2>
                 {record.locales && <LocaleBadges locales={record.locales} lang={lang} className='pt-1.5' />}
             </div>
         </Link>
@@ -268,31 +269,42 @@ interface PostHeaderProps {
     post: PostRecord,
     /** Hueco para lo que aporta cada página (p. ej. el selector de secciones en posts) */
     children?: React.ReactNode,
-    /** Acción del dueño (switch de edición). Sin ella, el PDF ocupa también su columna */
+    /** Acción del dueño (switch de edición). Sin ella, el PDF y Compartir ocupan también su columna */
     action?: React.ReactNode,
 }
 
 /**
  * Cabecera del post abierto (la pinta el layout, común a posts / comments / reports).
- * - Móvil: una columna, la acción (idiomas y switch de edición) arriba y el PDF debajo.
- * - Estrecho: 2 filas, [extra (selector de secciones)] y [PDF | acción (idiomas y switch de edición)].
- * - Desde @3xl: 3 columnas en una fila. Sin acción, el PDF ocupa también su columna.
+ * El reparto depende del ancho de la cabecera, no del de la pantalla: con las dos barras laterales queda estrecha.
+ * - Muy estrecho (móvil): una columna, la acción (idiomas y switch de edición) arriba y [PDF | Compartir] debajo.
+ * - Estrecho: 2 filas, [extra (selector de secciones)] y [acción (idiomas y switch de edición) | PDF y Compartir].
+ * - Desde @3xl: una fila, [extra | acción | PDF y Compartir]. Sin acción, PDF y Compartir ocupan también su columna.
+ *
+ * Compartir lo ve cualquiera, pero no en un artículo sin publicar: el enlace daría 404 a los demás.
  */
 export const PostHeader = ({ post, children, action }: PostHeaderProps) => {
+
+    const shareable = post.type !== 'article'
+        || (!!post.publish_date && post.publish_date.slice(0, 10) <= new Date().toISOString().slice(0, 10));
+
+    const button = 'flex min-w-0 flex-auto flex-row justify-center items-center min-h-15 gap-2 py-2 px-3 rounded-xl duration-300 transform-transition';
 
     return (
         <div className='w-full rounded-2xl bg-mizume-primary mb-5'>
             <div className='@container w-full p-4'>
-                <div className='grid grid-cols-[auto_minmax(0,1fr)] max-md:grid-cols-1 items-stretch gap-3 @3xl:grid-cols-3 @3xl:items-center @3xl:gap-4'>
+                <div className='grid grid-cols-1 @min-[22rem]:grid-cols-[minmax(0,1fr)_auto] items-stretch gap-3 @3xl:grid-cols-3 @3xl:items-center @3xl:gap-4'>
                     {/* min-w-0: sin él, un hijo con min-width propio desbordaría su columna */}
-                    {children && <div className='col-span-2 max-md:col-span-1 min-w-0 empty:hidden @3xl:col-span-1'>{children}</div>}
+                    {children && <div className='min-w-0 empty:hidden @min-[22rem]:col-span-2 @3xl:col-span-1'>{children}</div>}
 
-                    <a href={route('post.pdf', post.id)} className={cn('@3xl:col-start-2 max-md:order-last flex w-full flex-row justify-center items-center min-h-15 gap-2 @md:gap-4 bg-btn-danger text-btn-danger-foreground  hover:bg-btn-danger-foreground  hover:text-btn-danger py-2 px-4 @md:px-6 rounded-xl duration-300 transform-transition', !action && 'col-span-2 max-md:col-span-1')}>
-                        <Download aria-hidden='true' />
-                        <span>PDF</span>
-                    </a>
+                    {action && <div className='min-w-0 @3xl:col-start-2'>{action}</div>}
 
-                    {action && <div className='min-w-0 @3xl:col-start-3'>{action}</div>}
+                    <div className={cn('flex w-full min-w-0 gap-3', action ? '@3xl:col-start-3' : '@min-[22rem]:col-span-2 @3xl:col-start-2')}>
+                        <a href={route('post.pdf', post.id)} className={cn(button, 'bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger')}>
+                            <Download aria-hidden='true' className='shrink-0' />
+                            <span>PDF</span>
+                        </a>
+                        {shareable && <ShareDialog title={post.title} className={cn(button, 'bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info')} />}
+                    </div>
                 </div>
             </div>
         </div>

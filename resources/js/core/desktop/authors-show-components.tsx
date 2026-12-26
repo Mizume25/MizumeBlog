@@ -33,7 +33,7 @@ export const ReaderAction = ({ EDITOR, lang, locales, canEdit, edit, onEdit, dir
 
         {canEdit && (
             <label className="flex cursor-pointer items-center gap-3">
-                <span className="hidden @md:inline @3xl:hidden @5xl:inline">{EDITOR.edit}</span>
+                <span className="hidden @xl:inline @3xl:hidden @5xl:inline">{EDITOR.edit}</span>
                 <Switch checked={edit} onChange={onEdit} aria-label={EDITOR.edit} onColor="#a79101" offColor="#454545" checkedIcon={false} uncheckedIcon={false} />
             </label>
         )}

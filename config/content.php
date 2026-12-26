@@ -12,4 +12,7 @@ return [
     // No encenderlo sin la revisión de un abogado (.claude/plans/ultimate/09-contenido-adultos.md)
     'adult_enabled' => (bool) env('ADULT_CONTENT_ENABLED', false),
 
+    // Cards para las redes, ya dibujadas (ShareCardService). Fuera de storage/app: no van en las copias de seguridad
+    'share_cards' => storage_path('framework/cache/share-cards'),
+
 ];
