@@ -2,14 +2,14 @@ import { TurtleService } from '@/custom/services';
 import * as React from 'react';
 import { RenderProfileGuest, RenderProfileAuth, BlogNavigation } from './blog-sidebar-help';
 import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
 } from '@/components/ui/breadcrumb';
 import { User, UserType } from '@/types/definitions';
 import { useSidebar } from '@/components/animate-ui/components/radix/sidebar';
-import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiGithub, SiKofi } from 'react-icons/si'
+import { SiInstagram, SiX, SiTiktok, SiGoodreads, SiGithub, SiKofi, SiReddit, SiYoutube } from 'react-icons/si'
 import { FaLinkedin } from 'react-icons/fa6'
 import {
   SidebarProvider,
@@ -57,7 +57,7 @@ const NETWORKS = [
     name: "Instagram"
   },
   {
-    url: "#",
+    url: "https://x.com/Mizume230193",
     icon: SiX,
     name: "Twitter"
   },
@@ -71,7 +71,6 @@ const NETWORKS = [
     icon: FaLinkedin,
     name: "LinkedIn"
   },
-  // Donaciones: solo un enlace, sin el widget de Ko-fi (cargaría cookies de terceros). Aviso legal, 1.3
   {
     url: "https://ko-fi.com/mi_zume",
     icon: SiKofi,
@@ -86,6 +85,16 @@ const NETWORKS = [
     url: "https://www.tiktok.com/@mi_zume_",
     icon: SiTiktok,
     name: "TikTok"
+  },
+  {
+    url: "https://www.reddit.com/user/PositionSafe9905/",
+    icon: SiReddit,
+    name: "Reddit"
+  },
+  {
+    url: "https://www.youtube.com/channel/UCBTBF8nmkuechvbSflBp32A",
+    icon: SiYoutube,
+    name: "YouTube"
   }
 
 ]
@@ -272,7 +281,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
     terms: Terms[]
   }
 
-  const BlogFooter = ({ terms } : BlogFooterProps) => {
+  const BlogFooter = ({ terms }: BlogFooterProps) => {
     return (
       <footer className="w-full  text-header-foreground px-5 bg-header ">
 
@@ -283,7 +292,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
               <figcaption className="inline"> — {quote.author}, <cite>{quote.title}</cite></figcaption>
             </figure>
           ) : <span />}
-          <div className="flex flex-row items-center gap-4">
+          <div className="flex flex-row flex-wrap items-center justify-center gap-4">
             {NETWORKS.map((p) => (
               <a key={p.name} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name} title={p.name}>
                 <p.icon size={30} />
@@ -411,7 +420,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
         <div className="flex flex-1 flex-col gap-4  p-4">
           {children}
         </div>
-        <BlogFooter terms={terms}/>
+        <BlogFooter terms={terms} />
       </SidebarInset>
     </SidebarProvider >
   );
