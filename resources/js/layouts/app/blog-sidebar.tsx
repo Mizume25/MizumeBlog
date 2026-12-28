@@ -202,8 +202,9 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
     return (
       <footer className="w-full text-header-foreground px-5 pt-4 bg-header">
 
-        <div className="flex flex-col lg:flex-row justify-between items-center gap-4">
-          <Link href={ROUTE.main} className="flex shrink-0 items-center gap-3">
+        {/* 1fr a ambos lados: la cita queda centrada aunque el logo y las redes no midan lo mismo */}
+        <div className="grid grid-cols-1 items-center justify-items-center gap-4 lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
+          <Link href={ROUTE.main} className="flex shrink-0 items-center gap-3 lg:justify-self-start">
             <img src={TurtleService.logo} alt="" className="size-10" />
             <span className="grid leading-tight">
               <span className="text-lg font-bold">{content.title}</span>
@@ -211,15 +212,16 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
             </span>
           </Link>
           {quote && (
-            <figure className="min-w-0 text-center text-xs">
-              <blockquote className="inline italic">«{quote.quote}»</blockquote>
-              <figcaption className="inline"> — {quote.author}, <cite>{quote.title}</cite></figcaption>
+            <figure className="min-w-0 max-w-xl text-center">
+              <blockquote className="text-sm italic text-balance wrap-anywhere">«{quote.quote}»</blockquote>
+              <figcaption className="mt-1 text-xs opacity-80">— {quote.author}, <cite>{quote.title}</cite></figcaption>
             </figure>
           )}
-          <div className="flex shrink-0 flex-row flex-wrap items-center justify-center gap-4">
+          {/* col-start-3: siguen a la derecha aunque no haya cita */}
+          <div className="flex shrink-0 flex-row flex-wrap items-center justify-center gap-4 lg:col-start-3 lg:justify-self-end">
             {NETWORKS.map((p) => (
               <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name[lang]} title={p.name[lang]}>
-                <p.icon size={30} />
+                <p.icon size={24} />
               </a>
             ))}
           </div>
