@@ -23,8 +23,8 @@ export const BackupPanel = ({ backups, TEXT, lang, processing, onCreate, classNa
     <section className={`${className} md:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground`}>
         <header className="flex flex-wrap items-start justify-between gap-3">
             <div className="max-w-3xl">
-                <h2 className="flex items-center gap-2 text-lg font-bold">
-                    <DatabaseBackupIcon aria-hidden className="size-5" />
+                <h2 className="flex items-center gap-2 text-title-block font-bold">
+                    <DatabaseBackupIcon aria-hidden className="size-icon-lg" />
                     {TEXT.title}
                 </h2>
                 <p className="text-xs italic opacity-80">{TEXT.text}</p>
@@ -33,9 +33,9 @@ export const BackupPanel = ({ backups, TEXT, lang, processing, onCreate, classNa
                 type="button"
                 onClick={onCreate}
                 disabled={processing}
-                className="flex items-center gap-2 rounded-full border-2 border-black bg-mizume-tertiary px-4 py-1.5 text-sm font-bold text-mizume-tertiary-foreground shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                className="min-h-control-sm rounded-md flex items-center gap-2 border-2 border-black bg-mizume-tertiary px-4 text-sm font-bold text-mizume-tertiary-foreground shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             >
-                <DatabaseBackupIcon aria-hidden className="size-4" />
+                <DatabaseBackupIcon aria-hidden className="size-icon" />
                 {processing ? TEXT.creating : TEXT.create}
             </button>
         </header>

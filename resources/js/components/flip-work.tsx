@@ -49,10 +49,10 @@ const VerifiedBadge = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS
         <span
             title={verified ? `${labels.verified_at}: ${text}` : labels.unverified}
             className={verified
-                ? "flex items-center gap-1 rounded-full bg-btn-success px-2 py-1 text-[0.6rem] font-bold text-btn-success-foreground"
-                : "flex items-center gap-1 rounded-full border border-btn-warning/50 bg-btn-warning/15 px-2 py-1 text-[0.6rem] font-bold italic text-btn-warning"}
+                ? "flex items-center gap-1 rounded-full bg-btn-success px-2 py-1 text-micro font-bold text-btn-success-foreground"
+                : "flex items-center gap-1 rounded-full border border-btn-warning/50 bg-btn-warning/15 px-2 py-1 text-micro font-bold italic text-btn-warning"}
         >
-            {verified ? <BadgeCheck size={12} aria-hidden="true" /> : <ShieldAlert size={12} aria-hidden="true" />}
+            {verified ? <BadgeCheck className="size-icon-sm" aria-hidden="true" /> : <ShieldAlert className="size-icon-sm" aria-hidden="true" />}
             {verified && <span className="sr-only">{labels.verified_at}: </span>}
             {text}
         </span>
@@ -61,14 +61,14 @@ const VerifiedBadge = ({ work, labels }: { work: WorkRecord, labels: WORK_LABELS
 
 /** Cabecera compartida por las dos caras */
 const CardHeader = ({ work, labels, lang }: { work: WorkRecord, labels: WORK_LABELS, lang: Lang }) => (
-    <header className="flex h-11.5 shrink-0 items-center justify-between gap-2 border-b-2 border-card-border px-4 bg-header text-header-foreground ">
+    <header className="flex h-11.5 shrink-0 items-center justify-between gap-2 border-b-2 border-card-border px-3 bg-header text-header-foreground ">
         <h2 className="min-w-0 truncate text-sm font-bold tracking-tight uppercase">
             {work.title.replaceAll('-', ' ')}
         </h2>
         <div className="flex shrink-0 items-center gap-1">
-            {work.is_adult && <AdultBadge className="text-[0.6rem]" />}
+            {work.is_adult && <AdultBadge className="text-micro" />}
             <VerifiedBadge work={work} labels={labels} />
-            <span className="rounded-full bg-badge text-badge-foreground px-3 py-1 text-[0.6rem] font-bold uppercase">
+            <span className="rounded-full bg-badge text-badge-foreground px-2 py-1 text-micro font-bold uppercase">
                 {mediumLabel(work, lang)}
             </span>
         </div>
@@ -153,7 +153,7 @@ export const FlipWork = ({ work, labels, selectWork, onWork, href }: BlogCardWor
                             onClick={(e) => e.stopPropagation()}
                             className="flex shrink-0 items-center justify-center gap-2 bg-btn-info px-4 py-3 font-bold text-btn-info-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-input-focus"
                         >
-                            <Notebook size={18} aria-hidden="true" /> {labels.open}
+                            <Notebook className="size-icon-lg" aria-hidden="true" /> {labels.open}
                         </Link>
                     )}
                 </div>
@@ -235,8 +235,8 @@ const CardSectionInfo = ({ work, info, labels, className, withSinopsi = false }:
                     }
                     return String(value ?? '—').replaceAll('_', ' ')
                 }}
-                keyClass='text-sm capitalize lg:text-md'
-                labelClass='justify-self-start wrap-anywhere rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground xl:px-3 lg:text-md'
+                keyClass='text-sm capitalize'
+                labelClass='justify-self-start wrap-anywhere rounded-lg bg-tag px-2 py-1 text-sm capitalize text-tag-foreground xl:px-3'
             />
 
             {work.tags?.length > 0 && (
@@ -272,7 +272,7 @@ interface CardSectionSinopsiProps {
 const CardSectionSinopsi = ({ work, labels, className }: CardSectionSinopsiProps) => {
     return (
         <main className={`${className} flex-1 flex-col overflow-hidden bg-card-muted p-6 text-card-muted-foreground `}>
-            <h3 className="mb-2 text-lg font-bold">{labels.sinopsi}</h3>
+            <h3 className="mb-2 text-title-block font-bold">{labels.sinopsi}</h3>
             <p
                 lang="es"
                 className="line-clamp-6 hyphens-auto break-words text-start text-xs leading-relaxed sm:text-sm"

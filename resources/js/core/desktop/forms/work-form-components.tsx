@@ -54,7 +54,7 @@ interface WorkLangFieldsProps {
 
 /** Mismo marco para buscadores y selects: todos los controles del bloque miden igual */
 const FIELD_FRAME = "bg-input-border rounded-md p-1"
-const FIELD_CONTROL = "h-10 w-full bg-input text-input-foreground px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const FIELD_CONTROL = "h-control w-full bg-input text-input-foreground px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /**
  * Campos traducibles del work:
@@ -163,7 +163,7 @@ export const WorkSynonymsField = ({ DATA, control }: Pick<WorkLangFieldsProps, '
     return (
         <div className="w-full flex flex-col gap-2 bg-secondary-foreground p-4 md:p-6 rounded-md mt-3">
             <label htmlFor="synonyms-input" className="flex flex-row items-center gap-2 text-secondary font-bold">
-                <Languages className="size-5" aria-hidden="true" />
+                <Languages className="size-icon-lg" aria-hidden="true" />
                 {DATA.labels.synonyms}
             </label>
             <div className="flex gap-2">
@@ -185,7 +185,7 @@ export const WorkSynonymsField = ({ DATA, control }: Pick<WorkLangFieldsProps, '
                     className={FIELD_CONTROL}
                 />
                 <button type="button" onClick={add} disabled={full || !draft.trim()} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-mizume-primary px-3 text-sm font-bold text-mizume-primary-foreground disabled:opacity-50">
-                    <Plus className="size-4" aria-hidden="true" />
+                    <Plus className="size-icon" aria-hidden="true" />
                     {T.add}
                 </button>
             </div>
@@ -194,8 +194,8 @@ export const WorkSynonymsField = ({ DATA, control }: Pick<WorkLangFieldsProps, '
                     {list.map((synonym, index) => (
                         <li key={`${synonym}-${index}`} className="inline-flex items-center gap-1 rounded-full bg-mizume-secondary px-3 py-1 text-sm text-mizume-secondary-foreground">
                             <span className="max-w-60 truncate" title={synonym}>{synonym}</span>
-                            <button type="button" onClick={() => remove(index)} aria-label={`${T.remove} ${synonym}`} className="rounded-full p-0.5 hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
-                                <X className="size-3.5" aria-hidden="true" />
+                            <button type="button" onClick={() => remove(index)} aria-label={`${T.remove} ${synonym}`} className="flex size-6 items-center justify-center rounded-full hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                                <X className="size-icon-sm" aria-hidden="true" />
                             </button>
                         </li>
                     ))}
@@ -228,11 +228,11 @@ export const WorkGuide = ({ guide, className }: WorkGuideProps) => (
                     className="rounded-lg border-b border-white/15 transition-colors last:border-b-0 data-[state=open]:bg-white/5"
                 >
                     <Accordion.Header className="flex">
-                        <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-xl font-bold italic outline-none transition-colors hover-tint focus-visible:ring-2 focus-visible:ring-white/60">
+                        <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-title-section font-bold italic outline-none transition-colors hover-tint focus-visible:ring-2 focus-visible:ring-white/60">
                             {section.header}
                             <ChevronDown
                                 aria-hidden
-                                className="size-5 shrink-0 transition-transform duration-300 ease-out group-data-[state=open]:rotate-180"
+                                className="size-icon-lg shrink-0 transition-transform duration-300 ease-out group-data-[state=open]:rotate-180"
                             />
                         </Accordion.Trigger>
                     </Accordion.Header>
@@ -244,11 +244,11 @@ export const WorkGuide = ({ guide, className }: WorkGuideProps) => (
                             {'example' in section && section.example && (
                                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                                     <p className="flex gap-2 rounded-md bg-white/10 p-3">
-                                        <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-green-300" />
+                                        <Check aria-hidden className="mt-0.5 size-icon shrink-0 text-green-300" />
                                         <span><strong>{section.example.good_label}:</strong> {section.example.good}</span>
                                     </p>
                                     <p className="flex gap-2 rounded-md bg-white/10 p-3">
-                                        <X aria-hidden className="mt-0.5 size-4 shrink-0 text-red-300" />
+                                        <X aria-hidden className="mt-0.5 size-icon shrink-0 text-red-300" />
                                         <span><strong>{section.example.bad_label}:</strong> {section.example.bad}</span>
                                     </p>
                                 </div>
@@ -268,10 +268,10 @@ const LabelSelect = ({ DATA, control, authors, series, register, errors }: Label
     const { field: medium, fieldState: mediumState } = useController({ control, name: 'medium' })
     return (
         <div className="bg-mizume-primary border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-8">
-            <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.author} <RequiredMark note="required" /></h3>
+            <h3 className="text-mizume-primary-foreground font-bold text-title-section italic border-b-2">{DATA.labels.author} <RequiredMark note="required" /></h3>
             <WorkAuthorsField DATA={DATA} control={control} authors={authors} />
 
-            <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.category} <RequiredMark note="required" /></h3>
+            <h3 className="text-mizume-primary-foreground font-bold text-title-section italic border-b-2">{DATA.labels.category} <RequiredMark note="required" /></h3>
             <Controller
                 control={control}
                 name="category"
@@ -289,7 +289,7 @@ const LabelSelect = ({ DATA, control, authors, series, register, errors }: Label
                             error={fieldState.error?.message}
                         />
 
-                        <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.medium} <RequiredMark note="required" /></h3>
+                        <h3 className="text-mizume-primary-foreground font-bold text-title-section italic border-b-2">{DATA.labels.medium} <RequiredMark note="required" /></h3>
                         <WorkMediumSelect
                             DATA={DATA}
                             category={field.value}
@@ -308,7 +308,7 @@ const LabelSelect = ({ DATA, control, authors, series, register, errors }: Label
                 label={DATA.labels.publish_date}
                 icon={Calendar}
                 className="flex flex-col gap-2"
-                labelClass="text-mizume-primary-foreground font-bold text-xl italic border-b-2 flex flex-row items-center gap-2"
+                labelClass="text-mizume-primary-foreground font-bold text-title-section italic border-b-2 flex flex-row items-center gap-2"
                 {...register('publish_date')}
                 error={errors.publish_date?.message}
             />
@@ -319,8 +319,8 @@ const LabelSelect = ({ DATA, control, authors, series, register, errors }: Label
                 name="series_id"
                 render={({ field, fieldState }) => (
                     <SearchSelect
-                        label={<><Library size={20} aria-hidden="true" /> {DATA.labels.series}</>}
-                        labelClass="text-mizume-primary-foreground font-bold text-xl italic border-b-2 flex flex-row items-center gap-2"
+                        label={<><Library className="size-icon-lg" aria-hidden="true" /> {DATA.labels.series}</>}
+                        labelClass="text-mizume-primary-foreground font-bold text-title-section italic border-b-2 flex flex-row items-center gap-2"
                         options={series.map(({ id, name, parent }) => ({ id, name, hint: parent }))}
                         value={field.value ?? null}
                         onChange={field.onChange}
@@ -386,17 +386,17 @@ export const WorkTagsField = ({ DATA, control, tags, selectedTagIds, refreshTags
     return (
         <Dialog.Root>
             <div className={`w-full flex flex-col gap-3 rounded-2xl border-2 ${error ? 'border-red-600 dark:border-red-400' : 'border-mizume-secondary'} bg-mizume-primary p-5 text-mizume-primary-foreground`}>
-                <div className="flex items-center justify-between gap-3 border-b-2 pb-1">
-                    <h3 className="flex items-center gap-2 text-xl font-bold italic">
-                        <Tags className="size-5" aria-hidden="true" />
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 pb-1">
+                    <h3 className="flex items-center gap-2 text-title-section font-bold italic">
+                        <Tags className="size-icon-lg" aria-hidden="true" />
                         {DATA.labels.tags}
                         <RequiredMark note="required" />
                         <span className="rounded-full bg-mizume-secondary px-2 text-sm not-italic text-mizume-secondary-foreground">
                             {selected.length}
                         </span>
                     </h3>
-                    <Dialog.Trigger ref={field.ref} type="button" aria-describedby={error ? 'work-tags-error' : undefined} className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
-                        {selected.length ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+                    <Dialog.Trigger ref={field.ref} type="button" aria-describedby={error ? 'work-tags-error' : undefined} className={`flex min-h-control-sm items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
+                        {selected.length ? <Pencil className="size-icon" aria-hidden="true" /> : <Plus className="size-icon" aria-hidden="true" />}
                         {selected.length ? T.edit : T.add}
                     </Dialog.Trigger>
                 </div>
@@ -410,9 +410,9 @@ export const WorkTagsField = ({ DATA, control, tags, selectedTagIds, refreshTags
                                     type="button"
                                     onClick={() => refreshTags(tag)}
                                     aria-label={`${T.remove} ${tag.name}`}
-                                    className={`rounded-full p-0.5 cursor-pointer opacity-85 transition hover-tint hover:opacity-100 ${FOCUS_RING}`}
+                                    className={`flex size-6 shrink-0 items-center justify-center rounded-full cursor-pointer opacity-85 transition hover-tint hover:opacity-100 ${FOCUS_RING}`}
                                 >
-                                    <X className="size-3.5" aria-hidden="true" />
+                                    <X className="size-icon-sm" aria-hidden="true" />
                                 </button>
                             </li>
                         ))}
@@ -449,14 +449,14 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                 className="fixed inset-0 z-50 m-auto flex h-fit max-h-[85vh] w-[calc(100%-2rem)] max-w-3xl flex-col gap-4 rounded-xl bg-popover p-6 text-popover-foreground shadow-xl outline-none"
             >
                 <div className="flex flex-col gap-1.5 pr-8">
-                    <Dialog.Title className="text-lg font-bold">{T.title}</Dialog.Title>
+                    <Dialog.Title className="text-title-block font-bold">{T.title}</Dialog.Title>
                     <Dialog.Description className="text-sm opacity-85">{T.description}</Dialog.Description>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <div className={`${FIELD_FRAME} flex-1`}>
                         <div className="relative">
-                            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-85" aria-hidden="true" />
+                            <Search className="pointer-events-none absolute left-3 top-1/2 size-icon -translate-y-1/2 opacity-85" aria-hidden="true" />
                             <input
                                 type="search"
                                 value={query}
@@ -489,8 +489,8 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                                             : 'border-current/20 hover:border-mizume-secondary'}`}
                                     >
                                         {checked
-                                            ? <Check className="size-4 shrink-0" aria-hidden="true" />
-                                            : <Tags className="size-4 shrink-0 opacity-85" aria-hidden="true" />}
+                                            ? <Check className="size-icon shrink-0" aria-hidden="true" />
+                                            : <Tags className="size-icon shrink-0 opacity-85" aria-hidden="true" />}
                                         <span className="truncate">{tag.name}</span>
                                     </button>
                                 )
@@ -506,17 +506,17 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                         type="button"
                         onClick={clear}
                         disabled={!selectedTagIds.size}
-                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
+                        className={`min-h-control inline-flex items-center justify-center rounded-md px-4 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
                     >
                         {T.clear}
                     </button>
-                    <Dialog.Close type="button" className={`rounded-md bg-mizume-fourthary px-4 py-2 font-bold text-mizume-fourthary-foreground cursor-pointer hover-tint ${FOCUS_RING}`}>
+                    <Dialog.Close type="button" className={`min-h-control inline-flex items-center justify-center rounded-md bg-mizume-fourthary px-4 font-bold text-mizume-fourthary-foreground cursor-pointer hover-tint ${FOCUS_RING}`}>
                         {T.close}
                     </Dialog.Close>
                 </div>
 
                 <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
-                    <XIcon className="size-4" aria-hidden="true" />
+                    <XIcon className="size-icon" aria-hidden="true" />
                 </Dialog.Close>
             </Dialog.Content>
         </Dialog.Portal>
@@ -644,7 +644,7 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
 
     return (
         <div className="flex flex-col gap-2">
-            {authors.length === 0 && selected.length === 0 && <BlocTurtleMessage status="dead" text={DATA.select_author.empty} className="p-2" imageClassName="h-20 w-20" />}
+            {authors.length === 0 && selected.length === 0 && <BlocTurtleMessage status="dead" text={DATA.select_author.empty} className="p-2" size="sm" />}
 
             {selected.map((authorId, index) => (
                 <div key={`${index}-${authorId}`} className="flex items-start gap-2">
@@ -664,9 +664,9 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
                             aria-label={DATA.select_author.remove}
                             title={DATA.select_author.remove}
                             onClick={() => update(selected.filter((_, i) => i !== index))}
-                            className="h-12 w-12 shrink-0 flex items-center justify-center rounded-md bg-input text-input-foreground cursor-pointer hover-tint"
+                            className="size-control shrink-0 flex items-center justify-center rounded-md bg-input text-input-foreground cursor-pointer hover-tint"
                         >
-                            <X className="size-4" aria-hidden="true" />
+                            <X className="size-icon" aria-hidden="true" />
                         </button>
                     )}
                 </div>
@@ -676,9 +676,9 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
                 type="button"
                 disabled={!canAdd}
                 onClick={() => nextFree && update([...selected, nextFree.id])}
-                className="self-start flex items-center gap-2 px-3 py-2 rounded-md bg-input text-input-foreground cursor-pointer hover-tint disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-control self-start flex items-center gap-2 px-3 rounded-md bg-input text-input-foreground cursor-pointer hover-tint disabled:cursor-not-allowed disabled:opacity-50"
             >
-                <Plus className="size-4" aria-hidden="true" />
+                <Plus className="size-icon" aria-hidden="true" />
                 {DATA.select_author.add}
             </button>
 

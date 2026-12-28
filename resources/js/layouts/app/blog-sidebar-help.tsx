@@ -25,7 +25,7 @@ import {
 import { Button } from '@/components/animate-ui/components/buttons/button';
 
 import { User, UserType } from '@/types/definitions';
-import { Link, router } from "@inertiajs/react";
+import { router } from "@inertiajs/react";
 import { BlogProfile } from '@/core/desktop/utils-components';
 import { DATA_TYPE } from './blog-sidebar';
 import { Route } from '@/types';
@@ -63,7 +63,7 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                         >
 
-                            <BlogProfile name={user?.name} className='w-4 h-4 rounded-xl p-4 flex flex-col justify-center items-center bg-input-border' />
+                            <BlogProfile name={user?.name} className='size-icon rounded-xl p-4 flex flex-col justify-center items-center bg-input-border' />
 
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-semibold">
@@ -73,7 +73,7 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                                     {user?.email}
                                 </span>
                             </div>
-                            <ChevronsUpDown className="ml-auto size-4" />
+                            <ChevronsUpDown className="ml-auto size-icon" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
@@ -97,17 +97,14 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem>
+                            <DropdownMenuItem className="cursor-pointer" onClick={() => router.get(route("profile.edit"))}>
                                 <Settings2 className='text-sidebar-accent' />
-                                <Link href={route("profile.edit")} method="get" as="button">
-                                    {content.sidebar.profile.settings}
-                                </Link>
-
+                                {content.sidebar.profile.settings}
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                            <DropdownMenuItem onClick={() => router.get(route(canWrite ? "panel.workshop" : "forms.request"))}>
+                            <DropdownMenuItem className="cursor-pointer" onClick={() => router.get(route(canWrite ? "panel.workshop" : "forms.request"))}>
                                 {canWrite ? (
                                     <Toolbox className='text-sidebar-accent' />
                                 ) : (
@@ -120,7 +117,7 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                             </DropdownMenuItem>
                             {/* Solo administradores: la ruta lo exige igualmente (role:admin) */}
                             {role === "admin" && (
-                                <DropdownMenuItem onClick={() => router.get(route("panel.backoffice"))} >
+                                <DropdownMenuItem className="cursor-pointer" onClick={() => router.get(route("panel.backoffice"))} >
                                     <GavelIcon className='text-sidebar-accent' />
 
                                     {content.sidebar.profile.backoffice}
@@ -129,12 +126,15 @@ export const RenderProfileAuth = ({ isMobile, role, user, content }: RenderProfi
                             )}
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem>
+                        <DropdownMenuItem
+                            className="cursor-pointer"
+                            onClick={() => router.post(route("logout"), {}, {
+                                onBefore: () => confirmLogout(userId, lang),
+                                onSuccess: () => clearDrafts(userId),
+                            })}
+                        >
                             <LogOut className='text-sidebar-accent' />
-                            <Link href={route("logout")} method="post" as="button"
-                                onBefore={() => confirmLogout(userId, lang)} onSuccess={() => clearDrafts(userId)}>
-                                {content.sidebar.profile.sessionOut.content}
-                            </Link>
+                            {content.sidebar.profile.sessionOut.content}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

@@ -62,7 +62,7 @@ function ComentForm({ onCreate }: ComentFormProps) {
                                 <button
                                     disabled={processing}
                                     type="submit"
-                                    className="cursor-pointer rounded-md bg-card-header px-6 py-2 font-bold text-card-header-foreground shadow-lg transition-all duration-200 hover:bg-card-muted active:scale-95 disabled:opacity-50"
+                                    className="min-h-control inline-flex items-center justify-center cursor-pointer rounded-md bg-card-header px-6 font-bold text-card-header-foreground shadow-lg transition-all duration-200 hover:bg-card-muted active:scale-95 disabled:opacity-50"
                                 >
                                     {processing ? DATA.actions.publishing : DATA.actions.publish}
                                 </button>
@@ -76,7 +76,7 @@ function ComentForm({ onCreate }: ComentFormProps) {
                         {/* Navega: es un enlace, no un botón */}
                         <Link
                             href={route('register')}
-                            className="inline-block cursor-pointer rounded-md bg-card-header px-8 py-2 font-bold text-card-header-foreground shadow-lg transition-all hover:bg-card-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                            className="min-h-control inline-flex items-center justify-center cursor-pointer rounded-md bg-card-header px-8 font-bold text-card-header-foreground shadow-lg transition-all hover:bg-card-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                         >
                             {DATA.register}
                         </Link>

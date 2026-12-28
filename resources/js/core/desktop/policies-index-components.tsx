@@ -13,7 +13,7 @@ import { ReactNode } from "react";
 /** Mismo contenedor que AuthorsMain */
 export const PoliciesMain = ({ children }: { children: ReactNode }) => {
     return (
-        <div className="mx-auto grid w-full max-w-8xl grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-5 sm:p-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mx-auto grid w-full max-w-page grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-panel md:grid-cols-2 xl:grid-cols-3">
             {children}
         </div>
     )
@@ -31,7 +31,7 @@ export const AUDIENCE_CSS: Record<PolicyAudience, string> = {
     editors: "bg-btn-warning text-btn-warning-foreground",
 }
 
-const ACTION = "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const ACTION = "min-h-control rounded-md flex flex-1 items-center justify-center gap-2 px-4 text-sm font-bold transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Tarjeta de política: mismo estilo que AuthorCard. Solo se listan políticas con code */
 export const PolicyCard = ({ policy, labels, showAudience }: PolicyCardProps) => {
@@ -42,9 +42,9 @@ export const PolicyCard = ({ policy, labels, showAudience }: PolicyCardProps) =>
                     <ScrollText aria-hidden className="size-6" />
                 </span>
                 <div className="min-w-0">
-                    <h3 className="break-words text-lg font-extrabold leading-tight">{policy.title}</h3>
+                    <h3 className="break-words text-title-block font-extrabold leading-tight">{policy.title}</h3>
                     {showAudience && (
-                        <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${AUDIENCE_CSS[policy.audience]}`}>
+                        <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-micro font-bold ${AUDIENCE_CSS[policy.audience]}`}>
                             {labels.audience[policy.audience]}
                         </span>
                     )}
@@ -59,7 +59,7 @@ export const PolicyCard = ({ policy, labels, showAudience }: PolicyCardProps) =>
                 {policy.publish_date && (
                     <>
                         <dt className="flex items-center gap-1 font-semibold">
-                            <CalendarDays aria-hidden className="size-4 shrink-0" />
+                            <CalendarDays aria-hidden className="size-icon shrink-0" />
                             {labels.published}
                         </dt>
                         <dd>{formatDate(policy.publish_date)}</dd>
@@ -68,7 +68,7 @@ export const PolicyCard = ({ policy, labels, showAudience }: PolicyCardProps) =>
                 {policy.user && (
                     <>
                         <dt className="flex items-center gap-1 font-semibold">
-                            <UserRound aria-hidden className="size-4 shrink-0" />
+                            <UserRound aria-hidden className="size-icon shrink-0" />
                             {labels.by}
                         </dt>
                         <dd className="break-words">{policy.user.name}</dd>
@@ -84,7 +84,7 @@ export const PolicyCard = ({ policy, labels, showAudience }: PolicyCardProps) =>
                         aria-label={`${labels.read} ${policy.title}`}
                         className={`${ACTION} bg-btn-info text-btn-info-foreground`}
                     >
-                        <BookOpen aria-hidden className="size-4 shrink-0" />
+                        <BookOpen aria-hidden className="size-icon shrink-0" />
                         {labels.read}
                     </Link>
                 )}

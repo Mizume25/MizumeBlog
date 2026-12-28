@@ -29,7 +29,7 @@ export default function AgeRestricted({ access }: { access: AdultAccess }) {
             <AdultMeta adult />
 
             <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-2xl bg-mizume-primary p-6 text-center text-mizume-primary-foreground">
-                <h1 className="title text-2xl">{DATA.title}</h1>
+                <h1 className="title text-title-page">{DATA.title}</h1>
                 <BlocTurtleMessage status="dead" text={text} className="p-0" textClassName="text-base opacity-100" />
 
                 <div className="flex flex-wrap justify-center gap-2">

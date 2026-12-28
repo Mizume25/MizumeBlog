@@ -12,6 +12,7 @@ import { BlogLayout } from '@/layouts/app';
 import AuthLayout from '@/layouts/auth-layout';
 import { useLangStore } from '@/store/lang-store';
 import { Route } from '@/types';
+import AuthPanel from '@/components/auth-panel';
 
 export default function ConfirmPassword() {
     const lang = useLangStore((l) => l.lang);
@@ -40,7 +41,7 @@ export default function ConfirmPassword() {
             >
                 <Head title={DATA.title} />
 
-                <div className="mx-auto w-full max-w-md rounded-xl bg-mizume-secondary p-4 sm:p-8 text-mizume-secondary-foreground shadow-lg border border-border/50">
+                <AuthPanel>
                     <form onSubmit={submit}>
                         <div className="space-y-6">
                             <div className="grid gap-2">
@@ -50,7 +51,7 @@ export default function ConfirmPassword() {
                                     type="password"
                                     name="password"
                                     placeholder={FIELDS.password}
-                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 rounded-2xl"
+                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20"
                                     autoComplete="current-password"
                                     value={data.password}
                                     autoFocus
@@ -61,14 +62,14 @@ export default function ConfirmPassword() {
                             </div>
 
                             <div className="flex items-center">
-                                <Button type="submit" className="w-full bg-white text-[#754C22] hover-tint font-bold h-12 cursor-pointer" disabled={processing}>
-                                    {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                                <Button type="submit" className="w-full bg-white text-[#754C22] hover-tint font-bold h-control-lg cursor-pointer" disabled={processing}>
+                                    {processing && <LoaderCircle className="size-icon animate-spin" />}
                                     {DATA.submit}
                                 </Button>
                             </div>
                         </div>
                     </form>
-                </div>
+                </AuthPanel>
             </AuthLayout>
         </BlogLayout>
     );

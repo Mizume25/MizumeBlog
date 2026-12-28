@@ -15,8 +15,8 @@ export const WorkIndexMain = ({ children }: WorkIndexMainProps) => {
     return (
         // Según el hueco real (@container), que cambia con el menú lateral abierto. En ordenador la card enseña portada y datos
         // a la vez y necesita más ancho para la tercera columna
-        <div className="@container mx-auto w-full max-w-8xl">
-            <div className="grid grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-5 sm:p-6 @xl:grid-cols-2 @4xl:grid-cols-3 desktop:@4xl:@max-[1100px]:grid-cols-2">
+        <div className="@container mx-auto w-full max-w-page">
+            <div className="grid grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-panel @xl:grid-cols-2 @4xl:grid-cols-3 desktop:@4xl:@max-[1100px]:grid-cols-2">
                 {children}
             </div>
         </div>
@@ -37,7 +37,7 @@ const TAGS_PER_PAGE = 6
 /** Sin mayúsculas ni tildes: «clasicos» encuentra «Clásicos» */
 const tagKey = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim()
 
-const PAGER_BTN = "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-mizume-secondary text-mizume-secondary-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-y-0"
+const PAGER_BTN = "flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-md border-2 border-black bg-mizume-secondary text-mizume-secondary-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-y-0"
 
 interface TagPagerProps {
     page: number,
@@ -54,11 +54,11 @@ const TagPager = ({ page, last, prev, next, labels }: TagPagerProps) => {
     return (
         <nav aria-label={labels.page} className="flex w-full items-center justify-center gap-3">
             <button type="button" onClick={prev} disabled={page === 0} aria-label={labels.prev} title={labels.prev} className={PAGER_BTN}>
-                <ChevronLeft size={16} aria-hidden />
+                <ChevronLeft className="size-icon" aria-hidden />
             </button>
             <span aria-live="polite" className="title text-sm font-bold">{page + 1} / {last}</span>
             <button type="button" onClick={next} disabled={page === last - 1} aria-label={labels.next} title={labels.next} className={PAGER_BTN}>
-                <ChevronRight size={16} aria-hidden />
+                <ChevronRight className="size-icon" aria-hidden />
             </button>
         </nav>
     )
@@ -83,7 +83,7 @@ export const WorkFilterTags = ({ DATA, onTag, selectTags, tags }: WorkFilterTags
     const pages = useClientPages(available, TAGS_PER_PAGE, resetKey)
     const SEARCH = DATA.filter.tagSearch
 
-    if (tags.length === 0) return <BlocTurtleMessage status="dead" text={DATA.err.withOutTags} className="p-2" imageClassName="h-20 w-20" />
+    if (tags.length === 0) return <BlocTurtleMessage status="dead" text={DATA.err.withOutTags} className="p-2" size="sm" />
 
     return (
         <div className="flex flex-wrap gap-2">
@@ -94,7 +94,7 @@ export const WorkFilterTags = ({ DATA, onTag, selectTags, tags }: WorkFilterTags
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={SEARCH.placeholder}
-                    className="w-full rounded-md bg-input p-2 text-sm text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus"
+                    className="w-full rounded-md bg-input h-control px-2 text-sm text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus"
                 />
             </label>
 
@@ -181,6 +181,7 @@ interface WorkFilterMediumProps {
 export const WorkFilterMedium = ({ DATA, MEDIUM, medium, mediumOptions, setMedium }: WorkFilterMediumProps) => {
     return (
         <AppSelect
+            size="framed"
             label={DATA.filter.medium}
             options={mediumOptions.map((key) => ({ value: key, label: MEDIUM[key] }))}
             value={medium}
@@ -205,6 +206,7 @@ export const WorkFilterAdult = ({ DATA, adult, setAdult }: WorkFilterAdultProps)
 
     return (
         <AppSelect
+            size="framed"
             label={DATA.filter.adult.label}
             options={ADULT_FILTERS.map((key) => ({ value: key, label: OPTIONS[key] }))}
             value={adult}
@@ -231,7 +233,7 @@ export const WorkFilterSearch = ({ search, setSearch, onFilter , placeholder }: 
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && onFilter()}
                 placeholder={placeholder}
-                className="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                className="w-full bg-input text-input-foreground placeholder:text-input-placeholder h-control px-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
         </div>
     )

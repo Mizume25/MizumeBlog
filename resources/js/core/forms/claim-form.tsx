@@ -11,6 +11,7 @@ import { ClaimCreateProps } from "@/types/custom/claims-types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { forwardRef, useImperativeHandle } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
+import FormPanel from "@/components/form-panel";
 
 interface ClaimFormProps extends ClaimCreateProps {
     DATA: CLAIM_FORM_TYPE;
@@ -69,7 +70,7 @@ const ClaimForm = forwardRef<ClaimFormHandler, ClaimFormProps>(({ DATA, posts, p
     }), [reset, setError, getValues, setValue]);
 
     return (
-        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div className="w-full flex flex-col gap-3 mb-10">
                     <h2 className="form_title">{DATA.head}</h2>
@@ -98,13 +99,13 @@ const ClaimForm = forwardRef<ClaimFormHandler, ClaimFormProps>(({ DATA, posts, p
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : DATA.submit.label}
                     </Button>
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 })
 

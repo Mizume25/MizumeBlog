@@ -8,7 +8,7 @@ import { DATA_DRIVE_TYPE } from "@/constants/drive-constants"
 import type { DriveConnection } from "@/types/custom/drive-types"
 import { CircleCheck, CloudUpload, ExternalLink, TriangleAlert, Unplug } from "lucide-react"
 
-const BUTTON = "inline-flex w-fit items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const BUTTON = "min-h-control inline-flex w-fit items-center justify-center gap-2 rounded-md px-4 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const CARD = "space-y-4 rounded-2xl bg-mizume-fourthary p-4 text-mizume-fourthary-foreground"
 
 interface DriveConnectCardProps {
@@ -32,7 +32,7 @@ export const DriveConnectCard = ({ T, connection, configured, processing, onDisc
 
             {connection && !expired ? (
                 <p className="flex items-center gap-2 text-sm font-bold">
-                    <CircleCheck className="size-5 shrink-0" aria-hidden="true" /> {T.connect.connected}
+                    <CircleCheck className="size-icon-lg shrink-0" aria-hidden="true" /> {T.connect.connected}
                 </p>
             ) : (
                 <p className="text-sm">
@@ -52,7 +52,7 @@ export const DriveConnectCard = ({ T, connection, configured, processing, onDisc
                 )}
                 {connection && (
                     <button type="button" onClick={onDisconnect} disabled={processing} className={`${BUTTON} bg-btn-danger text-btn-danger-foreground`}>
-                        <Unplug className="size-4" aria-hidden="true" /> {T.disconnect.action}
+                        <Unplug className="size-icon" aria-hidden="true" /> {T.disconnect.action}
                     </button>
                 )}
             </div>
@@ -94,7 +94,7 @@ export const DriveBackupCard = ({ T, connection, postsCount, processing, onBacku
                     disabled={processing || postsCount === 0 || connection.status === "expired"}
                     className={`${BUTTON} bg-btn-success text-btn-success-foreground`}
                 >
-                    <CloudUpload className="size-4" aria-hidden="true" /> {T.backup.action}
+                    <CloudUpload className="size-icon" aria-hidden="true" /> {T.backup.action}
                 </button>
             )}
 
@@ -102,7 +102,7 @@ export const DriveBackupCard = ({ T, connection, postsCount, processing, onBacku
                 <p>{connection.last_backup_at ? <>{T.backup.last}: <time dateTime={connection.last_backup_at} className="font-bold">{connection.last_backup_at}</time></> : T.backup.never}</p>
                 {connection.folder_url && (
                     <a href={connection.folder_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold underline">
-                        {T.backup.folder} <ExternalLink className="size-4" aria-hidden="true" />
+                        {T.backup.folder} <ExternalLink className="size-icon" aria-hidden="true" />
                     </a>
                 )}
             </div>
@@ -112,6 +112,6 @@ export const DriveBackupCard = ({ T, connection, postsCount, processing, onBacku
 
 const DriveAlert = ({ children }: { children: React.ReactNode }) => (
     <p role="alert" className="flex items-start gap-2 rounded-md bg-btn-danger px-4 py-2 text-sm font-bold text-btn-danger-foreground">
-        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {children}
+        <TriangleAlert className="mt-0.5 size-icon shrink-0" aria-hidden="true" /> {children}
     </p>
 )

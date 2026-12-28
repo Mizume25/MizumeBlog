@@ -233,7 +233,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
             </li>
           ))}
           <li className="text-xs opacity-80">
-            <button type="button" onClick={openCookieSettings} className="cursor-pointer text-start">{content.cookies}</button>
+            <button type="button" onClick={openCookieSettings} className="min-h-6 cursor-pointer text-start">{content.cookies}</button>
           </li>
         </ul>
       </footer>
@@ -301,7 +301,7 @@ export const BlogSidebar = ({ children, routes }: BlogSidebarProps) => {
       </Sidebar>
 
       <SidebarInset className="min-w-0">
-        <header data-app-header className="bg-header text-header-foreground flex min-h-16 shrink-0 items-center transition-[width,height] ease-linear md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+        <header data-app-header className="bg-header text-header-foreground flex min-h-row shrink-0 items-center transition-[width,height] ease-linear md:group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
           <div className="flex w-full min-w-0 flex-col gap-2 px-4 py-2 md:flex-row md:items-center md:py-0">
             {/* Móvil: fila superior con trigger + navegación */}
             <div className="flex min-w-0 flex-1 items-center gap-2">

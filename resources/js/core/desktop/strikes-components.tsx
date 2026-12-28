@@ -29,8 +29,8 @@ const formatDate = (day: string, lang: Lang) =>
 export const SeverityBadge = ({ severity, T }: { severity: StrikeSeverity, T: Texts }) => {
     const Icon = SEVERITY_ICON[severity]
     return (
-        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-bold ${SEVERITY_CSS[severity]}`}>
-            <Icon size={12} aria-hidden />
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-micro font-bold ${SEVERITY_CSS[severity]}`}>
+            <Icon className="size-icon-sm" aria-hidden />
             {T.severitySingle[severity]}
         </span>
     )

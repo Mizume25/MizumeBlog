@@ -14,6 +14,7 @@ import { Lang, useLangStore } from "@/store/lang-store";
 import { Button } from "@/components/animate-ui/components/buttons/button";
 import { Link } from "@inertiajs/react";
 import { ArrowLeft } from "lucide-react";
+import FormPanel from "@/components/form-panel";
 /**
  * @inteface Propiedades props de edit y create
  */
@@ -74,9 +75,9 @@ export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
 export const WorkshopLink = ({ lang }: { lang: Lang }) => (
     <Link
         href={route("panel.workshop.posts")}
-        className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-mizume-tertiary px-3 text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+        className="min-h-control-sm rounded-md inline-flex shrink-0 items-center gap-2 bg-mizume-tertiary px-3 text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
     >
-        <ArrowLeft size={16} aria-hidden="true" />
+        <ArrowLeft className="size-icon" aria-hidden="true" />
         <small className="font-bold leading-none">{lang === "es" ? "Volver al taller" : "Back to workshop"}</small>
     </Link>
 )
@@ -175,7 +176,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
     const lang = useLangStore((l) => l.lang)
 
     return (
-        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit, (errors) => console.log('Errores de validación:', errors))}>
                 {/* Header del formulario */}
                 {/* Sin alto fijo: título y badge se centran entre sí; en móvil el badge baja de línea */}
@@ -204,7 +205,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -213,7 +214,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
                             type="button"
                             onClick={onDelete}
                             disabled={processing}
-                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 font-bold text-btn-danger-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>
@@ -225,7 +226,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
 
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 
 })

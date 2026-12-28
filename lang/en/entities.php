@@ -233,6 +233,7 @@ return [
         'restore' => 'The post ":title" has been restored.',
         'restore_orphan' => '":title" cannot be restored: its work or author no longer exists.',
         'images_removed' => '{1} 1 image that was not uploaded has been removed from the content.|[2,*] :count images that were not uploaded have been removed from the content.',
+        'images_unused' => '{1} 1 image does not appear in the content and has not been attached to the post: you will find it in the media library for :days days.|[2,*] :count images do not appear in the content and have not been attached to the post: you will find them in the media library for :days days.',
         'publish_short' => 'The content has :length characters and needs at least :min to be published or scheduled. Leave it without a date to save it as a draft.',
         'content_encoding' => 'The .md file must be UTF-8.',
         // Image manager (PostGalleryService)

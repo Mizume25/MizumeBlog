@@ -15,6 +15,7 @@ import { applyServerErrors } from "@/lib/form-errors";
 import { PolicySchema, PostInput, PostOutput, PostSchema, StandalonePostSchema } from "@/types/custom/post-types";
 import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
+import useFileText from "@/hooks/custom/use-file-text";
 import LangFields from "@/components/lang-fields";
 import { PostContentField } from "@/core/desktop/forms/post-content-field";
 import { PostContentImages } from "@/core/desktop/forms/post-content-images";
@@ -25,6 +26,7 @@ import { AlignLeft, CalendarDays, Eye, Pencil, Users } from "lucide-react";
 import { Link } from "@inertiajs/react";
 import { forwardRef, useImperativeHandle } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
+import FormPanel from "@/components/form-panel";
 
 const FIELD_CLASS = "flex flex-col gap-2"
 
@@ -35,7 +37,7 @@ const MIN_PUBLISH_DATE = '2025-01-01'
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
 
 /** Botón azul "Ver": mismo color que el ojo de la tabla de posts (btn-info) */
-const SHOW_BTN = "flex items-center gap-2 rounded-md border border-border bg-btn-info px-4 py-2 font-bold text-btn-info-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const SHOW_BTN = "min-h-control flex items-center gap-2 rounded-md border border-border bg-btn-info px-4 font-bold text-btn-info-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /**
  * @interface Propiedades comunes de create y edit
@@ -124,11 +126,13 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
         setServerErrors: (serverErrors) => applyServerErrors(serverErrors, setError),
     }), [reset, setError]);
 
+    const markdown = useFileText(watch('content')?.[0])
+
     // Un artículo nuevo nace como borrador: la fecha se pone al editarlo, cuando ya tiene contenido
     const dated = editing || policy
 
     return (
-        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="w-full flex flex-row flex-wrap justify-between items-center gap-4 mb-10">
                     <h2 className="form_title">
@@ -142,11 +146,11 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                             title={DATA.show.hint}
                             className={`${SHOW_BTN} hover:bg-btn-info-foreground hover:text-btn-info`}
                         >
-                            <Eye size={16} /> {DATA.show.label}
+                            <Eye className="size-icon" /> {DATA.show.label}
                         </Link>
                     ) : (
                         <span aria-disabled="true" title={DATA.show.unpublished} className={`${SHOW_BTN} cursor-not-allowed opacity-50`}>
-                            <Eye size={16} /> {DATA.show.label}
+                            <Eye className="size-icon" /> {DATA.show.label}
                         </span>
                     ))}
                 </div>
@@ -201,7 +205,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         locales={{ es: "Español (ES)", en: "English (EN)" }}
                     >
                         {/* Imágenes del .md que no están en el gestor: se quitarán al guardar */}
-                        <PostContentImages T={G} file={watch('content')?.[0]} items={watch('images')} />
+                        <PostContentImages T={G} text={markdown} items={watch('images')} />
                     </PostContentField>
                 </div>
 
@@ -216,6 +220,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                                 value={field.value}
                                 onChange={field.onChange}
                                 initial={initialImages}
+                                markdown={markdown}
                                 error={errors.images?.message}
                             />
                         )}
@@ -246,6 +251,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                                 ? [`${G.publish(minPublishLength)}${contentLength !== undefined ? ` ${G.publishCurrent(contentLength, minPublishLength)}` : ""}`]
                                 : []),
                             `${DATA.hints.content}${editing ? ` ${DATA.hints.contentEdit}` : ""}`,
+                            G.unusedNote,
                             ...(article ? [DATA.article.hint] : []),
                         ]}
                     />
@@ -259,7 +265,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -269,14 +275,14 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                             onClick={onDelete}
                             disabled={processing}
                             aria-busy={processing}
-                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 font-bold text-btn-danger-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>
                     )}
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 
 })

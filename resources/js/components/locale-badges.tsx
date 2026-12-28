@@ -44,7 +44,7 @@ export default function LocaleBadges({ locales, lang, className }: LocaleBadgesP
                         key={code}
                         title={label}
                         className={cn(
-                            "flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none",
+                            "flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-micro font-bold uppercase leading-none",
                             has
                                 ? "border-btn-success bg-btn-success text-btn-success-foreground"
                                 : "border-current/30 bg-transparent line-through",
@@ -52,7 +52,7 @@ export default function LocaleBadges({ locales, lang, className }: LocaleBadgesP
                     >
                         <span className="sr-only">{label}</span>
                         <span aria-hidden="true">{code}</span>
-                        {has ? <Check size={10} strokeWidth={3} aria-hidden="true" /> : <X size={10} strokeWidth={3} aria-hidden="true" />}
+                        {has ? <Check className="size-icon-sm" strokeWidth={3} aria-hidden="true" /> : <X className="size-icon-sm" strokeWidth={3} aria-hidden="true" />}
                     </li>
                 )
             })}

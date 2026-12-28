@@ -13,7 +13,7 @@ const STATUS_CSS: Record<EditorRequestRecord["status"], string> = {
     rejected: "bg-btn-danger text-btn-danger-foreground",
 }
 
-const RESOLVE_BTN = "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+const RESOLVE_BTN = "min-h-control-lg rounded-md flex cursor-pointer items-center justify-center gap-2 font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
 
 interface EditorRequestCardProps {
     request: EditorRequestRecord,
@@ -91,7 +91,7 @@ const ResolveForm = ({ id, replyMax, DATA }: { id: number, replyMax: number, DAT
                     onClick={() => resolve(true, { ...T.confirmAccept, ok: T.accept, cancel: T.cancel })}
                     className={`${RESOLVE_BTN} bg-btn-success text-btn-success-foreground`}
                 >
-                    <Check aria-hidden className="size-5" />{T.accept}
+                    <Check aria-hidden className="size-icon-lg" />{T.accept}
                 </button>
                 <button
                     type="button"
@@ -99,7 +99,7 @@ const ResolveForm = ({ id, replyMax, DATA }: { id: number, replyMax: number, DAT
                     onClick={() => resolve(false, { ...T.confirmReject, ok: T.reject, cancel: T.cancel })}
                     className={`${RESOLVE_BTN} bg-btn-danger text-btn-danger-foreground`}
                 >
-                    <X aria-hidden className="size-5" />{T.reject}
+                    <X aria-hidden className="size-icon-lg" />{T.reject}
                 </button>
             </div>
         </div>

@@ -482,16 +482,18 @@ class EntityCrudTest extends TestCase
         $this->assertSame(RevisionAction::Delete, EntityRevision::sole()->action);
     }
 
-    public function test_la_galeria_la_edita_su_autor_sin_tickets_y_sin_cambiar_la_clave(): void
+    public function test_la_galeria_la_edita_su_autor_sin_tickets_y_el_archivo_nuevo_da_el_nombre(): void
     {
         $post = Post::factory()->ownedBy($this->editor)->create();
         $media = $post->addMedia($this->image())->usingName('clave')->toMediaCollection('gallery');
+        app(MarkdownService::class)->import($post->fresh(), 'es', '![x](media:clave)');
         EntityRevision::query()->delete();
 
         $this->put(route('panel.media.update', $media), ['name' => 'otra', 'image' => $this->image('b.png')])->assertSessionHasNoErrors();
 
         $new = Media::sole();
-        $this->assertSame('clave', $new->name);
+        $this->assertSame('b', $new->name);
+        $this->assertSame('![x](media:b)', app(MarkdownService::class)->raw($post->fresh())['es']);
         $this->assertSame('b.png', $new->file_name);
         $this->assertSame($media->order_column, $new->order_column);
         $this->assertSame(0, EntityRevision::count());

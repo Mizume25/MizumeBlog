@@ -74,7 +74,6 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
                             onFilter={onFilter}
                             setSearch={setSearch}
                             content="bg-input-border rounded-md p-1"
-                            inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                             placeholder={DATA.filter.search.placeholder}
                         />
                     </BlocLabel>
@@ -138,6 +137,7 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
                     >
                         {/* Solo elige: como los demás, se aplica con el botón */}
                         <SearchSelect
+                            size="framed"
                             label={DATA.filter.series.label}
                             labelClass="sr-only"
                             options={series.map(({ id, name, parent, universe }) => ({ id, name, hint: universe ? DATA.filter.series.universe : parent }))}
@@ -159,11 +159,11 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
                         </BlocLabel>
                     )}
 
-                    <Button type="button" className="bg-btn-success text-btn-success-foreground cursor-pointer text-md py-6" onClick={onFilter}>
+                    <Button type="button" className="h-control-lg bg-btn-success text-btn-success-foreground cursor-pointer text-base" onClick={onFilter}>
                         <FilterIcon />
                         {DATA.filter.apply}
                     </Button>
-                    <Button type="button" className="bg-btn-danger text-btn-danger-foreground  cursor-pointer text-md py-6" onClick={onReset}>
+                    <Button type="button" className="h-control-lg bg-btn-danger text-btn-danger-foreground  cursor-pointer text-base" onClick={onReset}>
                         <RotateCcw />
                         {DATA.filter.reset}
                     </Button>

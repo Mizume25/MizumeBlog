@@ -44,15 +44,21 @@ export interface ImageRef {
 
 /** Nombres (minúsculas) y claves con los que el .md puede citar una imagen del gestor */
 const namesOf = (item: GalleryItem): { files: string[], keys: string[] } => {
-    // La que ya estaba conserva su clave aunque se reemplace
-    if (item.current) return { files: [item.current.file_name.toLowerCase()], keys: [item.current.name] }
-    // Nueva: el servidor le da la clave del nombre original del hueco (ref); una copia de la mediateca
-    // conserva además el nombre de archivo de la original
+    // Tras reemplazar valen los dos nombres: el nuevo y el anterior (el servidor cambia las citas al nuevo)
+    const files = [item.file?.name ?? item.media?.file_name, item.current?.file_name ?? item.ref].filter((name) => name !== undefined)
+
     return {
-        files: [item.ref.toLowerCase(), ...(item.media ? [item.media.file_name.toLowerCase()] : [])],
-        keys: [slug(stem(item.ref))],
+        files: files.map((name) => name.toLowerCase()),
+        keys: [...files.map((name) => slug(stem(name))), ...(item.current ? [item.current.name] : [])],
     }
 }
+
+/**
+ * ¿La imagen no sale en el contenido? Al guardar no se asociaría al post (PostGalleryService::releaseUnused).
+ * Una que ya se usa no se marca: el .md nuevo solo cambia un idioma y puede seguir en el otro.
+ */
+export const isUnused = (item: GalleryItem, markdown: string | null | undefined): boolean =>
+    !item.current?.used && (!markdown || imageRefs(markdown, [item]).every((ref) => ref.state !== "linked"))
 
 /** Clasifica cada imagen del .md (sin repetir destinos) */
 export function imageRefs(markdown: string, items: GalleryItem[]): ImageRef[] {

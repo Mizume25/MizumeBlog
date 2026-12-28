@@ -233,6 +233,7 @@ return [
         'restore' => 'La publicación «:title» se ha restaurado.',
         'restore_orphan' => 'No se puede restaurar «:title»: su obra o su autor ya no existe.',
         'images_removed' => '{1} Se ha quitado del contenido 1 imagen que no se ha subido.|[2,*] Se han quitado del contenido :count imágenes que no se han subido.',
+        'images_unused' => '{1} 1 imagen no sale en el contenido y no se ha asociado al post: la tienes en la mediateca durante :days días.|[2,*] :count imágenes no salen en el contenido y no se han asociado al post: las tienes en la mediateca durante :days días.',
         'publish_short' => 'El contenido tiene :length caracteres y necesita al menos :min para publicarse o programarse. Déjalo sin fecha para guardarlo como borrador.',
         'content_encoding' => 'El archivo .md debe estar en UTF-8.',
         // Gestor de imágenes (PostGalleryService)

@@ -27,12 +27,14 @@ export interface PostGalleryMedia {
     original_url: string
     alt: Partial<Record<keyof GalleryAlt, string | null>>
     crop: GalleryCrop | null
+    /** Sale en el contenido guardado, en algún idioma */
+    used: boolean
 }
 
 /**
  * Una imagen del gestor. Según lo que tenga:
  * - id                → ya estaba en la galería (editar).
- * - id + file | media → la que estaba, reemplazada (conserva su clave en el markdown).
+ * - id + file | media → la que estaba, reemplazada (toma el nombre del archivo nuevo; el markdown pasa a citarlo).
  * - file              → subida del ordenador.
  * - media             → elegida de la mediateca (el servidor la copia en la galería).
  */

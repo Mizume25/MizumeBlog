@@ -60,7 +60,7 @@ export const ListSection = ({ title, subtitle, empty, action, children }: ListSe
     <section className="col-span-full w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl">
         <header className="flex flex-row flex-wrap items-start justify-between gap-3">
             <div>
-                <h2 className="text-lg font-bold text-mizume-secondary-foreground">{title}</h2>
+                <h2 className="text-title-block font-bold text-mizume-secondary-foreground">{title}</h2>
                 <p className="text-xs italic text-mizume-secondary-foreground/80">{subtitle}</p>
             </div>
             {action}
@@ -95,7 +95,7 @@ export const LinkCard = ({ href, label, actions, children }: LinkCardProps) => (
                 aria-hidden="true"
                 className="hidden sm:flex size-9 shrink-0 items-center justify-center rounded-lg bg-mizume-fourthary text-mizume-tertiary transition-transform group-hover:scale-105"
             >
-                <Pencil size={16} />
+                <Pencil className="size-icon" />
             </span>
         </Link>
         {actions}
@@ -118,7 +118,7 @@ export const DeleteButton = ({ label, disabled, onClick }: DeleteButtonProps) =>
         title={label}
         className="flex w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-btn-danger text-btn-danger-foreground transition-colors cursor-pointer hover:bg-btn-danger-foreground hover:text-btn-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
     >
-        <Trash2 size={16} />
+        <Trash2 className="size-icon" />
     </button>
 )
 
@@ -126,8 +126,8 @@ export const DeleteButton = ({ label, disabled, onClick }: DeleteButtonProps) =>
 export const CreateLink = ({ href, label }: { href: string, label: string }) => (
     <Link
         href={href}
-        className="flex items-center gap-2 rounded-full border-2 border-black bg-mizume-tertiary px-4 py-1.5 text-sm font-bold text-mizume-tertiary-foreground shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+        className="flex min-h-control-sm items-center gap-2 rounded-md border-2 border-black bg-mizume-tertiary px-4 text-sm font-bold text-mizume-tertiary-foreground shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
     >
-        <Plus aria-hidden className="size-4" /> {label}
+        <Plus aria-hidden className="size-icon" /> {label}
     </Link>
 )

@@ -96,9 +96,9 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
             href={route("panel.posts.edit", post.id)}
             title={DATA.editor.form}
             aria-label={DATA.editor.form}
-            className="flex size-9 shrink-0 items-center justify-center rounded-md bg-mizume-tertiary text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            className="size-control-sm flex shrink-0 items-center justify-center rounded-md bg-mizume-tertiary text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
           >
-            <SquarePen size={16} aria-hidden="true" />
+            <SquarePen className="size-icon" aria-hidden="true" />
           </Link>
         )}
 
@@ -119,9 +119,9 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
           <Link
             href={`${route("panel.posts.edit", post.id)}#post-images`}
             title={DATA.editor.imagesHint}
-            className="flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            className="min-h-control flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 text-sm font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
           >
-            <Images size={16} aria-hidden="true" /> {DATA.editor.images}
+            <Images className="size-icon" aria-hidden="true" /> {DATA.editor.images}
           </Link>
         </div>
       )}

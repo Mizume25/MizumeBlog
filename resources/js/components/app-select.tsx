@@ -14,9 +14,12 @@ import { Control, FieldPath, FieldValues, useController } from "react-hook-form"
 /** Clases compartidas con SearchSelect */
 export const SELECT_TRIGGER = "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-input text-left text-input-foreground hover-tint outline-none data-focus-visible:ring-2 data-focus-visible:ring-input-focus data-disabled:cursor-not-allowed data-disabled:opacity-60"
 export const SELECT_SIZE = {
-    md: "h-12 border-4 border-input-border px-3",
+    /** Formularios: igual que un campo */
+    md: "h-control px-3",
+    /** Filtros: el alto normal más el marco de los buscadores */
+    framed: "h-control-lg border-4 border-input-border px-3",
     /** Barras y filas estrechas */
-    sm: "h-9 px-3 text-sm",
+    sm: "h-control-sm px-3 text-sm",
 }
 export const SELECT_LIST = "rounded-xl bg-popover text-popover-foreground shadow-xl ring-1 ring-black/20"
 export const SELECT_ITEM = "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 outline-none data-focused:bg-item-hover data-selected:font-bold data-disabled:cursor-not-allowed data-disabled:opacity-40"
@@ -82,7 +85,7 @@ export default function AppSelect<T extends string | number>({ label, options, v
                         <span className={cn("truncate", capitalize && "first-letter:uppercase")}>{selected?.label ?? placeholder}</span>
                         {selected?.extra}
                     </span>
-                    <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+                    <ChevronDown className="size-icon shrink-0" aria-hidden="true" />
                 </Button>
             </div>
 
@@ -96,7 +99,7 @@ export default function AppSelect<T extends string | number>({ label, options, v
                                         <span className={cn("break-words", capitalize && "first-letter:uppercase")}>{option.label}</span>
                                         {option.extra}
                                     </span>
-                                    <Check className={cn("size-4 shrink-0", !isSelected && "invisible")} aria-hidden="true" />
+                                    <Check className={cn("size-icon shrink-0", !isSelected && "invisible")} aria-hidden="true" />
                                 </>
                             )}
                         </ListBoxItem>
@@ -131,7 +134,7 @@ export function AppSelectField<T extends FieldValues, TOut extends FieldValues>(
         <div className={className}>
             {/* El nombre accesible ya lo tiene el select */}
             <span aria-hidden="true" className={labelClass}>
-                {Icon && <Icon size={20} />}
+                {Icon && <Icon className="size-icon-lg" />}
                 <span>{label}</span>
                 {required && <RequiredMark />}
             </span>

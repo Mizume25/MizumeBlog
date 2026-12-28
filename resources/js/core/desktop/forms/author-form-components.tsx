@@ -91,7 +91,7 @@ const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row item
  */
 const AuthorIdentityFields = ({ DATA, register, errors }: AuthorIdentityFieldsProps) => (
     <div className="bg-mizume-primary text-mizume-primary-foreground border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-4 md:p-8">
-        <h3 className="font-bold text-xl italic border-b-2">{DATA.labels.identity} <RequiredMark note="one_of" /></h3>
+        <h3 className="font-bold text-title-section italic border-b-2">{DATA.labels.identity} <RequiredMark note="one_of" /></h3>
 
         <FormField
             type="input"

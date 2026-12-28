@@ -41,7 +41,7 @@ interface PostEditorPanelProps {
 }
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors hover-tint disabled:cursor-wait disabled:opacity-60 ${FOCUS}`
+const BUTTON = `min-h-control-sm flex cursor-pointer items-center gap-1.5 rounded-md px-3 text-xs font-bold transition-colors hover-tint disabled:cursor-wait disabled:opacity-60 ${FOCUS}`
 /** Botones del pie del editor */
 const TOOL = "flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-md-muted transition-colors hover-tint aria-expanded:bg-md-accent/25 aria-expanded:text-md-text"
 const PREVIEW = "max-h-72 overflow-auto rounded-md border border-border bg-mizume-fourthary p-3 text-xs whitespace-pre-wrap break-words text-mizume-fourthary-foreground"
@@ -88,13 +88,13 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
                 <pre className={cn(PREVIEW, "mt-3")}>{recovery.content}</pre>
                 <div className="mt-3 flex flex-wrap gap-2">
                     <button type="button" onClick={editor.recover} className={cn(BUTTON, "bg-btn-success text-btn-success-foreground")}>
-                        <RotateCcw size={14} aria-hidden="true" /> {T.recovery.recover}
+                        <RotateCcw className="size-icon-sm" aria-hidden="true" /> {T.recovery.recover}
                     </button>
                     <button type="button" onClick={() => download(recovery.content)} className={cn(BUTTON, "bg-btn-info text-btn-info-foreground")}>
-                        <Download size={14} aria-hidden="true" /> {T.download}
+                        <Download className="size-icon-sm" aria-hidden="true" /> {T.download}
                     </button>
                     <button type="button" onClick={() => window.confirm(T.recovery.confirm) && editor.discard()} className={cn(BUTTON, "bg-btn-danger text-btn-danger-foreground")}>
-                        <Trash2 size={14} aria-hidden="true" /> {T.recovery.discard}
+                        <Trash2 className="size-icon-sm" aria-hidden="true" /> {T.recovery.discard}
                     </button>
                 </div>
             </section>
@@ -118,7 +118,7 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
                     <div className="flex items-start justify-between gap-3">
                         <p className="text-sm font-bold">{error.message}</p>
                         <button type="button" onClick={editor.dismissError} aria-label={T.close} title={T.close} className={cn("cursor-pointer rounded-md p-1", FOCUS)}>
-                            <X size={16} aria-hidden="true" />
+                            <X className="size-icon" aria-hidden="true" />
                         </button>
                     </div>
 
@@ -145,14 +145,14 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
                             </>
                         ) : (
                             <button type="button" onClick={editor.save} disabled={editor.saving} className={cn(BUTTON, "bg-btn-success text-btn-success-foreground")}>
-                                <RotateCcw size={14} aria-hidden="true" /> {T.retry}
+                                <RotateCcw className="size-icon-sm" aria-hidden="true" /> {T.retry}
                             </button>
                         )}
                         <button type="button" onClick={() => copy(editor.content)} className={cn(BUTTON, "bg-btn-info text-btn-info-foreground")}>
-                            <Copy size={14} aria-hidden="true" /> {T.copy}
+                            <Copy className="size-icon-sm" aria-hidden="true" /> {T.copy}
                         </button>
                         <button type="button" onClick={() => download(editor.content)} className={cn(BUTTON, "bg-btn-info text-btn-info-foreground")}>
-                            <Download size={14} aria-hidden="true" /> {T.download}
+                            <Download className="size-icon-sm" aria-hidden="true" /> {T.download}
                         </button>
                     </div>
                 </section>
@@ -168,10 +168,10 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
                                 <span className="px-2.5 py-1.5">{T.savedAt(editor.savedAt.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }))}</span>
                             )}
                             <button type="button" onClick={() => download(editor.content)} className={TOOL}>
-                                <Download size={14} aria-hidden="true" /> {T.download}
+                                <Download className="size-icon-sm" aria-hidden="true" /> {T.download}
                             </button>
                             <button type="button" aria-expanded={history} onClick={() => setHistory((open) => !open)} className={TOOL}>
-                                <History size={14} aria-hidden="true" /> {T.history.title}
+                                <History className="size-icon-sm" aria-hidden="true" /> {T.history.title}
                             </button>
                         </>
                     }
@@ -187,8 +187,8 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
 /** Flota sobre el editor: abrirla no mueve el contenido */
 const EditorInfo = ({ T }: { T: PanelTexts["info"] }) => (
     <DialogTrigger>
-        <Button aria-label={T.label} className={cn("flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-btn-info text-btn-info-foreground hover-tint", FOCUS)}>
-            <Info size={18} aria-hidden="true" />
+        <Button aria-label={T.label} className={cn("size-control-sm flex shrink-0 cursor-pointer items-center justify-center rounded-md bg-btn-info text-btn-info-foreground hover-tint", FOCUS)}>
+            <Info className="size-icon-lg" aria-hidden="true" />
         </Button>
         <Popover placement="bottom end" className="w-md max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border-2 border-btn-info bg-mizume-fourthary text-mizume-fourthary-foreground shadow-xl">
             <Dialog className="p-4 outline-none">
@@ -241,7 +241,7 @@ const PreviousVersions = ({ postId, locale, lang, T, onLoad }: PreviousVersionsP
                             </summary>
                             <pre className={cn(PREVIEW, "my-3")}>{version.content}</pre>
                             <button type="button" onClick={() => onLoad(version.content)} className={cn(BUTTON, "bg-btn-info text-btn-info-foreground")}>
-                                <RotateCcw size={14} aria-hidden="true" /> {T.load}
+                                <RotateCcw className="size-icon-sm" aria-hidden="true" /> {T.load}
                             </button>
                         </details>
                     </li>

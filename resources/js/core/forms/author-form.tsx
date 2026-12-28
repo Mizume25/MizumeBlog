@@ -16,6 +16,7 @@ import ConsentTerms from "@/components/consent-terms";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
 import { forwardRef, useImperativeHandle } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
+import FormPanel from "@/components/form-panel";
 
 /**
  * @interface Propiedades comunes de create y edit
@@ -93,7 +94,7 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
     const lang = useLangStore((l) => l.lang)
 
     return (
-        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit)}>
                 {/* Sin alto fijo: título y badge se centran entre sí; en móvil el badge baja de línea */}
                 <div className="w-full flex flex-row flex-wrap justify-between items-center gap-4 mb-10">
@@ -130,7 +131,7 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -139,14 +140,14 @@ const AuthorForm = forwardRef<AuthorFormHandler, AuthorFormProps>(({ DATA, works
                             type="button"
                             onClick={onDelete}
                             disabled={processing}
-                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 font-bold text-btn-danger-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>
                     )}
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 
 })

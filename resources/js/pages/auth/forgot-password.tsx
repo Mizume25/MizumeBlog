@@ -13,6 +13,7 @@ import { BlogLayout } from '@/layouts/app';
 import AuthLayout from '@/layouts/auth-layout';
 import { useLangStore } from '@/store/lang-store';
 import { Route } from '@/types';
+import AuthPanel from '@/components/auth-panel';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const lang = useLangStore((l) => l.lang);
@@ -36,7 +37,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <AuthLayout title={DATA.title} description={DATA.description}>
                 <Head title={DATA.title} />
 
-                <div className="mx-auto w-full max-w-md rounded-xl bg-mizume-secondary p-4 sm:p-8 text-mizume-secondary-foreground shadow-lg border border-border/50">
+                <AuthPanel>
                     {status && <div className="mb-4 text-center text-sm font-medium text-green-300">{status}</div>}
 
                     <div className="space-y-6">
@@ -52,15 +53,15 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     autoFocus
                                     onChange={(e) => setData('email', e.target.value)}
                                     placeholder={AUTH_PLACEHOLDERS.email}
-                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 rounded-2xl"
+                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
 
                                 <InputError message={errors.email} className="text-red-200" />
                             </div>
 
                             <div className="my-6 flex items-center justify-start">
-                                <Button type="submit" className="w-full bg-white text-[#754C22] hover-tint font-bold h-12 cursor-pointer" disabled={processing}>
-                                    {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                                <Button type="submit" className="w-full bg-white text-[#754C22] hover-tint font-bold h-control-lg cursor-pointer" disabled={processing}>
+                                    {processing && <LoaderCircle className="size-icon animate-spin" />}
                                     {DATA.submit}
                                 </Button>
                             </div>
@@ -71,7 +72,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             <TextLink href={route('login')} className="text-white font-bold">{DATA.login}</TextLink>
                         </div>
                     </div>
-                </div>
+                </AuthPanel>
             </AuthLayout>
         </BlogLayout>
     );

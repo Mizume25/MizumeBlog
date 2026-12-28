@@ -1,7 +1,18 @@
 import { router } from '@inertiajs/react';
 import { type ClassValue, clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
 
+
+/** Tamaños propios de app.css (@theme). Sin esto, `text-micro` se toma por un color y se pierde al lado de otro */
+const twMerge = extendTailwindMerge({
+    extend: {
+        theme: {
+            text: ['title-page', 'title-section', 'title-block', 'micro'],
+            spacing: ['control-sm', 'control', 'control-lg', 'icon-sm', 'icon', 'icon-lg', 'row', 'panel'],
+            container: ['page', 'cell', 'cell-sm'],
+        },
+    },
+});
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));

@@ -16,7 +16,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 /** La primera vez espera un poco, para no tapar la página nada más llegar */
 const FIRST_DELAY = 1500;
 
-const BUTTON = 'cursor-pointer rounded-md border border-mizume-secondary bg-mizume-secondary px-4 py-2 text-sm font-bold text-mizume-secondary-foreground transition hover:brightness-115 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus focus-visible:ring-offset-2';
+const BUTTON = 'min-h-control inline-flex items-center justify-center cursor-pointer rounded-md border border-mizume-secondary bg-mizume-secondary px-4 text-sm font-bold text-mizume-secondary-foreground transition hover:brightness-115 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus focus-visible:ring-offset-2';
 
 export function CookieBanner() {
     const T = COOKIE_CONSTANTS[useLangStore((l) => l.lang)];
@@ -62,12 +62,12 @@ export function CookieBanner() {
             tabIndex={-1}
             role="region"
             aria-labelledby={titleId}
-            className="fixed inset-x-3 bottom-3 z-[60] mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border-2 border-mizume-secondary bg-mizume-primary p-4 text-mizume-primary-foreground shadow-2xl outline-none animate-in fade-in slide-in-from-bottom-4 duration-500 sm:p-6"
+            className="fixed inset-x-3 bottom-3 z-[60] mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border-2 border-mizume-secondary bg-mizume-primary p-panel text-mizume-primary-foreground shadow-2xl outline-none animate-in fade-in slide-in-from-bottom-4 duration-500"
         >
             <div className="flex items-start gap-3">
                 <Cookie className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
                 <div className="flex flex-col gap-1">
-                    <h2 id={titleId} className="text-lg font-bold">{T.title}</h2>
+                    <h2 id={titleId} className="text-title-block font-bold">{T.title}</h2>
                     <p className="text-sm">
                         {T.description}{' '}
                         <HelpLink href={route('legality.show', 'cookies')} className="font-bold underline underline-offset-2">{T.policy}</HelpLink>

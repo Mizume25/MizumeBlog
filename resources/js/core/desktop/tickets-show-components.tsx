@@ -54,7 +54,7 @@ export const TicketSummaryCard = ({ ticket, DATA }: TicketCardProps) => {
 
             {flags && (
                 <div className="flex flex-col gap-1 rounded-xl border border-btn-warning/60 bg-black/30 p-3 text-sm text-white">
-                    <h3 className="flex items-center gap-2 font-bold"><TriangleAlert aria-hidden className="size-4 text-btn-warning" />{TEXT.alerts}</h3>
+                    <h3 className="flex items-center gap-2 font-bold"><TriangleAlert aria-hidden className="size-icon text-btn-warning" />{TEXT.alerts}</h3>
                     <ul className="list-disc pl-5">
                         {flags.field_cleared && <li>{TEXT.flags.field_cleared}: {names(flags.field_cleared.fields ?? [])}</li>}
                         {flags.text_reduction && <li>{TEXT.flags.text_reduction}: {names(flags.text_reduction.fields ?? [])}</li>}
@@ -101,7 +101,7 @@ export const TicketChangesCard = ({ ticket, DATA, lang }: TicketCardProps & { la
 
     return (
         <Section title={TEXT.changes}>
-            {ticket.changes.length === 0 && <BlocTurtleMessage status="dead" text={TEXT.noChanges} className="p-2" imageClassName="h-20 w-20" />}
+            {ticket.changes.length === 0 && <BlocTurtleMessage status="dead" text={TEXT.noChanges} className="p-2" size="sm" />}
             <ul className="flex flex-col gap-3">
                 {ticket.changes.map((change) => (
                     <li key={change.field} className="flex flex-col gap-2 rounded-xl bg-black/15 p-3">
@@ -123,7 +123,7 @@ export const TicketChangesCard = ({ ticket, DATA, lang }: TicketCardProps & { la
     )
 }
 
-const ACTION = "flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+const ACTION = "min-h-control-lg rounded-md flex flex-1 cursor-pointer items-center justify-center gap-2 px-4 font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
 
 /** Aceptar · Corregir (formulario de la ficha) · Restaurar (solo borrados, también si ya se aceptó) */
 export const TicketResolutionCard = ({ ticket, others, DATA }: TicketCardProps & { others: number }) => {
@@ -139,13 +139,13 @@ export const TicketResolutionCard = ({ ticket, others, DATA }: TicketCardProps &
             <div className="flex flex-col gap-3 sm:flex-row">
                 {pending && (
                     <button type="button" disabled={processing} onClick={() => approve(ticket.id)} className={`${ACTION} bg-btn-success text-btn-success-foreground`}>
-                        <Check aria-hidden className="size-5" />{DATA.accept}
+                        <Check aria-hidden className="size-icon-lg" />{DATA.accept}
                     </button>
                 )}
                 {/* En otra pestaña: se corrige la ficha sin perder el ticket */}
                 {ticket.edit_url && (
                     <a href={ticket.edit_url} target="_blank" rel="noopener noreferrer" className={`${ACTION} bg-mizume-tertiary text-mizume-tertiary-foreground`}>
-                        <Pencil aria-hidden className="size-5" />{TEXT.fix}
+                        <Pencil aria-hidden className="size-icon-lg" />{TEXT.fix}
                         <span className="sr-only"> {TEXT.newTab}</span>
                     </a>
                 )}
@@ -156,7 +156,7 @@ export const TicketResolutionCard = ({ ticket, others, DATA }: TicketCardProps &
                         onClick={() => restore(ticket.id, { ...TEXT.confirmRestore, ok: TEXT.restore, cancel: TEXT.cancel })}
                         className={`${ACTION} bg-btn-info text-btn-info-foreground`}
                     >
-                        <Undo2 aria-hidden className="size-5" />{TEXT.restore}
+                        <Undo2 aria-hidden className="size-icon-lg" />{TEXT.restore}
                     </button>
                 )}
             </div>
@@ -167,7 +167,7 @@ export const TicketResolutionCard = ({ ticket, others, DATA }: TicketCardProps &
 /** Últimos tickets de la misma persona que aún no se han borrado */
 export const TicketRecentCard = ({ recent, DATA }: { recent: RecentTicket[], DATA: DATA_TICKETS_TYPE }) => (
     <Section title={DATA.show.recent} className="md:col-span-2">
-        {recent.length === 0 && <BlocTurtleMessage status="dead" text={DATA.show.noRecent} className="p-2" imageClassName="h-20 w-20" />}
+        {recent.length === 0 && <BlocTurtleMessage status="dead" text={DATA.show.noRecent} className="p-2" size="sm" />}
         <ul className="flex flex-col gap-2">
             {recent.map((ticket) => (
                 <li key={ticket.id} className="flex flex-wrap items-center gap-2 text-sm">

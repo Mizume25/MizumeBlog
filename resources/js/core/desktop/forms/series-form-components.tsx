@@ -17,7 +17,7 @@ import { Control, FieldErrors, useController, UseFormRegister } from "react-hook
 type Text = DATA_SERIES_TYPE["form"]
 
 const CARD = "flex flex-col gap-4 rounded-2xl border-2 border-mizume-secondary bg-mizume-primary p-4 text-mizume-primary-foreground sm:p-5"
-const LABEL = "flex flex-row items-center gap-2 border-b-2 text-lg font-bold italic text-mizume-primary-foreground"
+const LABEL = "flex flex-row items-center gap-2 border-b-2 text-title-section font-bold italic text-mizume-primary-foreground"
 const RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 interface FieldsProps {
@@ -91,8 +91,8 @@ export const SeriesItemFields = ({ DATA, lang, index, control, register, errors,
                         error={errors.series?.[index]?.name?.message}
                     />
                     {onRemove && (
-                        <button type="button" onClick={onRemove} className={`flex cursor-pointer items-center gap-2 self-start rounded-md bg-btn-danger px-3 py-1.5 text-sm font-bold text-btn-danger-foreground transition-colors hover-tint ${RING}`}>
-                            <X className="size-4" aria-hidden="true" /> {T.remove}
+                        <button type="button" onClick={onRemove} className={`min-h-control-sm flex cursor-pointer items-center gap-2 self-start rounded-md bg-btn-danger px-3 text-sm font-bold text-btn-danger-foreground transition-colors hover-tint ${RING}`}>
+                            <X className="size-icon" aria-hidden="true" /> {T.remove}
                         </button>
                     )}
                 </div>
@@ -152,7 +152,7 @@ const SeriesCoverField = ({ T, name, control, coverUrl }: SeriesCoverFieldProps)
             </label>
             {files?.length ? (
                 <button type="button" onClick={() => field.onChange(undefined)} aria-label={T.coverClear} title={T.coverClear} className={`flex cursor-pointer items-center justify-center rounded-md bg-mizume-fourthary p-1.5 text-mizume-fourthary-foreground hover-tint ${RING}`}>
-                    <Undo2 className="size-4" aria-hidden="true" />
+                    <Undo2 className="size-icon" aria-hidden="true" />
                 </button>
             ) : null}
             <InputError message={fieldState.error?.message} />

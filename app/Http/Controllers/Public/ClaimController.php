@@ -10,6 +10,7 @@ use App\Models\Claim;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\Work;
+use App\Services\MarkdownService;
 use App\Notifications\ClaimReceivedNotification;
 use App\Notifications\ClaimVerificationNotification;
 use Illuminate\Http\RedirectResponse;
@@ -50,14 +51,14 @@ class ClaimController extends Controller
                 ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)->values(),
             'work'  => fn() => $work ? $this->workTarget($work) : null,
             'site'  => config('app.url'),
-            'media' => fn() => $post?->getMedia('gallery')->map(fn(Media $media) => [
+            'media' => fn() => $post === null ? [] : app(MarkdownService::class)->usedImages($post)->map(fn(Media $media) => [
                 'id'              => $media->id,
                 'name'            => $media->name,
                 'collection_name' => $media->collection_name,
                 'original_url'    => $media->original_url,
                 'preview_url'     => $media->preview_url,
                 'credit'          => $media->credit,
-            ])->values() ?? [],
+            ])->values(),
             // Con sesión: nombre propuesto y email fijo (el de la cuenta)
             'claimant' => $user ? ['name' => $user->name, 'email' => $user->email] : null,
             'limits' => [

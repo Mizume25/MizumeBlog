@@ -24,7 +24,7 @@ export default function DrivePickButton({ lang, onFile, replace = false, disable
     return (
         <>
             <button type="button" onClick={pick} disabled={disabled || loading} aria-busy={loading} className={className}>
-                <HardDrive size={16} aria-hidden="true" /> {loading ? T.loading : replace ? T.replace : T.action}
+                <HardDrive className="size-icon" aria-hidden="true" /> {loading ? T.loading : replace ? T.replace : T.action}
             </button>
             {error && (
                 <p role="alert" className="w-full rounded-md bg-btn-danger px-4 py-2 text-sm font-bold text-btn-danger-foreground">

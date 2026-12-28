@@ -27,10 +27,10 @@ import { UseFormReturn } from "react-hook-form"
 type Texts = (typeof EXTERNAL_IMPORT_CONSTANTS)[Lang]
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
+const BUTTON = `min-h-control inline-flex items-center justify-center rounded-md px-4 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
 const PRIMARY = `${BUTTON} bg-mizume-tertiary text-mizume-tertiary-foreground`
 const SECONDARY = `${BUTTON} border border-border bg-secondary text-secondary-foreground`
-const FIELD = `w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-input-foreground placeholder:text-input-foreground/50 ${FOCUS_RING}`
+const FIELD = `w-full rounded-md border border-input h-control bg-input px-3 text-sm text-input-foreground placeholder:text-input-foreground/50 ${FOCUS_RING}`
 const LABEL = "text-xs font-bold uppercase tracking-wide opacity-85"
 
 /** Botón de la página de crear obra. Abre el diálogo; el diálogo no llama a nada hasta que se busca */
@@ -39,10 +39,10 @@ export function ExternalImportButton({ lang, sources }: { lang: Lang, sources: E
     const [open, setOpen] = useState(false)
 
     return (
-        <div className="mx-auto mb-6 flex w-full max-w-7xl flex-col items-start justify-between gap-3 rounded-lg border border-border/50 bg-secondary p-4 text-secondary-foreground sm:flex-row sm:items-center">
+        <div className="mx-auto mb-6 flex w-full max-w-page flex-col items-start justify-between gap-3 rounded-lg border border-border/50 bg-secondary p-4 text-secondary-foreground sm:flex-row sm:items-center">
             <p className="text-sm opacity-80">{T.open_hint(new Intl.ListFormat(lang, { type: "disjunction" }).format(sources.map((source) => SOURCE_NAMES[source])))}</p>
             <button type="button" onClick={() => setOpen(true)} className={`${PRIMARY} inline-flex shrink-0 items-center gap-2`}>
-                <BookOpen className="size-4" aria-hidden="true" />
+                <BookOpen className="size-icon" aria-hidden="true" />
                 {T.open}
             </button>
             {/* Montado solo al abrir: cerrar descarta los pasos a medias */}
@@ -64,17 +64,17 @@ function ExternalImportDialog({ lang, sources, onClose }: { lang: Lang, sources:
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
         >
             <Modal className="w-full max-w-4xl">
-                <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
+                <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-panel text-popover-foreground shadow-xl outline-none">
                     <div className="flex items-center justify-between gap-4">
-                        <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
+                        <Heading slot="title" className="text-title-block font-bold">{T.title}</Heading>
                         <button type="button" onClick={onClose} disabled={confirm.processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
-                            <X className="size-5" aria-hidden="true" />
+                            <X className="size-icon-lg" aria-hidden="true" />
                         </button>
                     </div>
 
                     {error && (
                         <p role="alert" className="flex items-start gap-2 rounded-md border border-btn-danger/40 bg-btn-danger/10 p-3 text-sm">
-                            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                            <TriangleAlert className="mt-0.5 size-icon shrink-0" aria-hidden="true" />
                             {error}
                         </p>
                     )}
@@ -142,14 +142,14 @@ function SearchStep({ T, lang, sources, source, search, choose }: { T: Texts, la
                     />
                 </label>
                 <button type="submit" disabled={search.searching || search.value.trim().length < 2} aria-busy={search.searching} className={`${PRIMARY} inline-flex items-center justify-center gap-2`}>
-                    <Search className="size-4" aria-hidden="true" />
+                    <Search className="size-icon" aria-hidden="true" />
                     {search.searching ? T.search.loading : T.search.submit}
                 </button>
             </form>
 
             <div aria-live="polite">
-                {search.results === null && <BlocTurtleMessage status="thinking" text={S.idle} imageClassName="h-20 w-20" />}
-                {search.results?.length === 0 && <BlocTurtleMessage status="confused" text={T.search.empty} imageClassName="h-20 w-20" />}
+                {search.results === null && <BlocTurtleMessage status="thinking" text={S.idle} size="sm" />}
+                {search.results?.length === 0 && <BlocTurtleMessage status="confused" text={T.search.empty} size="sm" />}
                 {search.results && search.results.length > 0 && (
                     <section aria-label={T.search.results}>
                         <ul className="flex flex-col gap-2">
@@ -226,13 +226,13 @@ function ConfirmStep({ T, lang, source, preview, form, terms, processing, onBack
     return (
         <form onSubmit={(e) => { e.preventDefault(); onImport() }} className="flex flex-col gap-5">
             <button type="button" onClick={onBack} disabled={processing} className={`${SECONDARY} inline-flex w-fit items-center gap-2`}>
-                <ArrowLeft className="size-4" aria-hidden="true" />
+                <ArrowLeft className="size-icon" aria-hidden="true" />
                 {T.confirm.back}
             </button>
 
             {preview.imported && (
                 <div role="alert" className="flex items-start gap-2 rounded-md border border-yellow-500/50 bg-yellow-500/10 p-3 text-sm">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <TriangleAlert className="mt-0.5 size-icon shrink-0" aria-hidden="true" />
                     <p>
                         {preview.imported.trashed ? T.confirm.imported_trashed : T.confirm.imported}{" "}
                         {preview.imported.trashed
@@ -244,14 +244,14 @@ function ConfirmStep({ T, lang, source, preview, form, terms, processing, onBack
 
             {preview.is_volume && (
                 <div role="note" className="flex items-start gap-2 rounded-md border border-yellow-500/50 bg-yellow-500/10 p-3 text-sm">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <TriangleAlert className="mt-0.5 size-icon shrink-0" aria-hidden="true" />
                     <p>{T.confirm.volume}</p>
                 </div>
             )}
 
             {preview.duplicates.length > 0 && (
                 <div role="note" className="flex items-start gap-2 rounded-md border border-yellow-500/50 bg-yellow-500/10 p-3 text-sm">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <TriangleAlert className="mt-0.5 size-icon shrink-0" aria-hidden="true" />
                     <div>
                         <p className="font-bold">{T.confirm.duplicates}</p>
                         <ul className="mt-1 list-disc pl-5">
@@ -446,7 +446,7 @@ function Cover({ src, className }: { src: string | null, className?: string }) {
     if (!src || failed) {
         return (
             <div className={cn("flex shrink-0 items-center justify-center rounded bg-muted", className)} aria-hidden="true">
-                <BookOpen className="size-5 opacity-50" />
+                <BookOpen className="size-icon-lg opacity-50" />
             </div>
         )
     }
@@ -458,7 +458,7 @@ function SourceLink({ href, children }: { href: string, children: ReactNode }) {
     return (
         <a href={href} target="_blank" rel="noopener noreferrer" className={`inline-flex w-fit items-center gap-1 text-xs underline opacity-80 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
             {children}
-            <ExternalLink className="size-3" aria-hidden="true" />
+            <ExternalLink className="size-icon-sm" aria-hidden="true" />
         </a>
     )
 }

@@ -45,11 +45,11 @@ function AuthorEdit({ author, works, displayName, articleId, imported }: AuthorE
     <BlogLayout routes={routes}>
       <Head title={head} />
       {/* Biografía: un único post por autor, de la comunidad. Se edita en el formulario de posts */}
-      <div className="mx-auto mb-4 flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 rounded-lg bg-mizume-primary px-4 py-3 text-mizume-primary-foreground">
+      <div className="mx-auto mb-4 flex w-full max-w-page flex-wrap items-center justify-between gap-3 rounded-lg bg-mizume-primary px-4 py-3 text-mizume-primary-foreground">
         <p className="min-w-60 flex-1 text-sm">{articleId ? PAGE.article.edit.text : PAGE.article.create.text}</p>
         <Link
           href={articleId ? route("panel.posts.edit", articleId) : route("panel.posts.create")}
-          className="rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+          className="min-h-control inline-flex items-center justify-center rounded-md bg-mizume-tertiary px-4 text-sm font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
         >
           {articleId ? PAGE.article.edit.link : PAGE.article.create.link}
         </Link>

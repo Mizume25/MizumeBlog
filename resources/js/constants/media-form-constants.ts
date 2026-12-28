@@ -38,7 +38,7 @@ const es = {
     hints: {
         image: "JPG, PNG o WebP, hasta 5 MB.",
         details: "Todo es opcional. Estos datos no se traducen.",
-        gallery: "Es de la galería de un post: su nombre no se puede cambiar porque el texto la usa para mostrarla.",
+        gallery: "Es de la galería de un post: el texto usa su nombre para mostrarla, así que solo cambia si cambias el archivo.",
         name: "Sirve para buscarla en la mediateca.",
         alt: "Opcional. Describe lo que se ve para quien no pueda ver la imagen.",
         social: "Solo se guarda si indicas el artista. Para que sea un enlace, escribe la URL completa (https://…).",
@@ -103,7 +103,7 @@ const en: typeof es = {
     hints: {
         image: "JPG, PNG or WebP, up to 5 MB.",
         details: "Everything is optional. These details are not translated.",
-        gallery: "It belongs to a post gallery: its name cannot be changed because the text uses it to show the image.",
+        gallery: "It belongs to a post gallery: the text uses its name to show it, so it only changes if you change the file.",
         name: "Used to search for it in the media library.",
         alt: "Optional. Describe what can be seen for anyone who can't see the image.",
         social: "Only saved if you enter the artist. To make it a link, enter the full URL (https://…).",

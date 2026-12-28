@@ -16,8 +16,8 @@ use Illuminate\Validation\ValidationException;
  *
  * La lista que llega ES la galería final, en su orden:
  * - { id }                → imagen que ya estaba: solo cambia su texto alternativo y su posición.
- * - { id, file | media_id } → reemplazo: imagen nueva con la MISMA clave, así las referencias
- *                           ![alt](media:clave) del markdown siguen funcionando.
+ * - { id, file | media_id } → reemplazo: imagen nueva con el nombre del archivo nuevo. Las referencias
+ *                           ![alt](media:clave) del markdown pasan a la clave nueva.
  * - { file, ref }         → subida del ordenador. ref = nombre del archivo original (el del .md).
  * - crop                  → recorte { x, y, width, height } en %, o null = imagen entera. Vale para
  *                           cualquiera de los casos; si no llega, no se toca (Media::applyCrop).
@@ -27,6 +27,8 @@ use Illuminate\Validation\ValidationException;
  * - Las que estaban y no llegan → se borran de la galería (solo de este post) y se quitan sus
  *   referencias del markdown en todos los idiomas. Solo las que el formulario conocía ($known):
  *   una imagen subida desde el editor mientras el formulario estaba abierto se conserva (al final).
+ *
+ * Que llegue no basta para ser del post: tras guardar el contenido, releaseUnused suelta las que no aparecen en él.
  */
 class PostGalleryService
 {
@@ -35,13 +37,17 @@ class PostGalleryService
     /**
      * @param array<int, array{id?: ?int, media_id?: ?int, file?: ?UploadedFile, ref?: ?string, alt?: ?array, crop?: ?array}> $images
      * @param int[]|null $known Ids de la galería que tenía el formulario al abrirse; null = todas
-     * @return int Imágenes borradas
+     * @return array{aliases: array<string, string>, copies: int[]} Nombres anteriores de las imágenes que han cambiado
+     *         (para el .md de la misma petición, ver MarkdownService::import) y copias recién hechas (ver releaseUnused)
      */
-    public function sync(Post $post, array $images, ?array $known = null): int
+    public function sync(Post $post, array $images, ?array $known = null): array
     {
         $gallery = $post->getMedia('gallery')->keyBy('id');
         $order = [];
         $replaced = [];
+        $renamed = [];
+        $aliases = [];
+        $copies = [];
 
         foreach (array_values($images) as $i => $image) {
             $current = isset($image['id']) ? $gallery->get($image['id']) : null;
@@ -58,10 +64,8 @@ class PostGalleryService
                 continue;
             }
 
-            // Reemplazo: conserva la clave. Nueva: clave libre a partir del nombre original
-            $key = $current?->name ?? $post->uniqueMediaKey(
-                pathinfo($image['ref'] ?? $file?->getClientOriginalName() ?? $source?->name ?? '', PATHINFO_FILENAME)
-            );
+            $name = $file?->getClientOriginalName() ?? $source->file_name ?? $image['ref'] ?? '';
+            $key = $this->keyFor($post, $name, $current);
 
             $new = $file
                 ? $this->upload($post, $file, $key, $alt)
@@ -69,8 +73,23 @@ class PostGalleryService
 
             $this->setCrop($new, $image);
 
+            if (! $file && $new->id !== $source->id) {
+                $copies[] = $new->id;
+            }
+
             if ($current) {
                 $replaced[] = $current->id;
+                $old = Str::slug($current->name);
+                $aliases += [mb_strtolower($current->file_name) => $key, $old => $key];
+
+                if ($old !== $key) {
+                    $renamed[$old] = $key;
+                }
+            }
+
+            // El .md puede citar el archivo que había en este hueco antes de cambiarlo
+            if (filled($image['ref'] ?? null)) {
+                $aliases += [mb_strtolower($image['ref']) => $key, Str::slug(pathinfo($image['ref'], PATHINFO_FILENAME)) => $key];
             }
 
             $order[] = $new->id;
@@ -79,8 +98,9 @@ class PostGalleryService
             $post->load('media');
         }
 
-        // Reemplazadas: fuera sin tocar el markdown (su clave la lleva la imagen nueva)
+        // Reemplazadas: fuera, y el markdown pasa a citar la nueva
         $gallery->only($replaced)->each->delete();
+        $this->markdown->renameImages($post, $renamed);
 
         // Borradas: fuera de la galería y del markdown. Las que el formulario no conocía se quedan, al final
         $missing = $gallery->except([...$order, ...$replaced]);
@@ -95,7 +115,63 @@ class PostGalleryService
 
         $post->load('media');
 
-        return $deleted->count();
+        return ['aliases' => $aliases, 'copies' => $copies];
+    }
+
+    /**
+     * Suelta del post las imágenes que no aparecen en su contenido, en ningún idioma: solo son suyas las que usa.
+     * Van a la mediateca y no a la basura: si el autor deshace un cambio o recupera una versión, vuelven al guardar.
+     * Llamar con el contenido ya guardado.
+     *
+     * @param int[] $copies Copias recién hechas (sync): se borran, la original sigue en su sitio
+     * @return int Imágenes que no se han asociado
+     */
+    public function releaseUnused(Post $post, array $copies = []): int
+    {
+        $post->load('media');
+        $unused = $post->getMedia('gallery')->except($this->markdown->usedImages($post)->pluck('id')->all());
+
+        if ($unused->isEmpty()) {
+            return 0;
+        }
+
+        // La biografía es de un administrador: su imagen suelta es de quien la escribe
+        $owner = ($post->isAuthorArticle() ? auth()->user() : null) ?? $post->user;
+
+        foreach ($unused as $media) {
+            in_array($media->id, $copies, true) ? $media->delete() : $media->moveToLibrary($post, $owner);
+        }
+
+        $post->load('media');
+
+        return $unused->count();
+    }
+
+    /** Cambia el archivo de una imagen de la galería: nombre nuevo, mismo sitio. El recorte no se hereda, era de la anterior */
+    public function replace(Media $media, UploadedFile $file, array $properties): Media
+    {
+        $post = $media->model;
+        $old = Str::slug($media->name);
+        $key = $this->keyFor($post, $file->getClientOriginalName(), $media);
+
+        $new = $this->upload($post, $file, $key, $properties);
+        $new->order_column = $media->order_column;
+        $new->save();
+        $media->delete();
+
+        if ($old !== $key) {
+            $this->markdown->renameImages($post, [$old => $key]);
+        }
+
+        return $new;
+    }
+
+    /** Clave libre a partir del nombre del archivo. Con el mismo nombre que la que sustituye, conserva la suya */
+    private function keyFor(Post $post, string $fileName, ?Media $current): string
+    {
+        $name = pathinfo($fileName, PATHINFO_FILENAME);
+
+        return $current && Str::slug($name) === Str::slug($current->name) ? $current->name : $post->uniqueMediaKey($name);
     }
 
     /**
@@ -142,7 +218,7 @@ class PostGalleryService
         return $source->copy($post, 'gallery', fileAdderCallback: fn($adder) => $adder
             ->usingName($key)
             ->withCustomProperties([
-                ...Arr::except($source->custom_properties, [Media::ALT, Media::SOURCE, Media::CROP, Media::MODERATED]),
+                ...Arr::except($source->custom_properties, [Media::ALT, Media::SOURCE, Media::CROP, Media::MODERATED, ...Media::OWN_PROPERTIES]),
                 ...$alt,
                 Media::SOURCE => $source->id,
             ]));

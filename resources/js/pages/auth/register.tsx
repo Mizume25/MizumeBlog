@@ -13,6 +13,7 @@ import AuthLayout from '@/layouts/auth-layout';
 import { useLangStore } from '@/store/lang-store';
 import { Route } from '@/types';
 import { BlogLayout } from '@/layouts/app';
+import AuthPanel from '@/components/auth-panel';
 
 type RegisterForm = {
     name: string;
@@ -48,7 +49,7 @@ export default function Register() {
         <BlogLayout routes={routes} >
             <AuthLayout title={DATA.title} description={DATA.description}>
                 <Head title={DATA.title} />
-                <div className="mx-auto w-full max-w-md rounded-2xl bg-[#754C22] p-4 shadow-lg sm:p-8 text-white">
+                <AuthPanel className="border-0 bg-[#754C22] text-white">
                     <form className="flex flex-col gap-6" onSubmit={submit}>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
@@ -64,7 +65,7 @@ export default function Register() {
                                     onChange={(e) => setData('name', e.target.value)}
                                     disabled={processing}
                                     placeholder={FIELDS.name_placeholder}
-                                    className="rounded-xl border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
+                                    className="border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
                                 <InputError message={errors.name} className="mt-2 text-red-200" />
                             </div>
@@ -81,7 +82,7 @@ export default function Register() {
                                     onChange={(e) => setData('email', e.target.value)}
                                     disabled={processing}
                                     placeholder={AUTH_PLACEHOLDERS.email}
-                                    className="rounded-xl border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
+                                    className="border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
                                 <InputError message={errors.email} className="text-red-200" />
                             </div>
@@ -98,7 +99,7 @@ export default function Register() {
                                     value={data.birth_date}
                                     onChange={(e) => setData('birth_date', e.target.value)}
                                     disabled={processing}
-                                    className="rounded-xl border-white/20 bg-white/10 text-white scheme-dark focus:bg-white/20"
+                                    className="border-white/20 bg-white/10 text-white scheme-dark focus:bg-white/20"
                                 />
                                 <p id="birth_date_hint" className="text-sm text-white/80">{FIELDS.birth_date_hint}</p>
                                 <InputError message={errors.birth_date} className="text-red-200" />
@@ -116,7 +117,7 @@ export default function Register() {
                                     onChange={(e) => setData('password', e.target.value)}
                                     disabled={processing}
                                     placeholder={FIELDS.password}
-                                    className="rounded-xl border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
+                                    className="border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
                                 <InputError message={errors.password} className="text-red-200" />
                             </div>
@@ -133,18 +134,18 @@ export default function Register() {
                                     onChange={(e) => setData('password_confirmation', e.target.value)}
                                     disabled={processing}
                                     placeholder={FIELDS.password_confirmation}
-                                    className="rounded-xl border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
+                                    className="border-white/20 bg-white/10 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
                                 <InputError message={errors.password_confirmation} className="text-red-200" />
                             </div>
 
                             <Button
                                 type="submit"
-                                className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-white font-bold text-[#754C22] hover-tint"
+                                className="h-control-lg rounded-md mt-4 w-full cursor-pointer bg-white font-bold text-[#754C22] hover-tint"
                                 tabIndex={5}
                                 disabled={processing}
                             >
-                                {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                                {processing && <LoaderCircle className="size-icon animate-spin" />}
                                 {DATA.submit}
                             </Button>
                         </div>
@@ -156,7 +157,7 @@ export default function Register() {
                             </TextLink>
                         </div>
                     </form>
-                </div>
+                </AuthPanel>
             </AuthLayout>
         </BlogLayout>
     );

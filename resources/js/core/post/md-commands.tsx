@@ -28,7 +28,7 @@ export const mathInline: ICommand = {
     name: 'math-inline',
     keyCommand: 'math-inline',
     buttonProps: { 'aria-label': 'Inline formula ($...$)', title: 'Inline formula ($...$)' },
-    icon: <Sigma size={12} />,
+    icon: <Sigma className="size-icon-sm" />,
     execute: (state, api) => wrap(state, api, '$', '$'),
 };
 
@@ -37,7 +37,7 @@ export const mathBlock: ICommand = {
     name: 'math-block',
     keyCommand: 'math-block',
     buttonProps: { 'aria-label': 'Block formula ($$...$$)', title: 'Block formula ($$...$$)' },
-    icon: <SquareSigma size={12} />,
+    icon: <SquareSigma className="size-icon-sm" />,
     execute: (state, api) => wrap(state, api, '\n$$\n', '\n$$\n'),
 };
 
@@ -74,17 +74,17 @@ const layoutCommands = (t: LayoutLabels): ICommand[] => {
     const width = (value: number | null) => ({ text, selection }: TextState) => widthEdit(text, selection.start, value);
 
     return [
-        layoutButton('align-left', t.alignLeft, <AlignLeft size={12} />, align('left')),
-        layoutButton('align-center', t.alignCenter, <AlignCenter size={12} />, align('center')),
-        layoutButton('align-right', t.alignRight, <AlignRight size={12} />, align('right')),
-        layoutButton('align-justify', t.alignJustify, <AlignJustify size={12} />, align(null)),
+        layoutButton('align-left', t.alignLeft, <AlignLeft className="size-icon-sm" />, align('left')),
+        layoutButton('align-center', t.alignCenter, <AlignCenter className="size-icon-sm" />, align('center')),
+        layoutButton('align-right', t.alignRight, <AlignRight className="size-icon-sm" />, align('right')),
+        layoutButton('align-justify', t.alignJustify, <AlignJustify className="size-icon-sm" />, align(null)),
         commands.group([
             ...IMAGE_WIDTHS.map((value) => layoutButton(`image-${value}`, `${t.imageSize}: ${value} %`, <span>{value} %</span>, width(value))),
             layoutButton('image-original', `${t.imageSize}: ${t.originalSize}`, <span>{t.originalSize}</span>, width(null)),
         ], {
             name: 'image-size',
             groupName: 'image-size',
-            icon: <Scaling size={12} />,
+            icon: <Scaling className="size-icon-sm" />,
             buttonProps: { 'aria-label': t.imageSize, title: t.imageSize },
         }),
     ];

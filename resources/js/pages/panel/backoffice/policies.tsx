@@ -66,7 +66,7 @@ function BackofficePolicies({ policies, trash }: BackofficePoliciesProps) {
                                             title={TEXT.view}
                                             className="flex w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-btn-info text-btn-info-foreground transition-colors hover:bg-btn-info-foreground hover:text-btn-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                                         >
-                                            <Eye aria-hidden size={16} />
+                                            <Eye className="size-icon" aria-hidden />
                                         </a>
                                     )}
                                     <DeleteButton label={`${TEXT.delete.label}: ${post.title}`} disabled={processing} onClick={() => onDelete(post.id)} />
@@ -75,14 +75,14 @@ function BackofficePolicies({ policies, trash }: BackofficePoliciesProps) {
                         >
                             <p className="font-semibold break-words">{post.title}</p>
                             <div className="mt-2 flex flex-wrap items-center gap-2">
-                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_CSS[post.status]}`}>
+                                <span className={`rounded-full px-2 py-0.5 text-micro font-bold ${STATUS_CSS[post.status]}`}>
                                     {TEXT.status[post.status]}{post.status === "scheduled" && ` · ${post.publish_date}`}
                                 </span>
-                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${AUDIENCE_CSS[post.audience]}`}>{TEXT.audience[post.audience]}</span>
+                                <span className={`rounded-full px-2 py-0.5 text-micro font-bold ${AUDIENCE_CSS[post.audience]}`}>{TEXT.audience[post.audience]}</span>
                                 <LocaleBadges locales={post.locales} lang={lang} />
                             </div>
                             <p className="mt-2 line-clamp-2 text-sm font-light opacity-80">{post.description || TEXT.noDescription}</p>
-                            {post.updated_at && <p className="mt-2 text-[11px] italic opacity-85">{TEXT.updated}: {post.updated_at}</p>}
+                            {post.updated_at && <p className="mt-2 text-micro italic opacity-85">{TEXT.updated}: {post.updated_at}</p>}
                         </LinkCard>
                     ))}
                 </ListSection>
@@ -93,16 +93,16 @@ function BackofficePolicies({ policies, trash }: BackofficePoliciesProps) {
                             <li key={post.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-mizume-primary p-4 text-mizume-primary-foreground">
                                 <div className="min-w-0">
                                     <p className="font-semibold break-words">{post.title}</p>
-                                    <p className="text-[11px] italic opacity-85">{TEXT.trash.deleted}: {post.deleted_at}</p>
+                                    <p className="text-micro italic opacity-85">{TEXT.trash.deleted}: {post.deleted_at}</p>
                                 </div>
                                 <button
                                     type="button"
                                     disabled={processing}
                                     onClick={() => onRestore(post.id)}
                                     aria-label={`${TEXT.trash.restore}: ${post.title}`}
-                                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-btn-success px-4 font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                                    className="min-h-control-lg rounded-md flex cursor-pointer items-center gap-2 bg-btn-success px-4 font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                                 >
-                                    <RotateCcw aria-hidden size={16} /> {TEXT.trash.restore}
+                                    <RotateCcw className="size-icon" aria-hidden /> {TEXT.trash.restore}
                                 </button>
                             </li>
                         ))}

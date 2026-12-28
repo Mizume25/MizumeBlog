@@ -80,7 +80,7 @@ const HINT_CLASS = "text-xs opacity-85"
 /** Nombre, artista y red social o web: todos opcionales */
 const MediaDetailsFields = ({ DATA, register, errors, isGallery }: MediaDetailsFieldsProps) => (
     <div className="bg-mizume-primary text-mizume-primary-foreground border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-4 md:p-8">
-        <h3 className="font-bold text-xl italic border-b-2">{DATA.labels.details}</h3>
+        <h3 className="font-bold text-title-section italic border-b-2">{DATA.labels.details}</h3>
 
         <div className="flex flex-col gap-2">
             <FormField

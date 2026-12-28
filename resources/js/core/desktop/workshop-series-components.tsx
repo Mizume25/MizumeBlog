@@ -16,7 +16,7 @@ import { FormEvent } from "react"
 type Text = DATA_SERIES_TYPE["index"]
 
 const RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BTN = `flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-bold transition-colors hover-tint ${RING}`
+const BTN = `min-h-control flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-bold transition-colors hover-tint ${RING}`
 
 interface SeriesFilterProps {
     search: string
@@ -30,7 +30,7 @@ export const SeriesFilter = ({ search, setSearch, onApply, onReset, TEXT }: Seri
     <div className="mb-6 flex flex-col gap-3 rounded-2xl bg-mizume-fourthary p-4 text-mizume-fourthary-foreground lg:flex-row lg:items-center">
         <form onSubmit={onApply} role="search" className="flex flex-1 flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
-                <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-input-foreground" />
+                <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-icon -translate-y-1/2 text-input-foreground" />
                 <input
                     type="search"
                     value={search}
@@ -38,16 +38,16 @@ export const SeriesFilter = ({ search, setSearch, onApply, onReset, TEXT }: Seri
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={TEXT.search}
                     aria-label={TEXT.search}
-                    className={`h-10 w-full rounded-md bg-input pl-9 pr-3 text-input-foreground placeholder:text-input-placeholder ${RING}`}
+                    className={`h-control w-full rounded-md bg-input pl-9 pr-3 text-input-foreground placeholder:text-input-placeholder ${RING}`}
                 />
             </div>
             <div className="flex flex-wrap gap-3">
-                <button type="submit" className={`${BTN} flex-1 bg-btn-success text-btn-success-foreground`}><Filter className="size-4" aria-hidden /> {TEXT.apply}</button>
-                <button type="button" onClick={onReset} className={`${BTN} flex-1 bg-btn-danger text-btn-danger-foreground`}><RotateCcw className="size-4" aria-hidden /> {TEXT.reset}</button>
+                <button type="submit" className={`${BTN} flex-1 bg-btn-success text-btn-success-foreground`}><Filter className="size-icon" aria-hidden /> {TEXT.apply}</button>
+                <button type="button" onClick={onReset} className={`${BTN} flex-1 bg-btn-danger text-btn-danger-foreground`}><RotateCcw className="size-icon" aria-hidden /> {TEXT.reset}</button>
             </div>
         </form>
         <Link href={route("panel.series.create")} className={`${BTN} bg-mizume-tertiary text-mizume-tertiary-foreground`}>
-            <Plus className="size-4" aria-hidden /> {TEXT.create}
+            <Plus className="size-icon" aria-hidden /> {TEXT.create}
         </Link>
     </div>
 )
@@ -91,7 +91,7 @@ const SeriesCard = ({ item, lang, TEXT }: { item: SeriesListItem, lang: Lang, TE
         <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div>
                 <p className="text-xs opacity-85">{item.children.length ? TEXT.universe : `${TEXT.series} · ${TEXT.works(item.works_count)}`}</p>
-                <h2 className="break-words text-lg font-bold">{item.name}</h2>
+                <h2 className="break-words text-title-block font-bold">{item.name}</h2>
             </div>
             {item.children.length > 0 && (
                 <ul className="flex flex-col gap-0.5 text-sm">
@@ -102,8 +102,8 @@ const SeriesCard = ({ item, lang, TEXT }: { item: SeriesListItem, lang: Lang, TE
             )}
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
                 <StatusBadge status={item.status} lang={lang} />
-                <Link href={route("panel.series.edit", item.id)} aria-label={`${TEXT.edit} ${item.name}`} className={`${BTN} h-8 bg-mizume-tertiary px-3 text-mizume-tertiary-foreground`}>
-                    <Pencil className="size-4" aria-hidden /> {TEXT.edit}
+                <Link href={route("panel.series.edit", item.id)} aria-label={`${TEXT.edit} ${item.name}`} className={`${BTN} bg-mizume-tertiary px-3 text-mizume-tertiary-foreground`}>
+                    <Pencil className="size-icon" aria-hidden /> {TEXT.edit}
                 </Link>
             </div>
         </div>

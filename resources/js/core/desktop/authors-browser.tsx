@@ -73,7 +73,6 @@ export const AuthorsBrowser = ({ paginated, filters, options, canEdit = false, c
                                     onFilter={onFilter}
                                     setSearch={setSearch}
                                     content="bg-input-border rounded-md p-1"
-                                    inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                                     placeholder={DATA.filter.search.placeholder}
                                 />
                             </BlocLabel>
@@ -81,11 +80,11 @@ export const AuthorsBrowser = ({ paginated, filters, options, canEdit = false, c
 
                         {/* 3. Acciones */}
                         <div className="flex flex-col justify-center gap-2 lg:w-40">
-                            <Button type="button" className="bg-btn-success text-btn-success-foreground cursor-pointer text-md py-6" onClick={onFilter}>
+                            <Button type="button" className="h-control-lg bg-btn-success text-btn-success-foreground cursor-pointer text-base" onClick={onFilter}>
                                 <FilterIcon />
                                 {DATA.filter.apply}
                             </Button>
-                            <Button type="button" className="bg-btn-danger text-btn-danger-foreground  cursor-pointer text-md py-6" onClick={onReset}>
+                            <Button type="button" className="h-control-lg bg-btn-danger text-btn-danger-foreground  cursor-pointer text-base" onClick={onReset}>
                                 <RotateCcw />
                                 {DATA.filter.reset}
                             </Button>

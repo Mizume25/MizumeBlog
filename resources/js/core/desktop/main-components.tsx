@@ -89,7 +89,7 @@ export const BlogWidgetWrap = ({ children }: BlogContentProps) => {
 export const BlogMain = ({ children }: BlogContentProps) => {
   return (
     <>
-      <div className="flex w-full min-w-0 max-w-8xl mx-auto min-h-85 flex-col-reverse items-stretch justify-center gap-4 rounded-xl bg-mizume-secondary p-4 text-mizume-secondary-foreground lg:flex-row lg:items-center" >
+      <div className="flex w-full min-w-0 max-w-page mx-auto min-h-85 flex-col-reverse items-stretch justify-center gap-4 rounded-xl bg-mizume-secondary p-4 text-mizume-secondary-foreground lg:flex-row lg:items-center" >
         {children}
       </div>
     </>
@@ -135,7 +135,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
       <div className="flex w-full flex-col items-center justify-between gap-3 rounded-2xl bg-mizume-primary p-3 sm:p-4 @xl:flex-row @xl:gap-4">
         <div className="flex min-w-0 flex-col items-center gap-1 @xl:items-start">
           {/* Sobre crema: su propio color, no el blanco con sombra de .title */}
-          <h2 className="min-w-0 w-full truncate text-center text-xl font-bold tracking-tight text-mizume-primary-foreground @xl:text-start">
+          <h2 className="min-w-0 w-full truncate text-center text-title-section font-bold tracking-tight text-mizume-primary-foreground @xl:text-start">
             {work.title}
           </h2>
           {work.status === "pending" && <UnmoderatedNotice />}
@@ -147,7 +147,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
           className="flex shrink-0 items-center gap-2 rounded-xl bg-mizume-tertiary px-4 py-2 text-sm font-semibold text-mizume-tertiary-foreground transition-transform duration-300 hover:scale-105"
         >
           {TEXT.featured}
-          <ArrowRight size={16} />
+          <ArrowRight className="size-icon" />
         </Link>
       </div>
 
@@ -192,7 +192,7 @@ const BlogSectionWork = ({ work, ENTITIES, lang }: BlogSectionWorkProps) => {
         {/* Sinopsis (llega ya en el idioma activo) */}
         {sinopsi && (
           <div className="min-w-0 @xl:flex @xl:w-1/2 @xl:flex-col @xl:justify-center @xl:pl-6">
-            <h2 className="mb-2 text-xl font-bold @xl:text-2xl">{LABELS.sinopsi}</h2>
+            <h2 className="mb-2 text-title-section font-bold">{LABELS.sinopsi}</h2>
             <p
               lang={lang}
               className="hyphens-auto break-words text-start text-sm leading-relaxed @xl:text-base"
@@ -219,7 +219,7 @@ const BlogSectionEmpty = ({ lang }: { lang: Lang }) => {
         className="flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
       >
         {TEXT.emptyHint}
-        <ArrowRight size={14} />
+        <ArrowRight className="size-icon-sm" />
       </Link>
     </div>
   )

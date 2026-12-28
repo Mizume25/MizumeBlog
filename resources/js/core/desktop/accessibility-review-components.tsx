@@ -8,7 +8,7 @@ import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { ACCESSIBILITY_REVIEW_TYPE } from "@/constants/accessibility-review-constants"
 import { AccessibilityItem, AccessibilityReviewRecord } from "@/types/custom/backoffice-types"
 
-const BADGE = "text-[11px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+const BADGE = "text-micro font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
 
 interface AccessibilityReviewsProps {
     reviews: AccessibilityReviewRecord[],
@@ -27,8 +27,8 @@ export const AccessibilityReviews = ({ reviews, TEXT, processing, onResolve, onA
         <section className="col-span-full w-full flex flex-col gap-4 bg-mizume-secondary p-5 rounded-2xl text-mizume-secondary-foreground">
             <header className="flex flex-row flex-wrap items-start justify-between gap-3">
                 <div className="max-w-3xl">
-                    <h2 className="flex items-center gap-2 text-lg font-bold">
-                        <Languages aria-hidden className="size-5" />
+                    <h2 className="flex items-center gap-2 text-title-block font-bold">
+                        <Languages aria-hidden className="size-icon-lg" />
                         {TEXT.title}
                     </h2>
                     <p className="text-xs italic opacity-80">{TEXT.subtitle}</p>
@@ -37,9 +37,9 @@ export const AccessibilityReviews = ({ reviews, TEXT, processing, onResolve, onA
                     type="button"
                     onClick={onAudit}
                     disabled={processing}
-                    className="flex items-center gap-2 rounded-full border-2 border-black bg-mizume-tertiary px-4 py-1.5 text-sm font-bold text-mizume-tertiary-foreground shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                    className="min-h-control-sm rounded-md flex items-center gap-2 border-2 border-black bg-mizume-tertiary px-4 text-sm font-bold text-mizume-tertiary-foreground shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                 >
-                    <ScanSearch aria-hidden className="size-4" />
+                    <ScanSearch aria-hidden className="size-icon" />
                     {processing ? TEXT.auditing : TEXT.audit}
                 </button>
             </header>
@@ -58,7 +58,7 @@ export const AccessibilityReviews = ({ reviews, TEXT, processing, onResolve, onA
                             <li key={review.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-mizume-primary/90 px-3 py-2 text-sm text-mizume-primary-foreground">
                                 <span className="font-semibold">{review.name}</span>
                                 <span className="opacity-85">{TEXT.count(review.total)}</span>
-                                <span className="text-[11px] italic opacity-85">
+                                <span className="text-micro italic opacity-85">
                                     {TEXT.closedBy(review.resolved_by)}{review.resolved_at ? ` · ${review.resolved_at}` : ""}
                                 </span>
                             </li>
@@ -91,9 +91,9 @@ const AccessibilityCurrent = ({ review, TEXT, processing, onResolve }: Accessibi
                 type="button"
                 disabled={processing}
                 onClick={() => onResolve(review.id)}
-                className="flex items-center gap-2 rounded-lg bg-btn-success px-3 py-2 text-sm font-semibold text-btn-success-foreground transition-colors hover-tint disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                className="min-h-control rounded-md flex items-center gap-2 bg-btn-success px-3 text-sm font-semibold text-btn-success-foreground transition-colors hover-tint disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
-                <CheckCircle2 aria-hidden className="size-4" />
+                <CheckCircle2 aria-hidden className="size-icon" />
                 {TEXT.resolve}
             </button>
         </div>
@@ -125,7 +125,7 @@ const AccessibilityItemRow = ({ item, TEXT }: { item: AccessibilityItem, TEXT: A
             </div>
             {item.edit_url && (
                 <span aria-hidden="true" className="hidden sm:flex size-9 shrink-0 items-center justify-center rounded-lg bg-mizume-fourthary text-mizume-tertiary transition-transform group-hover:scale-105">
-                    <Pencil size={16} />
+                    <Pencil className="size-icon" />
                 </span>
             )}
         </>

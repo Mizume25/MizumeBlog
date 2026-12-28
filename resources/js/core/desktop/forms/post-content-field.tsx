@@ -42,12 +42,12 @@ export function PostContentField({ T, registration, files, error, locale, onLoca
     return (
         <div className="w-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
             <span className="font-bold flex flex-row items-center gap-2">
-                <FileText size={20} /> {T.labels.content}
+                <FileText className="size-icon-lg" /> {T.labels.content}
             </span>
 
             <label className="flex w-full cursor-pointer flex-row items-center gap-4 rounded-xl border-4 border-dotted border-white/50 bg-white/20 p-4 transition-colors duration-150 hover-tint focus-within:ring-2 focus-within:ring-input-focus">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-mizume-fourthary text-mizume-tertiary">
-                    {file ? <FileText size={18} /> : <Upload size={18} />}
+                    {file ? <FileText className="size-icon-lg" /> : <Upload className="size-icon-lg" />}
                 </span>
                 <span className="min-w-0 flex-1">
                     {file ? (
@@ -64,7 +64,7 @@ export function PostContentField({ T, registration, files, error, locale, onLoca
 
             {/* El .md es de un idioma: se guarda en content.md (es) o content_en.md (en). El otro no se toca. */}
             <div className="flex w-fit flex-row flex-wrap items-center gap-2 text-sm">
-                <Languages size={16} aria-hidden="true" />
+                <Languages className="size-icon" aria-hidden="true" />
                 <span aria-hidden="true" className="font-bold">{localeLabel}</span>
                 <AppSelect
                     label={localeLabel}

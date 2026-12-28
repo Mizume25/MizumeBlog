@@ -34,7 +34,7 @@ export default function LeaveEditorRole({ role, lang }: LeaveEditorRoleProps) {
             <Button
                 type="button"
                 onClick={() => onOpenChange(true)}
-                className="cursor-pointer rounded-2xl bg-btn-warning text-btn-warning-foreground transition-transform duration-150 hover:scale-105 hover-tint"
+                className="rounded-md cursor-pointer bg-btn-warning text-btn-warning-foreground transition-transform duration-150 hover:scale-105 hover-tint"
             >
                 {TEXT.leave.action}
             </Button>

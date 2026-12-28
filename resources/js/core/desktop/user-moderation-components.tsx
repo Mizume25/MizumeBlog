@@ -10,7 +10,7 @@ import type { BackofficeUser } from "@/types/custom/backoffice-types"
 import { useId } from "react"
 
 export const FIELD = "w-full rounded-md bg-input px-3 py-2 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-60"
-export const DIALOG_BTN = "flex items-center justify-center gap-2 rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-40 disabled:shadow-none"
+export const DIALOG_BTN = "min-h-control-sm rounded-md flex items-center justify-center gap-2 border-2 border-black px-4 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-40 disabled:shadow-none"
 
 interface ModerationDialogProps {
     user: BackofficeUser,

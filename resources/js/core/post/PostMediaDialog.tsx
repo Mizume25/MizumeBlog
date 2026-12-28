@@ -30,7 +30,7 @@ export interface PostImage {
 }
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
+const BUTTON = `min-h-control inline-flex items-center justify-center rounded-md px-4 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
 
 const TAB_ICONS = { library: Images, upload: Upload, drive: HardDrive } as const
 
@@ -70,11 +70,11 @@ export default function PostMediaDialog({ lang, uploadUrl, isOpen, onClose, onIn
             className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
         >
             <Modal className="w-full max-w-6xl">
-                <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
+                <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-panel text-popover-foreground shadow-xl outline-none">
                     <div className="flex items-center justify-between gap-4">
-                        <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
+                        <Heading slot="title" className="text-title-block font-bold">{T.title}</Heading>
                         <button type="button" onClick={onClose} disabled={processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
-                            <X className="size-5" aria-hidden="true" />
+                            <X className="size-icon-lg" aria-hidden="true" />
                         </button>
                     </div>
 
@@ -116,7 +116,7 @@ const DialogPanels = ({ T, lang, uploadUrl, processing, onProcessing, onInsert }
                             onClick={() => setTab(id)}
                             className={`${BUTTON} flex flex-1 items-center justify-center gap-2 bg-mizume-fourthary text-mizume-fourthary-foreground aria-pressed:bg-mizume-tertiary aria-pressed:text-mizume-tertiary-foreground`}
                         >
-                            <Icon className="size-4 shrink-0" aria-hidden="true" />
+                            <Icon className="size-icon shrink-0" aria-hidden="true" />
                             {T.tabs[id]}
                         </button>
                     )
@@ -204,14 +204,14 @@ export const LibraryPanel = ({ T, lang, onPick, actionLabel }: LibraryPanelProps
                         disabled={!selected}
                         maxLength={255}
                         placeholder={T.library.alt_placeholder}
-                        className="h-10 w-full rounded-md bg-input px-3 text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-50"
+                        className="h-control w-full rounded-md bg-input px-3 text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-50"
                     />
                 </label>
                 <button
                     type="button"
                     disabled={!selected}
                     onClick={() => selected && onPick(selected, alt.trim())}
-                    className={`${BUTTON} h-10 bg-btn-success text-btn-success-foreground`}
+                    className={`${BUTTON} bg-btn-success text-btn-success-foreground`}
                 >
                     {actionLabel ?? T.library.insert}
                 </button>

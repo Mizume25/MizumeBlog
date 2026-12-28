@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Concerns;
 use App\Enums\PostType;
 use App\Models\Post;
 use App\Services\MarkdownService;
+use App\Services\PostGalleryService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 
@@ -45,6 +46,8 @@ trait SavesPostContent
                 'current' => ['content' => $current['content'], 'version' => $current['version']],
             ], 409);
         }
+
+        app(PostGalleryService::class)->releaseUnused($post);
 
         // "Última edición" del taller: el contenido está en disco, no en la fila del post
         $post->touch();

@@ -84,14 +84,14 @@ function ComentText({ coment, onDelete, onCreate, onUpdate }: ComentTextProps) {
                     {isOwner && (
                         <button
                             onClick={() => setEditing(true)}
-                            className="px-4 py-1 border-2 border-card-header text-card-header hover:bg-card-header hover:text-card-header-foreground text-xs font-bold rounded-md transition-colors cursor-pointer"
+                            className="min-h-control-sm inline-flex items-center justify-center px-4 border-2 border-card-header text-card-header hover:bg-card-header hover:text-card-header-foreground text-xs font-bold rounded-md transition-colors cursor-pointer"
                         >
                             {DATA.actions.edit}
                         </button>
                     )}
                     <button
                         onClick={handleDelete}
-                        className="px-4 py-1 border-2 border-btn-danger text-btn-danger hover:bg-btn-danger hover:text-btn-danger-foreground text-xs font-bold rounded-md transition-colors cursor-pointer"
+                        className="min-h-control-sm inline-flex items-center justify-center px-4 border-2 border-btn-danger text-btn-danger hover:bg-btn-danger hover:text-btn-danger-foreground text-xs font-bold rounded-md transition-colors cursor-pointer"
                     >
                         {DATA.actions.delete}
                     </button>

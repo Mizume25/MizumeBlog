@@ -7,6 +7,7 @@ use App\Enums\PostType;
 use App\Models\Media;
 use App\Models\Post;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -185,17 +186,18 @@ class MarkdownService
      * - Del ordenador (foto.png, ./img/foto.png, C:\…, file:, data:…): se busca en la galería por
      *   nombre de archivo; si está, pasa a media:clave; si no, se quita (técnicamente no existe).
      *
+     * @param array<string, string> $aliases Nombre anterior (archivo o clave) => clave actual, de las imágenes reemplazadas
      * @return int Imágenes quitadas por no existir
      */
-    public function import(Post $post, string $locale, string $content): int
+    public function import(Post $post, string $locale, string $content, array $aliases = []): int
     {
         $paths = $this->contentPaths($post, $locale);
 
-        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $locale, $content) {
+        return Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $paths, $locale, $content, $aliases) {
             $removed = 0;
 
             $content = $this->storeMedia(str_replace("\r\n", "\n", $content), $post);
-            $content = $this->linkImages($content, $post, dropMissingKeys: true, removed: $removed);
+            $content = $this->linkImages($content, $post, dropMissingKeys: true, removed: $removed, aliases: $aliases);
 
             $this->replaceContent($post, $locale, $paths, $content);
 
@@ -216,6 +218,59 @@ class MarkdownService
 
             return $new === null ? $m[0] : "![{$m[1]}]({$new}" . ($m[4] ?? '') . ')' . ($m[5] ?? '');
         }, $content) ?? throw new RuntimeException('No se pudieron leer las imágenes: ' . preg_last_error_msg());
+    }
+
+    /**
+     * Imágenes de la galería que aparecen de verdad en el contenido, en cualquier idioma.
+     *
+     * @return Collection<int, Media>
+     */
+    public function usedImages(Post $post): Collection
+    {
+        $destinations = [];
+
+        foreach (array_filter($this->raw($post)) as $content) {
+            $this->rewriteImages($content, function (string $destination) use (&$destinations) {
+                $destinations[$destination] = true;
+
+                return null;
+            });
+        }
+
+        return $post->getMedia('gallery')->toBase()->filter(fn(Media $media) => isset($destinations['media:' . Str::slug($media->name)])
+            // Un texto antiguo puede llevar la dirección en vez de media:clave
+            || collect($destinations)->keys()->contains(fn(string $url) => $this->isWebImage($url) && $this->isUrlOf($url, $media)))
+            ->values();
+    }
+
+    /**
+     * Pone el nombre nuevo de las imágenes reemplazadas en todos los idiomas y en las versiones anteriores.
+     *
+     * @param array<string, string> $keys Clave anterior => clave nueva
+     */
+    public function renameImages(Post $post, array $keys): void
+    {
+        if ($keys === []) {
+            return;
+        }
+
+        $rename = fn(string $content) => $this->rewriteImages($content, fn(string $destination) => str_starts_with($destination, 'media:')
+            && isset($keys[substr($destination, 6)]) ? 'media:' . $keys[substr($destination, 6)] : null);
+
+        $disk = Storage::disk(self::DISK);
+
+        Cache::lock("post-content:{$post->id}", 30)->block(5, function () use ($post, $rename, $disk) {
+            foreach (config('app.available_locales') as $locale) {
+                $paths = $this->contentPaths($post, $locale);
+                $content = $disk->get($paths['content']);
+
+                if ($content !== null && ($new = $rename($content)) !== $content) {
+                    $this->writeContent($paths, $new);
+                }
+
+                $this->history->rewrite($post, $locale, $rename);
+            }
+        });
     }
 
     /** Fuera de la web, una ruta como /storage/… no abre nada (copias: Drive y ZIP) */
@@ -464,8 +519,9 @@ class MarkdownService
      *
      * @param bool $dropMissingKeys true: también se quitan las media:clave que no están en la galería
      * @param int  $removed         Suma las imágenes quitadas
+     * @param array<string, string> $aliases Ver import. Un nombre que ya usa otra imagen de la galería es de esa
      */
-    private function linkImages(string $content, Post $post, bool $dropMissingKeys, int &$removed = 0): string
+    private function linkImages(string $content, Post $post, bool $dropMissingKeys, int &$removed = 0, array $aliases = []): string
     {
         $gallery = $post->getMedia('gallery');
 
@@ -477,9 +533,10 @@ class MarkdownService
             $names[$key] = $key;
         }
 
+        $names += $aliases;
         $keys = $gallery->toBase()->map(fn($media) => Str::slug($media->name))->flip();
 
-        return preg_replace_callback(self::IMAGE_ANY, function (array $m) use ($names, $keys, $dropMissingKeys, &$removed) {
+        return preg_replace_callback(self::IMAGE_ANY, function (array $m) use ($names, $keys, $aliases, $dropMissingKeys, &$removed) {
             $destination = ($m[2] ?? '') !== '' ? $m[2] : ($m[3] ?? '');
             $title = $m[4] ?? '';
 
@@ -488,7 +545,13 @@ class MarkdownService
             }
 
             if (str_starts_with($destination, 'media:')) {
-                if (! $dropMissingKeys || $keys->has(substr($destination, 6))) {
+                $key = substr($destination, 6);
+
+                if (! $keys->has($key) && isset($aliases[$key])) {
+                    return "![{$m[1]}](media:{$aliases[$key]}{$title})" . ($m[5] ?? '');
+                }
+
+                if (! $dropMissingKeys || $keys->has($key)) {
                     return $m[0];
                 }
 
@@ -658,7 +721,7 @@ class MarkdownService
             $own = rescue(fn() => $media->copy($post, 'gallery', fileAdderCallback: fn($file) => $file
                 ->usingName($post->uniqueMediaKey($media->name))
                 // El recorte es de cada post: la copia empieza con la imagen entera
-                ->withCustomProperties([...Arr::except($media->custom_properties, Media::CROP), Media::SOURCE => $media->id])));
+                ->withCustomProperties([...Arr::except($media->custom_properties, [Media::CROP, ...Media::OWN_PROPERTIES]), Media::SOURCE => $media->id])));
 
             if (! $own) {
                 return null;
@@ -692,7 +755,14 @@ class MarkdownService
      */
     private function resolveMedia(string $content, Post $post, bool $keepMissing = false): string
     {
-        $gallery = $post->getMedia('gallery')->keyBy(fn($m) => Str::slug($m->name));
+        $gallery = $post->getMedia('gallery')->toBase()->keyBy(fn($m) => Str::slug($m->name));
+
+        // Editor: una versión anterior puede citar imágenes que ya se soltaron del post. Al guardar vuelven (storeMedia)
+        if ($keepMissing) {
+            $gallery = Media::releasedFrom($post)->oldest('id')->get()->toBase()
+                ->keyBy(fn(Media $m) => Str::slug($m->getCustomProperty(Media::RELEASED . '.key')))
+                ->merge($gallery);
+        }
 
         return preg_replace_callback(
             '/' . self::IMAGE_ALT . '\(media:([\w-]+)' . self::IMAGE_TITLE . '\)' . self::IMAGE_WIDTH . '/',

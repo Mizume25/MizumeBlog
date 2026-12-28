@@ -60,7 +60,7 @@ export const GalleryPicker = ({ media, value, onChange, labels }: GalleryPickerP
                                     isSelected ? "bg-mizume-fourthary text-mizume-fourthary-foreground" : "bg-black/40 text-transparent",
                                 )}
                             >
-                                <Check className="size-4" />
+                                <Check className="size-icon" />
                             </span>
                             <span className="flex flex-col gap-0.5 p-2 text-xs text-mizume-secondary-foreground">
                                 <span className="truncate font-bold">{image.name}</span>

@@ -26,7 +26,7 @@ interface AuthorCardProps {
     selected?: boolean
 }
 
-const ACTION = "flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const ACTION = "min-h-control rounded-md flex flex-1 items-center justify-center gap-2 px-4 text-sm font-bold transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 
 
@@ -81,9 +81,9 @@ export default function AuthorCard({
                     formatKey={(key) => (labels as Record<string, string>)[key] ?? key.replace(/_/g, " ")}
                     // La descripción, tal como se escribió: capitalize es para los nombres
                     formatValue={(value, key) => key === "description" ? <span className="normal-case">{String(value)}</span> : String(value)}
-                    keyClass="text-sm capitalize lg:text-md bg-card-muted text-card-muted-foreground rounded-lg p-1"
+                    keyClass="text-sm capitalize bg-card-muted text-card-muted-foreground rounded-lg p-1"
                     // wrap-anywhere y no break-words: en un grid, break-words deja que una palabra larga ensanche la columna
-                    labelClass="justify-self-start wrap-anywhere rounded-lg px-2 py-1 text-sm capitalize lg:px-3 lg:text-md bg-card-muted rounded-lg p-1 text-card-muted-foreground"
+                    labelClass="justify-self-start wrap-anywhere rounded-lg px-2 py-1 text-sm capitalize lg:px-3 bg-card-muted rounded-lg p-1 text-card-muted-foreground"
                 />
             </div>
 
@@ -95,7 +95,7 @@ export default function AuthorCard({
                     aria-label={`${actions.show} ${name}`}
                     className={`${ACTION} bg-btn-info text-btn-info-foreground`}
                 >
-                    <BookOpen aria-hidden className="size-4 shrink-0" />
+                    <BookOpen aria-hidden className="size-icon shrink-0" />
                     {actions.show}
                 </Link>
                 {canEdit && (
@@ -104,7 +104,7 @@ export default function AuthorCard({
                         aria-label={`${actions.edit} ${name}`}
                         className={`${ACTION} bg-mizume-tertiary text-mizume-tertiary-foreground`}
                     >
-                        <Pencil aria-hidden className="size-4 shrink-0" />
+                        <Pencil aria-hidden className="size-icon shrink-0" />
                         {actions.edit}
                     </Link>
                 )}

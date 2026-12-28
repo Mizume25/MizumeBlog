@@ -43,6 +43,14 @@ class Media extends BaseMedia implements Moderated
     public const ALT = 'alt';
     /** Id de la imagen de la que se copió (al usar en un post una imagen de la mediateca) */
     public const SOURCE = 'source_id';
+    /** Dueño y nombre que tenía en la mediateca antes de usarse en un post: { user, name } */
+    public const LIBRARY = 'library';
+    /** Post del que salió por no aparecer en su contenido: { post, key }. Permite recuperarla con una versión anterior */
+    public const RELEASED = 'released';
+    /** Suelta en la mediateca, pero de una obra para adultos */
+    public const ADULT = 'adult';
+    /** Lo que solo vale para esta imagen: no viaja a sus copias */
+    public const OWN_PROPERTIES = [self::LIBRARY, self::RELEASED, self::ADULT];
     /** También es el nombre de la conversión */
     public const CROP = 'crop';
     public const MODERATED = 'moderated';
@@ -272,10 +280,12 @@ class Media extends BaseMedia implements Moderated
     /** Días que se conserva una imagen de la mediateca que nadie usa (routes/console.php) */
     public const UNUSED_DAYS = 30;
 
-    /** Sin usar y sin cambios desde hace UNUSED_DAYS */
+    /** Sin usar y sin cambios desde hace UNUSED_DAYS. Con una reclamación abierta se conserva: es su prueba */
     public function scopeUnused(Builder $query): Builder
     {
-        return $query->onCollection(MediaType::Library)->where('updated_at', '<=', now()->subDays(self::UNUSED_DAYS));
+        return $query->onCollection(MediaType::Library)
+            ->where('updated_at', '<=', now()->subDays(self::UNUSED_DAYS))
+            ->whereDoesntHave('claims', fn(Builder $claims) => $claims->open());
     }
 
     /**
@@ -285,6 +295,8 @@ class Media extends BaseMedia implements Moderated
      */
     public function moveToGallery(Post $post, string $key): bool
     {
+        $library = ['user' => $this->model_id, 'name' => $this->name];
+
         $moved = static::whereKey($this->id)->onCollection(MediaType::Library)->update([
             'model_type'      => $post->getMorphClass(),
             'model_id'        => $post->id,
@@ -295,9 +307,39 @@ class Media extends BaseMedia implements Moderated
 
         if ($moved) {
             $this->refresh()->setRelation('model', $post);
+            $this->custom_properties = [...Arr::except($this->custom_properties, self::OWN_PROPERTIES), self::LIBRARY => $library];
+            $this->save();
         }
 
         return $moved;
+    }
+
+    /**
+     * Inverso de moveToGallery: deja de ser del post y vuelve a la mediateca, con la misma id y el mismo archivo.
+     * Si vino de allí, a nombre de quien la subió; si no, de $owner.
+     */
+    public function moveToLibrary(Post $post, User $owner): void
+    {
+        $library = $this->getCustomProperty(self::LIBRARY);
+        $owner = User::find($library['user'] ?? null) ?? $owner;
+
+        $this->custom_properties = [
+            ...Arr::except($this->custom_properties, self::OWN_PROPERTIES),
+            self::RELEASED => ['post' => $post->id, 'key' => $this->name],
+            ...($post->isAdult() ? [self::ADULT => true] : []),
+        ];
+        $this->model_type = $owner->getMorphClass();
+        $this->model_id = $owner->id;
+        $this->collection_name = MediaType::Library->value;
+        $this->name = $library['name'] ?? $this->name;
+        $this->save();
+        $this->unsetRelation('model');
+    }
+
+    /** Imágenes sueltas que eran de este post (moveToLibrary) */
+    public function scopeReleasedFrom(Builder $query, Post $post): Builder
+    {
+        return $query->onCollection(MediaType::Library)->where('custom_properties->' . self::RELEASED . '->post', $post->id);
     }
 
     // --- Revisión (RevisionService) ---
@@ -408,7 +450,7 @@ class Media extends BaseMedia implements Moderated
 
         $models = [Work::class, Post::class, Author::class];
 
-        return $query->where(fn(Builder $q) => $q
+        return $query->whereNull('custom_properties->' . self::ADULT)->where(fn(Builder $q) => $q
             ->whereNotIn('model_type', array_map(fn(string $model) => (new $model)->getMorphClass(), $models))
             ->orWhereHasMorph('model', $models, fn(Builder $m) => $m->visibleTo($viewer)));
     }

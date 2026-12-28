@@ -21,7 +21,7 @@ import BackofficeLayout from "@/layouts/app/backoffice-layout"
 import { useLangStore } from "@/store/lang-store"
 import { BackofficeAccessibilityProps } from "@/types/custom/backoffice-types"
 
-const BADGE = "text-[11px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
+const BADGE = "text-micro font-bold px-2 py-0.5 rounded-full border whitespace-nowrap"
 
 function BackofficeAccessibility({ reviews, legalities, termsList }: BackofficeAccessibilityProps) {
 
@@ -75,7 +75,7 @@ function BackofficeAccessibility({ reviews, legalities, termsList }: BackofficeA
                                 {post.description || TEXT.noDescription}
                             </p>
                             {post.updated_at && (
-                                <p className="mt-2 text-[11px] italic opacity-85">{TEXT.updated}: {post.updated_at}</p>
+                                <p className="mt-2 text-micro italic opacity-85">{TEXT.updated}: {post.updated_at}</p>
                             )}
                         </LinkCard>
                     ))}
@@ -113,13 +113,13 @@ function BackofficeAccessibility({ reviews, legalities, termsList }: BackofficeA
                                 >
                                     {term.active ? TEXT.terms.active : TEXT.terms.inactive}
                                 </span>
-                                <span className="text-[11px] italic opacity-85">{TEXT.terms.position}: {term.position}</span>
+                                <span className="text-micro italic opacity-85">{TEXT.terms.position}: {term.position}</span>
                             </div>
                             <p className={`mt-2 line-clamp-2 text-sm font-light ${term.active ? 'opacity-100' : 'opacity-85'}`}>
                                 {term.body}
                             </p>
                             {term.updated_at && (
-                                <p className="mt-2 text-[11px] italic opacity-85">{TEXT.updated}: {term.updated_at}</p>
+                                <p className="mt-2 text-micro italic opacity-85">{TEXT.updated}: {term.updated_at}</p>
                             )}
                         </LinkCard>
                     ))}

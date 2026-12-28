@@ -19,9 +19,9 @@ import { Control, FieldErrors, UseFormRegister, useController, useWatch } from "
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const CARD_CLASS = "bg-mizume-primary text-mizume-primary-foreground w-full rounded-xl flex flex-col gap-4 p-4 md:p-6"
-const CARD_TITLE = "font-bold text-lg italic border-b-2 flex items-center gap-2"
+const CARD_TITLE = "font-bold text-title-section italic border-b-2 flex items-center gap-2"
 const HINT_CLASS = "text-xs opacity-85"
-const LINK_CLASS = cn("inline-flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint", FOCUS_RING)
+const LINK_CLASS = cn("min-h-control-sm inline-flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint", FOCUS_RING)
 
 type ReportControl = Control<CreateReportInput, unknown, CreateReportOutput>
 
@@ -33,7 +33,7 @@ export const ReportReasonField = ({ DATA, lang, control }: { DATA: REPORT_FORM_T
         <fieldset className={CARD_CLASS}>
             <legend className="sr-only">{DATA.labels.reason} <RequiredMark note="required" /></legend>
             <h3 className={CARD_TITLE} aria-hidden="true">
-                <Flag className="size-5" />
+                <Flag className="size-icon-lg" />
                 {DATA.labels.reason}
                 <RequiredMark />
             </h3>
@@ -119,7 +119,7 @@ export const ReportMediaField = ({ DATA, media, control }: { DATA: REPORT_FORM_T
         <div className={CARD_CLASS}>
             <div className="flex flex-col gap-2">
                 <h3 className={CARD_TITLE}>
-                    <ImageIcon className="size-5" aria-hidden="true" />
+                    <ImageIcon className="size-icon-lg" aria-hidden="true" />
                     {DATA.labels.media}
                 </h3>
             </div>
@@ -136,7 +136,7 @@ export const ReportStateNotice = ({ DATA, state }: { DATA: REPORT_FORM_TYPE, sta
     return (
         <div className={cn(CARD_CLASS, "items-start")} role="status">
             <p className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 size-icon-lg shrink-0" aria-hidden="true" />
                 {state === "guest" ? TEXT.guest.text : state === "unverified" ? TEXT.unverified.text : TEXT[state]}
             </p>
             {state === "guest" && (

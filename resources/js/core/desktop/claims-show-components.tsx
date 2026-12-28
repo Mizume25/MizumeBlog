@@ -14,7 +14,7 @@ import { Check, ExternalLink, Eye, EyeOff, Hourglass, ImageOff, Link2, X } from 
 import { ReactNode } from "react"
 
 export const CARD = "w-full flex flex-col gap-3 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground"
-const TITLE = "text-lg font-bold"
+const TITLE = "text-title-block font-bold"
 export const MUTED = "text-sm italic opacity-80"
 
 interface SectionProps {
@@ -62,12 +62,12 @@ export const ClaimMessageCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DA
         <Section title={TEXT.message}>
             <p className="whitespace-pre-line break-words">{claim.message}</p>
             <h3 className="mt-2 font-bold">{TEXT.proofs}</h3>
-            {claim.proofs.length === 0 ? <BlocTurtleMessage status="dead" text={TEXT.noProofs} className="p-2" imageClassName="h-20 w-20" /> : (
+            {claim.proofs.length === 0 ? <BlocTurtleMessage status="dead" text={TEXT.noProofs} className="p-2" size="sm" /> : (
                 <ul className="flex flex-col gap-1">
                     {claim.proofs.map((url) => (
                         <li key={url}>
                             <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 break-all underline underline-offset-2">
-                                <Link2 aria-hidden className="size-4 shrink-0" />{url}
+                                <Link2 aria-hidden className="size-icon shrink-0" />{url}
                             </a>
                         </li>
                     ))}
@@ -101,9 +101,9 @@ const PostModeration = ({ post }: { post: ClaimPost }) => {
                 ok: label,
                 cancel: TEXT.cancel,
             })}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50 ${withdrawn ? "bg-btn-success text-btn-success-foreground" : "bg-btn-warning text-btn-warning-foreground"}`}
+            className={`min-h-control-sm rounded-md inline-flex cursor-pointer items-center gap-1 px-3 text-sm font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50 ${withdrawn ? "bg-btn-success text-btn-success-foreground" : "bg-btn-warning text-btn-warning-foreground"}`}
         >
-            <Icon aria-hidden className="size-4" />{label}
+            <Icon aria-hidden className="size-icon" />{label}
         </button>
     )
 }
@@ -126,8 +126,8 @@ export const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: { show: PostRow
             <div className="flex flex-wrap items-center gap-2">
                 <PostModeration post={post} />
                 {post.url ? (
-                    <a href={post.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
-                        <ExternalLink aria-hidden className="size-4" />{TEXT.open}
+                    <a href={post.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 min-h-control-sm rounded-md bg-mizume-tertiary px-3 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                        <ExternalLink aria-hidden className="size-icon" />{TEXT.open}
                     </a>
                 ) : <span className={MUTED}>{TEXT.noUrl}</span>}
             </div>
@@ -137,13 +137,13 @@ export const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: { show: PostRow
 
 export const ClaimPostsCard = ({ posts, DATA }: { posts: ClaimPost[], DATA: DATA_CLAIMS_TYPE }) => (
     <Section title={`${DATA.show.posts} (${posts.length})`}>
-        {posts.length === 0 ? <BlocTurtleMessage status="dead" text={DATA.show.noPosts} className="p-2" imageClassName="h-20 w-20" /> : (
+        {posts.length === 0 ? <BlocTurtleMessage status="dead" text={DATA.show.noPosts} className="p-2" size="sm" /> : (
             <ul className="flex flex-col gap-2">{posts.map((post) => <PostRow key={post.id} post={post} DATA={DATA} />)}</ul>
         )}
     </Section>
 )
 
-const LINK_BUTTON = "inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const LINK_BUTTON = "min-h-control-sm rounded-md inline-flex items-center gap-1 bg-mizume-tertiary px-3 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /**
  * Qué se reclama: los posts (como antes), la obra con su portada (la portada va en «Imágenes»)
@@ -162,7 +162,7 @@ export const ClaimTargetCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DAT
                             {claim.work.deleted && <span className={MUTED}>{TEXT.deleted}</span>}
                             {claim.work.url && (
                                 <a href={claim.work.url} target="_blank" rel="noopener noreferrer" className={LINK_BUTTON}>
-                                    <ExternalLink aria-hidden className="size-4" />{TEXT.open}
+                                    <ExternalLink aria-hidden className="size-icon" />{TEXT.open}
                                 </a>
                             )}
                             {claim.work.edit_url && <a href={claim.work.edit_url} className={LINK_BUTTON}>{TEXT.edit}</a>}
@@ -207,7 +207,7 @@ export const RemovedMediaList = ({ removed, labels }: RemovedMediaListProps) => 
         <ul className="flex flex-col gap-1.5">
             {removed.map((m, i) => (
                 <li key={i} className="flex items-start gap-2 rounded-xl bg-mizume-primary p-3 text-sm text-mizume-primary-foreground">
-                    <ImageOff aria-hidden className="mt-0.5 size-4 shrink-0" />
+                    <ImageOff aria-hidden className="mt-0.5 size-icon shrink-0" />
                     <span className="min-w-0">
                         <span className="font-semibold break-all">{m.name ?? "—"}</span>
                         {m.collection_name && <span className="capitalize opacity-80"> · {m.collection_name}</span>}
@@ -228,7 +228,7 @@ interface ClaimMediaCardProps {
 
 export const ClaimMediaCard = ({ media, removed, DATA }: ClaimMediaCardProps) => (
     <Section title={`${DATA.show.media} (${media.length + removed.length})`}>
-        {media.length === 0 && removed.length === 0 && <BlocTurtleMessage status="dead" text={DATA.show.noMedia} className="p-2" imageClassName="h-20 w-20" />}
+        {media.length === 0 && removed.length === 0 && <BlocTurtleMessage status="dead" text={DATA.show.noMedia} className="p-2" size="sm" />}
         {media.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {media.map((m) => <MediaTile key={m.id} media={m} DATA={DATA} />)}
@@ -258,7 +258,7 @@ export const ClaimResolutionCard = ({ claim, notesMax, DATA }: ResolutionCardPro
         return (
             <Section title={TEXT.title} className="md:col-span-2">
                 <p className="inline-flex items-start gap-2">
-                    <Hourglass aria-hidden className="mt-0.5 size-5 shrink-0" />
+                    <Hourglass aria-hidden className="mt-0.5 size-icon-lg shrink-0" />
                     {claim.expired ? TEXT.pendingExpired : TEXT.pending}
                 </p>
                 {claim.verification_expires && <p className={MUTED}>{TEXT.expires}: {claim.verification_expires}</p>}
@@ -304,17 +304,17 @@ export const ClaimResolutionCard = ({ claim, notesMax, DATA }: ResolutionCardPro
                     type="button"
                     disabled={processing}
                     onClick={() => resolve("approve", confirm(TEXT.confirmApprove, TEXT.approve))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-control-lg rounded-md flex cursor-pointer items-center justify-center gap-2 bg-btn-success font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <Check aria-hidden className="size-5" />{TEXT.approve}
+                    <Check aria-hidden className="size-icon-lg" />{TEXT.approve}
                 </button>
                 <button
                     type="button"
                     disabled={processing}
                     onClick={() => resolve("reject", confirm(TEXT.confirmReject, TEXT.reject))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-danger font-bold text-btn-danger-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-control-lg rounded-md flex cursor-pointer items-center justify-center gap-2 bg-btn-danger font-bold text-btn-danger-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <X aria-hidden className="size-5" />{TEXT.reject}
+                    <X aria-hidden className="size-icon-lg" />{TEXT.reject}
                 </button>
             </div>
         </Section>

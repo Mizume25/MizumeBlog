@@ -34,7 +34,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
         <section id='comentarios' className="mt-12 lg:col-start-4 lg:col-span-6 bg-header text-header-foreground p-8 rounded-lg shadow-2xl border border-card-border mx-auto max-w w-full">
 
             {/*** Titulo de la Seccción */}
-            <h3 className="flex items-center justify-between gap-4 text-2xl font-semibold mb-8 border-b border-card-border pb-2 text-header-foreground">
+            <h3 className="flex items-center justify-between gap-4 text-title-section font-semibold mb-8 border-b border-card-border pb-2 text-header-foreground">
                 <span>{DATA.title} {auth?.user ? (coments.length) : ("")}</span>
 
                 {auth?.user && onRefresh && (
@@ -46,7 +46,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
                         title={DATA.refresh}
                         className="rounded-md p-1.5 text-card-header transition-colors hover-tint [--tint:10%] disabled:opacity-50 cursor-pointer"
                     >
-                        <RotateCw className={cn('size-5', loading && 'animate-spin')} />
+                        <RotateCw className={cn('size-icon-lg', loading && 'animate-spin')} />
                     </button>
                 )}
             </h3>
@@ -69,7 +69,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
                         </div>
                     ) : (
                         <div className="flex justify-center gap-4 p-4 rounded-md bg-mizume-fourthary hover-tint [--tint:10%] transition-colors duration-300 border border-card-border/50">
-                            <BlocTurtleMessage status="welcome" text={DATA.empty} className="p-0" imageClassName="h-20 w-20" />
+                            <BlocTurtleMessage status="welcome" text={DATA.empty} className="p-0" size="sm" />
                         </div>
                     )}
 

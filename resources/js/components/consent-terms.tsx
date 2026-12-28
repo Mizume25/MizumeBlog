@@ -70,7 +70,7 @@ export default function ConsentTerms<T extends FieldValues, TOut extends FieldVa
                     <button
                         type="button"
                         onClick={() => field.onChange(complete ? [] : terms.map((term) => term.id))}
-                        className="cursor-pointer rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                        className="min-h-control-sm inline-flex items-center justify-center cursor-pointer rounded-md bg-mizume-fourthary px-3 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                     >
                         {complete ? TEXT[lang].none : TEXT[lang].all}
                     </button>

@@ -63,6 +63,25 @@ class ContentHistoryService
         }, $this->files($post, $locale));
     }
 
+    /**
+     * Cambia el texto de las versiones guardadas (p. ej. el nombre nuevo de una imagen reemplazada).
+     *
+     * @param callable(string): string $rewrite
+     */
+    public function rewrite(Post $post, string $locale, callable $rewrite): void
+    {
+        $disk = Storage::disk(self::DISK);
+
+        foreach ($this->files($post, $locale) as $path) {
+            $content = (string) $disk->get($path);
+            $new = $rewrite($content);
+
+            if ($new !== $content) {
+                $disk->put($path, $new);
+            }
+        }
+    }
+
     /** @return string[] Rutas, la más reciente primero */
     private function files(Post $post, string $locale): array
     {

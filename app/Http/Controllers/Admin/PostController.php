@@ -90,7 +90,7 @@ class PostController extends Controller
 
         $author = isset($data['author_id']) ? Author::findOrFail($data['author_id']) : null;
 
-        [$post, $removed] = $this->moderated($author, function () use ($request, $data, $author) {
+        [$post, $notices] = $this->moderated($author, function () use ($request, $data, $author) {
             $post = $this->draft($data, PostType::Article)->fill([
                 'work_id'   => $data['work_id'] ?? null,
                 'author_id' => $data['author_id'] ?? null,
@@ -105,7 +105,7 @@ class PostController extends Controller
             return [$post, $this->fillNew($post, $request, $data)];
         });
 
-        return to_route('panel.posts.edit', $post)->with(...$this->message('create_draft', $post, $removed));
+        return to_route('panel.posts.edit', $post)->with(...$this->message('create_draft', $post, $notices));
     }
 
     /** Crear una política: el mismo formulario, sin obra ni autor (backoffice → Políticas) */
@@ -119,14 +119,14 @@ class PostController extends Controller
     {
         $data = $request->validated();
 
-        [$post, $removed] = DB::transaction(function () use ($request, $data) {
+        [$post, $notices] = DB::transaction(function () use ($request, $data) {
             $post = $this->draft($data, PostType::Policy)->fill(['user_id' => Auth::id(), 'audience' => $data['audience']]);
             $post->forceFill(['code' => $this->policyCode($data['title'])])->save();
 
             return [$post, $this->fillNew($post, $request, $data)];
         });
 
-        return to_route('panel.posts.edit', $post)->with(...$this->message('create', $post, $removed));
+        return to_route('panel.posts.edit', $post)->with(...$this->message('create', $post, $notices));
     }
 
     /** Post sin guardar con los datos comunes del formulario */
@@ -140,16 +140,16 @@ class PostController extends Controller
         ]);
     }
 
-    /** Galería y contenido de un post recién creado, en ese orden. Devuelve las imágenes quitadas del .md */
-    private function fillNew(Post $post, StorePost|StorePolicy $request, array $data): int
+    /** Galería y contenido de un post recién creado, en ese orden. Devuelve los avisos (message) */
+    private function fillNew(Post $post, StorePost|StorePolicy $request, array $data): array
     {
-        $this->gallery->sync($post, $data['images'] ?? []);
+        $synced = $this->gallery->sync($post, $data['images'] ?? []);
 
-        $removed = $this->content($post, $request->contentLocale(), $request->file('content'));
+        $removed = $this->content($post, $request->contentLocale(), $request->file('content'), $synced['aliases']);
 
         $this->markdown->arrangeImages($post);
 
-        return $removed;
+        return ['images_removed' => $removed, 'images_unused' => $this->gallery->releaseUnused($post, $synced['copies'])];
     }
 
     /**
@@ -165,6 +165,7 @@ class PostController extends Controller
         abort_unless($user->can('update', $post), 403);
 
         $post->load(['work.media', 'work.tags', 'work.authors', 'author']);
+        $used = $this->markdown->usedImages($post)->pluck('id');
 
         return Inertia::render('panel/workshop/entities/post/edit', [
             'post' => [
@@ -192,6 +193,7 @@ class PostController extends Controller
                     'original_url' => $media->original_url,
                     'alt'          => (object) $media->getCustomProperty(Media::ALT, []),
                     'crop'         => $media->crop,
+                    'used'         => $used->contains($media->id),
                 ])->values(),
                 // Idiomas con contenido y longitud del más completo (aviso para publicar)
                 'locales'        => $this->markdown->locales($post),
@@ -209,7 +211,7 @@ class PostController extends Controller
     {
         $data = $request->validated();
 
-        $removed = $this->moderated($post->author, function () use ($request, $data, $post) {
+        $notices = $this->moderated($post->author, function () use ($request, $data, $post) {
             // replace: un idioma que se vacía en el formulario deja de existir (setTranslations lo conservaría)
             $post->replaceTranslations('title', array_filter($data['title']));
             $post->replaceTranslations('description', array_filter($data['description'] ?? []));
@@ -228,21 +230,21 @@ class PostController extends Controller
 
             $sync = $request->boolean('sync_gallery');
 
-            if ($sync) {
-                $this->gallery->sync($post, $data['images'] ?? [], $data['gallery_known'] ?? []);
-            }
+            $synced = $sync
+                ? $this->gallery->sync($post, $data['images'] ?? [], $data['gallery_known'] ?? [])
+                : ['aliases' => [], 'copies' => []];
 
-            $removed = $this->content($post, $request->contentLocale(), $request->file('content'));
+            $removed = $this->content($post, $request->contentLocale(), $request->file('content'), $synced['aliases']);
 
             // Con el gestor enviado, el orden de las imágenes del .md es el de la galería
             if ($sync) {
                 $this->markdown->arrangeImages($post);
             }
 
-            return $removed;
+            return ['images_removed' => $removed, 'images_unused' => $this->gallery->releaseUnused($post, $synced['copies'])];
         });
 
-        return back()->with(...$this->message('edit', $post, $removed));
+        return back()->with(...$this->message('edit', $post, $notices));
     }
 
     /** A la papelera: conserva contenido, imágenes y comentarios para poder restaurarlo */
@@ -298,13 +300,14 @@ class PostController extends Controller
     /**
      * Escribe el .md subido o, si el post aún no tiene contenido, el de partida.
      *
+     * @param array<string, string> $aliases Nombres anteriores de las imágenes (PostGalleryService::sync)
      * @return int Imágenes del .md quitadas por no existir (ver MarkdownService::import)
      */
-    private function content(Post $post, string $locale, ?UploadedFile $file): int
+    private function content(Post $post, string $locale, ?UploadedFile $file, array $aliases = []): int
     {
         if ($file) {
             // Sin BOM: el primer ## no se reconocería como sección
-            return $this->markdown->import($post, $locale, preg_replace('/^\xEF\xBB\xBF/', '', $file->get()));
+            return $this->markdown->import($post, $locale, preg_replace('/^\xEF\xBB\xBF/', '', $file->get()), $aliases);
         }
 
         if ($this->markdown->isEmpty($post)) {
@@ -339,16 +342,21 @@ class PostController extends Controller
     }
 
     /**
-     * Flash del resultado: success, o warning si se quitaron imágenes del .md.
+     * Flash del resultado: success, o warning si se quitaron imágenes del .md o hay subidas que no aparecen en él.
      *
+     * @param array{images_removed: int, images_unused: int} $notices
      * @return array{0: string, 1: string}
      */
-    private function message(string $action, Post $post, int $removed): array
+    private function message(string $action, Post $post, array $notices): array
     {
         $text = __("entities.posts.{$action}", ['title' => $post->title]);
 
-        return $removed > 0
-            ? ['warning', $text . ' ' . trans_choice('entities.posts.images_removed', $removed, ['count' => $removed])]
-            : ['success', $text];
+        $notices = array_filter($notices);
+
+        foreach ($notices as $key => $count) {
+            $text .= ' ' . trans_choice("entities.posts.{$key}", $count, ['count' => $count, 'days' => Media::UNUSED_DAYS]);
+        }
+
+        return [$notices === [] ? 'success' : 'warning', $text];
     }
 }

@@ -31,7 +31,7 @@ function WorkShopReports({ paginated }: WorkShopReportsProps) {
             <Head title={DATA_WORKSHOP[lang].heads.reports} />
             <WorkShopMain>
                 <header className="md:col-span-2 flex flex-col gap-1 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground">
-                    <h1 className="text-2xl font-bold">{TEXT.title}</h1>
+                    <h1 className="text-title-page font-bold">{TEXT.title}</h1>
                     <p className="text-sm opacity-90">
                         {TEXT.intro}{" "}
                         <HelpLink href={route("policies.show", "reports")} className={LINK}>{TEXT.rules}</HelpLink>
@@ -74,7 +74,7 @@ function WorkShopReports({ paginated }: WorkShopReportsProps) {
                                         type="button"
                                         disabled={sending !== null}
                                         onClick={() => done(report.id, { ...TEXT.confirmDone, ok: TEXT.done })}
-                                        className="cursor-pointer rounded-lg bg-btn-success px-3 py-1.5 text-sm font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="min-h-control-sm inline-flex items-center justify-center rounded-md cursor-pointer bg-btn-success px-3 text-sm font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {TEXT.done}
                                     </button>

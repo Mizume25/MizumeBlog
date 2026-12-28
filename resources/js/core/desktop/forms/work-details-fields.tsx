@@ -32,7 +32,7 @@ export const WorkDetailsFields = ({ control, register, errors, lang }: WorkDetai
     return (
         <fieldset className={CARD}>
             {/* float: un legend no se coloca con flex, y sin esto cortaría el borde de la tarjeta */}
-            <legend className={`${TITLE} float-left`}><ListPlus className="size-5" aria-hidden="true" />{T.form.details}</legend>
+            <legend className={`${TITLE} float-left`}><ListPlus className="size-icon-lg" aria-hidden="true" />{T.form.details}</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {fields.map((field) => {
                     const base = {
@@ -42,7 +42,7 @@ export const WorkDetailsFields = ({ control, register, errors, lang }: WorkDetai
                     }
 
                     if (field === "state") {
-                        return <AppSelectField key={field} {...base} control={control} name="details.state" size="sm" shouldUnregister options={[{ value: "", label: T.form.no_state }, ...MEDIUM_STATES.map((value) => ({ value, label: T.states[value] }))]} />
+                        return <AppSelectField key={field} {...base} control={control} name="details.state" shouldUnregister options={[{ value: "", label: T.form.no_state }, ...MEDIUM_STATES.map((value) => ({ value, label: T.states[value] }))]} />
                     }
 
                     const shared = {
@@ -71,7 +71,7 @@ export const WorkLinksField = ({ control, register, errors, lang }: WorkDetailsF
         <div className={CARD} role="group" aria-labelledby="work-links">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 id="work-links" className={TITLE}>
-                    <Link2 className="size-5" aria-hidden="true" />
+                    <Link2 className="size-icon-lg" aria-hidden="true" />
                     {T.links}
                     <span className="text-sm font-normal">{fields.length} / {WORK_LINKS.max}</span>
                 </h3>
@@ -79,9 +79,9 @@ export const WorkLinksField = ({ control, register, errors, lang }: WorkDetailsF
                     type="button"
                     onClick={() => append({ label: '', url: '' })}
                     disabled={fields.length >= WORK_LINKS.max}
-                    className={`inline-flex items-center gap-1 rounded-md bg-mizume-primary px-3 py-2 text-sm font-bold text-mizume-primary-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+                    className={`min-h-control inline-flex items-center gap-1 rounded-md bg-mizume-primary px-3 text-sm font-bold text-mizume-primary-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
                 >
-                    <Plus className="size-4" aria-hidden="true" />
+                    <Plus className="size-icon" aria-hidden="true" />
                     {T.add}
                 </button>
             </div>
@@ -96,7 +96,7 @@ export const WorkLinksField = ({ control, register, errors, lang }: WorkDetailsF
                                     placeholder="Wikipedia"
                                     maxLength={WORK_LINKS.label}
                                     aria-invalid={!!errors.links?.[i]?.label}
-                                    className="h-10 min-w-0 flex-1 basis-32 rounded-md bg-input px-3 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                                    className="h-control min-w-0 flex-1 basis-32 rounded-md bg-input px-3 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                                     {...register(`links.${i}.label` as const)}
                                 />
                                 <input
@@ -106,7 +106,7 @@ export const WorkLinksField = ({ control, register, errors, lang }: WorkDetailsF
                                     placeholder="https://es.wikipedia.org/wiki/…"
                                     maxLength={WORK_LINKS.url}
                                     aria-invalid={!!errors.links?.[i]?.url}
-                                    className="h-10 min-w-0 flex-[2] basis-48 rounded-md bg-input px-3 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                                    className="h-control min-w-0 flex-[2] basis-48 rounded-md bg-input px-3 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                                     {...register(`links.${i}.url` as const)}
                                 />
                                 <button
@@ -114,9 +114,9 @@ export const WorkLinksField = ({ control, register, errors, lang }: WorkDetailsF
                                     onClick={() => remove(i)}
                                     aria-label={`${T.remove} ${i + 1}`}
                                     title={T.remove}
-                                    className={`shrink-0 rounded-md bg-btn-danger p-2 text-btn-danger-foreground cursor-pointer hover-tint ${FOCUS_RING}`}
+                                    className={`flex size-control-sm shrink-0 items-center justify-center rounded-md bg-btn-danger text-btn-danger-foreground cursor-pointer hover-tint ${FOCUS_RING}`}
                                 >
-                                    <Trash2 className="size-4" aria-hidden="true" />
+                                    <Trash2 className="size-icon" aria-hidden="true" />
                                 </button>
                             </div>
                             <InputError message={errors.links?.[i]?.label?.message ?? errors.links?.[i]?.url?.message} />

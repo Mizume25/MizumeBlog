@@ -18,7 +18,7 @@ import { Link } from "@inertiajs/react"
 import { Check, Eye, Filter, RotateCcwIcon, TriangleAlert } from "lucide-react"
 import { ReactNode } from "react"
 
-const badge = "text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap"
+const badge = "text-micro font-bold px-2 py-1 rounded-full border whitespace-nowrap"
 
 const STATUS_CSS: Record<RevisionStatus, string> = {
     pending: "text-btn-warning-foreground bg-btn-warning border-btn-warning",
@@ -34,7 +34,7 @@ export const TicketBadge = ({ children }: { children: ReactNode }) => (
     <span className={`${badge} w-fit text-accent-foreground bg-accent border-accent`}>{children}</span>
 )
 
-const ICON_BTN = "size-9 md:size-8 shrink-0 flex items-center justify-center border border-border rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const ICON_BTN = "size-control-sm shrink-0 flex items-center justify-center border border-border rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 interface TicketRowProps {
     ticket: TicketListItem,
@@ -68,7 +68,7 @@ export const TicketActions = ({ ticket, DATA, processing, onApprove, onApproveBa
                 aria-label={`${DATA.index.view}: ${name}`}
                 className={`${ICON_BTN} bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info`}
             >
-                <Eye size={16} aria-hidden />
+                <Eye className="size-icon" aria-hidden />
             </Link>
             {ticket.status === "pending" && (
                 <button
@@ -79,7 +79,7 @@ export const TicketActions = ({ ticket, DATA, processing, onApprove, onApproveBa
                     aria-label={`${batch ? DATA.batch.accept : DATA.accept}: ${name}`}
                     className={`${ICON_BTN} cursor-pointer bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground hover:text-btn-success disabled:cursor-not-allowed disabled:opacity-50`}
                 >
-                    <Check size={16} aria-hidden />
+                    <Check className="size-icon" aria-hidden />
                 </button>
             )}
         </div>
@@ -93,8 +93,8 @@ export const TicketEntity = ({ ticket, DATA, textClass = TABLE_TEXT }: TicketTex
 
     return (
         <span className={`flex min-w-0 flex-col gap-0.5 ${textClass}`}>
-            <span title={name} className="max-w-[14rem] xl:max-w-xs truncate text-sm font-semibold">{name}</span>
-            <span className="text-[11px]">
+            <span title={name} className="max-w-cell xl:max-w-xs truncate text-sm font-semibold">{name}</span>
+            <span className="text-micro">
                 {batch ? DATA.batch.counts(batch.works, batch.authors, batch.tags) : DATA.TYPE_LABELS[ticket.type]}
             </span>
         </span>
@@ -108,15 +108,15 @@ export const TicketChange = ({ ticket, DATA, textClass = TABLE_TEXT }: TicketTex
             <TicketBadge>{DATA.ACTION_LABELS[ticket.action]}</TicketBadge>
             {ticket.flagged && (
                 <span className={`${badge} inline-flex items-center gap-1 ${STATUS_CSS.pending}`}>
-                    <TriangleAlert size={12} aria-hidden />{DATA.flagged}
+                    <TriangleAlert className="size-icon-sm" aria-hidden />{DATA.flagged}
                 </span>
             )}
         </span>
         {ticket.action === "update" && (
-            <span className="max-w-[16rem] truncate text-[11px]">{ticket.fields.map((field) => fieldLabel(field, DATA)).join(", ")}</span>
+            <span className="max-w-cell truncate text-micro">{ticket.fields.map((field) => fieldLabel(field, DATA)).join(", ")}</span>
         )}
         {ticket.batch && ticket.batch.pending > 0 && ticket.batch.pending < ticket.batch.works && (
-            <span className="text-[11px]">{DATA.batch.pending(ticket.batch.pending)}</span>
+            <span className="text-micro">{DATA.batch.pending(ticket.batch.pending)}</span>
         )}
     </span>
 )
@@ -130,13 +130,14 @@ interface FilterSelectProps {
     labels: Record<string, string>,
 }
 
-const FIELD = "h-10 w-full rounded-md bg-input px-2 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const FIELD = "h-control w-full rounded-md bg-input px-2 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const LABEL = "flex min-w-0 flex-col gap-1 text-xs font-semibold text-mizume-primary-foreground"
 
 const FilterSelect = ({ label, all, value, onChange, options, labels }: FilterSelectProps) => (
     <div className={LABEL}>
         <span aria-hidden="true">{label}</span>
         <AppSelect
+            size="framed"
             label={label}
             options={[{ value: "", label: all }, ...options.map((option) => ({ value: option, label: labels[option] }))]}
             value={value}
@@ -163,14 +164,13 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
             {/* Filtros: nada se pide al servidor hasta pulsar Aplicar (o Enter en el buscador) */}
             <div className="flex flex-col gap-3 border-b border-border bg-gradient-to-r from-accent/40 to-transparent px-4 py-3 @2xl:px-5 @2xl:py-4">
                 <div className="grid grid-cols-1 items-center gap-3 @3xl:grid-cols-[18rem_minmax(0,1fr)]">
-                    <div className="h-16 flex flex-col justify-center bg-mizume-fourthary p-2 rounded-2xl">
+                    <div className="h-row flex flex-col justify-center bg-mizume-fourthary p-2 rounded-2xl">
                         <div className="w-full bg-mizume-primary text-mizume-primary rounded-2xl">
                             <FilterSearch
                                 search={values.search}
                                 onFilter={onFilter}
                                 setSearch={(v) => setValue("search", v)}
                                 content="bg-input-border rounded-md p-1"
-                                inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                                 placeholder={TEXT.search}
                             />
                         </div>
@@ -181,7 +181,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
                             labels={TEXT.TAB_LABELS}
                             value={values.status}
                             onChange={(v) => setValue("status", v)}
-                            className="hidden @3xl:flex w-full flex-row h-16 items-center rounded-2xl bg-mizume-fourthary px-4 py-2"
+                            className="hidden @3xl:flex w-full flex-row h-row items-center rounded-2xl bg-mizume-fourthary px-4 py-2"
                         />
                         <BlocSelectTabs
                             tabs={TICKET_TABS}
@@ -237,7 +237,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
             {tickets.length > 0 && (
                 <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-accent/20 text-[10px] uppercase tracking-widest text-muted-foreground border-b border-border">
+                        <thead className="bg-accent/20 text-micro uppercase tracking-widest text-muted-foreground border-b border-border">
                             <tr>
                                 {TEXT.header.map((h) => <th key={h} className="px-4 xl:px-5 py-3 font-semibold whitespace-nowrap">{h}</th>)}
                             </tr>
@@ -248,8 +248,8 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
                                     <td className="px-4 xl:px-5 py-4"><TicketEntity ticket={ticket} DATA={DATA} /></td>
                                     <td className="px-4 xl:px-5 py-4"><TicketChange ticket={ticket} DATA={DATA} /></td>
                                     <td className="px-4 xl:px-5 py-4">
-                                        <p className="max-w-[12rem] truncate text-sm font-semibold text-mizume-primary-foreground">{userName(ticket)}</p>
-                                        {ticket.user && <p className="max-w-[12rem] truncate text-[11px] font-light text-mizume-primary-foreground">{ticket.user.email}</p>}
+                                        <p className="max-w-cell-sm truncate text-sm font-semibold text-mizume-primary-foreground">{userName(ticket)}</p>
+                                        {ticket.user && <p className="max-w-cell-sm truncate text-micro font-light text-mizume-primary-foreground">{ticket.user.email}</p>}
                                     </td>
                                     <td className="px-4 xl:px-5 py-4"><TicketStatusBadge status={ticket.status} DATA={DATA} /></td>
                                     <td className="px-4 xl:px-5 py-4 text-sm font-light whitespace-nowrap text-mizume-primary-foreground">{ticket.created_at}</td>
@@ -267,7 +267,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
                     <li key={ticket.id} className="flex items-center gap-3 px-4 py-3">
                         <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                             <TicketEntity ticket={ticket} DATA={DATA} />
-                            <p className="truncate text-[11px] font-light text-mizume-primary-foreground">{userName(ticket)} · {ticket.created_at}</p>
+                            <p className="truncate text-micro font-light text-mizume-primary-foreground">{userName(ticket)} · {ticket.created_at}</p>
                             <TicketChange ticket={ticket} DATA={DATA} />
                             <span><TicketStatusBadge status={ticket.status} DATA={DATA} /></span>
                         </div>

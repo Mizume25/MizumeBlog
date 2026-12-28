@@ -12,8 +12,9 @@ import { CreateMediaInput, CreateMediaOutput, MediaCreateSchema, MediaEditSchema
 import ConsentTerms from "@/components/consent-terms";
 import UnmoderatedNotice from "@/components/unmoderated-notice";
 import useConsentTerms from "@/hooks/custom/forms/use-consent-terms";
-import { forwardRef, useImperativeHandle } from "react";
+import { forwardRef, useEffect, useImperativeHandle } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
+import FormPanel from "@/components/form-panel";
 
 /**
  * @interface Propiedades comunes de create y edit
@@ -55,7 +56,7 @@ const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultV
         register,
         control,
         handleSubmit,
-        formState: { errors, submitCount },
+        formState: { errors, submitCount, dirtyFields },
         reset,
         watch,
         setError,
@@ -83,16 +84,25 @@ const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultV
         },
     }), [reset, setError, setValue]);
 
+    // Editar con otro archivo: el nombre pasa a ser el suyo, salvo que ya se haya escrito uno
+    const file = watch('image')?.[0]
+    const renames = image_url !== undefined && (isGallery || !dirtyFields.name)
+    const savedName = defaultValues?.name ?? ''
+
+    useEffect(() => {
+        if (renames) setValue('name', file ? file.name.replace(/\.[^.]*$/, '') : savedName)
+    }, [file, renames, savedName, setValue])
+
     // Preview: archivo recién elegido o, en edición, la imagen guardada
     const { coverPreview: imagePreview } = useWorkForm(watch('image'), image_url);
 
     const lang = useLangStore((l) => l.lang)
 
     return (
-        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit)}>
                 {/* break-words: al editar, la cabecera incluye el nombre del archivo, que puede no tener espacios */}
-                <h2 className="mb-10 w-fit max-w-full break-words font-bold text-xl italic border-b-2">
+                <h2 className="mb-10 w-fit max-w-full break-words font-bold text-title-section italic border-b-2">
                     {head}
                 </h2>
                 {!moderated && <UnmoderatedNotice className="-mt-6 mb-6" />}
@@ -115,13 +125,13 @@ const MediaForm = forwardRef<MediaFormHandler, MediaFormProps>(({ DATA, defaultV
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 
 })

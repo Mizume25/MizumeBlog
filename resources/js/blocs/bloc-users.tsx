@@ -24,7 +24,7 @@ import { BlocSelectTabs, BlocTabs } from "./bloc-manage-info";
 
 /* ─────────── Piezas compartidas por la vista desktop y la mobile ─────────── */
 
-const badge = "text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap"
+const badge = "text-micro font-bold px-2 py-1 rounded-full border whitespace-nowrap"
 
 const ROLE_CSS: Record<UserRoleType, string> = {
     admin: "text-mizume-tertiary-foreground bg-mizume-tertiary border-mizume-tertiary",
@@ -73,7 +73,7 @@ const UserAvatar = ({ user }: { user: BackofficeUser }) => (
 )
 
 /** Base común: mismo tamaño en todos los botones (más grande en mobile para tocar con el dedo) */
-const actionBtn = "size-9 md:size-8 p-0 shrink-0 flex items-center justify-center border border-border rounded transition-colors cursor-pointer"
+const actionBtn = "size-control-sm rounded-md shrink-0 flex items-center justify-center border border-border transition-colors cursor-pointer"
 
 /** Diálogo de edición: rol y límite de destacados. Se pinta una vez por UserActions (useId evita ids repetidos) */
 const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA_USERS_TABLE_TYPE, edit: ReturnType<typeof useBackofficeUserEdit> }) => {
@@ -180,7 +180,7 @@ const UserActions = ({ user, DATA }: { user: BackofficeUser, DATA: DATA_USERS_TA
                 onClick={() => edit.onOpenChange(true)}
                 className={`${actionBtn} bg-mizume-tertiary text-mizume-tertiary-foreground hover:bg-mizume-tertiary-foreground hover:text-mizume-tertiary hover:border-muted-foreground`}
             >
-                <Pencil size={16} aria-hidden />
+                <Pencil className="size-icon" aria-hidden />
             </Button>
             <UserEditDialog user={user} DATA={DATA} edit={edit} />
             {/* A un administrador, o a uno mismo, no se le puede banear ni borrar */}
@@ -198,7 +198,7 @@ const UserActions = ({ user, DATA }: { user: BackofficeUser, DATA: DATA_USERS_TA
                             ? "bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground hover:text-btn-success"
                             : "bg-btn-warning text-btn-warning-foreground hover:bg-btn-warning-foreground hover:text-btn-warning"} hover:border-muted-foreground`}
                     >
-                        {user.banned ? <FlagOff size={16} aria-hidden /> : <Flag size={16} aria-hidden />}
+                        {user.banned ? <FlagOff className="size-icon" aria-hidden /> : <Flag className="size-icon" aria-hidden />}
                     </Button>
                     <Button
                         type="button"
@@ -208,7 +208,7 @@ const UserActions = ({ user, DATA }: { user: BackofficeUser, DATA: DATA_USERS_TA
                         onClick={() => moderation.open("delete")}
                         className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger disabled:cursor-not-allowed disabled:opacity-50`}
                     >
-                        <Trash2 size={16} aria-hidden />
+                        <Trash2 className="size-icon" aria-hidden />
                     </Button>
                     <UserBanDialog user={user} TEXT={TEXT} moderation={moderation} />
                     <UserDeleteDialog user={user} TEXT={TEXT} moderation={moderation} />
@@ -247,14 +247,13 @@ export function InfoUsersTable({ users, lang, search, setSearch, onFilter, roleT
             <div className="grid grid-cols-2 items-center gap-3 px-4 py-3 @2xl:px-5 @2xl:py-4 @2xl:grid-cols-[16rem_minmax(0,1fr)_auto_auto] @5xl:grid-cols-[18rem_minmax(0,1fr)_auto_auto] border-b border-border bg-gradient-to-r from-accent/40 to-transparent">
 
                 {/* Buscador */}
-                <div className="col-span-2 @2xl:col-span-1 h-16 flex flex-col justify-center bg-mizume-fourthary p-2 rounded-2xl">
+                <div className="col-span-2 @2xl:col-span-1 h-row flex flex-col justify-center bg-mizume-fourthary p-2 rounded-2xl">
                     <div className="w-full bg-mizume-primary text-mizume-primary rounded-2xl">
                         <FilterSearch
                             search={search}
                             onFilter={onFilter}
                             setSearch={setSearch}
                             content="bg-input-border rounded-md p-1"
-                            inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                             placeholder={DATA.search}
                         />
                     </div>
@@ -267,7 +266,7 @@ export function InfoUsersTable({ users, lang, search, setSearch, onFilter, roleT
                         labels={DATA.TAB_LABELS}
                         value={roleTab}
                         onChange={setRoleTab}
-                        className='hidden @5xl:flex w-full flex-row h-16 items-center rounded-2xl bg-mizume-fourthary px-4 py-2'
+                        className='hidden @5xl:flex w-full flex-row h-row items-center rounded-2xl bg-mizume-fourthary px-4 py-2'
                     />
 
                     <BlocSelectTabs
@@ -298,7 +297,7 @@ export function InfoUsersTable({ users, lang, search, setSearch, onFilter, roleT
             {users.length > 0 && (
                 <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-accent/20 text-[10px] uppercase tracking-widest text-muted-foreground border-b border-border">
+                        <thead className="bg-accent/20 text-micro uppercase tracking-widest text-muted-foreground border-b border-border">
                             <tr>
                                 {DATA.header.map((p, i) => (
                                     <th
@@ -322,18 +321,18 @@ export function InfoUsersTable({ users, lang, search, setSearch, onFilter, roleT
                                                 <div className="flex items-center gap-2">
                                                     <p
                                                         title={user.name}
-                                                        className="max-w-[16rem] xl:max-w-sm truncate text-sm font-semibold capitalize text-mizume-primary-foreground"
+                                                        className="max-w-cell xl:max-w-sm truncate text-sm font-semibold capitalize text-mizume-primary-foreground"
                                                     >
                                                         {user.name}
                                                     </p>
                                                     <BannedMark user={user} DATA={DATA} />
                                                 </div>
-                                                <p title={user.email} className="max-w-[16rem] xl:max-w-sm truncate text-[11px] font-light text-mizume-primary-foreground">
+                                                <p title={user.email} className="max-w-cell xl:max-w-sm truncate text-micro font-light text-mizume-primary-foreground">
                                                     {user.email}
                                                 </p>
                                                 <div className="xl:hidden mt-1 flex flex-wrap items-center gap-2">
                                                     <VerifiedBadge user={user} DATA={DATA} />
-                                                    <p className="text-[11px] font-light text-mizume-primary-foreground">
+                                                    <p className="text-micro font-light text-mizume-primary-foreground">
                                                         {user.created_at} · {user.posts_count} posts · {featuredText(user)} {DATA.featuredInline}
                                                     </p>
                                                 </div>
@@ -388,14 +387,14 @@ export function InfoUsersTable({ users, lang, search, setSearch, onFilter, roleT
                                 <p className="min-w-0 flex-1 text-sm font-semibold capitalize text-mizume-primary-foreground truncate">{user.name}</p>
                                 <BannedMark user={user} DATA={DATA} />
                             </div>
-                            <p className="truncate text-[11px] font-light text-mizume-primary-foreground">{user.email}</p>
+                            <p className="truncate text-micro font-light text-mizume-primary-foreground">{user.email}</p>
 
                             {/* Rol + verificado */}
                             <div className="flex flex-wrap items-center gap-2">
                                 <RoleBadge user={user} DATA={DATA} />
                                 <VerifiedBadge user={user} DATA={DATA} />
                             </div>
-                            <p className="text-[11px] font-light text-mizume-primary-foreground">{featuredText(user)} {DATA.featuredInline}</p>
+                            <p className="text-micro font-light text-mizume-primary-foreground">{featuredText(user)} {DATA.featuredInline}</p>
                         </div>
 
                         {/* Acciones: en pantallas muy estrechas bajan en columna */}

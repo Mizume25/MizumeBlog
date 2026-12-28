@@ -16,8 +16,9 @@ import { BlogLayout } from "@/layouts/app"
 import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
 import { RequestRoleProps } from "@/types/custom/editor-request-types"
+import FormPanel from "@/components/form-panel"
 
-const BTN = "inline-flex items-center justify-center rounded-md bg-mizume-tertiary px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+const BTN = "min-h-control inline-flex items-center justify-center rounded-md bg-mizume-tertiary px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
 
 function RequestRole({ state, sent_at, retry_at, reply, editorLeft, limits }: RequestRoleProps) {
 
@@ -52,7 +53,7 @@ function RequestRole({ state, sent_at, retry_at, reply, editorLeft, limits }: Re
     <BlogLayout routes={routes}>
       <Head title={BREADCRUMBS[lang].request_role} />
 
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-lg border border-border/50 bg-secondary p-4 text-secondary-foreground shadow-lg sm:p-8">
+      <FormPanel className="flex max-w-3xl flex-col gap-6">
         <div className="flex flex-col gap-3">
           <h1 className="form_title">{DATA.form.title}</h1>
           <p className="text-sm">{DATA.form.intro}</p>
@@ -102,7 +103,7 @@ function RequestRole({ state, sent_at, retry_at, reply, editorLeft, limits }: Re
             )}
           </div>
         )}
-      </div>
+      </FormPanel>
     </BlogLayout>
   )
 }

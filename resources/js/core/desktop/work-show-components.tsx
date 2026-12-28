@@ -154,7 +154,7 @@ export const PostsList = ({ paginated, lang, DATA, work }: PostsListProps) => {
                     current={paginated.current_page}
                     last={paginated.last_page}
                     labels={PaginatedText[lang]}
-                    classBTN='rounded-full border-2 border-mizume-primary-foreground bg-mizume-primary text-mizume-primary-foreground px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
+                    classBTN='inline-flex min-h-control-sm items-center justify-center rounded-md border-2 border-mizume-primary-foreground bg-mizume-primary text-mizume-primary-foreground px-4 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
                     spanClass='text-sm font-bold text-mizume-secondary-foreground'
                 />
             </div>
@@ -222,7 +222,6 @@ export const PostsFilterHeader = ({ search, setSearch, onFilter, onReset, orderB
                         onFilter={onFilter}
                         setSearch={setSearch}
                         content="bg-input-border rounded-md p-1"
-                        inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                         placeholder={DATA.search.placeholder}
                     />
                 </BlocLabel>
@@ -240,11 +239,11 @@ export const PostsFilterHeader = ({ search, setSearch, onFilter, onReset, orderB
 
                 {/* Acciones */}
                 <div className='@xl:col-span-2 @5xl:col-span-3 flex flex-col @md:flex-row @5xl:flex-col gap-2 justify-center *:min-w-0 @md:*:flex-1 @5xl:*:flex-none'>
-                    <UIButton className="bg-btn-success text-btn-success-foreground cursor-pointer text-md py-6" onClick={onFilter}>
+                    <UIButton className="h-control-lg rounded-md bg-btn-success text-btn-success-foreground cursor-pointer text-base" onClick={onFilter}>
                         <FilterIcon />
                         {DATA.apply}
                     </UIButton>
-                    <UIButton variant={"ghost"} className="bg-btn-danger text-btn-danger-foreground cursor-pointer text-md py-6" onClick={onReset}>
+                    <UIButton variant={"ghost"} className="h-control-lg bg-btn-danger text-btn-danger-foreground cursor-pointer text-base" onClick={onReset}>
                         <RotateCcw />
                         {DATA.reset}
                     </UIButton>
@@ -392,7 +391,7 @@ export const BlocBack = ({ text, href, className, compact = false }: BlocBackPro
                     compact ? 'px-0' : 'px-6',
                 )}
             >
-                <ArrowLeft className='size-4 shrink-0' />
+                <ArrowLeft className='size-icon shrink-0' />
                 {!compact && text}
             </Link>
         </div>
@@ -419,21 +418,21 @@ interface PostTabsBarProps {
 
 /**
  * Datos del post junto a las pestañas: título arriba, fecha · autor debajo.
- * Cabe en h-16 para no romper la alineación con WorkShowAsideHeader (h-24).
+ * Cabe en h-row para no romper la alineación con WorkShowAsideHeader (h-24).
  */
 const PostTabsInfo = ({ post }: { post: PostRecord }) => {
     return (
-        <div className="flex h-16 min-w-0 flex-col justify-center gap-1 rounded-2xl bg-mizume-fourthary px-4 py-2 @xl:flex-1">
+        <div className="flex h-row min-w-0 flex-col justify-center gap-1 rounded-2xl bg-mizume-fourthary px-4 py-2 @xl:flex-1">
             {/* truncate + title: los títulos largos no rompen el layout y se leen al pasar el ratón */}
             <h1 className="title truncate text-base" title={post.title}>{post.title}</h1>
 
             <div className="flex min-w-0 flex-row items-center gap-3 text-header-muted">
                 <span className="flex shrink-0 items-center gap-1 whitespace-nowrap">
-                    <Calendar className="size-3.5" />
+                    <Calendar className="size-icon-sm" />
                     {post.publish_date}
                 </span>
                 <span className="flex min-w-0 items-center gap-1">
-                    <UserCircle2 className="size-3.5 shrink-0" />
+                    <UserCircle2 className="size-icon-sm shrink-0" />
                     <span className="truncate" title={post.user.name}>{post.user.name}</span>
                 </span>
             </div>
@@ -454,9 +453,9 @@ const PostTabsBar = ({ active, onTab, DATA, post }: PostTabsBarProps) => {
                 {post && <PostTabsInfo post={post} />}
 
                 <div className="flex min-w-0 flex-row items-center gap-4 @xl:flex-1">
-                    <BlocTabs tabs={DATA.postManage.POST_TABS} labels={DATA.postManage.TAB_LABELS} value={active} onChange={onTab} className='hidden @3xl:flex flex-1 h-16 items-center justify-center rounded-2xl bg-mizume-fourthary px-8 py-2' />
+                    <BlocTabs tabs={DATA.postManage.POST_TABS} labels={DATA.postManage.TAB_LABELS} value={active} onChange={onTab} className='hidden @3xl:flex flex-1 h-row items-center justify-center rounded-2xl bg-mizume-fourthary px-8 py-2' />
 
-                    <BlocTabsSelect tab={active} onTab={onTab} DATA={DATA} className='@3xl:hidden flex flex-1 h-16 items-center rounded-2xl bg-mizume-fourthary px-4 py-2' />
+                    <BlocTabsSelect tab={active} onTab={onTab} DATA={DATA} className='@3xl:hidden flex flex-1 h-row items-center rounded-2xl bg-mizume-fourthary px-4 py-2' />
 
                     {/* En móvil es la única forma de abrir el aside: la card (donde estaba) queda oculta */}
                     {active === "posts" && (
@@ -489,7 +488,7 @@ interface WorkShowAsideHeaderProps {
 
 /**
  * Hueco encima del aside (misma fila que WorkShowTabsBar, solo lg+).
- * Misma altura que la barra de pestañas: pt-4 + p-4 + h-16 = h-24.
+ * Misma altura que la barra de pestañas: pt-4 + p-4 + h-row = h-24.
  */
 export const WorkShowAsideHeader = ({ show, children }: WorkShowAsideHeaderProps) => {
     return (
@@ -588,7 +587,7 @@ const WorkGroups = ({ groups, workId, TEXT }: {
                 <div key={group.id} className="flex min-w-0 gap-4">
                     {group.cover_url && <img src={group.cover_url} alt="" loading="lazy" className="aspect-2/3 w-20 shrink-0 self-start rounded-lg object-cover" />}
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <h2 className="border-b-2 text-lg font-bold italic">
+                    <h2 className="border-b-2 text-title-block font-bold italic">
                         {/* El segundo grupo siempre es un universo; el primero, si contiene series */}
                         {index > 0 || group.series.length > 0 ? TEXT.universe : TEXT.series}:{" "}
                         <Link href={route('works.index', { series: group.id })} className="underline underline-offset-4 hover-tint">{group.name}</Link>
@@ -698,7 +697,7 @@ const WorkFacts = ({ work }: { work: WorkRecord }) => {
     )
 }
 
-const HEADER_LINK = "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const HEADER_LINK = "min-h-control-sm inline-flex items-center gap-1.5 rounded-md px-3 text-sm font-bold transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Publicadas, lectores y la más reciente */
 const WorkCommunityCard = ({ community, DATA }: { community: WorkCommunity, DATA: DATA_WORK_SHOW_TYPE }) => {
@@ -711,7 +710,7 @@ const WorkCommunityCard = ({ community, DATA }: { community: WorkCommunity, DATA
 
     return (
         <section aria-label={TEXT.community} className="xl:col-span-2 flex flex-col gap-3 rounded-2xl bg-mizume-primary p-4 text-mizume-primary-foreground">
-            <h2 className="text-lg font-bold italic border-b-2">{TEXT.community}</h2>
+            <h2 className="text-title-block font-bold italic border-b-2">{TEXT.community}</h2>
             <dl className="grid grid-cols-2 gap-3">
                 {stats.map(({ label, value, icon: Icon }) => (
                     <div key={label} className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
@@ -725,7 +724,7 @@ const WorkCommunityCard = ({ community, DATA }: { community: WorkCommunity, DATA
             </dl>
             {community.last ? (
                 <p className="flex flex-wrap items-center gap-x-2 text-sm">
-                    <Calendar aria-hidden className="size-4 shrink-0" />
+                    <Calendar aria-hidden className="size-icon shrink-0" />
                     <span className="font-bold">{TEXT.last}:</span>
                     <Link href={community.last.url} prefetch className="underline underline-offset-2 hover-tint">
                         {community.last.date}{community.last.user && ` ${TEXT.by} ${community.last.user}`}
@@ -753,12 +752,12 @@ const WorkAuthorsLinks = ({ work, DATA }: { work: WorkRecord, DATA: DATA_WORK_SH
                         {/* Autor con obras para adultos que quien mira no puede ver: su nombre, sin enlace a su ficha */}
                         {author.restricted ? (
                             <span className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground cursor-default")}>
-                                <UserCircle2 aria-hidden className="size-4" />
+                                <UserCircle2 aria-hidden className="size-icon" />
                                 {authorName(author)}
                             </span>
                         ) : (
                             <Link href={route('authors.show', author.slug)} prefetch className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground")}>
-                                <UserCircle2 aria-hidden className="size-4" />
+                                <UserCircle2 aria-hidden className="size-icon" />
                                 {authorName(author)}
                             </Link>
                         )}
@@ -803,17 +802,17 @@ const WorkContextAction = ({ role, ownPost, workSlug, seriesId, DATA }: WorkCont
             <p className="text-sm opacity-90">{action.text}</p>
             <div className="flex flex-wrap gap-2">
                 <Link href={action.href} className={cn(HEADER_LINK, "bg-mizume-fourthary text-mizume-fourthary-foreground")}>
-                    <Icon aria-hidden className="size-4" />
+                    <Icon aria-hidden className="size-icon" />
                     {action.link}
                 </Link>
                 {canEdit && (
                     <>
                         <Link href={route('panel.works.edit', workSlug)} className={cn(HEADER_LINK, "bg-mizume-tertiary text-mizume-tertiary-foreground")}>
-                            <Pencil aria-hidden className="size-4" />
+                            <Pencil aria-hidden className="size-icon" />
                             {TEXT.edit}
                         </Link>
                         <Link href={seriesId ? route('panel.series.edit', seriesId) : route('panel.series.create')} className={cn(HEADER_LINK, "bg-mizume-secondary text-mizume-secondary-foreground")}>
-                            <Library aria-hidden className="size-4" />
+                            <Library aria-hidden className="size-icon" />
                             {seriesId ? TEXT.series.edit : TEXT.series.create}
                         </Link>
                     </>
@@ -844,9 +843,8 @@ export const BlocTabsSelect = ({ tab, onTab, DATA, className }: BlocTabsSelectPr
                 options={DATA.postManage.POST_TABS.map((key) => ({ value: key, label: LABELS[key] }))}
                 value={tab}
                 onChange={onTab}
-                size="sm"
                 className="w-full"
-                triggerClassName="h-10"
+                triggerClassName="text-sm"
             />
         </div>
     )
@@ -900,7 +898,7 @@ export const EditorVersions = ({ locales, current, onSelect, loading, T }: Edito
                     aria-pressed={active}
                     title={label}
                     className={cn(
-                        "flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-bold uppercase transition-colors cursor-pointer",
+                        "min-h-control-sm flex items-center gap-1 rounded-md border px-3 text-xs font-bold uppercase transition-colors cursor-pointer",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60",
                         active
                             ? "border-mizume-tertiary bg-mizume-tertiary text-mizume-tertiary-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
@@ -909,7 +907,7 @@ export const EditorVersions = ({ locales, current, onSelect, loading, T }: Edito
                                 : "border-dashed border-btn-success text-btn-success hover:bg-btn-success hover:text-btn-success-foreground",
                     )}
                 >
-                    {!exists && <Plus size={12} strokeWidth={3} aria-hidden="true" />}
+                    {!exists && <Plus className="size-icon-sm" strokeWidth={3} aria-hidden="true" />}
                     {code}
                     <span className="sr-only">: {label}</span>
                 </button>

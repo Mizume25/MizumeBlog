@@ -1,5 +1,5 @@
 import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { PROFILE_DATA } from '@/constants/profile-constants';
 import { cn } from '@/lib/utils';
@@ -28,19 +28,17 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                 <aside className="w-full max-w-xl lg:w-48 ">
                     <nav className="flex flex-col space-y-1 space-x-0">
                         {items.map((item) => (
-                            <Button
+                            <Link
                                 key={item.url}
-                                size="sm"
-                                variant="ghost"
-                              
-                                className={cn('w-full justify-start', {
+                                href={item.url}
+                                prefetch
+                                aria-current={currentPath === item.url ? 'page' : undefined}
+                                className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'w-full justify-start', {
                                     'bg-muted': currentPath === item.url,
                                 })}
                             >
-                                <Link href={item.url} prefetch classID=''>
-                                    {item.title}
-                                </Link>
-                            </Button>
+                                {item.title}
+                            </Link>
                         ))}
                     </nav>
                 </aside>

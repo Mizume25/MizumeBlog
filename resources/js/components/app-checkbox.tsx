@@ -22,7 +22,7 @@ export default function AppCheckbox({ checked, onChange, className, ...props }: 
                 className,
             )}
         >
-            <CheckboxIndicator className="size-3.5" />
+            <CheckboxIndicator className="size-icon-sm" />
         </Checkbox>
     )
 }

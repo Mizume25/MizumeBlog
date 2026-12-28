@@ -21,6 +21,7 @@ import { SeriesOption, WorkLocal } from "@/types/definitions"
 import { Plus } from "lucide-react"
 import { forwardRef, useImperativeHandle, useMemo } from "react"
 import { SubmitHandler, useFieldArray, useForm } from "react-hook-form"
+import FormPanel from "@/components/form-panel"
 
 /** Igual que Series::MAX_SERIES */
 const MAX_SERIES = 20
@@ -100,7 +101,7 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
     }
 
     return (
-        <div className="mx-auto h-full w-full max-w-7xl rounded-lg border border-border/50 bg-secondary p-4 text-secondary-foreground shadow-lg sm:p-8">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
                 <div className="mb-4 flex w-full flex-row flex-wrap items-center justify-between gap-4">
                     <h2 className="form_title min-w-0 break-words">{head}</h2>
@@ -138,9 +139,9 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                         <button
                             type="button"
                             onClick={() => append(emptyItem())}
-                            className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-mizume-fourthary px-4 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                            className="min-h-control flex cursor-pointer items-center justify-center gap-2 rounded-md bg-mizume-fourthary px-4 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                         >
-                            <Plus className="size-4" aria-hidden="true" /> {T.add}
+                            <Plus className="size-icon" aria-hidden="true" /> {T.add}
                         </button>
                         {loose.length > 0 && (
                             <SearchSelect label={T.addExisting} labelClass="text-sm font-bold" options={loose.map(({ id, name }) => ({ id, name }))} value={null} onChange={addExisting} TEXT={DATA.existing} className="flex-1" />
@@ -157,7 +158,7 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="cursor-pointer rounded-md bg-mizume-tertiary px-6 py-2 font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="cursor-pointer rounded-md bg-mizume-tertiary px-6 font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? T.processing : submitLabel}
                     </Button>
@@ -166,14 +167,14 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                             type="button"
                             onClick={onDelete}
                             disabled={processing}
-                            className="cursor-pointer rounded-md bg-btn-danger px-6 py-2 font-bold text-btn-danger-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="cursor-pointer rounded-md bg-btn-danger px-6 font-bold text-btn-danger-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>
                     )}
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 })
 

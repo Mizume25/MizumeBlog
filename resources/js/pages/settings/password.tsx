@@ -25,6 +25,8 @@ export default function Password() {
         password_confirmation: '',
     });
 
+    const changed = Object.values(data).some((value) => value !== '');
+
     const updatePassword: FormEventHandler = (e) => {
         e.preventDefault();
 
@@ -118,8 +120,8 @@ export default function Password() {
                         </div>
 
                         <div className="flex items-center gap-4">
-                            <Button type="submit" disabled={processing}
-                                className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
+                            <Button type="submit" disabled={processing || !changed}
+                                className='rounded-md bg-mizume-tertiary text-mizume-tertiary-foreground cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
                             >{DATA.password.actions.save}</Button>
 
                             <Transition

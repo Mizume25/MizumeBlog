@@ -10,6 +10,7 @@ import { BlogLayout } from '@/layouts/app';
 import AuthLayout from '@/layouts/auth-layout';
 import { useLangStore } from '@/store/lang-store';
 import { Route } from '@/types';
+import AuthPanel from '@/components/auth-panel';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     const lang = useLangStore((l) => l.lang);
@@ -30,11 +31,11 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 <Head title={DATA.title} />
 
                 {/* La misma tarjeta marrón que el resto de vistas de auth */}
-                <div className="w-full rounded-xl border border-border/50 bg-mizume-secondary p-4 text-center text-mizume-secondary-foreground shadow-lg sm:p-8">
+                <AuthPanel className="max-w-none text-center">
 
-                    <MailCheck className="mx-auto mb-4 h-12 w-12 text-green-400" />
+                    <MailCheck className="mx-auto mb-4 size-12 text-green-400" />
 
-                    <h2 className="mb-2 text-xl font-bold text-white">{DATA.heading}</h2>
+                    <h2 className="mb-2 text-title-section font-bold text-white">{DATA.heading}</h2>
                     <p className="mb-6 text-sm opacity-85">
                         {DATA.text}
                     </p>
@@ -47,7 +48,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
                     <form onSubmit={submit} className="space-y-4">
                         <Button type="submit" disabled={processing} variant="secondary" className="w-full">
-                            {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                            {processing && <LoaderCircle className="size-icon animate-spin" />}
                             {DATA.submit}
                         </Button>
 
@@ -55,7 +56,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             {DATA.logout}
                         </TextLink>
                     </form>
-                </div>
+                </AuthPanel>
 
             </AuthLayout>
         </BlogLayout>

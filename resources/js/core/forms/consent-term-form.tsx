@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ListOrdered, ScrollText } from "lucide-react";
 import { forwardRef, useImperativeHandle } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
+import FormPanel from "@/components/form-panel";
 
 const FIELD_CLASS = "flex flex-col gap-2"
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
@@ -77,7 +78,7 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
     }), [reset, setError]);
 
     return (
-        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="w-full flex flex-row flex-wrap justify-between items-center gap-4 mb-10">
                     <h2 className="form_title">
@@ -163,7 +164,7 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -173,14 +174,14 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                             onClick={onDelete}
                             disabled={processing}
                             aria-busy={processing}
-                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 font-bold text-btn-danger-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {DATA.delete.label}
                         </Button>
                     )}
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 
 })

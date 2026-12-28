@@ -24,7 +24,7 @@ type ConfirmState = ReturnType<typeof useWorkCsv>["confirm"]
 type UploadState = ReturnType<typeof useWorkCsv>["upload"]
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
+const BUTTON = `min-h-control inline-flex items-center justify-center rounded-md px-4 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
 const PRIMARY = `${BUTTON} bg-mizume-tertiary text-mizume-tertiary-foreground`
 const SECONDARY = `${BUTTON} border border-border bg-secondary text-secondary-foreground`
 const LABEL = "text-xs font-bold uppercase tracking-wide opacity-85"
@@ -35,12 +35,12 @@ export function WorkCsvButton({ lang, maxRows, template }: { lang: Lang, maxRows
     const [open, setOpen] = useState(false)
 
     return (
-        <div className="mx-auto mb-6 flex w-full max-w-7xl flex-col items-start justify-between gap-3 rounded-lg border border-border/50 bg-secondary p-4 text-secondary-foreground sm:flex-row sm:items-center">
+        <div className="mx-auto mb-6 flex w-full max-w-page flex-col items-start justify-between gap-3 rounded-lg border border-border/50 bg-secondary p-4 text-secondary-foreground sm:flex-row sm:items-center">
             <p className="text-sm opacity-80">{T.open_hint}</p>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <TemplateLink T={T} href={template} />
                 <button type="button" onClick={() => setOpen(true)} className={`${PRIMARY} inline-flex items-center gap-2`}>
-                    <FileSpreadsheet className="size-4" aria-hidden="true" />
+                    <FileSpreadsheet className="size-icon" aria-hidden="true" />
                     {T.open}
                 </button>
             </div>
@@ -64,17 +64,17 @@ function WorkCsvDialog({ lang, maxRows, template, onClose }: { lang: Lang, maxRo
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
         >
             <Modal className="w-full max-w-5xl">
-                <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
+                <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-panel text-popover-foreground shadow-xl outline-none">
                     <div className="flex items-center justify-between gap-4">
-                        <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
+                        <Heading slot="title" className="text-title-block font-bold">{T.title}</Heading>
                         <button type="button" onClick={onClose} disabled={busy} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
-                            <X className="size-5" aria-hidden="true" />
+                            <X className="size-icon-lg" aria-hidden="true" />
                         </button>
                     </div>
 
                     {error && (
                         <p role="alert" className="flex items-start gap-2 rounded-md border border-btn-danger/40 bg-btn-danger/10 p-3 text-sm">
-                            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                            <TriangleAlert className="mt-0.5 size-icon shrink-0" aria-hidden="true" />
                             {error}
                         </p>
                     )}
@@ -124,7 +124,7 @@ function UploadStep({ T, upload, maxRows, template }: { T: Texts, upload: Upload
             <details className="group rounded-lg border border-border/60">
                 <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-4 py-3 font-bold hover-tint ${FOCUS_RING}`}>
                     {T.upload.help}
-                    <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                    <ChevronDown className="size-icon-lg shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <div className="flex flex-col gap-3 px-4 pb-4 text-sm">
                     <ul className="flex list-disc flex-col gap-1 pl-5 opacity-90">
@@ -155,7 +155,7 @@ function PreviewStep({ T, lang, preview, confirm }: { T: Texts, lang: Lang, prev
     return (
         <form onSubmit={confirm.onImport} className="flex flex-col gap-4">
             <button type="button" onClick={confirm.onBack} disabled={confirm.processing} className={`${SECONDARY} inline-flex w-fit items-center gap-2`}>
-                <ArrowLeft className="size-4" aria-hidden="true" />
+                <ArrowLeft className="size-icon" aria-hidden="true" />
                 {T.preview.back}
             </button>
 
@@ -223,7 +223,7 @@ function CsvRow({ T, lang, row }: { T: Texts, lang: Lang, row: CsvWorkRow }) {
 
             {row.duplicates.length > 0 && (
                 <p className="flex items-start gap-1.5 text-xs font-bold">
-                    <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-btn-warning" aria-hidden="true" />
+                    <TriangleAlert className="mt-0.5 size-icon-sm shrink-0 text-btn-warning" aria-hidden="true" />
                     {T.preview.similar}: {row.duplicates.join(", ")}
                 </p>
             )}
@@ -246,7 +246,7 @@ function CsvRow({ T, lang, row }: { T: Texts, lang: Lang, row: CsvWorkRow }) {
 function TemplateLink({ T, href }: { T: Texts, href: string }) {
     return (
         <a href={href} download="Plantilla.csv" className={`${SECONDARY} inline-flex items-center gap-2`}>
-            <Download className="size-4" aria-hidden="true" />
+            <Download className="size-icon" aria-hidden="true" />
             {T.upload.template}
         </a>
     )
@@ -278,7 +278,7 @@ function Note({ tone, children }: { tone: "danger" | "warning", children: ReactN
             "flex items-start gap-2 rounded-md border p-3 text-sm",
             tone === "danger" ? "border-btn-danger/40 bg-btn-danger/10" : "border-yellow-500/50 bg-yellow-500/10",
         )}>
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <TriangleAlert className="mt-0.5 size-icon shrink-0" aria-hidden="true" />
             {children}
         </p>
     )

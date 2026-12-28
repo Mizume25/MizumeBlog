@@ -16,6 +16,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Models\Work;
 use App\Services\MarkdownService;
+use App\Services\PostGalleryService;
 use App\Services\RevisionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,7 @@ class MediaLibraryController extends Controller
 {
     use SharesConsentTerms;
 
-    public function __construct(private RevisionService $revisions) {}
+    public function __construct(private RevisionService $revisions, private PostGalleryService $gallery) {}
 
     /**
      * Mediateca en JSON, para elegir una imagen sin salir de la página (editor de posts).
@@ -92,7 +93,8 @@ class MediaLibraryController extends Controller
      * sin archivo, se mantiene el actual.
      *
      * - Portada / foto de autor: sus datos dejan un ticket de la imagen; un archivo nuevo, el de su ficha.
-     * - Galería (de un post) y sin usar: sin tickets. El archivo nuevo hereda el nombre y la posición del anterior.
+     * - Galería (de un post) y sin usar: sin tickets. El archivo nuevo hereda la posición del anterior;
+     *   en una galería toma además su propio nombre, y el contenido del post pasa a citarlo.
      */
     public function update(UpdateMedia $request, Media $media): RedirectResponse
     {
@@ -102,6 +104,9 @@ class MediaLibraryController extends Controller
         $data['name'] = $name;
 
         match (true) {
+            $file !== null && $media->collection_name === MediaType::Gallery->value =>
+                $name = DB::transaction(fn() => $this->gallery->replace($media, $file, $this->properties($data)))->name,
+
             ! $media->belongsToEntity() => DB::transaction(fn() => $file
                 ? $this->replaceFile($media, $file, $data)
                 : $this->fillDetails($media, $data)->save()),
@@ -121,16 +126,21 @@ class MediaLibraryController extends Controller
 
     private function upload(Work|Author|Post|User $owner, string $collection, UploadedFile $file, array $data): Media
     {
-        $upload = $owner->addMedia($file)->withCustomProperties([
-            ...Media::creditProperties($data['credit']['artist'] ?? null, $data['credit']['social'] ?? null),
-            ...Media::altProperties($data['alt'] ?? null),
-        ]);
+        $upload = $owner->addMedia($file)->withCustomProperties($this->properties($data));
 
         if (filled($data['name'] ?? null)) {
             $upload->usingName($data['name']);
         }
 
         return $upload->toMediaCollection($collection);
+    }
+
+    private function properties(array $data): array
+    {
+        return [
+            ...Media::creditProperties($data['credit']['artist'] ?? null, $data['credit']['social'] ?? null),
+            ...Media::altProperties($data['alt'] ?? null),
+        ];
     }
 
     /** El recorte no se hereda: era de la imagen anterior */

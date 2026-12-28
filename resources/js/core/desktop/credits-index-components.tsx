@@ -10,7 +10,7 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 /** Deja claro que son menciones, no patrocinios */
 export const CreditsNotice = ({ notice }: { notice: DATA_CREDITS_INDEX_TYPE["notice"] }) => (
     <aside className="flex items-start gap-3 rounded-2xl bg-card p-4 text-card-foreground sm:p-5">
-        <Info aria-hidden className="mt-0.5 size-5 shrink-0" />
+        <Info aria-hidden className="mt-0.5 size-icon-lg shrink-0" />
         <div className="min-w-0 space-y-1 text-sm leading-relaxed">
             <h2 className="text-base font-extrabold">{notice.title}</h2>
             <p>{notice.text}</p>
@@ -47,7 +47,7 @@ export const CreditsGrid = ({ data }: { data: DATA_CREDITS_INDEX_TYPE }) => (
                     </span>
                     <span className="text-sm leading-relaxed">{data.items[id].text}</span>
                     <span className="mt-auto flex items-center gap-2 border-t border-current/15 pt-3 text-sm font-bold">
-                        <ExternalLink aria-hidden className="size-4 shrink-0" />
+                        <ExternalLink aria-hidden className="size-icon shrink-0" />
                         {data.visit}
                         <span className="sr-only">{data.newTab}</span>
                     </span>

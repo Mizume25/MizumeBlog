@@ -37,7 +37,7 @@ export const LegalNoticeBanner = ({ notices, lang }: { notices: LegalNotice[], l
 
     return (
         <aside className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-mizume-fourthary px-4 py-3 text-sm text-mizume-fourthary-foreground">
-            <Megaphone className="size-5 shrink-0" aria-hidden="true" />
+            <Megaphone className="size-icon-lg shrink-0" aria-hidden="true" />
             <span className="font-bold">{TEXT[lang].changed}</span>
             {notices.map(({ code, title }) => (
                 <HelpLink key={code} href={route("legality.show", code)} className={`rounded font-semibold underline underline-offset-2 hover-tint ${FOCUS_RING}`}>{title}</HelpLink>
@@ -75,7 +75,7 @@ export const LegalAnnounceIconButton = ({ postId, title, until, lang }: { postId
                 ? "bg-mizume-tertiary text-mizume-tertiary-foreground hover-tint"
                 : "bg-mizume-fourthary text-mizume-fourthary-foreground hover-tint [--tint:10%]"}`}
         >
-            <Megaphone size={16} aria-hidden="true" />
+            <Megaphone className="size-icon" aria-hidden="true" />
         </button>
     )
 }
@@ -97,9 +97,9 @@ export const LegalAnnounceButton = ({ postId, until, lang }: { postId: number, u
                 type="button"
                 onClick={toggle}
                 disabled={processing}
-                className={`inline-flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer hover-tint disabled:cursor-wait disabled:opacity-60 ${FOCUS_RING}`}
+                className={`min-h-control inline-flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 font-bold text-mizume-tertiary-foreground cursor-pointer hover-tint disabled:cursor-wait disabled:opacity-60 ${FOCUS_RING}`}
             >
-                <Megaphone className="size-4" aria-hidden="true" />
+                <Megaphone className="size-icon" aria-hidden="true" />
                 {until ? T.remove : T.announce}
             </button>
         </div>

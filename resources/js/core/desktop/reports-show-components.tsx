@@ -52,12 +52,12 @@ export const ReportTargetsCard = ({ report, DATA }: Omit<ReportCardProps, "lang"
 
     return (
         <Section title={TEXT.posts}>
-            {report.posts.length === 0 ? <BlocTurtleMessage status="dead" text={TEXT.noPosts} className="p-2" imageClassName="h-20 w-20" /> : (
+            {report.posts.length === 0 ? <BlocTurtleMessage status="dead" text={TEXT.noPosts} className="p-2" size="sm" /> : (
                 <ul className="flex flex-col gap-2">{report.posts.map((post) => <PostRow key={post.id} post={post} DATA={DATA} />)}</ul>
             )}
 
             <h3 className="mt-2 font-bold">{TEXT.media} ({mediaTotal})</h3>
-            {mediaTotal === 0 && <BlocTurtleMessage status="dead" text={TEXT.noMedia} className="p-2" imageClassName="h-20 w-20" />}
+            {mediaTotal === 0 && <BlocTurtleMessage status="dead" text={TEXT.noMedia} className="p-2" size="sm" />}
             {report.media.length > 0 && (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {report.media.map((m) => <MediaTile key={m.id} media={m} DATA={DATA} />)}
@@ -168,17 +168,17 @@ export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutio
                     type="button"
                     disabled={processing}
                     onClick={() => close("resolve", confirm(TEXT.confirmResolve, TEXT.resolve))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-control-lg rounded-md flex cursor-pointer items-center justify-center gap-2 bg-btn-success font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <Check aria-hidden className="size-5" />{TEXT.resolve}
+                    <Check aria-hidden className="size-icon-lg" />{TEXT.resolve}
                 </button>
                 <button
                     type="button"
                     disabled={processing}
                     onClick={() => close("reject", confirm(TEXT.confirmReject, TEXT.reject))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-danger font-bold text-btn-danger-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-control-lg rounded-md flex cursor-pointer items-center justify-center gap-2 bg-btn-danger font-bold text-btn-danger-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <X aria-hidden className="size-5" />{TEXT.reject}
+                    <X aria-hidden className="size-icon-lg" />{TEXT.reject}
                 </button>
             </div>
         </Section>

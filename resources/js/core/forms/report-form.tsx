@@ -67,7 +67,7 @@ const ReportForm = forwardRef<ReportFormHandler, ReportFormComponentProps>(({ DA
                     type="submit"
                     disabled={processing}
                     aria-busy={processing}
-                    className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                    className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                 >
                     {processing ? DATA.submit.processing : DATA.submit.label}
                 </Button>

@@ -15,7 +15,7 @@ import ReactCrop, { centerCrop, makeAspectCrop, type PercentCrop } from "react-i
 import "react-image-crop/dist/ReactCrop.css"
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint ${FOCUS_RING}`
+const BUTTON = `min-h-control inline-flex items-center justify-center gap-2 rounded-md px-3 text-sm font-bold cursor-pointer transition-colors hover-tint ${FOCUS_RING}`
 
 const FULL: PercentCrop = { unit: "%", x: 0, y: 0, width: 100, height: 100 }
 
@@ -86,11 +86,11 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
 
     return (
         // El scroll va aquí y no en el marco: taparía sus esquinas redondeadas
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:p-6">
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-panel">
             <div className="flex items-center justify-between gap-4">
-                <Heading slot="title" className="min-w-0 truncate text-lg font-bold">{T.title(name)}</Heading>
+                <Heading slot="title" className="min-w-0 truncate text-title-block font-bold">{T.title(name)}</Heading>
                 <button type="button" onClick={onClose} aria-label={T.cancel} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
-                    <X className="size-5" aria-hidden="true" />
+                    <X className="size-icon-lg" aria-hidden="true" />
                 </button>
             </div>
 
@@ -137,10 +137,10 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
 
             <div className="flex flex-row flex-wrap justify-end gap-2">
                 <button type="button" onClick={() => { setAspect(null); setCrop(FULL) }} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
-                    <Maximize size={16} aria-hidden="true" /> {T.full}
+                    <Maximize className="size-icon" aria-hidden="true" /> {T.full}
                 </button>
                 <button type="button" onClick={apply} className={`${BUTTON} bg-btn-success text-btn-success-foreground`}>
-                    <Check size={16} aria-hidden="true" /> {T.apply}
+                    <Check className="size-icon" aria-hidden="true" /> {T.apply}
                 </button>
             </div>
         </div>

@@ -22,7 +22,7 @@ import { ReactNode, useState } from "react"
 import { Control, useController } from "react-hook-form"
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const TRIGGER = `flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`
+const TRIGGER = `min-h-control-sm flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`
 
 const WORK_PROPS = ['works', 'workTags', 'workSeries']
 const AUTHOR_PROPS = ['authors']
@@ -72,18 +72,18 @@ export const PostArticleField = ({ T, control, initialWork = null, initialAuthor
         <div className="w-full col-span-full flex flex-col gap-4 rounded-xl border-2 border-mizume-secondary bg-mizume-primary p-5 text-mizume-primary-foreground">
             <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 pb-1">
-                    <h3 className="flex items-center gap-2 text-xl font-bold italic">
-                        <Feather className="size-5" aria-hidden="true" />
+                    <h3 className="flex items-center gap-2 text-title-section font-bold italic">
+                        <Feather className="size-icon-lg" aria-hidden="true" />
                         {T.title}
                         <RequiredMark note="required" />
                     </h3>
                     {!fixed && <div className="flex flex-wrap gap-2">
                         <WorkPickerDialog T={T} selected={work} onChoose={chooseWork}>
-                            <BookOpen className="size-4" aria-hidden="true" />
+                            <BookOpen className="size-icon" aria-hidden="true" />
                             {work ? T.change : T.work}
                         </WorkPickerDialog>
                         {!editing && <AuthorPickerDialog T={T} selected={author} onChoose={chooseAuthor}>
-                            <UserRound className="size-4" aria-hidden="true" />
+                            <UserRound className="size-icon" aria-hidden="true" />
                             {author ? T.change : T.author}
                         </AuthorPickerDialog>}
                     </div>}
@@ -111,7 +111,7 @@ export const PostArticleField = ({ T, control, initialWork = null, initialAuthor
                         aria-label={T.remove}
                         className={`rounded-full bg-black/70 p-1.5 text-white cursor-pointer transition-colors hover:bg-btn-danger ${FOCUS_RING}`}
                     >
-                        <X className="size-4" aria-hidden="true" />
+                        <X className="size-icon" aria-hidden="true" />
                     </button>}
                 </div>
             ) : (
@@ -168,7 +168,7 @@ const WorkPickerDialog = ({ T, selected, onChoose, children }: PickerDialogProps
                             <Button
                                 type="button"
                                 disabled={selectWork === null}
-                                className="col-span-full w-full bg-mizume-tertiary text-mizume-tertiary-foreground cursor-pointer text-md py-6"
+                                className="h-control-lg rounded-md col-span-full w-full bg-mizume-tertiary text-mizume-tertiary-foreground cursor-pointer text-base"
                                 onClick={() => { if (selectWork) { onChoose(selectWork); setOpen(false) } }}
                             >
                                 <Check />
@@ -203,9 +203,9 @@ const AuthorPickerDialog = ({ T, selected, onChoose, children }: PickerDialogPro
                                 type="button"
                                 onClick={() => { onChoose(a); setOpen(false) }}
                                 aria-label={`${T.choose} ${authorName(a)}`}
-                                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint bg-mizume-tertiary text-mizume-tertiary-foreground ${FOCUS_RING}`}
+                                className={`min-h-control rounded-md flex flex-1 items-center justify-center gap-2 px-4 text-sm font-bold cursor-pointer transition-colors hover-tint bg-mizume-tertiary text-mizume-tertiary-foreground ${FOCUS_RING}`}
                             >
-                                <Check aria-hidden className="size-4 shrink-0" />
+                                <Check aria-hidden className="size-icon shrink-0" />
                                 {T.choose}
                             </button>
                         )}
@@ -227,16 +227,16 @@ const PickerContent = ({ title, description, children }: PickerContentProps) => 
     <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" />
         {/* Centrado con inset + m-auto (sin translate): la animación de animate-ui usa transform */}
-        <Dialog.Content className="fixed inset-0 z-50 m-auto flex h-fit max-h-[90vh] w-[calc(100%-2rem)] max-w-7xl flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-xl outline-none">
+        <Dialog.Content className="fixed inset-0 z-50 m-auto flex h-fit max-h-[90vh] w-[calc(100%-2rem)] max-w-page flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-xl outline-none">
             {/* El scroll va dentro: en el marco taparía sus esquinas redondeadas */}
-            <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:p-6">
+            <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-panel">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-1.5">
-                    <Dialog.Title className="text-lg font-bold">{title}</Dialog.Title>
+                    <Dialog.Title className="text-title-block font-bold">{title}</Dialog.Title>
                     <Dialog.Description className="text-sm opacity-85">{description}</Dialog.Description>
                 </div>
                 <Dialog.Close className={`rounded-full p-1.5 cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
-                    <X className="size-5" aria-hidden="true" />
+                    <X className="size-icon-lg" aria-hidden="true" />
                 </Dialog.Close>
             </div>
             {children}

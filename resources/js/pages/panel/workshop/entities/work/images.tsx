@@ -8,6 +8,7 @@ import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
 import { WorkImagesProps } from "@/types/custom/work-images-types"
 import { Head } from "@inertiajs/react"
+import FormPanel from "@/components/form-panel"
 
 /**
  * panel/workshop/entities/work/images: portadas y fotos de varias fichas a la vez.
@@ -27,7 +28,7 @@ function WorkImages({ works, authors }: WorkImagesProps) {
     return (
         <BlogLayout routes={routes}>
             <Head title={T.head} />
-            <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto flex w-full max-w-7xl flex-col gap-8 rounded-lg border p-4 shadow-lg sm:p-8">
+            <FormPanel className="flex flex-col gap-8">
                 <div className="flex flex-col gap-3">
                     <h1 className="form_title">{T.head}</h1>
                     <p className="max-w-3xl text-sm opacity-80">{T.intro}</p>
@@ -41,7 +42,7 @@ function WorkImages({ works, authors }: WorkImagesProps) {
                         <ImageSection T={T} title={T.authors} kind="profiles" entities={authors} images={images} />
                         <ImagesApplyBar T={T} images={images} />
                     </>}
-            </div>
+            </FormPanel>
         </BlogLayout>
     )
 }

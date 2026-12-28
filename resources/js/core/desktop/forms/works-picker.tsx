@@ -64,15 +64,15 @@ export const WorksPicker = ({ label, T, lang, works, value, onChange, error, not
             <div className={cn("w-full col-span-full flex flex-col gap-4 rounded-xl border-2 border-mizume-secondary bg-mizume-primary p-5 text-mizume-primary-foreground", className)}>
                 <div className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 pb-1">
-                        <h3 className="flex items-center gap-2 text-xl font-bold italic">
-                            <Library className="size-5" aria-hidden="true" />
+                        <h3 className="flex items-center gap-2 text-title-section font-bold italic">
+                            <Library className="size-icon-lg" aria-hidden="true" />
                             {label}
                             <span className="rounded-full bg-mizume-secondary px-2 text-sm not-italic text-mizume-secondary-foreground">
                                 {selected.length}
                             </span>
                         </h3>
-                        <Dialog.Trigger type="button" className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
-                            {selected.length ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+                        <Dialog.Trigger type="button" className={`min-h-control-sm flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
+                            {selected.length ? <Pencil className="size-icon" aria-hidden="true" /> : <Plus className="size-icon" aria-hidden="true" />}
                             {selected.length ? T.edit : T.add}
                         </Dialog.Trigger>
                     </div>
@@ -90,7 +90,7 @@ export const WorksPicker = ({ label, T, lang, works, value, onChange, error, not
                                     aria-label={`${T.remove} ${work.title}`}
                                     className={`absolute top-2 right-2 rounded-full bg-black/70 p-1.5 text-white cursor-pointer transition-colors hover:bg-btn-danger ${FOCUS_RING}`}
                                 >
-                                    <X className="size-4" aria-hidden="true" />
+                                    <X className="size-icon" aria-hidden="true" />
                                 </button>
                             </li>
                         ))}
@@ -142,24 +142,24 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear, 
             {/* Centrado con inset + m-auto (sin translate): la animación de animate-ui usa transform */}
             <Dialog.Content
                 onCloseAutoFocus={() => setQuery('')}
-                className="fixed inset-0 z-50 m-auto flex h-fit max-h-[85vh] w-[calc(100%-2rem)] max-w-5xl flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6"
+                className="fixed inset-0 z-50 m-auto flex h-fit max-h-[85vh] w-[calc(100%-2rem)] max-w-5xl flex-col gap-4 rounded-xl bg-popover p-panel text-popover-foreground shadow-xl outline-none"
             >
                 <div className="flex flex-col gap-1.5 pr-8">
-                    <Dialog.Title className="text-lg font-bold">{T.title}</Dialog.Title>
+                    <Dialog.Title className="text-title-block font-bold">{T.title}</Dialog.Title>
                     <Dialog.Description className="text-sm opacity-85">{T.description}</Dialog.Description>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <div className="flex-1 rounded-md bg-input-border p-1">
                         <div className="relative">
-                            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-85" aria-hidden="true" />
+                            <Search className="pointer-events-none absolute left-3 top-1/2 size-icon -translate-y-1/2 opacity-85" aria-hidden="true" />
                             <input
                                 type="search"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder={T.search}
                                 aria-label={T.search}
-                                className="h-10 w-full rounded-md bg-input px-3 pl-9 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                                className="h-control w-full rounded-md bg-input px-3 pl-9 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                             />
                         </div>
                     </div>
@@ -188,7 +188,7 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear, 
                                         <WorkCaption work={work} medium={MEDIUM[work.medium]} note={note?.(work)} />
                                         {checked && (
                                             <span className="absolute top-4 right-4 rounded-full bg-mizume-tertiary p-1 text-mizume-tertiary-foreground shadow">
-                                                <Check className="size-4" aria-hidden="true" />
+                                                <Check className="size-icon" aria-hidden="true" />
                                             </span>
                                         )}
                                     </button>
@@ -205,17 +205,17 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear, 
                         type="button"
                         onClick={onClear}
                         disabled={!selectedIds.size}
-                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
+                        className={`min-h-control inline-flex items-center justify-center rounded-md px-4 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
                     >
                         {T.clear}
                     </button>
-                    <Dialog.Close type="button" className={`rounded-md bg-mizume-fourthary px-4 py-2 font-bold text-mizume-fourthary-foreground cursor-pointer hover-tint ${FOCUS_RING}`}>
+                    <Dialog.Close type="button" className={`min-h-control inline-flex items-center justify-center rounded-md bg-mizume-fourthary px-4 font-bold text-mizume-fourthary-foreground cursor-pointer hover-tint ${FOCUS_RING}`}>
                         {T.close}
                     </Dialog.Close>
                 </div>
 
                 <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
-                    <X className="size-4" aria-hidden="true" />
+                    <X className="size-icon" aria-hidden="true" />
                 </Dialog.Close>
             </Dialog.Content>
         </Dialog.Portal>

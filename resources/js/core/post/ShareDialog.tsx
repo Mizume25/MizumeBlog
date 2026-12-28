@@ -28,9 +28,9 @@ export default function ShareDialog({ title, className }: { title: string, class
                 {/* Centrado con inset + m-auto (sin translate): la animación de animate-ui usa transform */}
                 <Dialog.Content className="fixed inset-0 z-50 m-auto flex h-fit max-h-[85dvh] w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-xl outline-none">
                     {/* El scroll va dentro: en el marco taparía sus esquinas redondeadas */}
-                    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:p-6">
+                    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-panel">
                     <div className="flex flex-col gap-1.5 pr-8">
-                        <Dialog.Title className="text-lg font-bold">{T.title}</Dialog.Title>
+                        <Dialog.Title className="text-title-block font-bold">{T.title}</Dialog.Title>
                         <Dialog.Description className="text-sm opacity-85">{T.description}</Dialog.Description>
                     </div>
 
@@ -53,7 +53,7 @@ export default function ShareDialog({ title, className }: { title: string, class
                     </div>
 
                     <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
-                        <X className="size-4" aria-hidden="true" />
+                        <X className="size-icon" aria-hidden="true" />
                     </Dialog.Close>
                 </Dialog.Content>
             </Dialog.Portal>

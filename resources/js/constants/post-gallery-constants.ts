@@ -38,6 +38,7 @@ const es = {
             cropped: "Recortada",
             replaced: "Reemplazada",
             library: "Mediateca",
+            unused: "Sin usar",
         },
     },
     crop: {
@@ -71,6 +72,8 @@ const es = {
         size: (name: string) => `«${name}» pesa más de 5 MB.`,
         max: (max: number) => `Como máximo ${max} imágenes por post.`,
     },
+    /** Solo son del post las imágenes que usa (PostGalleryService::releaseUnused) */
+    unusedNote: "Una imagen es del post solo si sale en su contenido. Las que subas y no aparezcan («Sin usar») no se asocian al guardar: quedan en la mediateca y puedes insertarlas desde el editor.",
     /** Borrar solo desvincula: al guardar, deja de ser del post y se borra; si era una copia, la original no se toca */
     removeNote: "Quitar una imagen la desvincula de este post y borra sus ![…](media:…) del contenido. Si era solo de este post, se borra.",
     /** Aviso del .md */
@@ -126,6 +129,7 @@ const en: typeof es = {
             cropped: "Cropped",
             replaced: "Replaced",
             library: "Library",
+            unused: "Not used",
         },
     },
     crop: {
@@ -159,6 +163,7 @@ const en: typeof es = {
         size: (name) => `"${name}" is larger than 5 MB.`,
         max: (max) => `At most ${max} images per post.`,
     },
+    unusedNote: "An image belongs to the post only if it appears in its content. Uploaded images that do not appear (“Not used”) are not attached when saving: they stay in the media library and you can insert them from the editor.",
     removeNote: "Removing an image unlinks it from this post and deletes its ![…](media:…) from the content. If it only belonged to this post, it is deleted.",
     md: {
         reading: "Reading the images in the .md…",

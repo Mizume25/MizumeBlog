@@ -48,7 +48,7 @@ function ReplyContent({ answer, onDelete: deleteComment, onUpdate }: { answer: R
             <div className="flex-grow bg-mizume-fourthary/40 p-3 rounded-r-lg" data-id={answer.id} >
                 <div className="flex justify-between items-center mb-1">
                     <h5 className="font-bold text-card-header text-xs">{answer.user.name}</h5>
-                    <span className="text-[10px] text-header-muted">{answer.publish_date}</span>
+                    <span className="text-micro text-header-muted">{answer.publish_date}</span>
                 </div>
                 {editing ? (
                     <EditComent
@@ -67,14 +67,14 @@ function ReplyContent({ answer, onDelete: deleteComment, onUpdate }: { answer: R
                     {isOwner && (
                         <button
                             onClick={() => setEditing(true)}
-                            className="text-[12px] font-medium text-card-header hover:text-header-foreground transition-colors duration-200 cursor-pointer uppercase tracking-tighter"
+                            className="text-xs font-medium text-card-header hover:text-header-foreground transition-colors duration-200 cursor-pointer uppercase tracking-tighter"
                         >
                             {DATA.actions.edit}
                         </button>
                     )}
                     <button
                         onClick={onDelete}
-                        className="text-[12px] font-medium text-btn-danger/70 hover:text-btn-danger transition-colors duration-200 cursor-pointer uppercase tracking-tighter"
+                        className="text-xs font-medium text-btn-danger/70 hover:text-btn-danger transition-colors duration-200 cursor-pointer uppercase tracking-tighter"
                     >
                         {DATA.actions.delete}
                     </button>

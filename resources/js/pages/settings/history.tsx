@@ -116,7 +116,7 @@ function NavMobile({ goPrev, goNext, index, total }: NavProps) {
                 aria-label={DATA.prev}
                 className="cursor-pointer rounded-full p-1 hover:bg-card-hover hover:text-card-foreground transition-colors"
             >
-                <ChevronFirst size={20} />
+                <ChevronFirst className="size-icon-lg" />
             </button>
             <span className="text-xs font-medium">{index + 1}/{total}</span>
             <button
@@ -124,7 +124,7 @@ function NavMobile({ goPrev, goNext, index, total }: NavProps) {
                 aria-label={DATA.next}
                 className="cursor-pointer rounded-full p-1 hover:bg-card-hover hover:text-card-foreground transition-colors"
             >
-                <ChevronLast size={20} />
+                <ChevronLast className="size-icon-lg" />
             </button>
         </div>
     )
@@ -144,7 +144,7 @@ function NavDesktop({ goPrev, goNext, index, total }: NavProps) {
                 aria-label={DATA.prev}
                 className="cursor-pointer rounded-full p-2 hover:bg-card-header transition-colors"
             >
-                <ChevronUp size={20} />
+                <ChevronUp className="size-icon-lg" />
             </button>
             <span className="text-xs font-medium">{index + 1}/{total}</span>
             <button
@@ -152,7 +152,7 @@ function NavDesktop({ goPrev, goNext, index, total }: NavProps) {
                 aria-label={DATA.next}
                 className="cursor-pointer rounded-full p-2 hover:bg-card-header transition-colors"
             >
-                <ChevronDown size={20} />
+                <ChevronDown className="size-icon-lg" />
             </button>
         </div>
     )
@@ -175,27 +175,27 @@ function PostCover({ post, total }: { post: Post, total: number }) {
                 </h3>
 
                 {/** Propiedades del post */}
-                <div className="flex flex-wrap gap-1.5 lg:justify-center text-[11px]">
+                <div className="flex flex-wrap gap-1.5 lg:justify-center text-micro">
                     {post.type && (
                         <span className="flex items-center gap-1 rounded-full bg-card-muted px-2 py-0.5 text-card-muted-foreground capitalize">
-                            <Tag size={11} /> {DATA.types[post.type]}
+                            <Tag className="size-icon-sm" /> {DATA.types[post.type]}
                         </span>
                     )}
                     {post.featured_at && (
                         <span className="flex items-center gap-1 rounded-full bg-card-muted px-2 py-0.5 text-card-muted-foreground">
-                            <Star size={11} /> {DATA.featured}
+                            <Star className="size-icon-sm" /> {DATA.featured}
                         </span>
                     )}
                 </div>
 
-                <div className="flex flex-col gap-1 text-[11px] opacity-80 lg:items-center">
+                <div className="flex flex-col gap-1 text-micro opacity-80 lg:items-center">
                     {post.publish_date && (
                         <span className="flex items-center gap-1">
-                            <CalendarDays size={12} /> {post.publish_date}
+                            <CalendarDays className="size-icon-sm" /> {post.publish_date}
                         </span>
                     )}
                     <span className="flex items-center gap-1">
-                        <MessageSquare size={12} /> {total} {total === 1 ? DATA.comments.one : DATA.comments.many}
+                        <MessageSquare className="size-icon-sm" /> {total} {total === 1 ? DATA.comments.one : DATA.comments.many}
                     </span>
                 </div>
 
@@ -218,7 +218,7 @@ function ReplyItem({ reply }: { reply: Reply }) {
 
     return (
         <div className="ml-6 flex flex-col gap-0.5 rounded-lg border-l-2 border-item-border bg-card-muted px-3 py-2 text-card-muted-foreground">
-            <div className="flex justify-between gap-2 text-[11px]">
+            <div className="flex justify-between gap-2 text-micro">
                 <span className="font-bold">{reply.user?.name ?? DATA.user}</span>
                 <span className="opacity-85">{reply.publish_date}</span>
             </div>
@@ -238,16 +238,16 @@ function CommentItem({ comment }: { comment: CommentRecord }) {
         <div className="flex flex-col gap-2">
             <div className="flex items-start justify-between gap-3 rounded-2xl border border-card-border bg-item px-4 py-2 text-card-foreground hover:bg-item-hover transition-colors">
                 <div className="min-w-0 flex-1">
-                    <span className="text-[11px] text-item-foreground">{comment.publish_date}</span>
+                    <span className="text-micro text-item-foreground">{comment.publish_date}</span>
                     <p className="break-words">🐢 {comment.description}</p>
                 </div>
                 <button
                     type="button"
                     title={DATA.delete}
                     onClick={() => onDelete(comment.id)}
-                    className="cursor-pointer flex shrink-0 items-center justify-center w-8 h-8 rounded-full bg-btn-danger text-btn-danger-foreground hover-tint transition-colors"
+                    className="size-control-sm rounded-md cursor-pointer flex shrink-0 items-center justify-center bg-btn-danger text-btn-danger-foreground hover-tint transition-colors"
                 >
-                    <Trash2 size={14} />
+                    <Trash2 className="size-icon-sm" />
                 </button>
             </div>
 
@@ -293,13 +293,13 @@ function History({ comments }: HistoryProps) {
                             <div className="ms-auto flex items-center gap-2">
                                 <button
                                     onClick={() => onDeletePost(group.post.id)}
-                                    className="cursor-pointer rounded-2xl px-3 py-2 text-[12px] border border-btn-danger text-btn-danger-foreground bg-btn-danger/70 transition-transform duration-150 hover:-translate-y-0.5"
+                                    className="min-h-control-sm inline-flex items-center justify-center rounded-md cursor-pointer px-3 text-xs border border-btn-danger text-btn-danger-foreground bg-btn-danger/70 transition-transform duration-150 hover:-translate-y-0.5"
                                 >
                                     {DATA.delete_post}
                                 </button>
                                 <button
                                     onClick={onDeleteAll}
-                                    className="cursor-pointer rounded-2xl px-3 py-2 text-[12px] bg-btn-danger text-btn-danger-foreground transition-transform duration-150 hover:-translate-y-0.5"
+                                    className="min-h-control-sm inline-flex items-center justify-center rounded-md cursor-pointer px-3 text-xs bg-btn-danger text-btn-danger-foreground transition-transform duration-150 hover:-translate-y-0.5"
                                 >
                                     {DATA.delete_all}
                                 </button>

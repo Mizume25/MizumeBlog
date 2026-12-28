@@ -22,7 +22,7 @@ interface MediaMainProps {
 
 export const MediaMain = ({ children }: MediaMainProps) => {
     return (
-        <section className="@container mx-auto flex w-full max-w-8xl flex-col gap-4 rounded-2xl bg-mizume-primary p-4 sm:p-6">
+        <section className="@container mx-auto flex w-full max-w-page flex-col gap-4 rounded-2xl bg-mizume-primary p-panel">
             {children}
         </section>
     )
@@ -34,7 +34,7 @@ interface MediaDataProps {
 
 /** Mismo marco para buscadores y selects: todos los controles del bloque miden igual */
 const FIELD_FRAME = "bg-input-border rounded-md p-1"
-const FIELD_CONTROL = "h-10 w-full bg-input text-input-foreground px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const FIELD_CONTROL = "h-control w-full bg-input text-input-foreground px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Enlaces con aspecto de botón (agregar y editar). Son enlaces reales: se pueden abrir en otra pestaña */
 const ACTION_LINK = "flex items-center justify-center gap-2 bg-mizume-tertiary font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
@@ -76,6 +76,7 @@ interface MediaFilterWorkProps extends MediaDataProps {
 export const MediaFilterWork = ({ DATA, works, value, onChange }: MediaFilterWorkProps) => {
     return (
         <AppSelect
+            size="framed"
             label={DATA.filter.work.label}
             placeholder={DATA.filter.work.placeholder}
             options={works.map(({ id, title }) => ({ value: id, label: title }))}
@@ -93,6 +94,7 @@ interface MediaFilterTypeProps extends MediaDataProps {
 export const MediaFilterType = ({ DATA, value, onChange }: MediaFilterTypeProps) => {
     return (
         <AppSelect
+            size="framed"
             label={DATA.filter.type}
             options={MEDIA_TYPE_VALUES.map((key) => ({ value: key, label: DATA.TYPE_LABELS[key] }))}
             value={value}
@@ -148,19 +150,19 @@ export const MediaFilters = ({
             </BlocLabel>
 
             <div className="grid grid-cols-2 gap-4 @2xl:col-span-2 @5xl:col-span-2">
-                <Button type="button" onClick={onFilter} className="h-full min-h-12 cursor-pointer bg-btn-success text-btn-success-foreground text-md">
+                <Button type="button" onClick={onFilter} className="h-full min-h-control-lg cursor-pointer bg-btn-success text-btn-success-foreground text-base">
                     <FilterIcon />
                     {DATA.filter.apply}
                 </Button>
-                <Button type="button" onClick={onReset} className="h-full min-h-12 cursor-pointer bg-btn-danger text-btn-danger-foreground text-md">
+                <Button type="button" onClick={onReset} className="h-full min-h-control-lg cursor-pointer bg-btn-danger text-btn-danger-foreground text-base">
                     <RotateCcw />
                     {DATA.filter.reset}
                 </Button>
             </div>
 
             {showAdd && (
-                <Link href={route("panel.media.create")} className={`${ACTION_LINK} col-span-full min-h-12 rounded-2xl px-4`}>
-                    <ImagePlus aria-hidden className="size-5 shrink-0" />
+                <Link href={route("panel.media.create")} className={`${ACTION_LINK} col-span-full min-h-control-lg rounded-md px-4`}>
+                    <ImagePlus aria-hidden className="size-icon-lg shrink-0" />
                     {DATA.filter.add}
                 </Link>
             )}
@@ -193,7 +195,7 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
             )}
             {selected && (
                 <span className="absolute right-2 top-2 z-10 rounded-full bg-mizume-tertiary p-1 text-mizume-tertiary-foreground shadow">
-                    <Check className="size-4" aria-hidden="true" />
+                    <Check className="size-icon" aria-hidden="true" />
                 </span>
             )}
             <div className="relative aspect-[3/4] overflow-hidden bg-item">
@@ -230,7 +232,7 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
                             aria-label={`${DATA.card.edit} ${file.name}`}
                             className={`${ACTION_LINK} rounded-lg px-3 py-2 text-sm`}
                         >
-                            <Pencil aria-hidden className="size-4 shrink-0" />
+                            <Pencil aria-hidden className="size-icon shrink-0" />
                             {DATA.card.edit}
                         </Link>}
                         {file.can_delete && (
@@ -239,9 +241,9 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
                                 disabled={processing}
                                 onClick={() => handleDelete(file.id, DATA.card.confirm.title, DATA.card.confirm.text)}
                                 aria-label={`${DATA.card.delete} ${file.name}`}
-                                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-btn-danger px-3 py-2 text-sm font-bold text-btn-danger-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-control rounded-md flex cursor-pointer items-center justify-center gap-2 bg-btn-danger px-3 text-sm font-bold text-btn-danger-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                <Trash2 aria-hidden className="size-4 shrink-0" />
+                                <Trash2 aria-hidden className="size-icon shrink-0" />
                                 {DATA.card.delete}
                             </button>
                         )}

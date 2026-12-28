@@ -47,7 +47,7 @@ export function InfoCurrentActivity({ posts, lang }: InfoCurrentActivityProps) {
             <div className="border-b border-card-foreground px-5 py-4">
                 <h3 className="text-card-foreground">{DATA.title}</h3>
             </div>
-            {POSTS.length === 0 && <BlocTurtleMessage status="dead" text={DATA.empty} className="text-card-foreground" textClassName="opacity-100" imageClassName="h-20 w-20" />}
+            {POSTS.length === 0 && <BlocTurtleMessage status="dead" text={DATA.empty} className="text-card-foreground" textClassName="opacity-100" size="sm" />}
             <div className="p-1 capitalize">
                 {POSTS.map((act, i) => (
                     <div key={i} className="flex gap-3 border-b border-card-foreground/40 p-3 last:border-0 text-card-foreground cursor-pointer hover:bg-card-muted hover:text-card-muted-foreground">
@@ -66,7 +66,7 @@ export function InfoCurrentActivity({ posts, lang }: InfoCurrentActivityProps) {
 
                         <div>
                             <p className="text-xs leading-snug text-inherit">{act.title}</p>
-                            <p className="text-[10px] text-card-foreground italic">{act.publish_date ?? DATA.draft}</p>
+                            <p className="text-micro text-card-foreground italic">{act.publish_date ?? DATA.draft}</p>
                         </div>
                     </div>
                 ))}
@@ -179,15 +179,15 @@ export function InfoTagsContent({ posts, lang, limit = 8 }: InfoTagsContentProps
             <div className="flex items-baseline justify-between mb-1">
                 <h3 className="text-card-foreground">{DATA.title}</h3>
                 {counts.size > 0 && (
-                    <span className="text-[10px] italic text-card-foreground">
+                    <span className="text-micro italic text-card-foreground">
                         {counts.size} {DATA.unique}
                     </span>
                 )}
             </div>
-            <p className="text-[10px] italic text-card-foreground mb-4">{DATA.subtitle}</p>
+            <p className="text-micro italic text-card-foreground mb-4">{DATA.subtitle}</p>
 
             {TAGS.length === 0 ? (
-                <BlocTurtleMessage status="dead" text={DATA.empty} className="p-2 text-card-foreground" textClassName="opacity-100" imageClassName="h-20 w-20" />
+                <BlocTurtleMessage status="dead" text={DATA.empty} className="p-2 text-card-foreground" textClassName="opacity-100" size="sm" />
             ) : (
                 <div className="flex flex-wrap gap-2">
                     {TAGS.map((tag, i) => {
@@ -206,7 +206,7 @@ export function InfoTagsContent({ posts, lang, limit = 8 }: InfoTagsContentProps
                                     }`}
                             >
                                 <span>#{tag.name}</span>
-                                <span className="font-bold not-italic text-[10px] opacity-80">{percent}%</span>
+                                <span className="font-bold not-italic text-micro opacity-80">{percent}%</span>
                             </div>
                         )
                     })}
@@ -296,11 +296,11 @@ export function InfoWritingRhythm({ posts, lang, months = 6 }: InfoWritingRhythm
         <div className="bg-card border-card border rounded-xl p-5 shadow-card-foreground shadow-2xl w-full">
             <div className="flex items-baseline justify-between mb-1">
                 <h3 className="text-card-foreground">{DATA.title}</h3>
-                <span className="text-[10px] italic text-card-foreground">
+                <span className="text-micro italic text-card-foreground">
                     <span className="font-bold not-italic text-card-foreground">{total}</span> {DATA.total}
                 </span>
             </div>
-            <p className="text-[10px] italic text-card-foreground mb-4">{DATA.subtitle(months)}</p>
+            <p className="text-micro italic text-card-foreground mb-4">{DATA.subtitle(months)}</p>
 
             {/* Barras */}
             <div className="flex items-end gap-2 h-24">
@@ -309,7 +309,7 @@ export function InfoWritingRhythm({ posts, lang, months = 6 }: InfoWritingRhythm
 
                     return (
                         <div key={i} className="group flex flex-1 flex-col items-center gap-1 h-full">
-                            <span className="text-[10px] font-bold text-card-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="text-micro font-bold text-card-foreground opacity-0 group-hover:opacity-100 transition-opacity">
                                 {m.count}
                             </span>
                             <div className="flex w-full flex-1 items-end rounded-md bg-card-muted overflow-hidden">
@@ -319,7 +319,7 @@ export function InfoWritingRhythm({ posts, lang, months = 6 }: InfoWritingRhythm
                                         ${m.current ? 'bg-card-foreground' : 'bg-card-muted-foreground'}`}
                                 ></div>
                             </div>
-                            <span className={`text-[10px] italic capitalize
+                            <span className={`text-micro italic capitalize
                                 ${m.current ? 'text-card-foreground font-bold' : 'text-card-foreground'}`}>
                                 {m.label}
                             </span>
@@ -335,7 +335,7 @@ export function InfoWritingRhythm({ posts, lang, months = 6 }: InfoWritingRhythm
                     <span>{streak > 0 ? DATA.streak(streak) : DATA.noStreak}</span>
                 </div>
                 {best && (
-                    <span className="text-[10px] text-card-foreground whitespace-nowrap">
+                    <span className="text-micro text-card-foreground whitespace-nowrap">
                         {DATA.best}: <span className="font-bold not-italic text-card-foreground capitalize">{best.label}</span>
                     </span>
                 )}
@@ -381,7 +381,7 @@ export const InfoLastPost = ({ posts, lang }: InfoLastPostProps) => {
     // works.posts.show solo abre posts publicados: un borrador o programado daría 404
     const published = isPublished(last)
 
-    const css = "text-md text-card transition-transform duration-300 ease-in-out"
+    const css = "text-card transition-transform duration-300 ease-in-out"
 
     return (
         <div className="bg-card border-card border rounded-xl p-5 shadow-card-foreground shadow-2xl w-full">
@@ -453,7 +453,7 @@ export function InfoPanel({ stats, lang }: InfoPanelProps) {
             {DATA.map((stat, i) => (
                 <div key={i} className="bg-card border-card border rounded-xl p-5 relative overflow-hidden group">
                     <div className="absolute bottom-0 left-0 right-0 h-1 bg-card-muted/40"></div>
-                    <p className="text-[11px] uppercase tracking-widest text-card-foreground mb-2">{stat.label}</p>
+                    <p className="text-micro uppercase tracking-widest text-card-foreground mb-2">{stat.label}</p>
                     <p className="text-3xl text-card-foreground">{stat.val}</p>
                 </div>
             ))}
@@ -566,7 +566,7 @@ const StatusBadge = ({ lang, post }: StatusBadgeProps) => {
     }
 
     return (
-        <span className={`text-[11px] font-bold px-2 py-1 rounded-full border whitespace-nowrap ${result.css}`}>
+        <span className={`text-micro font-bold px-2 py-1 rounded-full border whitespace-nowrap ${result.css}`}>
             {result.text}
         </span>
     )
@@ -578,7 +578,7 @@ const FeaturedMark = ({ post }: { post: PostRecord }) => (
 )
 
 /** Base común: mismo tamaño en todos los botones (más grande en mobile para tocar con el dedo) */
-const actionBtn = "size-9 md:size-8 p-0 shrink-0 flex items-center justify-center border border-border rounded transition-colors cursor-pointer"
+const actionBtn = "size-control-sm rounded-md shrink-0 flex items-center justify-center border border-border transition-colors cursor-pointer"
 
 const PostActionsText = {
     es: {
@@ -608,9 +608,9 @@ const PostActions = ({ post, lang }: { post: PostRecord, lang: Lang }) => {
         <Button
             onClick={restore}
             disabled={processing}
-            className="h-9 md:h-8 px-3 gap-2 rounded border border-border bg-btn-success text-btn-success-foreground text-xs font-bold normal-case cursor-pointer hover:bg-btn-success-foreground hover:text-btn-success"
+            className="h-control-sm rounded-md px-3 gap-2 border border-border bg-btn-success text-btn-success-foreground text-xs font-bold normal-case cursor-pointer hover:bg-btn-success-foreground hover:text-btn-success"
         >
-            <Undo2 size={16} aria-hidden="true" /> {TEXT.restore}
+            <Undo2 className="size-icon" aria-hidden="true" /> {TEXT.restore}
         </Button>
     )
 
@@ -621,15 +621,15 @@ const PostActions = ({ post, lang }: { post: PostRecord, lang: Lang }) => {
         <div className="flex shrink-0 gap-2">
             {href ? (
                 <Link href={href} className={`${actionBtn} bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info hover:border-muted-foreground`}>
-                    <Eye size={16} />
+                    <Eye className="size-icon" />
                 </Link>
             ) : (
                 <span aria-disabled="true" className={`${actionBtn} bg-btn-info text-btn-info-foreground opacity-50 cursor-not-allowed`}>
-                    <Eye size={16} />
+                    <Eye className="size-icon" />
                 </span>
             )}
             <Link href={route('panel.posts.edit', post.id)} className={`${actionBtn} bg-mizume-tertiary text-mizume-tertiary-foreground hover:bg-mizume-tertiary-foreground hover:text-mizume-tertiary hover:border-muted-foreground`}>
-                <Edit2 size={16} />
+                <Edit2 className="size-icon" />
             </Link>
             <Button
                 onClick={() => trash(TEXT.confirm.title(post.title), TEXT.confirm.text)}
@@ -637,7 +637,7 @@ const PostActions = ({ post, lang }: { post: PostRecord, lang: Lang }) => {
                 aria-label={`${TEXT.trash}: ${post.title}`}
                 title={TEXT.trash}
                 className={`${actionBtn} bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger-foreground hover:text-btn-danger`}>
-                <Trash2 size={16} />
+                <Trash2 className="size-icon" />
             </Button>
         </div>
     )
@@ -661,14 +661,13 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
             <div className="grid grid-cols-2 items-center gap-3 px-4 py-3 @2xl:px-5 @2xl:py-4 @2xl:grid-cols-[16rem_minmax(0,1fr)_auto_auto] border-b border-border bg-gradient-to-r from-accent/40 to-transparent">
 
                 {/* Buscador */}
-                <div className="col-span-2 @2xl:col-span-1 h-16 flex flex-col justify-center bg-mizume-fourthary p-2 rounded-2xl">
+                <div className="col-span-2 @2xl:col-span-1 h-row flex flex-col justify-center bg-mizume-fourthary p-2 rounded-2xl">
                     <div className="w-full bg-mizume-primary text-mizume-primary rounded-2xl">
                         <FilterSearch
                             search={search}
                             onFilter={onFilter}
                             setSearch={setSearch}
                             content="bg-input-border rounded-md p-1"
-                            inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                             placeholder={TEXT.filter.search.placeholder}
                         />
                     </div>
@@ -683,7 +682,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                         value={postTab}
                         onChange={setPostTab}
                         badges={{ trash }}
-                        className='hidden @[54rem]:flex w-full flex-row h-16 items-center rounded-2xl bg-mizume-fourthary px-4 py-2'
+                        className='hidden @[54rem]:flex w-full flex-row h-row items-center rounded-2xl bg-mizume-fourthary px-4 py-2'
                     />
 
                     <BlocSelectTabs
@@ -725,7 +724,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
             {/* Vista tablet/desktop: tabla (md–xl: Fecha y Destacado pasan bajo el título) */}
             <div className={`hidden overflow-x-auto ${posts.length > 0 ? 'md:block' : ''}`}>
                 <table className="w-full text-left border-collapse">
-                    <thead className="bg-accent/20 text-[10px] uppercase tracking-widest text-muted-foreground border-b border-border">
+                    <thead className="bg-accent/20 text-micro uppercase tracking-widest text-muted-foreground border-b border-border">
                         <tr>
                             {DATA.header.map((p, i) => (
                                 <th
@@ -749,7 +748,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                                             <div className="flex items-center gap-2">
                                                 <p
                                                     title={post.title.replaceAll('-', ' ')}
-                                                    className="max-w-[16rem] xl:max-w-sm truncate text-sm font-semibold text-mizume-primary-foreground"
+                                                    className="max-w-cell xl:max-w-sm truncate text-sm font-semibold text-mizume-primary-foreground"
                                                 >
                                                     {post.title.replaceAll('-', ' ')}
                                                 </p>
@@ -758,7 +757,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                                                 </span>
                                             </div>
                                             {post.publish_date && (
-                                                <p className="xl:hidden text-[11px] font-light text-mizume-primary-foreground">{post.publish_date}</p>
+                                                <p className="xl:hidden text-micro font-light text-mizume-primary-foreground">{post.publish_date}</p>
                                             )}
                                             {/* Idiomas con contenido: qué versión le falta al post */}
                                             {post.locales && <LocaleBadges locales={post.locales} lang={lang} className="mt-1.5 text-mizume-primary-foreground" />}
@@ -806,7 +805,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                             <div className="flex flex-wrap items-center gap-2">
                                 <StatusBadge lang={lang} post={post} />
                                 {post.publish_date && (
-                                    <p className="text-[11px] font-light text-mizume-primary-foreground">{post.publish_date}</p>
+                                    <p className="text-micro font-light text-mizume-primary-foreground">{post.publish_date}</p>
                                 )}
                                 {post.locales && <LocaleBadges locales={post.locales} lang={lang} className="text-mizume-primary-foreground" />}
                             </div>

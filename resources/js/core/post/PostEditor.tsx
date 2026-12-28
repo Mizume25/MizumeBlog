@@ -305,7 +305,7 @@ function VisualEditor({ value, onChange, lang, onPickImage, flushRef }: VisualEd
                                     onClick={() => editImage((ctx) => setImageAlign(ctx, value))}
                                     className={IMAGE_BUTTON}
                                 >
-                                    <Icon size={16} aria-hidden="true" />
+                                    <Icon className="size-icon" aria-hidden="true" />
                                 </button>
                             ))}
                         </div>
@@ -380,9 +380,9 @@ export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, sa
                     aria-busy={saving}
                     title={t.save}
                     aria-label={t.save}
-                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-btn-success text-btn-success-foreground hover-tint disabled:cursor-not-allowed disabled:opacity-60"
+                    className="size-control-sm flex shrink-0 cursor-pointer items-center justify-center rounded-md bg-btn-success text-btn-success-foreground hover-tint disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    <Save size={16} aria-hidden="true" />
+                    <Save className="size-icon" aria-hidden="true" />
                 </button>
             </div>
 

@@ -23,7 +23,7 @@ import { BACKUP_CONSTANTS } from "@/constants/backup-constants"
 import { BackupPanel } from "@/core/desktop/backup-components"
 import useDatabaseBackup from "@/hooks/custom/forms/use-database-backup"
 
-const BTN = "flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:opacity-40 disabled:shadow-none"
+const BTN = "min-h-control-sm rounded-md flex flex-1 items-center justify-center gap-2 border-2 border-black px-4 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:opacity-40 disabled:shadow-none"
 
 interface HomeActionsProps {
     TEXT: typeof DATA_BACKOFFICE_HOME[Lang]
@@ -44,10 +44,10 @@ function HomeActions({ TEXT, dirty, locked, saving, toggling, onSave, onReset, o
     return (
         <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" disabled={locked || !dirty || saving} onClick={onSave} className={`${BTN} bg-mizume-secondary text-mizume-secondary-foreground`}>
-                <Save className="size-4" /> {saving ? TEXT.saving : TEXT.save}
+                <Save className="size-icon" /> {saving ? TEXT.saving : TEXT.save}
             </button>
             <button type="button" disabled={locked || !dirty || saving} onClick={onReset} className={`${BTN} bg-secondary text-secondary-foreground`}>
-                <RotateCcw className="size-4" /> {TEXT.reset}
+                <RotateCcw className="size-icon" /> {TEXT.reset}
             </button>
             <button
                 type="button"
@@ -57,7 +57,7 @@ function HomeActions({ TEXT, dirty, locked, saving, toggling, onSave, onReset, o
                 title={locked ? TEXT.automatic.hintOn : TEXT.automatic.hintOff}
                 className={`${BTN} ${locked ? "bg-btn-success text-btn-success-foreground" : "bg-mizume-tertiary text-mizume-tertiary-foreground"}`}
             >
-                <Sparkles className="size-4" /> {locked ? TEXT.automatic.on : TEXT.automatic.off}
+                <Sparkles className="size-icon" /> {locked ? TEXT.automatic.on : TEXT.automatic.off}
             </button>
         </div>
     )
@@ -87,7 +87,7 @@ function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userF
                 {/* Nadie más avisa de un correo que no ha salido */}
                 {failedJobs > 0 && (
                     <p role="status" className="md:col-span-2 flex items-start gap-2 rounded-2xl bg-btn-warning p-4 text-sm font-bold text-btn-warning-foreground">
-                        <TriangleAlert className="size-5 shrink-0" aria-hidden />
+                        <TriangleAlert className="size-icon-lg shrink-0" aria-hidden />
                         <span>{DATA.failedJobs(failedJobs)} <code>php artisan queue:failed</code></span>
                     </p>
                 )}
@@ -143,7 +143,7 @@ function BackofficeAdmin({ works, homeSchedule, quoteCount, quotes, users, userF
                     locked={home.locked}
                     lockedNotice={
                         <p role="status" className="mb-3 flex items-start gap-2 rounded-xl border-2 border-black bg-muted p-3 text-sm text-muted-foreground">
-                            <Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> {HOME.locked(lastRun)}
+                            <Lock className="mt-0.5 size-icon shrink-0" aria-hidden /> {HOME.locked(lastRun)}
                         </p>
                     }
                     pinnedFooter={

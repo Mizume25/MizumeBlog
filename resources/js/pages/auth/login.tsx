@@ -14,6 +14,7 @@ import AuthLayout from '@/layouts/auth-layout';
 import { BlogLayout } from '@/layouts/app';
 import { Route } from '@/types';
 import { useLangStore } from '@/store/lang-store';
+import AuthPanel from '@/components/auth-panel';
 
 type LoginForm = {
     email: string;
@@ -52,7 +53,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                 <Head title={DATA.title} />
 
                 {/* CONTENEDOR CENTRADO Y TARJETA MARRÓN */}
-                <div className="mx-auto w-full max-w-md rounded-xl bg-mizume-secondary p-4 sm:p-8 shadow-lg border border-border/50">
+                <AuthPanel>
 
                     <form className="flex flex-col gap-6" onSubmit={submit}>
                         <div className="grid gap-6">
@@ -69,7 +70,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
                                     placeholder={AUTH_PLACEHOLDERS.email}
-                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 rounded-2xl"
+                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
                                 <InputError message={errors.email} className="text-red-200" />
                             </div>
@@ -98,7 +99,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
                                     placeholder={FIELDS.password}
-                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 rounded-2xl"
+                                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20"
                                 />
                                 <InputError message={errors.password} className="text-red-200" />
                             </div>
@@ -119,19 +120,19 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full bg-white text-[#754C22] hover-tint font-bold h-12 cursor-pointer "
+                                className="h-control-lg rounded-md mt-4 w-full bg-white text-[#754C22] hover-tint font-bold cursor-pointer"
                                 tabIndex={4}
                                 disabled={processing}
                             >
-                                {processing && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+                                {processing && <LoaderCircle className="mr-2 size-icon animate-spin" />}
                                 {DATA.submit}
                             </Button>
                             <div className="flex items-center justify-center ">
                                 <a
                                     href="/auth/google"
-                                    className="bg-white flex items-center justify-center gap-2 border px-4 py-2 rounded-xl hover:bg-gray-100 text-black w-full pt-3 pb-3"
+                                    className="flex min-h-control-lg w-full items-center justify-center gap-2 rounded-md border bg-white px-4 text-black hover:bg-gray-100"
                                 >
-                                    <GoogleIcon className="size-5" />
+                                    <GoogleIcon className="size-icon-lg" />
                                     <span className="leading-none">{DATA.google}</span>
                                 </a>
                             </div>
@@ -145,7 +146,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             </TextLink>
                         </div>
                     </form>
-                </div>
+                </AuthPanel>
 
                 {status && <div className="mt-4 text-center text-sm font-medium text-green-400">{status}</div>}
             </AuthLayout>

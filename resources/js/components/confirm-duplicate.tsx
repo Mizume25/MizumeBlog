@@ -33,7 +33,7 @@ export default function ConfirmDuplicate<T extends FieldValues, TOut extends Fie
     return (
         <section role="alert" className="mt-6 flex w-full flex-col gap-3 rounded-xl border-2 border-btn-warning bg-mizume-primary p-4 text-mizume-primary-foreground">
             <h3 className="flex items-center gap-2 font-bold">
-                <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
+                <TriangleAlert className="size-icon-lg shrink-0" aria-hidden="true" />
                 {T.title}
             </h3>
             <InputError message={fieldState.error?.message} className="text-current dark:text-current" />

@@ -122,9 +122,9 @@ class WorkPostController extends Controller
 
         return [
             'state'  => $state,
-            // La galería solo hace falta si se va a pintar el formulario
+            // Solo las que se ven en el post, y solo si se va a pintar el formulario
             'media'  => $state === 'open'
-                ? $post->getMedia('gallery')->map(fn(Media $media) => [
+                ? app(MarkdownService::class)->usedImages($post)->map(fn(Media $media) => [
                     'id'              => $media->id,
                     'name'            => $media->name,
                     'collection_name' => $media->collection_name,

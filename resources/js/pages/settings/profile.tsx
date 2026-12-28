@@ -47,6 +47,12 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
     // El servidor también la exige: con el correo se recupera la cuenta
     const changesEmail = data.email !== auth.user.email;
 
+    // Contra lo guardado y no con isDirty: la contraseña escrita y luego oculta contaría como un cambio
+    const changed = data.name.trim() !== auth.user.name
+        || data.email.trim().toLowerCase() !== auth.user.email.toLowerCase()
+        || data.birth_date !== (birthDate ?? '')
+        || data.keeps_posts !== (editorRole?.keepsPosts ?? true);
+
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
@@ -196,8 +202,8 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
                         )}
 
                         <div className="flex items-center gap-4">
-                            <Button type="submit" disabled={processing}
-                            className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
+                            <Button type="submit" disabled={processing || !changed}
+                            className='rounded-md bg-mizume-tertiary text-mizume-tertiary-foreground cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
                             >{DATA.profile.actions.save}</Button>
 
                             <Transition

@@ -41,18 +41,18 @@ export default function FormField(props: FormFieldProps) {
             }
             case 'date':
                 // color-scheme oscuro: el icono nativo del calendario se ve sobre el fondo oscuro
-                return <Input {...control} type="date" className={`${fieldStyles} scheme-dark`} />;
+                return <Input {...control} type="date" className={`h-control ${fieldStyles} scheme-dark`} />;
             case 'input':
             default:
                 // "input" es el discriminante de FormField, no un type HTML: se sustituye por "text"
-                return <Input {...control} type="text" className={fieldStyles} />;
+                return <Input {...control} type="text" className={`h-control ${fieldStyles}`} />;
         }
     };
 
     return (
         <Field className={`${className}`}>
             <Label className={`${labelClass}`}>
-                {Icon && <Icon size={20} />}
+                {Icon && <Icon className="size-icon-lg" />}
                 <span>{label}</span>
                 {mark && <RequiredMark note={mark === 'required' ? undefined : mark} />}
             </Label>

@@ -148,7 +148,7 @@ export const BlogTopUtil = ({ children }: BlogTopUtilProps) => {
     return (
         <>
             <h2 className="title">{FILTER_TITLE[lang]}</h2>
-            <div className="mx-auto w-full max-w-7xl rounded-2xl bg-mizume-primary text-mizume-primary-foreground p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 *:min-w-0">
+            <div className="mx-auto w-full max-w-page rounded-2xl bg-mizume-primary text-mizume-primary-foreground p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 *:min-w-0">
                 {children}
             </div>
         </>
@@ -240,7 +240,6 @@ interface FilterSearchProps {
     onFilter: () => void,
     placeholder: string,
     content: string,
-    inputClass: string
 }
 
 
@@ -253,7 +252,7 @@ export const FilterSearch = ({ search, setSearch, onFilter, placeholder }: Filte
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && onFilter()}
                 placeholder={placeholder}
-                className="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                className="w-full bg-input text-input-foreground placeholder:text-input-placeholder h-control px-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
         </div>
     )
@@ -324,7 +323,7 @@ export const FilterOrderBy = ({ value, onChange, options }: FilterOrderByProps) 
                     <h2 className="truncate pr-2 text-sm font-bold tracking-tight uppercase">{post.title.replaceAll('-', ' ')}</h2>
                     <div className="flex shrink-0 gap-1">
                         {tags.slice(0, 1).map((g) => (
-                            <span key={g} className="rounded-full bg-[#8c6c44] px-3 py-1 text-[0.6rem] font-bold text-white uppercase shadow-sm">
+                            <span key={g} className="rounded-full bg-[#8c6c44] px-3 py-1 text-micro font-bold text-white uppercase shadow-sm">
                                 {g}
                             </span>
                         ))}
@@ -348,7 +347,7 @@ export const FilterOrderBy = ({ value, onChange, options }: FilterOrderByProps) 
                     </section>
 
                     <section className="flex-1 overflow-y-auto bg-[#d2b48c] p-4 [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/20">
-                        <p className="mb-1 text-[0.6rem] font-medium tracking-widest text-black/60 uppercase">
+                        <p className="mb-1 text-micro font-medium tracking-widest text-black/60 uppercase">
                             {post.author} · {post.publish_date}
                         </p>
                         <h3 className="mb-2 text-base leading-tight font-extrabold text-black capitalize">{post.web_title.replaceAll('-', ' ')}</h3>
@@ -380,7 +379,7 @@ export const BlogCardWork = ({ work }: BlogCardWorkProps) => {
                     <h2 className="truncate pr-2 text-sm font-bold tracking-tight uppercase">{work.title.replaceAll('-', ' ')}</h2>
                     <div className="flex shrink-0 gap-1">
                         {work.tags.slice(0, 1).map((g, i) => (
-                            <span key={i} className="max-w-32 truncate rounded-full bg-tag px-3 py-1 text-[0.6rem] font-bold text-tag-foreground uppercase shadow-sm">
+                            <span key={i} className="max-w-32 truncate rounded-full bg-tag px-3 py-1 text-micro font-bold text-tag-foreground uppercase shadow-sm">
                                 {g.name}
                             </span>
                         ))}

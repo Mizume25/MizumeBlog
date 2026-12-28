@@ -96,12 +96,12 @@ export function BlogSidebarNav({ header, home, groups, isActive }: BlogSidebarNa
               <Accordion.Header className="flex">
                 <Accordion.Trigger
                   className={cn(
-                    "group/trigger flex h-10 w-full cursor-pointer items-center justify-between rounded-md px-2 text-left text-base font-semibold whitespace-nowrap text-sidebar-foreground/80 outline-hidden ring-sidebar-ring transition-colors hover:text-sidebar-foreground focus-visible:ring-2",
+                    "group/trigger flex h-control w-full cursor-pointer items-center justify-between rounded-md px-2 text-left text-base font-semibold whitespace-nowrap text-sidebar-foreground/80 outline-hidden ring-sidebar-ring transition-colors hover:text-sidebar-foreground focus-visible:ring-2",
                     hidesActive && "bg-sidebar-accent text-sidebar-accent-foreground",
                   )}
                 >
                   {group.name}
-                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform duration-300 group-data-[state=open]/trigger:rotate-180 motion-reduce:transition-none" />
+                  <ChevronDown aria-hidden="true" className="size-icon shrink-0 transition-transform duration-300 group-data-[state=open]/trigger:rotate-180 motion-reduce:transition-none" />
                 </Accordion.Trigger>
               </Accordion.Header>
               {/* El layout se monta en cada página: sin esto, los grupos abiertos se desplegarían al navegar */}

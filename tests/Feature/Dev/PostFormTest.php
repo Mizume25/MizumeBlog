@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Enums\ConsentContext;
+use App\Enums\MediaType;
 use App\Enums\PostType;
 use App\Models\ConsentTerm;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\User;
 use App\Models\Work;
@@ -121,15 +123,15 @@ class PostFormTest extends TestCase
         $this->assertSame("## A\n\n![Dos](media:dos \"Título\")\n\n![Uno](media:uno)", $this->content(Post::sole()));
     }
 
-    public function test_un_reemplazo_conserva_el_nombre_original_del_md(): void
+    public function test_al_reemplazar_antes_de_guardar_el_md_cita_el_archivo_nuevo(): void
     {
-        // El autor sustituyó foto.png en el gestor por otra.png: el md sigue diciendo foto.png
+        // El autor sustituyó foto.png en el gestor por otra.png: el md subido aún dice foto.png
         $this->store([
             'content' => $this->md("![Foto](foto.png)"),
             'images'  => [['file' => UploadedFile::fake()->image('otra.png'), 'ref' => 'foto.png']],
         ]);
 
-        $this->assertSame('![Foto](media:foto)', $this->content(Post::sole()));
+        $this->assertSame('![Foto](media:otra)', $this->content(Post::sole()));
     }
 
     public function test_las_imagenes_del_md_que_no_se_suben_se_quitan_y_se_avisa(): void
@@ -149,7 +151,7 @@ class PostFormTest extends TestCase
             ->withCustomProperties(['credit' => ['artist' => 'Ana', 'social' => null]])
             ->toMediaCollection('gallery');
 
-        $this->store(['images' => [['media_id' => $original->id, 'alt' => ['es' => 'Nueva', 'en' => null]]]])
+        $this->store(['content' => $this->md('![Portada](portada.png)'), 'images' => [['media_id' => $original->id, 'alt' => ['es' => 'Nueva', 'en' => null]]]])
             ->assertSessionHasNoErrors();
 
         $copy = Post::where('user_id', $this->editor->id)->sole()->getMedia('gallery')->sole();
@@ -253,7 +255,7 @@ class PostFormTest extends TestCase
             'gallery_known' => [$a->id, $b->id, $c->id],
             'images' => [
                 ['id' => $c->id, 'alt' => ['es' => 'Tercera', 'en' => 'Third']],
-                // Reemplazo de b: conserva la clave
+                // Reemplazo de b: toma el nombre del archivo nuevo
                 ['id' => $b->id, 'file' => UploadedFile::fake()->image('nueva.png')],
                 // a no llega: se borra
             ],
@@ -261,16 +263,16 @@ class PostFormTest extends TestCase
 
         $gallery = $post->fresh()->getMedia('gallery');
 
-        $this->assertSame(['c', 'b'], $gallery->pluck('name')->all());
+        $this->assertSame(['c', 'nueva'], $gallery->pluck('name')->all());
         $this->assertSame($c->id, $gallery[0]->id);
         $this->assertNotSame($b->id, $gallery[1]->id);
         $this->assertSame(['es' => 'Tercera', 'en' => 'Third'], $gallery[0]->getCustomProperty('alt'));
         $this->assertNull($a->fresh());
         $this->assertNull($b->fresh());
 
-        // La referencia de la borrada desaparece; la reemplazada sigue funcionando
-        // (el orden de las imágenes en el .md sigue al del gestor: c, b)
-        $this->assertSame(' ![C](media:c) ![B](media:b)', $this->content($post));
+        // La referencia de la borrada desaparece; la reemplazada cita el archivo nuevo
+        // (el orden de las imágenes en el .md sigue al del gestor: c, nueva)
+        $this->assertSame(' ![C](media:c) ![B](media:nueva)', $this->content($post));
     }
 
     /** Tres imágenes a, b, c en la galería y citadas en el .md en ese orden, con texto entre ellas */
@@ -345,7 +347,7 @@ class PostFormTest extends TestCase
         $this->assertSame('![Dos](media:dos) ![Uno](media:uno)', $this->content(Post::sole()));
     }
 
-    public function test_las_imagenes_nuevas_van_al_final_y_las_no_citadas_no_se_tocan(): void
+    public function test_las_imagenes_nuevas_van_al_final_y_las_no_citadas_se_sueltan(): void
     {
         [$post, $a, $b, $c] = $this->postWithThreeImages('![A](media:a) ![C](media:c) ![A otra vez](media:a)');
 
@@ -357,7 +359,8 @@ class PostFormTest extends TestCase
                                 ['file' => UploadedFile::fake()->image('d.png'), 'ref' => 'd.png']],
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame(['c', 'b', 'a', 'd'], $post->fresh()->getMedia('gallery')->pluck('name')->all());
+        $this->assertSame(['c', 'a'], $post->fresh()->getMedia('gallery')->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['b', 'd'], Media::onCollection(MediaType::Library)->pluck('name')->all());
         // Solo cuenta el primer uso de cada imagen; la repetición queda donde estaba
         $this->assertSame('![C](media:c) ![A](media:a) ![A otra vez](media:a)', $this->content($post));
     }
@@ -372,8 +375,8 @@ class PostFormTest extends TestCase
             'images'        => [['id' => $a->id], ['id' => $b->id, 'file' => UploadedFile::fake()->image('x.png')], ['id' => $c->id]],
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame(['a', 'b', 'c'], $post->fresh()->getMedia('gallery')->pluck('name')->all());
-        $this->assertSame('![A](media:a) ![B](media:b) ![C](media:c)', $this->content($post));
+        $this->assertSame(['a', 'x', 'c'], $post->fresh()->getMedia('gallery')->pluck('name')->all());
+        $this->assertSame('![A](media:a) ![B](media:x) ![C](media:c)', $this->content($post));
     }
 
     public function test_sin_sync_gallery_el_md_no_se_reordena(): void
@@ -391,6 +394,7 @@ class PostFormTest extends TestCase
         $known = $post->addMedia(UploadedFile::fake()->image('a.png'))->usingName('a')->toMediaCollection('gallery');
         // Subida desde el editor (otra pestaña) después de abrir el formulario
         $later = $post->addMedia(UploadedFile::fake()->image('b.png'))->usingName('b')->toMediaCollection('gallery');
+        app(MarkdownService::class)->import($post->fresh(), 'es', '![B](media:b)');
 
         $this->update($post->fresh(), [
             'sync_gallery'  => '1',
@@ -405,6 +409,7 @@ class PostFormTest extends TestCase
     {
         $post = $this->ownPost();
         $post->addMedia(UploadedFile::fake()->image('a.png'))->toMediaCollection('gallery');
+        app(MarkdownService::class)->import($post->fresh(), 'es', '![A](media:a)');
 
         $this->update($post, [])->assertSessionHasNoErrors();
 

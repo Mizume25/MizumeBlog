@@ -24,6 +24,7 @@ import HelpForms from "@/components/help-forms";
 import { WorkGuide } from "@/core/desktop/forms/work-form-components";
 import { TagIcon } from "lucide-react";
 import type useTagManage from "@/hooks/custom/forms/use-tag-manage";
+import FormPanel from "@/components/form-panel";
 
 interface ManageProps {
     paginated: Paginated<Tag>,
@@ -140,7 +141,7 @@ const ManagePanel = ({ raw, DATA, forms, consentSlot }: ManageProps) => {
 
     return (
         <div className="lg:col-span-2 bg-mizume-secondary rounded-2xl p-4 flex flex-col gap-4">
-            <div className="h-16 w-full">
+            <div className="h-row w-full">
                 <BlocTabs
                     className="hidden md:block h-full bg-secondary rounded-sm font-bold"
                     tabClassName="text-secondary-foreground"
@@ -214,7 +215,6 @@ const ManageFilter = ({ DATA, search, setSearch, onFilter, onReset }: ManageProp
                     onFilter={onFilter}
                     setSearch={setSearch}
                     content="bg-input-border rounded-md p-1"
-                    inputClass="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                     placeholder={DATA.filter.placeholder}
                 />
             </div>
@@ -222,14 +222,14 @@ const ManageFilter = ({ DATA, search, setSearch, onFilter, onReset }: ManageProp
             <div className="lg:col-span-4 grid grid-cols-2 gap-2">
                 <Button
                     variant={"default"}
-                    className="w-full p-2 bg-btn-success text-btn-success-foreground"
+                    className="rounded-md w-full bg-btn-success text-btn-success-foreground"
                     onClick={onFilter}
                 >
                     {DATA.filter.apply}
                 </Button>
                 <Button
                     variant={"default"}
-                    className="w-full p-2 bg-btn-danger text-btn-danger-foreground"
+                    className="rounded-md w-full bg-btn-danger text-btn-danger-foreground"
                     onClick={onReset}
                 >
                     {DATA.filter.reset}
@@ -320,7 +320,7 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
     const form = { register, errors, submitCount }
 
     return (
-        <div className="bg-secondary text-secondary-foreground border-border/50 mx-auto rounded-lg border p-4 shadow-lg sm:p-8 w-full max-w-7xl h-full">
+        <FormPanel>
             <form onSubmit={handleSubmit(onSubmit, (errors) => console.log('Errores de validación:', errors))}>
                 {/* Header del formulario */}
                 {/* Sin alto fijo: título y badge se centran entre sí; en móvil el badge baja de línea */}
@@ -354,7 +354,7 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? processingLabel : submitLabel}
                     </Button>
@@ -364,7 +364,7 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
                             onClick={onDelete}
                             disabled={processing}
                             aria-busy={processing}
-                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 font-bold text-btn-danger-foreground cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>
@@ -376,7 +376,7 @@ const TagForm = forwardRef<TagFormHandler, TagFormProps>(({ DATA, defaultValues,
 
                 </div>
             </form>
-        </div>
+        </FormPanel>
     )
 
 })

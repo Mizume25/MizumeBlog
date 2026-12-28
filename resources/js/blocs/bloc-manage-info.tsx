@@ -160,7 +160,7 @@ export const BlocTabs = <T extends string>({ tabs, labels, value, onChange, clas
                         key={t}
                         onClick={() => onChange(t)}
                         className={cn(
-                            'flex-1 text-mizume-tertiary flex flex-row gap-2 items-center justify-center cursor-pointer transition-opacity duration-300 ease-out mb-3',
+                            'flex-1 text-mizume-tertiary flex flex-row gap-2 items-center justify-center cursor-pointer transition-opacity duration-300 ease-out',
                             value === t ? 'opacity-100' : 'rounded-md opacity-85 hover:opacity-100 hover-tint',
                             tabClassName,
                         )}
@@ -214,9 +214,8 @@ export const BlocSelectTabs = <T extends string>({ tabs, labels, value, onChange
                 options={tabs.map((t) => ({ value: t, label: labels[t], extra: <TabBadge value={badges?.[t]} className={badgeClassName} /> }))}
                 value={value}
                 onChange={onChange}
-                size="sm"
                 className="w-full"
-                triggerClassName="h-10"
+                triggerClassName="text-sm"
                 capitalize
             />
         </div>

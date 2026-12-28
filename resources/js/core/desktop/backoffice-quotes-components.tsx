@@ -19,7 +19,7 @@ import { Lang } from "@/store/lang-store"
 import { QuoteRecord } from "@/types/custom/backoffice-types"
 import { QuoteInput, QuoteOutput, QuoteSchema } from "@/types/schemas"
 
-const BTN = "flex items-center justify-center gap-2 rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:opacity-40 disabled:shadow-none"
+const BTN = "min-h-control-sm rounded-md flex items-center justify-center gap-2 border-2 border-black px-4 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 disabled:opacity-40 disabled:shadow-none"
 const FIELD = "w-full rounded-md bg-input px-3 py-2 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Sin tildes ni mayúsculas: "Garcia" encuentra "García" */
@@ -46,7 +46,7 @@ export function QuotesPanel({ count, quotes, lang, TEXT, className }: QuotesPane
             <div className="flex items-start gap-3">
                 <QuoteIcon aria-hidden className="mt-1 size-6 shrink-0" />
                 <div>
-                    <h2 id="quotes-title" className="text-lg font-bold">{TEXT.title} <span className="text-sm font-normal opacity-80">· {TEXT.count(count)}</span></h2>
+                    <h2 id="quotes-title" className="text-title-block font-bold">{TEXT.title} <span className="text-sm font-normal opacity-80">· {TEXT.count(count)}</span></h2>
                     <p className="text-sm opacity-90">{TEXT.description}</p>
                 </div>
             </div>
@@ -54,7 +54,7 @@ export function QuotesPanel({ count, quotes, lang, TEXT, className }: QuotesPane
             <Dialog open={q.open} onOpenChange={q.onOpenChange}>
                 <DialogTrigger asChild>
                     <button type="button" className={`${BTN} bg-mizume-tertiary text-mizume-tertiary-foreground`}>
-                        <QuoteIcon className="size-4" /> {TEXT.open}
+                        <QuoteIcon className="size-icon" /> {TEXT.open}
                     </button>
                 </DialogTrigger>
 
@@ -119,7 +119,7 @@ function QuotesList({ quotes, loading, selectedId, onSelect, lang, TEXT }: Quote
         <div className="flex min-h-0 flex-col gap-3">
             {quotes.length > 0 && (
                 <div className="relative">
-                    <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-85" />
+                    <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-icon -translate-y-1/2 opacity-85" />
                     <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={TEXT.list.search} aria-label={TEXT.list.search} className={`${FIELD} pl-9`} />
                 </div>
             )}
@@ -139,7 +139,7 @@ function QuotesList({ quotes, loading, selectedId, onSelect, lang, TEXT }: Quote
                                 q.id === selectedId ? "border-black bg-mizume-fourthary text-mizume-fourthary-foreground" : "border-transparent bg-card text-card-foreground hover:border-black/40"
                             )}
                         >
-                            <Pencil aria-hidden className="mt-1 size-4 shrink-0 opacity-85" />
+                            <Pencil aria-hidden className="mt-1 size-icon shrink-0 opacity-85" />
                             <span className="min-w-0">
                                 <span className="line-clamp-2 italic">«{quoteText(q, lang)}»</span>
                                 <span className="mt-1 block text-xs opacity-80">{q.source_author} · {q.source_title}</span>
@@ -189,7 +189,7 @@ const QuoteForm = forwardRef<QuoteFormHandler, QuoteFormProps>(({ quote, process
                 <h3 className="text-base font-bold">{editing ? T.edit : T.create}</h3>
                 {editing && (
                     <button type="button" onClick={onNew} className={`${BTN} bg-secondary text-secondary-foreground`}>
-                        <Plus className="size-4" /> {T.new}
+                        <Plus className="size-icon" /> {T.new}
                     </button>
                 )}
             </div>
@@ -222,7 +222,7 @@ const QuoteForm = forwardRef<QuoteFormHandler, QuoteFormProps>(({ quote, process
                 </button>
                 {editing && (
                     <button type="button" disabled={processing} onClick={onDelete} className={`${BTN} bg-btn-danger text-btn-danger-foreground`}>
-                        <Trash2 className="size-4" /> {T.delete}
+                        <Trash2 className="size-icon" /> {T.delete}
                     </button>
                 )}
             </div>

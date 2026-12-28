@@ -64,7 +64,7 @@ export default function DeleteUser({ DATA, lang, summary, isEditor }: DeleteUser
                 <Dialog>
                     <DialogTrigger>
                         <Button variant="destructive"
-                        className='bg-btn-danger text-btn-danger-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
+                        className='rounded-md bg-btn-danger text-btn-danger-foreground cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
                         >{DATA.profile.delete.title}</Button>
                     </DialogTrigger>
                     <DialogContent className="bg-mizume-secondary text-mizume-secondary-foreground ring-card-border [&_[data-slot=dialog-close]]:bg-mizume-fourthary [&_[data-slot=dialog-close]]:text-mizume-fourthary-foreground [&_[data-slot=dialog-close]]:hover:bg-item-active">

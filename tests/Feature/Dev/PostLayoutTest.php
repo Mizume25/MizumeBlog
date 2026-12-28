@@ -61,7 +61,7 @@ class PostLayoutTest extends TestCase
         return Post::sole();
     }
 
-    private function update(Post $post, array $images)
+    private function update(Post $post, array $images, ?string $md = null)
     {
         return $this->actingAs($this->editor)->put(route('panel.posts.update', $post), [
             'title'          => ['es' => 'Mi lectura', 'en' => null],
@@ -70,6 +70,7 @@ class PostLayoutTest extends TestCase
             'sync_gallery'   => true,
             'gallery_known'  => $post->getMedia('gallery')->modelKeys(),
             'images'         => $images,
+            'content'        => $md === null ? null : UploadedFile::fake()->createWithContent('post.md', $md),
         ]);
     }
 
@@ -227,7 +228,7 @@ class PostLayoutTest extends TestCase
 
     public function test_el_recorte_crea_otra_version_y_conserva_la_original(): void
     {
-        $post = $this->makePost("## A\n\n![Uno](media:uno)", ['crop' => self::CROP]);
+        $post = $this->makePost("## A\n\n![Uno](media:uno) ![Dos](media:dos)", ['crop' => self::CROP]);
         $media = $this->media($post, 'uno');
 
         $this->assertEquals(self::CROP, $media->crop);
@@ -243,20 +244,20 @@ class PostLayoutTest extends TestCase
 
     public function test_guardar_desde_el_editor_una_imagen_recortada_no_la_duplica(): void
     {
-        $post = $this->makePost("## A\n\n![Uno](media:uno){width=50%}", ['crop' => self::CROP])->fresh();
+        $post = $this->makePost("## A\n\n![Uno](media:uno){width=50%} ![Dos](media:dos)", ['crop' => self::CROP])->fresh();
         $markdown = app(MarkdownService::class);
         $source = $markdown->source($post, 'es');
 
         $this->assertStringContainsString('/conversions/', $source['content']);
         $markdown->save($post, 'es', $source['content'], $source['version']);
 
-        $this->assertSame("## A\n\n![Uno](media:uno){width=50%}", $this->raw($post));
+        $this->assertSame("## A\n\n![Uno](media:uno){width=50%} ![Dos](media:dos)", $this->raw($post));
         $this->assertCount(2, $post->fresh()->getMedia('gallery'));
     }
 
     public function test_cambiar_y_quitar_el_recorte(): void
     {
-        $post = $this->makePost("## A\n\n![Uno](media:uno)", ['crop' => self::CROP]);
+        $post = $this->makePost("## A\n\n![Uno](media:uno) ![Dos](media:dos)", ['crop' => self::CROP]);
         $media = $this->media($post, 'uno');
         $file = $media->getPath('crop');
         $url = $media->display_url;
@@ -281,7 +282,7 @@ class PostLayoutTest extends TestCase
 
     public function test_reemplazar_una_imagen_recortada_aplica_el_recorte_de_la_nueva(): void
     {
-        $post = $this->makePost("## A\n\n![Uno](media:uno)", ['crop' => self::CROP]);
+        $post = $this->makePost("## A\n\n![Uno](media:uno) ![Dos](media:dos)", ['crop' => self::CROP]);
         $media = $this->media($post, 'uno');
         $other = ['id' => $this->media($post, 'dos')->id];
 
@@ -290,26 +291,26 @@ class PostLayoutTest extends TestCase
             $other,
         ])->assertSessionHasNoErrors();
 
-        $this->assertNull($this->media($post, 'uno')->crop);
-        $this->assertNotSame($media->id, $this->media($post, 'uno')->id);
+        $this->assertNull($this->media($post, 'otra')->crop);
+        $this->assertNotSame($media->id, $this->media($post, 'otra')->id);
     }
 
     public function test_copiar_de_la_mediateca_no_hereda_el_recorte(): void
     {
-        $post = $this->makePost("## A", ['crop' => self::CROP]);
+        $post = $this->makePost("## A\n\n![Uno](media:uno) ![Dos](media:dos)", ['crop' => self::CROP]);
         $media = $this->media($post, 'uno');
 
         $this->update($post, [
             ['id' => $media->id], ['id' => $this->media($post, 'dos')->id], ['media_id' => $media->id, 'ref' => 'copia.png', 'crop' => null],
-        ])->assertSessionHasNoErrors();
+        ], '![Uno](media:uno) ![Dos](media:dos) ![Copia](copia.png)')->assertSessionHasNoErrors();
 
-        $this->assertNull($this->media($post, 'copia')->crop);
+        $this->assertNull($this->media($post, 'uno-2')->crop);
         $this->assertNotNull($this->media($post, 'uno')->crop);
     }
 
     public function test_un_recorte_incompleto_o_fuera_de_rango_no_se_acepta(): void
     {
-        $post = $this->makePost('## A');
+        $post = $this->makePost('![Uno](media:uno) ![Dos](media:dos)');
         $id = $this->media($post, 'uno')->id;
 
         $this->update($post, [['id' => $id, 'crop' => ['x' => 0, 'y' => 0, 'width' => 50]]])->assertSessionHasErrors('images.0.crop.height');
@@ -318,7 +319,7 @@ class PostLayoutTest extends TestCase
 
     public function test_el_formulario_de_editar_recibe_el_recorte(): void
     {
-        $post = $this->makePost('## A', ['crop' => self::CROP]);
+        $post = $this->makePost('![Uno](media:uno) ![Dos](media:dos)', ['crop' => self::CROP]);
 
         $this->actingAs($this->editor)->withoutVite()->get(route('panel.posts.edit', $post))->assertInertia(fn($page) => $page
             ->where('post.gallery.0.crop.width', 50)

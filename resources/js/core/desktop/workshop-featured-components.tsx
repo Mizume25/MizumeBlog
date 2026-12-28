@@ -11,7 +11,7 @@ import useFeaturedPosts from "@/hooks/custom/use-featured-posts"
 import { cn } from "@/lib/utils"
 import { FeaturedPost, FeaturedSummary } from "@/types/custom/workshop-types"
 
-const BTN = "flex items-center justify-center gap-2 rounded-full border-2 border-black px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-40 disabled:shadow-none"
+const BTN = "min-h-control-sm rounded-md flex items-center justify-center gap-2 border-2 border-black px-4 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-transform enabled:cursor-pointer enabled:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:opacity-40 disabled:shadow-none"
 
 /* Funciones estables: PinnedList las usa como dependencias de useMemo */
 const isPinned = (post: FeaturedPost) => post.featured_at !== null
@@ -37,7 +37,7 @@ export function FeaturedPostsPanel({ summary, posts, TEXT, className }: Featured
             <div className="flex items-start gap-3">
                 <Pin aria-hidden className="mt-1 size-6 shrink-0" />
                 <div>
-                    <h2 id="featured-title" className="text-lg font-bold">
+                    <h2 id="featured-title" className="text-title-block font-bold">
                         {TEXT.title} <span className="text-sm font-normal opacity-80">· {summary.used} / {summary.quota}</span>
                     </h2>
                     <p className="text-sm opacity-90">{TEXT.description}</p>
@@ -47,7 +47,7 @@ export function FeaturedPostsPanel({ summary, posts, TEXT, className }: Featured
             <Dialog open={f.open} onOpenChange={f.onOpenChange}>
                 <DialogTrigger asChild>
                     <button type="button" className={`${BTN} bg-mizume-tertiary text-mizume-tertiary-foreground`}>
-                        <Pin aria-hidden className="size-4" /> {TEXT.open}
+                        <Pin aria-hidden className="size-icon" /> {TEXT.open}
                     </button>
                 </DialogTrigger>
 
@@ -61,7 +61,7 @@ export function FeaturedPostsPanel({ summary, posts, TEXT, className }: Featured
 
                     {f.isOver && (
                         <p role="status" className="flex items-start gap-2 rounded-xl border-2 border-black bg-muted p-3 text-sm text-muted-foreground">
-                            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> {TEXT.dialog.over(summary.quota)}
+                            <TriangleAlert aria-hidden className="mt-0.5 size-icon shrink-0" /> {TEXT.dialog.over(summary.quota)}
                         </p>
                     )}
 
@@ -90,10 +90,10 @@ export function FeaturedPostsPanel({ summary, posts, TEXT, className }: Featured
                     <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
                         <p role="status" className="mr-auto text-sm text-muted-foreground">{f.dirty && TEXT.dialog.dirty}</p>
                         <button type="button" disabled={!f.dirty || f.processing} onClick={f.onReset} className={`${BTN} bg-secondary text-secondary-foreground`}>
-                            <RotateCcw aria-hidden className="size-4" /> {TEXT.dialog.reset}
+                            <RotateCcw aria-hidden className="size-icon" /> {TEXT.dialog.reset}
                         </button>
                         <button type="button" disabled={!f.canApply} onClick={f.onApply} className={`${BTN} bg-btn-success text-btn-success-foreground`}>
-                            <Save aria-hidden className="size-4" /> {f.processing ? TEXT.dialog.applying : TEXT.dialog.apply}
+                            <Save aria-hidden className="size-icon" /> {f.processing ? TEXT.dialog.applying : TEXT.dialog.apply}
                         </button>
                     </div>
                 </DialogContent>

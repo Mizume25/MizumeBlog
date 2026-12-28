@@ -25,7 +25,7 @@ import type { FeaturedPost } from "@/types/custom/workshop-types"
 /** Minúsculas y sin tildes: "corazon" encuentra "Corazón" */
 const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim()
 
-const BTN = 'rounded-full border-2 border-black bg-mizume-secondary text-mizume-secondary-foreground px-4 py-1.5 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
+const BTN = 'inline-flex min-h-control-sm items-center justify-center rounded-md border-2 border-black bg-mizume-secondary text-mizume-secondary-foreground px-4 text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]'
 
 export interface PinnedListLabels {
     pinned: string
@@ -138,7 +138,7 @@ function Row({ id, pinned, label, labels, className, handle, children }: RowProp
             <div className="min-w-0 flex-1">{children}</div>
             <PinnedListTrigger
                 aria-label={`${action} ${label}`}
-                className="cursor-pointer transition-transform duration-300 hover:scale-105  -mr-2 flex size-8 shrink-0 items-center justify-center rounded-lg bg-mizume-fourthary text-mizume-tertiary"
+                className="size-control-sm rounded-md cursor-pointer transition-transform duration-300 hover:scale-105 -mr-2 flex shrink-0 items-center justify-center bg-mizume-fourthary text-mizume-tertiary"
             >
                 {pinned ? <PinOff  /> : <PinIcon  />}
             </PinnedListTrigger>
@@ -182,7 +182,7 @@ function SortableRow({ id, onDragEnd, labels, ...rest }: SortableRowProps) {
                         onPointerDown={(e) => controls.start(e)}
                         className="-ml-2 flex h-8 w-5 shrink-0 cursor-grab touch-none items-center justify-center opacity-60 hover:opacity-100 hover-tint active:cursor-grabbing"
                     >
-                        <GripVertical className="size-4" />
+                        <GripVertical className="size-icon" />
                     </span>
                 }
             />
@@ -220,7 +220,7 @@ export function PinnedWorkItem({ work }: { work: PinnedWork }) {
                 />
             ) : (
                 <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-md bg-background text-muted-foreground">
-                    <ImageOff className="size-4" />
+                    <ImageOff className="size-icon" />
                 </div>
             )}
             <div className="min-w-0">
@@ -415,14 +415,14 @@ export default function PinnedList<T>({
 
                 {getSearchText && unpinned.length > 0 && (
                     <div className="relative mb-3">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 opacity-60" aria-hidden="true" />
+                        <Search className="pointer-events-none absolute left-3 top-1/2 size-icon -translate-y-1/2 opacity-60" aria-hidden="true" />
                         <input
                             type="search"
                             value={query}
                             onChange={(e) => search(e.target.value)}
                             placeholder={labels.search ?? "Search"}
                             aria-label={labels.search ?? "Search"}
-                            className="h-10 w-full rounded-md bg-input px-3 pl-9 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                            className="h-control w-full rounded-md bg-input px-3 pl-9 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                         />
                     </div>
                 )}

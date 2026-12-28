@@ -11,7 +11,7 @@ interface AuthorsIndexProps {
 
 export const AuthorsMain = ({ children }: AuthorsIndexProps) => {
     return (
-        <div className="mx-auto grid w-full max-w-8xl grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-5 sm:p-6 md:grid-cols-1 xl:grid-cols-3">
+        <div className="mx-auto grid w-full max-w-page grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-panel md:grid-cols-1 xl:grid-cols-3">
             {children}
         </div>
     )
@@ -36,7 +36,7 @@ export function SliderYearAuthor( { title , value, onValueChange } : SliderYearA
           <Slider.Indicator className="rounded-full bg-mizume-secondary" />
           <Slider.Thumb
             aria-label="Year"
-            className="block h-5 w-5 rounded-full bg-mizume-tertiary border-2 border-mizume-secondary shadow cursor-pointer"
+            className="block size-icon-lg rounded-full bg-mizume-tertiary border-2 border-mizume-secondary shadow cursor-pointer"
           />
         </Slider.Track>
       </Slider.Control>
@@ -59,7 +59,7 @@ export const AuthorFilterSearch = ({ search, setSearch, onFilter }: AuthorFilter
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") onFilter?.() }}
                 placeholder="Buscar obras..."
-                className="w-full bg-input text-input-foreground placeholder:text-input-placeholder p-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                className="w-full bg-input text-input-foreground placeholder:text-input-placeholder h-control px-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
         </div>
     )

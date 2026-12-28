@@ -111,11 +111,11 @@ export default function HelpForms({ className, lang, helpText, notes = [], polic
                         className="rounded-lg border-b border-white/15 transition-colors last:border-b-0 data-[state=open]:bg-white/5"
                     >
                         <Accordion.Header className="flex">
-                            <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-xl font-bold italic outline-none transition-colors hover-tint focus-visible:ring-2 focus-visible:ring-white/60">
+                            <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-title-section font-bold italic outline-none transition-colors hover-tint focus-visible:ring-2 focus-visible:ring-white/60">
                                 {section.header}
                                 <ChevronDown
                                     aria-hidden
-                                    className="size-5 shrink-0 transition-transform duration-300 ease-out group-data-[state=open]:rotate-180"
+                                    className="size-icon-lg shrink-0 transition-transform duration-300 ease-out group-data-[state=open]:rotate-180"
                                 />
                             </Accordion.Trigger>
                         </Accordion.Header>
@@ -132,7 +132,7 @@ export default function HelpForms({ className, lang, helpText, notes = [], polic
                                         const content = (
                                             <>
                                                 <span>{link.label}</span>
-                                                <ArrowUpRight aria-hidden className="size-4 shrink-0 opacity-70" />
+                                                <ArrowUpRight aria-hidden className="size-icon shrink-0 opacity-70" />
                                             </>
                                         )
 

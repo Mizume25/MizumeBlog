@@ -15,8 +15,8 @@ interface BlocTurtleMessageProps {
     direction?: 'col' | 'row',
     /** Clases del contenedor */
     className?: string,
-    /** Clases de la imagen (tamaño por defecto h-30 w-30) */
-    imageClassName?: string,
+    /** sm = dentro de una lista o un recuadro */
+    size?: 'sm' | 'md',
     /** Clases del texto */
     textClassName?: string,
 }
@@ -30,7 +30,7 @@ export const BlocTurtleMessage = ({
     status = 'smile',
     direction = 'col',
     className,
-    imageClassName,
+    size = 'md',
     textClassName,
 }: BlocTurtleMessageProps) => {
 
@@ -38,7 +38,7 @@ export const BlocTurtleMessage = ({
         <img
             src={TurtleService.onPath(status)}
             alt={TurtleService.onName(status)}
-            className={cn('h-30 w-30', imageClassName)}
+            className={size === 'sm' ? 'size-20' : 'size-30'}
         />
     )
 

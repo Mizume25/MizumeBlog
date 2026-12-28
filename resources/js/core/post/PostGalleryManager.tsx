@@ -18,7 +18,7 @@ import InputError from "@/components/input-error"
 import PostCropDialog from "@/core/post/PostCropDialog"
 import { LibraryPanel } from "@/core/post/PostMediaDialog"
 import useObjectUrl from "@/hooks/custom/use-object-url"
-import { altOfMedia, fromFile, fromMedia, initialOrder, isChanged } from "@/services/PostImagesService"
+import { altOfMedia, fromFile, fromMedia, initialOrder, isChanged, isUnused } from "@/services/PostImagesService"
 import { Lang } from "@/store/lang-store"
 import { GALLERY_MAX_IMAGES, GALLERY_MAX_MB, GALLERY_TYPES, GalleryCrop, GalleryItem } from "@/types/custom/post-gallery-types"
 import { Media } from "@/types/definitions"
@@ -30,9 +30,9 @@ import { useId, useState } from "react"
 import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components"
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
-const ICON_BUTTON = `inline-flex size-8 shrink-0 items-center justify-center rounded-md cursor-pointer bg-mizume-fourthary text-mizume-fourthary-foreground transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`
-const INPUT = "h-9 w-full rounded-md bg-input px-3 text-sm text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus"
+const BUTTON = `min-h-control inline-flex items-center justify-center gap-2 rounded-md px-3 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
+const ICON_BUTTON = `size-control-sm inline-flex shrink-0 items-center justify-center rounded-md cursor-pointer bg-mizume-fourthary text-mizume-fourthary-foreground transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`
+const INPUT = "h-control w-full rounded-md bg-input px-3 text-sm text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Diálogo de la mediateca: añadir una nueva o reemplazar la de un hueco */
 type LibraryTarget = { mode: "add" } | { mode: "replace", uid: string }
@@ -43,11 +43,13 @@ interface PostGalleryManagerProps {
     onChange: (items: GalleryItem[]) => void
     /** Lista de partida: vacía al crear, la galería del post al editar */
     initial: GalleryItem[]
+    /** Texto del .md elegido, si lo hay (useFileText) */
+    markdown?: string | null
     /** Error del campo (schema o servidor) */
     error?: string
 }
 
-export default function PostGalleryManager({ lang, value, onChange, initial, error }: PostGalleryManagerProps) {
+export default function PostGalleryManager({ lang, value, onChange, initial, markdown, error }: PostGalleryManagerProps) {
     const T = POST_GALLERY_CONSTANTS[lang]
     const headingId = useId()
 
@@ -125,16 +127,16 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
         <section id="post-images" aria-labelledby={headingId} className="scroll-mt-4 w-full flex flex-col gap-3 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
             <div className="flex flex-row flex-wrap items-center justify-between gap-3">
                 <h3 id={headingId} className="font-bold flex flex-row items-center gap-2">
-                    <Images size={20} aria-hidden="true" /> {T.title}
+                    <Images className="size-icon-lg" aria-hidden="true" /> {T.title}
                     <span className="text-xs font-normal opacity-85">{T.count(value.length, GALLERY_MAX_IMAGES)}</span>
                 </h3>
 
                 <div className="flex flex-row flex-wrap gap-2">
                     <button type="button" onClick={() => onChange(ordered)} disabled={!orderChanged} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
-                        <ListRestart size={16} aria-hidden="true" /> {T.reset.order}
+                        <ListRestart className="size-icon" aria-hidden="true" /> {T.reset.order}
                     </button>
                     <button type="button" onClick={() => { onChange(initial); setProblems([]) }} disabled={!changed} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
-                        <RotateCcw size={16} aria-hidden="true" /> {T.reset.all}
+                        <RotateCcw className="size-icon" aria-hidden="true" /> {T.reset.all}
                     </button>
                 </div>
             </div>
@@ -150,7 +152,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
                     className={`flex flex-1 cursor-pointer flex-row items-center gap-4 rounded-xl border-4 border-dotted p-4 transition-colors duration-150 hover-tint focus-within:ring-2 focus-within:ring-input-focus ${dragOver ? "border-mizume-tertiary bg-white/30" : "border-white/50 bg-white/20"}`}
                 >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-mizume-fourthary text-mizume-tertiary">
-                        <Upload size={18} aria-hidden="true" />
+                        <Upload className="size-icon-lg" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{T.add.files}</span>
@@ -169,7 +171,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
 
                 <div className="flex flex-col gap-2 sm:w-56">
                     <button type="button" onClick={() => setLibrary({ mode: "add" })} disabled={value.length >= GALLERY_MAX_IMAGES} className={`${BUTTON} flex-1 bg-mizume-tertiary text-mizume-tertiary-foreground`}>
-                        <FolderOpen size={16} aria-hidden="true" /> {T.add.library}
+                        <FolderOpen className="size-icon" aria-hidden="true" /> {T.add.library}
                     </button>
                     <DrivePickButton
                         lang={lang}
@@ -196,6 +198,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
                             key={item.uid}
                             T={T}
                             item={item}
+                            unused={isUnused(item, markdown)}
                             index={i}
                             total={value.length}
                             onMove={move}
@@ -229,6 +232,8 @@ interface GalleryRowProps {
     T: POST_GALLERY_TYPE
     lang: Lang
     item: GalleryItem
+    /** No sale en el contenido: al guardar no se asocia */
+    unused: boolean
     index: number
     total: number
     onMove: (from: number, to: number) => void
@@ -244,10 +249,10 @@ interface GalleryRowProps {
  * Una fila: asa para arrastrar (solo el asa inicia el arrastre: los inputs siguen siendo usables),
  * flechas para teclado, miniatura, nombre del .md, alt ES / EN y acciones.
  */
-const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile, onReplaceLibrary, onUndo, onCrop, onRemove }: GalleryRowProps) => {
+const GalleryRow = ({ T, lang, item, unused, index, total, onMove, onAlt, onReplaceFile, onReplaceLibrary, onUndo, onCrop, onRemove }: GalleryRowProps) => {
     const controls = useDragControls()
     const replaced = item.current !== null && (item.file !== null || item.media !== null)
-    /** El archivo que se ve ahora: tras reemplazar, el nuevo. `ref` no cambia, es como lo cita el .md */
+    /** El archivo que se ve ahora: tras reemplazar, el nuevo */
     const name = item.file?.name ?? item.media?.file_name ?? item.current?.file_name ?? item.ref
     const local = useObjectUrl(item.file)
     const original = local ?? item.media?.original_url ?? item.current?.original_url
@@ -270,13 +275,13 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
                     style={{ touchAction: "none" }}
                     className={`${ICON_BUTTON} cursor-grab active:cursor-grabbing`}
                 >
-                    <GripVertical size={16} aria-hidden="true" />
+                    <GripVertical className="size-icon" aria-hidden="true" />
                 </button>
                 <button type="button" aria-label={`${T.item.up}: ${name}`} title={T.item.up} disabled={index === 0} onClick={() => onMove(index, index - 1)} className={ICON_BUTTON}>
-                    <ArrowUp size={16} aria-hidden="true" />
+                    <ArrowUp className="size-icon" aria-hidden="true" />
                 </button>
                 <button type="button" aria-label={`${T.item.down}: ${name}`} title={T.item.down} disabled={index === total - 1} onClick={() => onMove(index, index + 1)} className={ICON_BUTTON}>
-                    <ArrowDown size={16} aria-hidden="true" />
+                    <ArrowDown className="size-icon" aria-hidden="true" />
                 </button>
                 <span className="text-xs font-bold opacity-85 sm:mt-1" aria-label={T.item.position(index + 1, total)}>{index + 1}</span>
             </div>
@@ -287,12 +292,13 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-row flex-wrap items-center gap-2">
                     <span className="min-w-0 truncate text-sm font-bold" title={name}>{name}</span>
-                    {item.ref !== name && (
+                    {item.current && !replaced && item.ref !== name && (
                         <span className="min-w-0 truncate text-xs opacity-85" title={item.ref}>{T.item.ref}: {item.ref}</span>
                     )}
                     {item.current === null && <Badge>{T.item.badges.new}</Badge>}
                     {replaced && <Badge>{T.item.badges.replaced}</Badge>}
                     {item.media && <Badge>{T.item.badges.library}</Badge>}
+                    {unused && <Badge title={T.unusedNote}>{T.item.badges.unused}</Badge>}
                     {item.crop && <Badge>{T.item.badges.cropped}</Badge>}
                 </div>
 
@@ -317,12 +323,12 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
                 <div className="flex flex-row flex-wrap gap-2">
                     {original && (
                         <button type="button" onClick={() => setCropping(true)} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
-                            <Crop size={16} aria-hidden="true" /> {T.item.crop}
+                            <Crop className="size-icon" aria-hidden="true" /> {T.item.crop}
                         </button>
                     )}
                     {/* Reemplazar con archivo: <label> del input file, accesible con teclado (sr-only, no hidden) */}
                     <label className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground focus-within:ring-2 focus-within:ring-input-focus`}>
-                        <ImagePlus size={16} aria-hidden="true" /> {T.item.replaceFile}
+                        <ImagePlus className="size-icon" aria-hidden="true" /> {T.item.replaceFile}
                         <input
                             type="file"
                             accept={GALLERY_TYPES.join(",")}
@@ -331,16 +337,16 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
                         />
                     </label>
                     <button type="button" onClick={onReplaceLibrary} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
-                        <FolderOpen size={16} aria-hidden="true" /> {T.item.replaceLibrary}
+                        <FolderOpen className="size-icon" aria-hidden="true" /> {T.item.replaceLibrary}
                     </button>
                     <DrivePickButton lang={lang} replace onFile={onReplaceFile} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`} />
                     {replaced && (
                         <button type="button" onClick={onUndo} className={`${BUTTON} bg-mizume-fourthary text-mizume-fourthary-foreground`}>
-                            <Undo2 size={16} aria-hidden="true" /> {T.item.undo}
+                            <Undo2 className="size-icon" aria-hidden="true" /> {T.item.undo}
                         </button>
                     )}
                     <button type="button" onClick={onRemove} className={`${BUTTON} bg-btn-danger text-btn-danger-foreground`}>
-                        <Trash2 size={16} aria-hidden="true" /> {T.item.remove}
+                        <Trash2 className="size-icon" aria-hidden="true" /> {T.item.remove}
                     </button>
                 </div>
             </div>
@@ -357,8 +363,8 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
     )
 }
 
-const Badge = ({ children }: { children: React.ReactNode }) => (
-    <span className="rounded-full bg-mizume-tertiary px-2 py-0.5 text-[10px] font-bold uppercase text-mizume-tertiary-foreground">{children}</span>
+const Badge = ({ children, title }: { children: React.ReactNode, title?: string }) => (
+    <span title={title} className="rounded-full bg-mizume-tertiary px-2 py-0.5 text-micro font-bold uppercase text-mizume-tertiary-foreground">{children}</span>
 )
 
 /**
@@ -419,11 +425,11 @@ const GalleryLibraryDialog = ({ lang, T, target, onClose, onPick }: GalleryLibra
         className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     >
         <Modal className="w-full max-w-6xl">
-            <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
+            <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-panel text-popover-foreground shadow-xl outline-none">
                 <div className="flex items-center justify-between gap-4">
-                    <Heading slot="title" className="text-lg font-bold">{T.library.title}</Heading>
+                    <Heading slot="title" className="text-title-block font-bold">{T.library.title}</Heading>
                     <button type="button" onClick={onClose} aria-label={T.library.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
-                        <X className="size-5" aria-hidden="true" />
+                        <X className="size-icon-lg" aria-hidden="true" />
                     </button>
                 </div>
                 {/* Sin condicional: ModalOverlay ya solo monta su contenido al abrir (siempre empieza sin selección).

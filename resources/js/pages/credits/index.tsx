@@ -23,7 +23,7 @@ function CreditIndex() {
     return (
         <BlogLayout routes={routes}>
             <Head title={DATA.breadcrumb} />
-            <div className="mx-auto min-h-full w-full max-w-7xl space-y-5 rounded-xl bg-mizume-primary p-4 text-mizume-primary-foreground sm:p-6">
+            <div className="mx-auto min-h-full w-full max-w-page space-y-5 rounded-xl bg-mizume-primary p-panel text-mizume-primary-foreground">
                 <header className="space-y-2 text-center">
                     <h1 className="form_title mx-auto text-center">{DATA.title}</h1>
                     <p className="mx-auto max-w-2xl leading-relaxed">{DATA.intro}</p>

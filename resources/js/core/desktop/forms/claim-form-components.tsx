@@ -25,7 +25,7 @@ const FIELD_CLASS = "flex flex-col gap-2"
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
 const HINT_CLASS = "text-xs opacity-85"
 const CARD_CLASS = "bg-mizume-primary text-mizume-primary-foreground border-mizume-secondary border-2 w-full rounded-xl flex flex-col gap-4 p-4 md:p-8"
-const CARD_TITLE = "font-bold text-xl italic border-b-2 flex items-center gap-2"
+const CARD_TITLE = "font-bold text-title-section italic border-b-2 flex items-center gap-2"
 
 type ClaimControl = Control<CreateClaimInput, unknown, CreateClaimOutput>
 
@@ -86,7 +86,7 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
 
         <div className={cn(CARD_CLASS, "h-full")}>
             <h3 className={CARD_TITLE}>
-                <User className="size-5" aria-hidden="true" />
+                <User className="size-icon-lg" aria-hidden="true" />
                 {DATA.labels.claimant}
             </h3>
 
@@ -165,15 +165,15 @@ const ClaimTargetSwitch = ({ DATA, control }: { DATA: CLAIM_FORM_TYPE, control: 
 
     return (
         <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 w-full border-b-2 pb-1 font-bold text-xl italic flex items-center gap-2">
-                <FileText className="size-5" aria-hidden="true" />
+            <legend className="mb-2 w-full border-b-2 pb-1 font-bold text-title-section italic flex items-center gap-2">
+                <FileText className="size-icon-lg" aria-hidden="true" />
                 {DATA.target.title}
                 <RequiredMark note="required" />
             </legend>
             <div className="flex flex-wrap gap-2">
                 {CLAIM_TARGETS.map((value) => (
                     <label key={value} className={cn(
-                        "cursor-pointer rounded-md px-3 py-1.5 text-sm font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus",
+                        "min-h-control-sm inline-flex items-center justify-center cursor-pointer rounded-md px-3 text-sm font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus",
                         field.value === value ? "bg-mizume-secondary text-mizume-secondary-foreground" : "bg-white/10 hover-tint",
                     )}>
                         <input type="radio" name={field.name} value={value} checked={field.value === value} onChange={() => field.onChange(value)} className="sr-only" />
@@ -268,9 +268,9 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
                     <button
                         type="button"
                         onClick={() => setPicking(true)}
-                        className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint", FOCUS_RING)}
+                        className={cn("min-h-control-sm flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint", FOCUS_RING)}
                     >
-                        <Pencil className="size-4" aria-hidden="true" />
+                        <Pencil className="size-icon" aria-hidden="true" />
                         {DATA.target.change}
                     </button>
                 )}
@@ -284,9 +284,9 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
                             href={selected.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={cn("self-start flex items-center gap-1.5 rounded-md bg-mizume-secondary px-3 py-1.5 text-sm font-bold text-mizume-secondary-foreground transition-colors hover-tint", FOCUS_RING)}
+                            className={cn("min-h-control-sm self-start flex items-center gap-1.5 rounded-md bg-mizume-secondary px-3 text-sm font-bold text-mizume-secondary-foreground transition-colors hover-tint", FOCUS_RING)}
                         >
-                            <ExternalLink className="size-4" aria-hidden="true" />
+                            <ExternalLink className="size-icon" aria-hidden="true" />
                             {TEXT.open}
                         </a>
                     )}
@@ -295,13 +295,13 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
                 <div className="flex flex-col gap-2">
                     <label className="relative block">
                         <span className="sr-only">{TEXT.search}</span>
-                        <Search className="pointer-events-none absolute left-2 top-1/2 size-4 -translate-y-1/2 text-mizume-secondary-foreground/60" aria-hidden="true" />
+                        <Search className="pointer-events-none absolute left-2 top-1/2 size-icon -translate-y-1/2 text-mizume-secondary-foreground/60" aria-hidden="true" />
                         <input
                             type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder={TEXT.search}
-                            className="w-full rounded-md border-mizume-primary/20 bg-mizume-secondary p-2 pl-8 text-mizume-secondary-foreground placeholder:text-mizume-secondary-foreground/40"
+                            className="w-full rounded-md border-mizume-primary/20 bg-mizume-secondary h-control px-2 pl-8 text-mizume-secondary-foreground placeholder:text-mizume-secondary-foreground/40"
                         />
                     </label>
 
@@ -325,7 +325,7 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
                             ))}
                         </ul>
                     ) : (
-                        <BlocTurtleMessage status="dead" text={items.length ? TEXT.no_results : TEXT.none} className="p-2" imageClassName="h-20 w-20" />
+                        <BlocTurtleMessage status="dead" text={items.length ? TEXT.no_results : TEXT.none} className="p-2" size="sm" />
                     )}
                 </div>
             )}
@@ -398,8 +398,8 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
         <div className={cn(CARD_CLASS, "col-span-full")}>
             <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 pb-1">
-                    <h3 className="font-bold text-xl italic flex items-center gap-2">
-                        <Link2 className="size-5" aria-hidden="true" />
+                    <h3 className="font-bold text-title-section italic flex items-center gap-2">
+                        <Link2 className="size-icon-lg" aria-hidden="true" />
                         {DATA.labels.proofs}
                         <RequiredMark note="required" />
                         <span className="rounded-full bg-mizume-secondary px-2 text-sm not-italic text-mizume-secondary-foreground">
@@ -410,9 +410,9 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
                         type="button"
                         onClick={() => append({ url: '' })}
                         disabled={fields.length >= limits.proofsMax}
-                        className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
+                        className={cn("min-h-control-sm flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
                     >
-                        <Plus className="size-4" aria-hidden="true" />
+                        <Plus className="size-icon" aria-hidden="true" />
                         {DATA.proofs.add}
                     </button>
                 </div>
@@ -430,7 +430,7 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
                                 placeholder={CLAIM_PLACEHOLDERS.proof}
                                 maxLength={limits.urlMax}
                                 aria-invalid={!!errors.proofs?.[i]?.url}
-                                className="w-full rounded-md border-mizume-primary/20 bg-mizume-secondary p-2 text-mizume-secondary-foreground placeholder:text-mizume-secondary-foreground/40"
+                                className="w-full rounded-md border-mizume-primary/20 bg-mizume-secondary h-control px-2 text-mizume-secondary-foreground placeholder:text-mizume-secondary-foreground/40"
                                 {...register(`proofs.${i}.url` as const)}
                             />
                             <button
@@ -439,9 +439,9 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
                                 disabled={fields.length <= 1}
                                 aria-label={`${DATA.proofs.remove} ${i + 1}`}
                                 title={DATA.proofs.remove}
-                                className={cn("shrink-0 rounded-md bg-btn-danger p-2 text-mizume-tertiary-foreground cursor-pointer transition-opacity hover:bg-btn-danger-foreground disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
+                                className={cn("flex size-control-sm shrink-0 items-center justify-center rounded-md bg-btn-danger text-mizume-tertiary-foreground cursor-pointer transition-opacity hover:bg-btn-danger-foreground disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
                             >
-                                <Trash2 className="size-4" aria-hidden="true" />
+                                <Trash2 className="size-icon" aria-hidden="true" />
                             </button>
                         </div>
                         <InputError message={errors.proofs?.[i]?.url?.message} />
@@ -466,7 +466,7 @@ const ClaimMediaField = ({ DATA, hasPost, media, control }: ClaimMediaFieldProps
         <div className={cn(CARD_CLASS, "col-span-full")}>
             <div className="flex flex-col gap-2">
                 <h3 className={CARD_TITLE}>
-                    <ImageIcon className="size-5" aria-hidden="true" />
+                    <ImageIcon className="size-icon-lg" aria-hidden="true" />
                     {DATA.labels.media}
                     {media.length > 0 && (
                         <span className="rounded-full bg-mizume-secondary px-2 text-sm not-italic text-mizume-secondary-foreground">

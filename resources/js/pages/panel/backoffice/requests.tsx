@@ -26,7 +26,7 @@ function BackofficeRequests({ paginated, replyMax }: BackofficeRequestsProps) {
             <Head title={DATA_BACKOFFICE[lang].heads.requests} />
             <WorkShopMain>
                 <header className="md:col-span-2 flex flex-col gap-1 rounded-2xl bg-mizume-secondary p-5 text-mizume-secondary-foreground">
-                    <h1 className="text-2xl font-bold">{DATA.backoffice.title}</h1>
+                    <h1 className="text-title-page font-bold">{DATA.backoffice.title}</h1>
                     <p className="text-sm opacity-90">{DATA.backoffice.intro}</p>
                 </header>
 

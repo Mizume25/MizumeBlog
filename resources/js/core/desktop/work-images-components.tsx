@@ -16,7 +16,7 @@ type Texts = (typeof WORK_IMAGES_CONSTANTS)[Lang]
 type ImagesState = ReturnType<typeof useWorkImages>
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-3 py-1.5 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
+const BUTTON = `min-h-control-sm inline-flex items-center justify-center rounded-md px-3 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
 
 interface ImageSectionProps {
     T: Texts
@@ -32,7 +32,7 @@ export function ImageSection({ T, title, kind, entities, images }: ImageSectionP
 
     return (
         <section className="flex flex-col gap-3" aria-labelledby={`images-${kind}`}>
-            <h2 id={`images-${kind}`} className="border-b-2 border-mizume-primary pb-1 text-xl font-bold italic">
+            <h2 id={`images-${kind}`} className="border-b-2 border-mizume-primary pb-1 text-title-section font-bold italic">
                 {title} <span className="text-base font-normal opacity-85">({entities.length})</span>
             </h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -88,7 +88,7 @@ function ImageCard({ T, kind, entity, images }: { T: Texts, kind: ImageKind, ent
                         htmlFor={inputId}
                         className={cn(BUTTON, "inline-flex items-center gap-1 bg-mizume-primary text-mizume-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus")}
                     >
-                        <ImagePlus className="size-4" aria-hidden="true" />
+                        <ImagePlus className="size-icon" aria-hidden="true" />
                         {staged ? T.change : T.choose}
                         <input
                             id={inputId}
@@ -108,11 +108,11 @@ function ImageCard({ T, kind, entity, images }: { T: Texts, kind: ImageKind, ent
                     </label>
                     {staged && (
                         <button type="button" onClick={() => images.unstage(kind, entity.id)} disabled={images.processing} aria-label={`${T.remove}: ${entity.title}`} className={cn(BUTTON, "px-2")}>
-                            <X className="size-4" aria-hidden="true" />
+                            <X className="size-icon" aria-hidden="true" />
                         </button>
                     )}
                     <Link href={entity.edit_url} aria-label={`${T.edit}: ${entity.title}`} className={cn(BUTTON, "ml-auto px-2 opacity-80")}>
-                        <Pencil className="size-4" aria-hidden="true" />
+                        <Pencil className="size-icon" aria-hidden="true" />
                     </Link>
                 </div>
                 <div id={`${inputId}-error`}><InputError message={error} /></div>
