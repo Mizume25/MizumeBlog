@@ -43,6 +43,8 @@ interface PostEditorProps extends EditorProps {
     onSave: () => void;
     /** Pie del editor: descargar, versiones… (PostEditorPanel) */
     tools?: React.ReactNode;
+    /** Botón de información, en la barra de arriba (PostEditorPanel) */
+    info?: React.ReactNode;
 }
 
 /** Inserta la imagen elegida donde estaba el cursor al abrir el diálogo */
@@ -330,7 +332,7 @@ function VisualEditor({ value, onChange, lang, onPickImage, flushRef }: VisualEd
     );
 }
 
-export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave, tools }: PostEditorProps) {
+export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave, tools, info }: PostEditorProps) {
     const [mode, setMode] = useState<Mode>('preview');
     const flushRef = useRef<(() => void) | null>(null);
     const t = LABELS[lang];
@@ -366,9 +368,10 @@ export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, sa
     return (
         // Sin overflow-hidden en este contenedor: anularía el sticky de la barra y de Guardar
         <div className="post-editor rounded-xl border border-md-border bg-mizume-fourthary">
-            {/* Barra propia, fija al bajar: modo y Guardar. La de Crepe se queda debajo de ella */}
+            {/* Barra propia, fija al bajar: información, modo y Guardar. La de Crepe se queda debajo de ella */}
             <div className="sticky top-1 z-30 flex h-12 items-center justify-end gap-2 rounded-t-xl border-b border-md-border bg-mizume-fourthary px-2">
                 {(saving || dirty) && <span role="status" className="mr-auto truncate pl-2 text-xs text-md-muted">{saving ? t.saving : t.unsaved}</span>}
+                {info}
                 <AppSelect label={t.mode} options={MODES.map((id) => ({ value: id, label: t.modes[id] }))} value={mode} onChange={changeMode} size="sm" className="w-32 shrink-0" />
                 <button
                     type="button"

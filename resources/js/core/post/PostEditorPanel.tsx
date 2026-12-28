@@ -13,6 +13,7 @@ import { Lang } from "@/store/lang-store"
 import { apiFetch } from "@/types/api"
 import { Copy, Download, History, Info, RotateCcw, Trash2, X } from "lucide-react"
 import { lazy, Suspense, useEffect, useState } from "react"
+import { Button, Dialog, DialogTrigger, Heading, Popover } from "react-aria-components"
 import { toast } from "sonner"
 
 /** Carga diferida: quien solo lee no descarga el editor */
@@ -61,7 +62,6 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
 
     const [online, setOnline] = useState(isOnline)
     const [history, setHistory] = useState(false)
-    const [info, setInfo] = useState(false)
 
     useEffect(() => {
         const update = () => setOnline(isOnline())
@@ -161,6 +161,7 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
             <Suspense fallback={<div className="min-h-96 animate-pulse rounded-xl bg-mizume-fourthary" />}>
                 <PostEditor key={editor.editorKey} value={editor.content} onChange={editor.setContent} lang={lang}
                     dirty={editor.dirty} saving={editor.saving} onSave={editor.save} uploadUrl={uploadUrl}
+                    info={<EditorInfo T={T.info} />}
                     tools={
                         <>
                             {editor.savedAt && (
@@ -172,28 +173,33 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
                             <button type="button" aria-expanded={history} onClick={() => setHistory((open) => !open)} className={TOOL}>
                                 <History size={14} aria-hidden="true" /> {T.history.title}
                             </button>
-                            <button type="button" aria-expanded={info} aria-label={T.info.label} title={T.info.label} onClick={() => setInfo((open) => !open)} className={TOOL}>
-                                <Info size={14} aria-hidden="true" />
-                            </button>
                         </>
                     }
                 />
             </Suspense>
-
-            {info && (
-                <section aria-label={T.info.title} className="mt-4 rounded-xl bg-mizume-fourthary p-4 text-mizume-fourthary-foreground">
-                    <h2 className="mb-2 font-bold">{T.info.title}</h2>
-                    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed">
-                        {T.info.items.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                </section>
-            )}
 
             {/* La key vuelve a pedirlas al guardar o cambiar de idioma */}
             {history && <PreviousVersions key={`${locale}:${editor.savedAt?.getTime()}`} postId={editor.postId} locale={locale} lang={lang} T={T.history} onLoad={onLoad} />}
         </>
     )
 }
+
+/** Flota sobre el editor: abrirla no mueve el contenido */
+const EditorInfo = ({ T }: { T: PanelTexts["info"] }) => (
+    <DialogTrigger>
+        <Button aria-label={T.label} className={cn("flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-btn-info text-btn-info-foreground hover-tint", FOCUS)}>
+            <Info size={18} aria-hidden="true" />
+        </Button>
+        <Popover placement="bottom end" className="w-md max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border-2 border-btn-info bg-mizume-fourthary text-mizume-fourthary-foreground shadow-xl">
+            <Dialog className="p-4 outline-none">
+                <Heading slot="title" className="mb-2 font-bold">{T.title}</Heading>
+                <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed">
+                    {T.items.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+            </Dialog>
+        </Popover>
+    </DialogTrigger>
+)
 
 interface PreviousVersionsProps {
     postId: number

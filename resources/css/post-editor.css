@@ -114,3 +114,19 @@
     outline: 3px solid var(--md-accent);
     outline-offset: 2px;
 }
+
+/* Crepe lo pinta inline-block: un código largo sin espacios se saldría del editor */
+.post-editor .milkdown .ProseMirror :not(pre) > code {
+    display: inline;
+    overflow-wrap: anywhere;
+}
+
+/* Un <br> escrito a mano dentro de un texto: se ve como salto de línea y en el .md sigue igual */
+.post-editor .milkdown .ProseMirror span[data-type='html'][data-value^='<br' i] {
+    font-size: 0;
+    white-space: pre;
+}
+
+.post-editor .milkdown .ProseMirror span[data-type='html'][data-value^='<br' i]::after {
+    content: '\A';
+}

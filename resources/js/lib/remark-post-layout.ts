@@ -82,9 +82,9 @@ export default function remarkPostLayout() {
 
 // --- Modo Markdown: cambios sobre el texto ---
 
-/** El texto sin marcas, para contar palabras */
+/** El texto sin marcas ni líneas vacías del editor (`<br />`), para contar palabras */
 export const withoutMarks = (text: string) =>
-    text.replace(/\)\{width=\d{1,3}%\}/g, ')').replace(/[ \t]*\{align=(?:left|center|right|justify)\}[ \t]*$/gm, '')
+    text.replace(/\)\{width=\d{1,3}%\}/g, ')').replace(/[ \t]*\{align=(?:left|center|right|justify)\}[ \t]*$/gm, '').replace(/<br\s*\/?>/gi, ' ')
 
 /** Un cambio de texto: sustituir [start, end) por `text` */
 export interface TextEdit { start: number, end: number, text: string }

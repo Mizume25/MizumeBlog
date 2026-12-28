@@ -348,12 +348,12 @@ class MarkdownService
     }
 
     /**
-     * Longitud del texto de un markdown: sin imágenes ni marcas de alineación y con los espacios seguidos contados como uno.
+     * Longitud del texto de un markdown: sin imágenes, marcas de alineación ni líneas vacías del editor (`<br />`) y con los espacios seguidos contados como uno.
      * Es lo que se compara con Post::MIN_PUBLISH_LENGTH.
      */
     public function textLength(string $content): int
     {
-        $text = preg_replace([self::IMAGE_ANY, self::ALIGN], '', $content) ?? $content;
+        $text = preg_replace([self::IMAGE_ANY, self::ALIGN, '#<br\s*/?>#i'], ['', '', ' '], $content) ?? $content;
 
         return mb_strlen(trim(preg_replace('/\s+/u', ' ', $text) ?? $text));
     }
