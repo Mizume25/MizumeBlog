@@ -30,7 +30,7 @@ export interface PostImage {
 }
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
+const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
 
 const TAB_ICONS = { library: Images, upload: Upload, drive: HardDrive } as const
 
@@ -73,7 +73,7 @@ export default function PostMediaDialog({ lang, uploadUrl, isOpen, onClose, onIn
                 <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
                     <div className="flex items-center justify-between gap-4">
                         <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
-                        <button type="button" onClick={onClose} disabled={processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
+                        <button type="button" onClick={onClose} disabled={processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
                             <X className="size-5" aria-hidden="true" />
                         </button>
                     </div>

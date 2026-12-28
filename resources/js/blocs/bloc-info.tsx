@@ -740,7 +740,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
                     </thead>
                     <tbody className="divide-y divide-border/50">
                         {posts.map((post) => (
-                            <tr key={post.id} className={`hover:bg-accent/20 capitalize transition-colors group`}>
+                            <tr key={post.id} className={`hover-tint [--tint:10%] capitalize transition-colors group`}>
                                 {/* Campo titulo (+ fecha y destacado por debajo de xl) */}
                                 <td className="px-4 xl:px-5 py-4">
                                     <div className="flex items-center gap-3">
@@ -794,7 +794,7 @@ export function InfoTable({ posts, lang, search, setSearch, onFilter, TEXT, post
             {/* Vista mobile: lista de tarjetas, acciones a la derecha */}
             <div className="md:hidden divide-y divide-border/50">
                 {posts.map((post) => (
-                    <div key={post.id} className={`capitalize flex items-center gap-3 px-4 py-3 hover:bg-accent/20 transition-colors`}>
+                    <div key={post.id} className={`capitalize flex items-center gap-3 px-4 py-3 hover-tint [--tint:10%] transition-colors`}>
                         <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                             {/* Titulo + Destacado */}
                             <div className="flex items-center gap-2">

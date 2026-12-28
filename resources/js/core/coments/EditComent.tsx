@@ -51,7 +51,7 @@ export function EditComent({ initial, closeEdit, onSave }: EditComentProps) {
                            text-sm text-header-foreground placeholder:text-input-placeholder
                            focus:outline-none focus:border-input-focus focus:ring-1 focus:ring-input-focus
                            transition-all duration-200 ease-in-out
-                           resize-none min-h-[80px] shadow-inner"
+                           shadow-inner"
             ></textarea>
 
             {error && <div className="text-xs text-destructive mt-1">{error}</div>}

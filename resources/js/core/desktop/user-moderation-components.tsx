@@ -1,6 +1,7 @@
 /**
  * @fileoverview Diálogos de la tabla de usuarios del backoffice: banear y borrar una cuenta
  */
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { BAN_DAYS, BAN_REASON_MAX, type MODERATION_DATA_TYPE } from "@/constants/moderation-constants"
@@ -33,7 +34,7 @@ export const UserBanDialog = ({ user, TEXT, moderation }: ModerationDialogProps)
 
                 <form onSubmit={(e) => { e.preventDefault(); moderation.submitBan() }} className="flex flex-col gap-4" noValidate>
                     <div className="flex flex-col gap-1">
-                        <label htmlFor={`${uid}-reason`} className="text-sm font-bold">{T.reason}</label>
+                        <label htmlFor={`${uid}-reason`} className="text-sm font-bold">{T.reason} <RequiredMark /></label>
                         <textarea
                             id={`${uid}-reason`}
                             value={reason}

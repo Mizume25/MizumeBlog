@@ -163,7 +163,7 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
                         <FilterIcon />
                         {DATA.filter.apply}
                     </Button>
-                    <Button type="button" variant={"ghost"} className="bg-btn-danger text-btn-danger-foreground  cursor-pointer text-md py-6" onClick={onReset}>
+                    <Button type="button" className="bg-btn-danger text-btn-danger-foreground  cursor-pointer text-md py-6" onClick={onReset}>
                         <RotateCcw />
                         {DATA.filter.reset}
                     </Button>

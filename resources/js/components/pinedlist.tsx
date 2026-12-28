@@ -180,7 +180,7 @@ function SortableRow({ id, onDragEnd, labels, ...rest }: SortableRowProps) {
                         role="presentation"
                         title={labels.reorder ?? "Drag to reorder"}
                         onPointerDown={(e) => controls.start(e)}
-                        className="-ml-2 flex h-8 w-5 shrink-0 cursor-grab touch-none items-center justify-center opacity-60 hover:opacity-100 active:cursor-grabbing"
+                        className="-ml-2 flex h-8 w-5 shrink-0 cursor-grab touch-none items-center justify-center opacity-60 hover:opacity-100 hover-tint active:cursor-grabbing"
                     >
                         <GripVertical className="size-4" />
                     </span>

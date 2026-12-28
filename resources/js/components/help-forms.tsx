@@ -61,7 +61,7 @@ const POLICIES = {
 
 export type HelpPolicy = keyof typeof POLICIES
 
-const HELP_LINK = "flex items-center justify-between gap-2 rounded-md bg-white/10 px-3 py-2 text-sm outline-none transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
+const HELP_LINK = "flex items-center justify-between gap-2 rounded-md bg-white/10 px-3 py-2 text-sm outline-none transition-colors hover-tint focus-visible:ring-2 focus-visible:ring-white/60"
 
 /** Páginas de creación del taller, en el orden de TEXT.utils.forms. En otra pestaña: el formulario a medias no se pierde */
 const FORM_ROUTES = {
@@ -111,7 +111,7 @@ export default function HelpForms({ className, lang, helpText, notes = [], polic
                         className="rounded-lg border-b border-white/15 transition-colors last:border-b-0 data-[state=open]:bg-white/5"
                     >
                         <Accordion.Header className="flex">
-                            <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-xl font-bold italic outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60">
+                            <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-xl font-bold italic outline-none transition-colors hover-tint focus-visible:ring-2 focus-visible:ring-white/60">
                                 {section.header}
                                 <ChevronDown
                                     aria-hidden

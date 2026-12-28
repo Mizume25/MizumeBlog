@@ -100,7 +100,7 @@ function BackofficePolicies({ policies, trash }: BackofficePoliciesProps) {
                                     disabled={processing}
                                     onClick={() => onRestore(post.id)}
                                     aria-label={`${TEXT.trash.restore}: ${post.title}`}
-                                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-btn-success px-4 font-bold text-btn-success-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-btn-success px-4 font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                                 >
                                     <RotateCcw aria-hidden size={16} /> {TEXT.trash.restore}
                                 </button>

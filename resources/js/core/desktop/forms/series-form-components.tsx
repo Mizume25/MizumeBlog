@@ -32,9 +32,11 @@ interface SeriesUniverseFieldsProps extends FieldsProps {
     T: Text
     /** Con nombre de universo: se puede poner su carátula */
     visible: boolean
+    /** Con varias series, el universo es obligatorio */
+    required: boolean
 }
 
-export const SeriesUniverseFields = ({ T, control, register, errors, visible, coverUrl }: SeriesUniverseFieldsProps) => (
+export const SeriesUniverseFields = ({ T, control, register, errors, visible, required, coverUrl }: SeriesUniverseFieldsProps) => (
     <section aria-label={T.universe} className={`${CARD} sm:flex-row`}>
         {visible && <SeriesCoverField T={T} name="universe_cover" control={control} coverUrl={coverUrl} />}
         <FormField
@@ -43,6 +45,7 @@ export const SeriesUniverseFields = ({ T, control, register, errors, visible, co
             maxLength={150}
             autoComplete="off"
             label={T.universeName}
+            mark={required ? "required" : undefined}
             icon={Globe}
             placeholder="Nasuverso"
             className="flex min-w-0 flex-1 flex-col gap-2"
@@ -79,6 +82,7 @@ export const SeriesItemFields = ({ DATA, lang, index, control, register, errors,
                         maxLength={150}
                         autoComplete="off"
                         label={T.name}
+                        mark="required"
                         icon={Library}
                         placeholder="Sakura no Series"
                         className="flex flex-col gap-2"
@@ -87,7 +91,7 @@ export const SeriesItemFields = ({ DATA, lang, index, control, register, errors,
                         error={errors.series?.[index]?.name?.message}
                     />
                     {onRemove && (
-                        <button type="button" onClick={onRemove} className={`flex cursor-pointer items-center gap-2 self-start rounded-md bg-btn-danger px-3 py-1.5 text-sm font-bold text-btn-danger-foreground transition-opacity hover:opacity-85 ${RING}`}>
+                        <button type="button" onClick={onRemove} className={`flex cursor-pointer items-center gap-2 self-start rounded-md bg-btn-danger px-3 py-1.5 text-sm font-bold text-btn-danger-foreground transition-colors hover-tint ${RING}`}>
                             <X className="size-4" aria-hidden="true" /> {T.remove}
                         </button>
                     )}
@@ -127,7 +131,7 @@ const SeriesCoverField = ({ T, name, control, coverUrl }: SeriesCoverFieldProps)
 
     return (
         <div className="flex w-32 shrink-0 flex-col gap-2 self-center sm:self-start">
-            <label className="relative flex aspect-2/3 w-full cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 border-dashed border-current/40 text-center text-sm transition-opacity hover:opacity-85 focus-within:ring-2 focus-within:ring-input-focus">
+            <label className="relative flex aspect-2/3 w-full cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 border-dashed border-current/40 text-center text-sm transition-colors hover-tint focus-within:ring-2 focus-within:ring-input-focus">
                 {coverPreview ? (
                     <img src={coverPreview} alt={T.cover} className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
@@ -147,7 +151,7 @@ const SeriesCoverField = ({ T, name, control, coverUrl }: SeriesCoverFieldProps)
                 />
             </label>
             {files?.length ? (
-                <button type="button" onClick={() => field.onChange(undefined)} aria-label={T.coverClear} title={T.coverClear} className={`flex cursor-pointer items-center justify-center rounded-md bg-mizume-fourthary p-1.5 text-mizume-fourthary-foreground hover:opacity-85 ${RING}`}>
+                <button type="button" onClick={() => field.onChange(undefined)} aria-label={T.coverClear} title={T.coverClear} className={`flex cursor-pointer items-center justify-center rounded-md bg-mizume-fourthary p-1.5 text-mizume-fourthary-foreground hover-tint ${RING}`}>
                     <Undo2 className="size-4" aria-hidden="true" />
                 </button>
             ) : null}

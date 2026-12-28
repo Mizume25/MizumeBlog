@@ -51,6 +51,9 @@ class Post extends Model implements HasMedia
      */
     public const MIN_PUBLISH_LENGTH = 500;
 
+    /** Primera fecha de publicación que se puede poner: la web no existía antes */
+    public const MIN_PUBLISH_DATE = '2025-01-01';
+
     /** Traducibles: {"es": ..., "en": ...}. El contenido va en .md por idioma (contentPath). */
     public array $translatable = ['title', 'description'];
 

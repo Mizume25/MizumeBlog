@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 import { withoutMarks } from "@/lib/remark-post-layout"
 import { Lang } from "@/store/lang-store"
 import { apiFetch } from "@/types/api"
-import { Copy, Download, History, RotateCcw, Trash2, X } from "lucide-react"
+import { Copy, Download, History, Info, RotateCcw, Trash2, X } from "lucide-react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import { toast } from "sonner"
 
@@ -40,9 +40,9 @@ interface PostEditorPanelProps {
 }
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-60 ${FOCUS}`
-/** Igual que los botones Visual / Markdown del pie del editor */
-const TOOL = "flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-md-muted transition-colors hover:bg-md-accent/15 aria-expanded:bg-md-accent/25 aria-expanded:text-md-text"
+const BUTTON = `flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors hover-tint disabled:cursor-wait disabled:opacity-60 ${FOCUS}`
+/** Botones del pie del editor */
+const TOOL = "flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-md-muted transition-colors hover-tint aria-expanded:bg-md-accent/25 aria-expanded:text-md-text"
 const PREVIEW = "max-h-72 overflow-auto rounded-md border border-border bg-mizume-fourthary p-3 text-xs whitespace-pre-wrap break-words text-mizume-fourthary-foreground"
 
 const dateTime = (date: string | Date, lang: Lang) =>
@@ -61,6 +61,7 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
 
     const [online, setOnline] = useState(isOnline)
     const [history, setHistory] = useState(false)
+    const [info, setInfo] = useState(false)
 
     useEffect(() => {
         const update = () => setOnline(isOnline())
@@ -171,10 +172,22 @@ function PostEditorPanel({ editor, T, lang, locale, title, uploadUrl }: PostEdit
                             <button type="button" aria-expanded={history} onClick={() => setHistory((open) => !open)} className={TOOL}>
                                 <History size={14} aria-hidden="true" /> {T.history.title}
                             </button>
+                            <button type="button" aria-expanded={info} aria-label={T.info.label} title={T.info.label} onClick={() => setInfo((open) => !open)} className={TOOL}>
+                                <Info size={14} aria-hidden="true" />
+                            </button>
                         </>
                     }
                 />
             </Suspense>
+
+            {info && (
+                <section aria-label={T.info.title} className="mt-4 rounded-xl bg-mizume-fourthary p-4 text-mizume-fourthary-foreground">
+                    <h2 className="mb-2 font-bold">{T.info.title}</h2>
+                    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed">
+                        {T.info.items.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                </section>
+            )}
 
             {/* La key vuelve a pedirlas al guardar o cambiar de idioma */}
             {history && <PreviousVersions key={`${locale}:${editor.savedAt?.getTime()}`} postId={editor.postId} locale={locale} lang={lang} T={T.history} onLoad={onLoad} />}

@@ -123,7 +123,7 @@ export const TicketChangesCard = ({ ticket, DATA, lang }: TicketCardProps & { la
     )
 }
 
-const ACTION = "flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-bold hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+const ACTION = "flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
 
 /** Aceptar · Corregir (formulario de la ficha) · Restaurar (solo borrados, también si ya se aceptó) */
 export const TicketResolutionCard = ({ ticket, others, DATA }: TicketCardProps & { others: number }) => {

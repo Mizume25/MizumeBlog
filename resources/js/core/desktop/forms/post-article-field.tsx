@@ -7,6 +7,7 @@
  * y preserveState mantiene lo escrito en el formulario.
  */
 
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import { Button } from '@/components/ui/button'
 import { POST_DATA_TYPE } from "@/constants/post-constants"
@@ -21,7 +22,7 @@ import { ReactNode, useState } from "react"
 import { Control, useController } from "react-hook-form"
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const TRIGGER = `flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80 ${FOCUS_RING}`
+const TRIGGER = `flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`
 
 const WORK_PROPS = ['works', 'workTags', 'workSeries']
 const AUTHOR_PROPS = ['authors']
@@ -74,6 +75,7 @@ export const PostArticleField = ({ T, control, initialWork = null, initialAuthor
                     <h3 className="flex items-center gap-2 text-xl font-bold italic">
                         <Feather className="size-5" aria-hidden="true" />
                         {T.title}
+                        <RequiredMark note="required" />
                     </h3>
                     {!fixed && <div className="flex flex-wrap gap-2">
                         <WorkPickerDialog T={T} selected={work} onChoose={chooseWork}>
@@ -201,7 +203,7 @@ const AuthorPickerDialog = ({ T, selected, onChoose, children }: PickerDialogPro
                                 type="button"
                                 onClick={() => { onChoose(a); setOpen(false) }}
                                 aria-label={`${T.choose} ${authorName(a)}`}
-                                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 bg-mizume-tertiary text-mizume-tertiary-foreground ${FOCUS_RING}`}
+                                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint bg-mizume-tertiary text-mizume-tertiary-foreground ${FOCUS_RING}`}
                             >
                                 <Check aria-hidden className="size-4 shrink-0" />
                                 {T.choose}
@@ -225,17 +227,20 @@ const PickerContent = ({ title, description, children }: PickerContentProps) => 
     <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" />
         {/* Centrado con inset + m-auto (sin translate): la animación de animate-ui usa transform */}
-        <Dialog.Content className="fixed inset-0 z-50 m-auto flex h-fit max-h-[90vh] w-[calc(100%-2rem)] max-w-7xl flex-col gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
+        <Dialog.Content className="fixed inset-0 z-50 m-auto flex h-fit max-h-[90vh] w-[calc(100%-2rem)] max-w-7xl flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-xl outline-none">
+            {/* El scroll va dentro: en el marco taparía sus esquinas redondeadas */}
+            <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:p-6">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-1.5">
                     <Dialog.Title className="text-lg font-bold">{title}</Dialog.Title>
                     <Dialog.Description className="text-sm opacity-85">{description}</Dialog.Description>
                 </div>
-                <Dialog.Close className={`rounded-full p-1.5 cursor-pointer transition-opacity hover:opacity-70 ${FOCUS_RING}`}>
+                <Dialog.Close className={`rounded-full p-1.5 cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
                     <X className="size-5" aria-hidden="true" />
                 </Dialog.Close>
             </div>
             {children}
+            </div>
         </Dialog.Content>
     </Dialog.Portal>
 )

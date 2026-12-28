@@ -124,7 +124,7 @@ export function ClaimsTable({ claims, DATA, search, setSearch, onFilter, statusT
                         </thead>
                         <tbody className="divide-y divide-border/50">
                             {claims.map((claim) => (
-                                <tr key={claim.id} className="hover:bg-accent/20 transition-colors">
+                                <tr key={claim.id} className="hover-tint [--tint:10%] transition-colors">
                                     <td className="px-4 xl:px-5 py-4">
                                         <p title={claim.name} className="max-w-[16rem] xl:max-w-sm truncate text-sm font-semibold text-mizume-primary-foreground">{claim.name}</p>
                                         <p title={claim.email} className="max-w-[16rem] xl:max-w-sm truncate text-[11px] font-light text-mizume-primary-foreground">{claim.email}</p>

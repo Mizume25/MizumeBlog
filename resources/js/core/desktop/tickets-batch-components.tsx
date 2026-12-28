@@ -43,7 +43,7 @@ export const TicketBatchSummaryCard = ({ batch, DATA }: BatchCardProps) => {
                     type="button"
                     disabled={processing}
                     onClick={() => approveBatch(batch.id)}
-                    className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success px-4 font-bold text-btn-success-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
+                    className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success px-4 font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50 sm:w-fit"
                 >
                     <Check aria-hidden className="size-5" />{TEXT.accept}
                 </button>

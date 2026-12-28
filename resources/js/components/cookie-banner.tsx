@@ -5,6 +5,7 @@
  * Guarda en la misma clave (lib/analytics) y con la misma forma: lo que ya respondieron sigue valiendo.
  * Rechazar está igual de a mano que aceptar (RGPD). No bloquea la página: es una región, no un modal.
  */
+import HelpLink from '@/components/help-link';
 import { COOKIE_CONSTANTS } from '@/constants/cookie-constants';
 import { COOKIE_SETTINGS_EVENT, hasConsent, readAnalyticsConsent, saveConsent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -69,7 +70,7 @@ export function CookieBanner() {
                     <h2 id={titleId} className="text-lg font-bold">{T.title}</h2>
                     <p className="text-sm">
                         {T.description}{' '}
-                        <a href={route('legality.show', 'cookies')} className="font-bold underline underline-offset-2">{T.policy}</a>
+                        <HelpLink href={route('legality.show', 'cookies')} className="font-bold underline underline-offset-2">{T.policy}</HelpLink>
                     </p>
                 </div>
             </div>

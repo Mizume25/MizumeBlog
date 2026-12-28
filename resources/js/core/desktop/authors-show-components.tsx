@@ -62,7 +62,7 @@ export const BiographyNotice = ({ T, postId }: { T: DATA_AUTHORS_SHOW_TYPE, post
         <p className="min-w-60 flex-1 text-sm font-bold">{T.community}</p>
         <Link
             href={route("panel.posts.edit", postId)}
-            className="flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            className="flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
         >
             <SquarePen size={16} aria-hidden="true" /> {T.form}
         </Link>

@@ -66,8 +66,9 @@ trait ValidatesPostForm
             'description.es' => ['nullable', 'string', 'min:10', 'max:500'],
             'description.en' => ['nullable', 'string', 'min:10', 'max:500'],
 
-            // Vacía = borrador; futura = programado
-            'publish_date'   => ['nullable', 'date_format:Y-m-d'],
+            // Vacía = borrador; futura = programado. El mínimo, solo si cambia: un post antiguo se puede seguir editando
+            'publish_date'   => ['nullable', 'date_format:Y-m-d',
+                Rule::when($this->input('publish_date') !== substr((string) $post?->publish_date, 0, 10), 'after_or_equal:' . Post::MIN_PUBLISH_DATE)],
 
             // El navegador no da tipo MIME al .md en Windows: lo decide el contenido (texto) y la extensión
             'content'        => ['nullable', 'file', 'extensions:md', 'mimetypes:text/plain,text/markdown,text/x-markdown', 'max:5120'],

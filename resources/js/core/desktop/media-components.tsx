@@ -4,6 +4,7 @@
  * Usan container queries (@) porque también se mostrarán dentro de un dialog.
  */
 
+import AppSelect from "@/components/app-select"
 import { BlocLabel } from "@/blocs/bloc-filter"
 import { Button } from "@/components/ui/button"
 import UnmoderatedNotice from "@/components/unmoderated-notice"
@@ -13,16 +14,7 @@ import useMediaDelete from "@/hooks/custom/forms/use-media-delete"
 import type { useMediaLibrary } from "@/hooks/custom/user-medialibrary"
 import { Media, Work } from "@/types/definitions"
 import { Link } from "@inertiajs/react"
-import { BookOpen, Check, ChevronDown, FilterIcon, Image as ImageIcon, ImagePlus, Images, Palette, Pencil, RotateCcw, Trash2 } from "lucide-react"
-import {
-    Button as AriaButton,
-    ListBox,
-    ListBoxItem,
-    Popover,
-    Select,
-    SelectionIndicator,
-    SelectValue,
-} from '@animate-ui/react/primitives/react-aria';
+import { BookOpen, Check, FilterIcon, Image as ImageIcon, ImagePlus, Images, Palette, Pencil, RotateCcw, Trash2 } from "lucide-react"
 
 interface MediaMainProps {
     children: React.ReactNode
@@ -45,7 +37,7 @@ const FIELD_FRAME = "bg-input-border rounded-md p-1"
 const FIELD_CONTROL = "h-10 w-full bg-input text-input-foreground px-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Enlaces con aspecto de botón (agregar y editar). Son enlaces reales: se pueden abrir en otra pestaña */
-const ACTION_LINK = "flex items-center justify-center gap-2 bg-mizume-tertiary font-bold text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const ACTION_LINK = "flex items-center justify-center gap-2 bg-mizume-tertiary font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 interface MediaFilterSearchProps {
     name: "search_name" | "search_artist",
@@ -83,32 +75,13 @@ interface MediaFilterWorkProps extends MediaDataProps {
 /** Selector de obra: muestra el título y su valor es el id */
 export const MediaFilterWork = ({ DATA, works, value, onChange }: MediaFilterWorkProps) => {
     return (
-        <Select
-            aria-label={DATA.filter.work.label}
-            name="work"
+        <AppSelect
+            label={DATA.filter.work.label}
             placeholder={DATA.filter.work.placeholder}
+            options={works.map(({ id, title }) => ({ value: id, label: title }))}
             value={value}
-            onChange={(key) => onChange(key as number | null)}
-            className={FIELD_FRAME}
-        >
-            <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left`}>
-                <SelectValue className="truncate data-placeholder:text-input-placeholder" />
-                <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-            </AriaButton>
-            <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                <ListBox
-                    items={works}
-                    className="max-h-64 overflow-y-auto bg-popover text-popover-foreground p-2 rounded-xl"
-                >
-                    {(work) => (
-                        <ListBoxItem id={work.id} textValue={work.title} className="outline-none rounded-md px-2 py-2 bg-popover cursor-pointer text-left text-item-foreground flex justify-between gap-2 items-center data-focused:bg-item-hover data-selected:text-item-active-foreground">
-                            {work.title}
-                            <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                        </ListBoxItem>
-                    )}
-                </ListBox>
-            </Popover>
-        </Select>
+            onChange={onChange}
+        />
     )
 }
 
@@ -119,28 +92,13 @@ interface MediaFilterTypeProps extends MediaDataProps {
 
 export const MediaFilterType = ({ DATA, value, onChange }: MediaFilterTypeProps) => {
     return (
-        <Select
-            aria-label={DATA.filter.type}
-            name="type"
+        <AppSelect
+            label={DATA.filter.type}
+            options={MEDIA_TYPE_VALUES.map((key) => ({ value: key, label: DATA.TYPE_LABELS[key] }))}
             value={value}
-            onChange={(key) => key && onChange(key as MediaTypeValue)}
-            className={FIELD_FRAME}
-        >
-            <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left capitalize`}>
-                <SelectValue className="truncate" />
-                <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-            </AriaButton>
-            <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                <ListBox className="bg-popover text-popover-foreground p-2 rounded-xl">
-                    {MEDIA_TYPE_VALUES.map((key) => (
-                        <ListBoxItem key={key} id={key} textValue={DATA.TYPE_LABELS[key]} className="capitalize outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground">
-                            {DATA.TYPE_LABELS[key]}
-                            <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                        </ListBoxItem>
-                    ))}
-                </ListBox>
-            </Popover>
-        </Select>
+            onChange={onChange}
+            capitalize
+        />
     )
 }
 
@@ -194,7 +152,7 @@ export const MediaFilters = ({
                     <FilterIcon />
                     {DATA.filter.apply}
                 </Button>
-                <Button type="button" variant="ghost" onClick={onReset} className="h-full min-h-12 cursor-pointer bg-btn-danger text-btn-danger-foreground text-md">
+                <Button type="button" onClick={onReset} className="h-full min-h-12 cursor-pointer bg-btn-danger text-btn-danger-foreground text-md">
                     <RotateCcw />
                     {DATA.filter.reset}
                 </Button>
@@ -281,7 +239,7 @@ export const MediaCard = ({ file, DATA, onSelect, selected = false }: MediaCardP
                                 disabled={processing}
                                 onClick={() => handleDelete(file.id, DATA.card.confirm.title, DATA.card.confirm.text)}
                                 aria-label={`${DATA.card.delete} ${file.name}`}
-                                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-btn-danger px-3 py-2 text-sm font-bold text-btn-danger-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-btn-danger px-3 py-2 text-sm font-bold text-btn-danger-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Trash2 aria-hidden className="size-4 shrink-0" />
                                 {DATA.card.delete}

@@ -8,6 +8,7 @@ import { FormEvent } from "react"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import EditorLeftNotice from "@/components/editor-left-notice"
 import HelpForms from "@/components/help-forms"
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import { BREADCRUMBS } from "@/constants/breadcrumb-constants"
 import { EDITOR_REQUEST_DATA } from "@/constants/editor-request-constants"
@@ -16,7 +17,7 @@ import { useLangStore } from "@/store/lang-store"
 import { Route } from "@/types"
 import { RequestRoleProps } from "@/types/custom/editor-request-types"
 
-const BTN = "inline-flex items-center justify-center rounded-md bg-mizume-tertiary px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors hover:bg-mizume-tertiary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+const BTN = "inline-flex items-center justify-center rounded-md bg-mizume-tertiary px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
 
 function RequestRole({ state, sent_at, retry_at, reply, editorLeft, limits }: RequestRoleProps) {
 
@@ -61,7 +62,7 @@ function RequestRole({ state, sent_at, retry_at, reply, editorLeft, limits }: Re
 
         {state === "open" ? (
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-            <label htmlFor="message" className="font-bold">{DATA.form.message}</label>
+            <label htmlFor="message" className="font-bold">{DATA.form.message} <RequiredMark /></label>
             <textarea
               id="message"
               value={data.message}
@@ -71,7 +72,7 @@ function RequestRole({ state, sent_at, retry_at, reply, editorLeft, limits }: Re
               required
               placeholder={DATA.form.placeholder}
               aria-invalid={Boolean(errors.message)}
-              className="w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+              className="min-h-40 max-h-128 w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
             <div className="flex justify-between gap-2">
               <InputError message={errors.message} />

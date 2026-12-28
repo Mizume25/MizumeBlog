@@ -30,8 +30,8 @@ import { useId, useState } from "react"
 import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components"
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
-const ICON_BUTTON = `inline-flex size-8 shrink-0 items-center justify-center rounded-md cursor-pointer bg-mizume-fourthary text-mizume-fourthary-foreground transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`
+const BUTTON = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`
+const ICON_BUTTON = `inline-flex size-8 shrink-0 items-center justify-center rounded-md cursor-pointer bg-mizume-fourthary text-mizume-fourthary-foreground transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`
 const INPUT = "h-9 w-full rounded-md bg-input px-3 text-sm text-input-foreground outline-none placeholder:text-input-placeholder focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Diálogo de la mediateca: añadir una nueva o reemplazar la de un hueco */
@@ -95,6 +95,13 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
     }
 
     const pickFromLibrary = (media: Media, alt: string) => {
+        // El servidor también lo comprueba: aquí se avisa antes de enviar
+        if (!GALLERY_TYPES.includes(media.mime_type ?? "")) {
+            setProblems([T.errors.type(media.file_name)])
+            setLibrary(null)
+            return
+        }
+
         // El alt del panel es del idioma activo; el del otro idioma sale de la propia imagen
         const alts = { ...altOfMedia(media), [lang]: alt }
 
@@ -140,7 +147,7 @@ export default function PostGalleryManager({ lang, value, onChange, initial, err
                     onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
                     onDragLeave={() => setDragOver(false)}
                     onDrop={(e) => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files) }}
-                    className={`flex flex-1 cursor-pointer flex-row items-center gap-4 rounded-xl border-4 border-dotted p-4 transition-opacity duration-150 hover:opacity-90 focus-within:ring-2 focus-within:ring-input-focus ${dragOver ? "border-mizume-tertiary bg-white/30" : "border-white/50 bg-white/20"}`}
+                    className={`flex flex-1 cursor-pointer flex-row items-center gap-4 rounded-xl border-4 border-dotted p-4 transition-colors duration-150 hover-tint focus-within:ring-2 focus-within:ring-input-focus ${dragOver ? "border-mizume-tertiary bg-white/30" : "border-white/50 bg-white/20"}`}
                 >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-mizume-fourthary text-mizume-tertiary">
                         <Upload size={18} aria-hidden="true" />
@@ -240,7 +247,8 @@ interface GalleryRowProps {
 const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile, onReplaceLibrary, onUndo, onCrop, onRemove }: GalleryRowProps) => {
     const controls = useDragControls()
     const replaced = item.current !== null && (item.file !== null || item.media !== null)
-    const name = item.ref
+    /** El archivo que se ve ahora: tras reemplazar, el nuevo. `ref` no cambia, es como lo cita el .md */
+    const name = item.file?.name ?? item.media?.file_name ?? item.current?.file_name ?? item.ref
     const local = useObjectUrl(item.file)
     const original = local ?? item.media?.original_url ?? item.current?.original_url
     const [cropping, setCropping] = useState(false)
@@ -278,9 +286,10 @@ const GalleryRow = ({ T, lang, item, index, total, onMove, onAlt, onReplaceFile,
 
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-row flex-wrap items-center gap-2">
-                    <span className="min-w-0 truncate text-sm font-bold" title={name}>
-                        <span className="font-normal opacity-85">{T.item.ref}: </span>{name}
-                    </span>
+                    <span className="min-w-0 truncate text-sm font-bold" title={name}>{name}</span>
+                    {item.ref !== name && (
+                        <span className="min-w-0 truncate text-xs opacity-85" title={item.ref}>{T.item.ref}: {item.ref}</span>
+                    )}
                     {item.current === null && <Badge>{T.item.badges.new}</Badge>}
                     {replaced && <Badge>{T.item.badges.replaced}</Badge>}
                     {item.media && <Badge>{T.item.badges.library}</Badge>}
@@ -413,7 +422,7 @@ const GalleryLibraryDialog = ({ lang, T, target, onClose, onPick }: GalleryLibra
             <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
                 <div className="flex items-center justify-between gap-4">
                     <Heading slot="title" className="text-lg font-bold">{T.library.title}</Heading>
-                    <button type="button" onClick={onClose} aria-label={T.library.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
+                    <button type="button" onClick={onClose} aria-label={T.library.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
                         <X className="size-5" aria-hidden="true" />
                     </button>
                 </div>

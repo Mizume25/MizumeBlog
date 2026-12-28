@@ -49,7 +49,7 @@ function AuthorEdit({ author, works, displayName, articleId, imported }: AuthorE
         <p className="min-w-60 flex-1 text-sm">{articleId ? PAGE.article.edit.text : PAGE.article.create.text}</p>
         <Link
           href={articleId ? route("panel.posts.edit", articleId) : route("panel.posts.create")}
-          className="rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+          className="rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
         >
           {articleId ? PAGE.article.edit.link : PAGE.article.create.link}
         </Link>

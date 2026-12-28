@@ -7,7 +7,7 @@ import GoogleIcon from '@/components/google-icon';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import AppCheckbox from '@/components/app-checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
@@ -105,13 +105,12 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
                             {/* REMEMBER ME */}
                             <div className="flex items-center space-x-3">
-                                <Checkbox
+                                <AppCheckbox
                                     id="remember"
-                                    name="remember"
                                     tabIndex={3}
                                     checked={data.remember}
-                                    onCheckedChange={(checked) => setData('remember', !!checked)}
-                                    className="border-white/50 data-[state=checked]:bg-white data-[state=checked]:text-[#754C22] cursor-pointer rounded-2xl"
+                                    onChange={(remember) => setData('remember', remember)}
+                                    className="text-white"
                                 />
                                 <Label htmlFor="remember" className="text-white">{DATA.remember}</Label>
 
@@ -120,7 +119,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full bg-white text-[#754C22] hover:bg-white/90 font-bold h-12 cursor-pointer "
+                                className="mt-4 w-full bg-white text-[#754C22] hover-tint font-bold h-12 cursor-pointer "
                                 tabIndex={4}
                                 disabled={processing}
                             >

@@ -2,6 +2,7 @@
  * @fileoverview Formulario de post, compartido por crear y editar
  */
 
+import { AppSelectField } from "@/components/app-select";
 import { Button } from "@/components/animate-ui/components/buttons/button";
 import FormField from "@/components/form-label";
 import { POST_DATA_TYPE } from "@/constants/post-constants";
@@ -29,6 +30,8 @@ const FIELD_CLASS = "flex flex-col gap-2"
 
 /** Referencia estable: el gestor compara con ella para "Restablecer" */
 const NO_IMAGES: GalleryItem[] = []
+/** Primera fecha de publicación posible (Post::MIN_PUBLISH_DATE) */
+const MIN_PUBLISH_DATE = '2025-01-01'
 const LABEL_CLASS = "text-mizume-primary-foreground font-bold flex flex-row items-center gap-2"
 
 /** Botón azul "Ver": mismo color que el ojo de la tabla de posts (btn-info) */
@@ -99,6 +102,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
         reset,
         watch,
         setError,
+        setValue,
     } = useForm<PostInput, unknown, PostOutput>({
         resolver,
 
@@ -152,7 +156,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                     form={{ register, errors, submitCount }}
                     noDefault
                     fields={[
-                        { name: 'title', label: DATA.labels.title, icon: Pencil, placeholder: DATA.placeholders.title, autoFocus: true },
+                        { name: 'title', label: DATA.labels.title, icon: Pencil, placeholder: DATA.placeholders.title, autoFocus: true, required: true },
                         { name: 'description', label: DATA.labels.description, type: 'textarea', rows: 3, icon: AlignLeft, placeholder: DATA.placeholders.description },
                     ]}
                 />
@@ -163,6 +167,8 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         <FormField
                             type="date"
                             id="publish_date"
+                            // Post::MIN_PUBLISH_DATE. El navegador no debe frenar una fecha anterior ya guardada
+                            min={defaultValues?.publish_date && defaultValues.publish_date < MIN_PUBLISH_DATE ? undefined : MIN_PUBLISH_DATE}
                             label={DATA.labels.publish_date}
                             icon={CalendarDays}
                             className={FIELD_CLASS}
@@ -171,16 +177,15 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                             error={errors.publish_date?.message}
                         />
                         {policy && (
-                            <FormField
-                                type="select"
-                                id="audience"
+                            <AppSelectField
+                                control={control}
+                                name="audience"
                                 label={DATA.audience.label}
+                                required
                                 icon={Users}
                                 className={FIELD_CLASS}
                                 labelClass={LABEL_CLASS}
                                 options={DATA.audience.options}
-                                {...register('audience')}
-                                error={errors.audience?.message}
                             />
                         )}
                     </div>}
@@ -190,7 +195,8 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         registration={register('content')}
                         files={watch('content')}
                         error={errors.content?.message}
-                        locale={register('content_locale')}
+                        locale={watch('content_locale')}
+                        onLocale={(locale) => setValue('content_locale', locale, { shouldDirty: true })}
                         localeLabel={G.contentLocale}
                         locales={{ es: "Español (ES)", en: "English (EN)" }}
                     >
@@ -253,7 +259,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary/85 px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -263,7 +269,7 @@ const PostForm = forwardRef<PostFormHandler, PostFormProps>(({ DATA, defaultValu
                             onClick={onDelete}
                             disabled={processing}
                             aria-busy={processing}
-                            className="rounded-md bg-btn-danger hover:bg-btn-danger/85 px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>

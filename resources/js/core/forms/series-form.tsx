@@ -107,7 +107,7 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                     {record && <StatusBadge lang={lang} status={record.status} />}
                 </div>
 
-                <SeriesUniverseFields T={T} control={control} register={register} errors={errors} visible={hasUniverse} coverUrl={record?.universe?.cover_url ?? null} />
+                <SeriesUniverseFields T={T} control={control} register={register} errors={errors} visible={hasUniverse} required={fields.length > 1} coverUrl={record?.universe?.cover_url ?? null} />
 
                 {fields.map((field, index) => {
                     const id = items[index]?.id
@@ -138,7 +138,7 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                         <button
                             type="button"
                             onClick={() => append(emptyItem())}
-                            className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-mizume-fourthary px-4 text-sm font-bold text-mizume-fourthary-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                            className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-mizume-fourthary px-4 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                         >
                             <Plus className="size-4" aria-hidden="true" /> {T.add}
                         </button>
@@ -157,7 +157,7 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="cursor-pointer rounded-md bg-mizume-tertiary px-6 py-2 font-bold text-mizume-tertiary-foreground transition-opacity hover:bg-mizume-tertiary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="cursor-pointer rounded-md bg-mizume-tertiary px-6 py-2 font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? T.processing : submitLabel}
                     </Button>
@@ -166,7 +166,7 @@ const SeriesForm = forwardRef<SeriesFormHandler, SeriesFormProps>(({ DATA, lang,
                             type="button"
                             onClick={onDelete}
                             disabled={processing}
-                            className="cursor-pointer rounded-md bg-btn-danger px-6 py-2 font-bold text-btn-danger-foreground transition-opacity hover:bg-btn-danger/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="cursor-pointer rounded-md bg-btn-danger px-6 py-2 font-bold text-btn-danger-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>

@@ -25,7 +25,7 @@ function BackofficeTicketShow({ ticket, others, recent }: BackofficeTicketShowPr
             <WorkShopMain>
                 <Link
                     href={ticket.batch ? route("panel.backoffice.tickets.batch", ticket.batch) : route("panel.backoffice.tickets")}
-                    className="md:col-span-2 inline-flex w-fit items-center gap-2 rounded-full bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                    className="md:col-span-2 inline-flex w-fit items-center gap-2 rounded-full bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                 >
                     <ArrowLeft aria-hidden className="size-4" />{ticket.batch ? DATA.show.backToBatch : DATA.show.back}
                 </Link>

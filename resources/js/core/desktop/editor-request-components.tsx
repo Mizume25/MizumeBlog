@@ -13,7 +13,7 @@ const STATUS_CSS: Record<EditorRequestRecord["status"], string> = {
     rejected: "bg-btn-danger text-btn-danger-foreground",
 }
 
-const RESOLVE_BTN = "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl font-bold hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+const RESOLVE_BTN = "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-2xl font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
 
 interface EditorRequestCardProps {
     request: EditorRequestRecord,

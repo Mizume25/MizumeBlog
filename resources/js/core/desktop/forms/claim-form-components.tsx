@@ -2,8 +2,10 @@
  * @fileoverview Componentes del formulario público de reclamaciones (forms/claim)
  */
 
+import AppCheckbox from "@/components/app-checkbox"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import FormField from "@/components/form-label"
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import { CLAIM_FORM_TYPE, CLAIM_PLACEHOLDERS } from "@/constants/claim-form-constants"
 import HelpForms from "@/components/help-forms"
@@ -93,6 +95,7 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
                     type="input"
                     id="name"
                     label={DATA.labels.name}
+                    mark="required"
                     icon={User}
                     placeholder={CLAIM_PLACEHOLDERS.name}
                     autoComplete="name"
@@ -109,6 +112,7 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
                     type="input"
                     id="email"
                     label={DATA.labels.email}
+                    mark="required"
                     icon={Mail}
                     placeholder={CLAIM_PLACEHOLDERS.email}
                     inputMode="email"
@@ -129,7 +133,7 @@ export const ClaimFields = ({ DATA, posts, post, works, work, site, media, onPos
 
         {target === 'post' && <ClaimMediaField DATA={DATA} hasPost={post !== null} media={media} control={control} />}
 
-        <ClaimGoodFaithField DATA={DATA} register={register} error={errors.good_faith?.message} />
+        <ClaimGoodFaithField DATA={DATA} control={control} />
 
         <div className="w-full col-span-full flex flex-col gap-2 p-4 bg-mizume-primary text-mizume-primary-foreground rounded-xl">
             <WorkGuide guide={DATA.guide} />
@@ -164,12 +168,13 @@ const ClaimTargetSwitch = ({ DATA, control }: { DATA: CLAIM_FORM_TYPE, control: 
             <legend className="mb-2 w-full border-b-2 pb-1 font-bold text-xl italic flex items-center gap-2">
                 <FileText className="size-5" aria-hidden="true" />
                 {DATA.target.title}
+                <RequiredMark note="required" />
             </legend>
             <div className="flex flex-wrap gap-2">
                 {CLAIM_TARGETS.map((value) => (
                     <label key={value} className={cn(
                         "cursor-pointer rounded-md px-3 py-1.5 text-sm font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus",
-                        field.value === value ? "bg-mizume-secondary text-mizume-secondary-foreground" : "bg-white/10 hover:bg-white/20",
+                        field.value === value ? "bg-mizume-secondary text-mizume-secondary-foreground" : "bg-white/10 hover-tint",
                     )}>
                         <input type="radio" name={field.name} value={value} checked={field.value === value} onChange={() => field.onChange(value)} className="sr-only" />
                         {DATA.target.types[value]}
@@ -187,6 +192,7 @@ const ClaimUrlField = ({ DATA, site, register, error }: { DATA: CLAIM_FORM_TYPE,
             type="input"
             id="target_url"
             label={DATA.target.url.label}
+            mark="required"
             icon={Link2}
             placeholder={`${site.replace(/\/$/, '')}/…`}
             inputMode="url"
@@ -200,15 +206,20 @@ const ClaimUrlField = ({ DATA, site, register, error }: { DATA: CLAIM_FORM_TYPE,
 )
 
 /** Declaración de buena fe (DSA, art. 16): obligatoria en todas */
-const ClaimGoodFaithField = ({ DATA, register, error }: { DATA: CLAIM_FORM_TYPE, register: UseFormRegister<CreateClaimInput>, error?: string }) => (
+const ClaimGoodFaithField = ({ DATA, control }: { DATA: CLAIM_FORM_TYPE, control: ClaimControl }) => {
+    const { field, fieldState } = useController({ control, name: 'good_faith' })
+    const error = fieldState.error?.message
+
+    return (
     <div className={cn(CARD_CLASS, "col-span-full")}>
         <label className="flex items-start gap-3 cursor-pointer">
-            <input type="checkbox" {...register('good_faith')} aria-invalid={!!error} aria-describedby={error ? 'good_faith-error' : undefined} className="mt-1 size-4 shrink-0 accent-mizume-tertiary" />
-            <span className="text-sm">{DATA.good_faith}</span>
+            <AppCheckbox ref={field.ref} checked={field.value} onChange={field.onChange} onBlur={field.onBlur} aria-required aria-invalid={!!error} aria-describedby={error ? 'good_faith-error' : undefined} className="mt-0.5" />
+            <span className="text-sm">{DATA.good_faith} <RequiredMark /></span>
         </label>
         <div id="good_faith-error"><InputError message={error} /></div>
     </div>
-)
+    )
+}
 
 /** Minúsculas y sin tildes: "corazon" encuentra "Corazón" */
 const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim()
@@ -257,7 +268,7 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
                     <button
                         type="button"
                         onClick={() => setPicking(true)}
-                        className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80", FOCUS_RING)}
+                        className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint", FOCUS_RING)}
                     >
                         <Pencil className="size-4" aria-hidden="true" />
                         {DATA.target.change}
@@ -273,7 +284,7 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
                             href={selected.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={cn("self-start flex items-center gap-1.5 rounded-md bg-mizume-secondary px-3 py-1.5 text-sm font-bold text-mizume-secondary-foreground transition-opacity hover:opacity-80", FOCUS_RING)}
+                            className={cn("self-start flex items-center gap-1.5 rounded-md bg-mizume-secondary px-3 py-1.5 text-sm font-bold text-mizume-secondary-foreground transition-colors hover-tint", FOCUS_RING)}
                         >
                             <ExternalLink className="size-4" aria-hidden="true" />
                             {TEXT.open}
@@ -303,7 +314,7 @@ const ClaimPicker = ({ DATA, TEXT, name, items, initial, control, onChosen }: Cl
                                         onClick={() => choose(item.id)}
                                         aria-pressed={item.id === field.value}
                                         className={cn(
-                                            "w-full rounded-md p-2 text-left cursor-pointer transition-colors hover:bg-white/10",
+                                            "w-full rounded-md p-2 text-left cursor-pointer transition-colors hover-tint",
                                             item.id === field.value && "bg-white/15",
                                             FOCUS_RING,
                                         )}
@@ -355,6 +366,7 @@ const ClaimMessageField = ({ DATA, limits, control, register, error }: ClaimMess
                 type="textarea"
                 id="message"
                 label={DATA.labels.message}
+                mark="required"
                 icon={MessageSquare}
                 rows={7}
                 maxLength={limits.messageMax}
@@ -389,6 +401,7 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
                     <h3 className="font-bold text-xl italic flex items-center gap-2">
                         <Link2 className="size-5" aria-hidden="true" />
                         {DATA.labels.proofs}
+                        <RequiredMark note="required" />
                         <span className="rounded-full bg-mizume-secondary px-2 text-sm not-italic text-mizume-secondary-foreground">
                             {fields.length} / {limits.proofsMax}
                         </span>
@@ -397,7 +410,7 @@ const ClaimProofsField = ({ DATA, limits, control, register, errors }: ClaimProo
                         type="button"
                         onClick={() => append({ url: '' })}
                         disabled={fields.length >= limits.proofsMax}
-                        className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
+                        className={cn("flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-40", FOCUS_RING)}
                     >
                         <Plus className="size-4" aria-hidden="true" />
                         {DATA.proofs.add}

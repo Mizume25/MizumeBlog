@@ -3,6 +3,7 @@
  * Búsqueda en servidor + orden en cliente, igual que authors/index.
  */
 
+import AppSelect from "@/components/app-select"
 import { Head } from "@inertiajs/react"
 import { BlocContent, BlocLabel, BlocMain } from "@/blocs/bloc-filter"
 import { Button } from "@/components/animate-ui/components/buttons/button"
@@ -58,14 +59,12 @@ function PoliciesIndex({ paginated, filters, canFilter }: PoliciesIndexProps) {
                             {/* Público: solo para quien ve los dos. Se aplica con el botón, como la búsqueda */}
                             {canFilter && (
                                 <BlocLabel title={DATA.filter.audience.label} icon={Users} titleStyles="title ms-2">
-                                    <select
-                                        aria-label={DATA.filter.audience.label}
+                                    <AppSelect
+                                        label={DATA.filter.audience.label}
+                                        options={DATA.filter.audience.options}
                                         value={audience}
-                                        onChange={(e) => setAudience(e.target.value as typeof audience)}
-                                        className="w-full cursor-pointer rounded-md border-4 border-input-border bg-input p-2 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-                                    >
-                                        {DATA.filter.audience.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                                    </select>
+                                        onChange={(value) => setAudience(value as typeof audience)}
+                                    />
                                 </BlocLabel>
                             )}
                         </div>
@@ -76,7 +75,7 @@ function PoliciesIndex({ paginated, filters, canFilter }: PoliciesIndexProps) {
                                 <FilterIcon />
                                 {DATA.filter.apply}
                             </Button>
-                            <Button type="button" variant={"ghost"} className="bg-btn-danger text-btn-danger-foreground cursor-pointer text-md py-6" onClick={onReset}>
+                            <Button type="button" className="bg-btn-danger text-btn-danger-foreground cursor-pointer text-md py-6" onClick={onReset}>
                                 <RotateCcw />
                                 {DATA.filter.reset}
                             </Button>

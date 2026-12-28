@@ -16,7 +16,7 @@ type Texts = (typeof WORK_IMAGES_CONSTANTS)[Lang]
 type ImagesState = ReturnType<typeof useWorkImages>
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-3 py-1.5 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
+const BUTTON = `rounded-md px-3 py-1.5 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
 
 interface ImageSectionProps {
     T: Texts

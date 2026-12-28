@@ -1,3 +1,4 @@
+import AppSelect from "@/components/app-select"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { Terms } from "@/components/ui/terms"
 import { DATA_WORK_INDEX_TYPE } from "@/constants/work-index-constants"
@@ -7,15 +8,6 @@ import { useMemo, useState } from "react"
 import useClientPages from "@/hooks/custom/use-client-pages"
 import { Highlight } from '@/components/animate-ui/primitives/effects/highlight'
 import { AdultFilter, CategorySelect, MEDIUM_VALUES_TYPE } from "@/types/custom/work-index-types"
-import {
-    Button as AriaButton,
-    ListBox,
-    ListBoxItem,
-    Popover,
-    Select,
-    SelectionIndicator,
-    SelectValue,
-} from '@animate-ui/react/primitives/react-aria';
 interface WorkIndexMainProps {
     children: React.ReactNode
 }
@@ -188,25 +180,13 @@ interface WorkFilterMediumProps {
 
 export const WorkFilterMedium = ({ DATA, MEDIUM, medium, mediumOptions, setMedium }: WorkFilterMediumProps) => {
     return (
-        <Select
-            aria-label={DATA.filter.medium}
+        <AppSelect
+            label={DATA.filter.medium}
+            options={mediumOptions.map((key) => ({ value: key, label: MEDIUM[key] }))}
             value={medium}
-            onChange={(key) => key && setMedium(key as MEDIUM_VALUES_TYPE)}
-        >
-            <AriaButton className="w-full text-left capitalize bg-input text-input-foreground p-2 rounded-xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
-                <SelectValue />
-            </AriaButton>
-            <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                <ListBox className={`bg-popover text-popover-foreground p-2 rounded-xl`} >
-                    {mediumOptions.map((key) => (
-                        <ListBoxItem key={key} id={key} textValue={MEDIUM[key]} className={`capitalize outline-none  py-2 bg-popover cursor-pointer  text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground`}>
-                            {MEDIUM[key]}
-                            <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                        </ListBoxItem>
-                    ))}
-                </ListBox>
-            </Popover>
-        </Select>
+            onChange={setMedium}
+            capitalize
+        />
     )
 }
 
@@ -224,25 +204,12 @@ export const WorkFilterAdult = ({ DATA, adult, setAdult }: WorkFilterAdultProps)
     const OPTIONS = DATA.filter.adult.options
 
     return (
-        <Select
-            aria-label={DATA.filter.adult.label}
+        <AppSelect
+            label={DATA.filter.adult.label}
+            options={ADULT_FILTERS.map((key) => ({ value: key, label: OPTIONS[key] }))}
             value={adult}
-            onChange={(key) => key && setAdult(key as AdultFilter)}
-        >
-            <AriaButton className="w-full text-left bg-input text-input-foreground p-2 rounded-xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
-                <SelectValue />
-            </AriaButton>
-            <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                <ListBox className={`bg-popover text-popover-foreground p-2 rounded-xl`} >
-                    {ADULT_FILTERS.map((key) => (
-                        <ListBoxItem key={key} id={key} textValue={OPTIONS[key]} className={`outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground`}>
-                            {OPTIONS[key]}
-                            <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                        </ListBoxItem>
-                    ))}
-                </ListBox>
-            </Popover>
-        </Select>
+            onChange={setAdult}
+        />
     )
 }
 

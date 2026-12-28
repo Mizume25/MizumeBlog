@@ -1,3 +1,4 @@
+import AppCheckbox from '@/components/app-checkbox';
 import { confirmAction, Route, type SharedData } from '@/types';
 import type { ProfileProps } from '@/types/custom/profile-types';
 import { Transition } from '@headlessui/react';
@@ -9,6 +10,7 @@ import HelpForms from '@/components/help-forms';
 import EditorLeftNotice from '@/components/editor-left-notice';
 import LeaveEditorRole from '@/components/leave-editor-role';
 import HeadingSmall from '@/components/heading-small';
+import RequiredMark from '@/components/required-mark';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -77,7 +79,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
 
                     <form onSubmit={submit} className="space-y-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="name">{DATA.profile.labels.name}</Label>
+                            <Label htmlFor="name">{DATA.profile.labels.name}<RequiredMark /></Label>
 
                             <Input
                                 id="name"
@@ -93,7 +95,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="email">{DATA.profile.labels.email}</Label>
+                            <Label htmlFor="email">{DATA.profile.labels.email}<RequiredMark /></Label>
 
                             <Input
                                 id="email"
@@ -111,7 +113,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
 
                         {changesEmail && (
                             <div className="grid gap-2">
-                                <Label htmlFor="current_password">{DATA.password.labels.current}</Label>
+                                <Label htmlFor="current_password">{DATA.password.labels.current}<RequiredMark /></Label>
 
                                 <Input
                                     id="current_password"
@@ -128,7 +130,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
                         )}
 
                         <div className="grid gap-2">
-                            <Label htmlFor="birth_date">{DATA.profile.labels.birth_date}</Label>
+                            <Label htmlFor="birth_date">{DATA.profile.labels.birth_date}{birthDate !== null && <RequiredMark />}</Label>
 
                             <Input
                                 id="birth_date"
@@ -148,12 +150,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
                         {editorRole && (
                             <div className="grid gap-3">
                                 <label className="flex cursor-pointer items-start gap-3 text-sm font-medium">
-                                    <input
-                                        type="checkbox"
-                                        checked={data.keeps_posts}
-                                        onChange={(e) => setData('keeps_posts', e.target.checked)}
-                                        className="mt-0.5 size-4 shrink-0 cursor-pointer"
-                                    />
+                                    <AppCheckbox checked={data.keeps_posts} onChange={(keeps) => setData('keeps_posts', keeps)} />
                                     {editorRole.isEditor ? ROLE.keeps.label : ROLE.keeps.labelFormer}
                                 </label>
 
@@ -200,7 +197,7 @@ export default function Profile({ mustVerifyEmail, status, birthDate, editorLeft
 
                         <div className="flex items-center gap-4">
                             <Button type="submit" disabled={processing}
-                            className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-mizume-tertiary/85'
+                            className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
                             >{DATA.profile.actions.save}</Button>
 
                             <Transition

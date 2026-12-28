@@ -15,7 +15,7 @@ import ReactCrop, { centerCrop, makeAspectCrop, type PercentCrop } from "react-i
 import "react-image-crop/dist/ReactCrop.css"
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 ${FOCUS_RING}`
+const BUTTON = `inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint ${FOCUS_RING}`
 
 const FULL: PercentCrop = { unit: "%", x: 0, y: 0, width: 100, height: 100 }
 
@@ -48,7 +48,7 @@ export default function PostCropDialog({ src, onClose, ...props }: PostCropDialo
             className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
         >
             <Modal className="w-full max-w-3xl">
-                <Dialog className="flex max-h-[95dvh] flex-col gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
+                <Dialog className="flex max-h-[95dvh] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-xl outline-none">
                     {/* Se monta al abrir: cada vez empieza con el recorte guardado en el formulario */}
                     {src && <CropPanel src={src} onClose={onClose} {...props} />}
                 </Dialog>
@@ -63,6 +63,8 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
 
     const [crop, setCrop] = useState<PercentCrop>(saved ? { unit: "%", ...saved } : FULL)
     const [aspect, setAspect] = useState<number | null>(null)
+    /** Ancho / alto de la imagen, al cargar */
+    const [ratio, setRatio] = useState<number | null>(null)
 
     const chooseAspect = (value: number | null) => {
         setAspect(value)
@@ -83,10 +85,11 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
     }
 
     return (
-        <>
+        // El scroll va aquí y no en el marco: taparía sus esquinas redondeadas
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:p-6">
             <div className="flex items-center justify-between gap-4">
                 <Heading slot="title" className="min-w-0 truncate text-lg font-bold">{T.title(name)}</Heading>
-                <button type="button" onClick={onClose} aria-label={T.cancel} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
+                <button type="button" onClick={onClose} aria-label={T.cancel} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
                     <X className="size-5" aria-hidden="true" />
                 </button>
             </div>
@@ -107,8 +110,11 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
                 ))}
             </div>
 
-            <div className="flex justify-center rounded-lg bg-black/60 p-3">
+            {/* Hueco fijo: la imagen, grande o pequeña, crece hasta tocar su ancho o su alto sin deformarse.
+                Se mide ReactCrop y no la imagen (object-contain): el área va en % y contaría los márgenes */}
+            <div className="flex h-[55dvh] shrink-0 items-center justify-center rounded-lg bg-black/60 p-3">
                 <ReactCrop
+                    style={ratio ? { width: `min(100%, calc((55dvh - 1.5rem) * ${ratio}))` } : undefined}
                     crop={crop}
                     onChange={(_, percent) => setCrop(percent)}
                     aspect={aspect ?? undefined}
@@ -119,7 +125,13 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
                     ruleOfThirds
                     ariaLabels={T.aria}
                 >
-                    <img ref={imageRef} src={src} alt="" className="max-h-[55dvh]" />
+                    <img
+                        ref={imageRef}
+                        src={src}
+                        alt=""
+                        onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => setRatio(naturalHeight ? naturalWidth / naturalHeight : null)}
+                        className={ratio ? "w-full" : "max-h-[calc(55dvh-1.5rem)]"}
+                    />
                 </ReactCrop>
             </div>
 
@@ -131,6 +143,6 @@ const CropPanel = ({ lang, name, src, crop: saved, onClose, onApply }: PostCropD
                     <Check size={16} aria-hidden="true" /> {T.apply}
                 </button>
             </div>
-        </>
+        </div>
     )
 }

@@ -2,6 +2,7 @@
  * @fileoverview Tabla de usuarios del backoffice. Misma estructura y estilos que InfoTable
  * (bloc-info): cabecera de filtros, tabla en tablet/desktop y tarjetas en mobile.
  */
+import AppSelect from "@/components/app-select"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { useId } from "react";
 import { usePage } from "@inertiajs/react";
@@ -97,18 +98,16 @@ const UserEditDialog = ({ user, DATA, edit }: { user: BackofficeUser, DATA: DATA
                     noValidate
                 >
                     <div className="flex flex-col gap-1">
-                        <label htmlFor={`${uid}-role`} className="text-sm font-bold">{T.role}</label>
-                        <select
-                            id={`${uid}-role`}
+                        <span aria-hidden="true" className="text-sm font-bold">{T.role}</span>
+                        <AppSelect
+                            label={T.role}
+                            options={USER_ROLES.map((r) => ({ value: r, label: DATA.ROLE_LABELS[r] }))}
                             value={edit.role}
-                            onChange={(e) => edit.setRole(e.target.value as UserRoleType)}
+                            onChange={edit.setRole}
                             disabled={isSelf}
-                            aria-describedby={isSelf ? `${uid}-role-note` : undefined}
-                            aria-invalid={Boolean(edit.errors.role)}
-                            className={FIELD}
-                        >
-                            {USER_ROLES.map((r) => <option key={r} value={r}>{DATA.ROLE_LABELS[r]}</option>)}
-                        </select>
+                            describedBy={isSelf ? `${uid}-role-note` : undefined}
+                            invalid={Boolean(edit.errors.role)}
+                        />
                         {isSelf && <p id={`${uid}-role-note`} className="text-xs text-muted-foreground">{T.roleSelf}</p>}
                         {becomesAdmin && <p role="status" className="text-xs font-semibold text-btn-warning">{T.adminWarning}</p>}
                         <InputError message={edit.errors.role} />
@@ -314,7 +313,7 @@ export function InfoUsersTable({ users, lang, search, setSearch, onFilter, roleT
                         </thead>
                         <tbody className="divide-y divide-border/50">
                             {users.map((user) => (
-                                <tr key={user.id} className={`hover:bg-accent/20 transition-colors group`}>
+                                <tr key={user.id} className={`hover-tint [--tint:10%] transition-colors group`}>
                                     {/* Campo usuario: avatar + nombre + email (+ verificado, registro, posts y destacados por debajo de xl) */}
                                     <td className="px-4 xl:px-5 py-4">
                                         <div className="flex items-center gap-3">
@@ -381,7 +380,7 @@ export function InfoUsersTable({ users, lang, search, setSearch, onFilter, roleT
             {/* Vista mobile: lista de tarjetas, acciones a la derecha */}
             <div className="md:hidden divide-y divide-border/50">
                 {users.map((user) => (
-                    <div key={user.id} className={`flex items-center gap-3 px-4 py-3 hover:bg-accent/20 transition-colors`}>
+                    <div key={user.id} className={`flex items-center gap-3 px-4 py-3 hover-tint [--tint:10%] transition-colors`}>
                         <UserAvatar user={user} />
                         <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                             {/* Nombre + baneo */}

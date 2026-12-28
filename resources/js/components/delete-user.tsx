@@ -64,7 +64,7 @@ export default function DeleteUser({ DATA, lang, summary, isEditor }: DeleteUser
                 <Dialog>
                     <DialogTrigger>
                         <Button variant="destructive"
-                        className='bg-btn-danger text-btn-danger-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-btn-danger/85'
+                        className='bg-btn-danger text-btn-danger-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
                         >{DATA.profile.delete.title}</Button>
                     </DialogTrigger>
                     <DialogContent className="bg-mizume-secondary text-mizume-secondary-foreground ring-card-border [&_[data-slot=dialog-close]]:bg-mizume-fourthary [&_[data-slot=dialog-close]]:text-mizume-fourthary-foreground [&_[data-slot=dialog-close]]:hover:bg-item-active">
@@ -100,12 +100,12 @@ export default function DeleteUser({ DATA, lang, summary, isEditor }: DeleteUser
 
                             <DialogFooter>
                                 <DialogClose>
-                                    <Button variant="secondary" onClick={closeModal} className="bg-btn-secondary text-btn-secondary-foreground hover:bg-btn-secondary/80 cursor-pointer rounded-xl">
+                                    <Button variant="secondary" onClick={closeModal} className="bg-btn-secondary text-btn-secondary-foreground hover-tint cursor-pointer rounded-xl">
                                   {lang == "es" ? "Cancelar" : "Cancel"}
                                     </Button>
                                 </DialogClose>
 
-                                <Button type="submit" variant="destructive" disabled={processing} className="bg-btn-danger text-btn-danger-foreground hover:bg-btn-danger/85 cursor-pointer">
+                                <Button type="submit" variant="destructive" disabled={processing} className="bg-btn-danger text-btn-danger-foreground hover-tint cursor-pointer">
                                     {DATA.profile.actions.delete}
                                 </Button>
                             </DialogFooter>

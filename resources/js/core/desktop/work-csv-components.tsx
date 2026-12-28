@@ -5,6 +5,7 @@
  * las obras parecidas y los errores. Con un solo error no se puede crear nada: se corrige el archivo.
  * Modal de React Aria, como el de Hardcover.
  */
+import RequiredMark from "@/components/required-mark"
 import ConfirmDuplicate from "@/components/confirm-duplicate"
 import ConsentTerms from "@/components/consent-terms"
 import { WORK_CSV_CONSTANTS } from "@/constants/work-csv-constants"
@@ -23,7 +24,7 @@ type ConfirmState = ReturnType<typeof useWorkCsv>["confirm"]
 type UploadState = ReturnType<typeof useWorkCsv>["upload"]
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
+const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
 const PRIMARY = `${BUTTON} bg-mizume-tertiary text-mizume-tertiary-foreground`
 const SECONDARY = `${BUTTON} border border-border bg-secondary text-secondary-foreground`
 const LABEL = "text-xs font-bold uppercase tracking-wide opacity-85"
@@ -66,7 +67,7 @@ function WorkCsvDialog({ lang, maxRows, template, onClose }: { lang: Lang, maxRo
                 <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
                     <div className="flex items-center justify-between gap-4">
                         <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
-                        <button type="button" onClick={onClose} disabled={busy} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
+                        <button type="button" onClick={onClose} disabled={busy} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
                             <X className="size-5" aria-hidden="true" />
                         </button>
                     </div>
@@ -95,10 +96,10 @@ function UploadStep({ T, upload, maxRows, template }: { T: Texts, upload: Upload
     return (
         <form onSubmit={(e) => { e.preventDefault(); upload.onPreview() }} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-                <label htmlFor="csv-file" className={LABEL}>{T.upload.label}</label>
+                <label htmlFor="csv-file" className={LABEL}>{T.upload.label} <RequiredMark note="required" /></label>
                 <label
                     htmlFor="csv-file"
-                    className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-6 text-center transition-colors hover:bg-secondary/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus"
+                    className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border p-6 text-center transition-colors hover-tint has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus"
                 >
                     <Upload className="size-6 opacity-85" aria-hidden="true" />
                     <span className="text-sm font-bold">{upload.file?.name ?? T.upload.choose}</span>
@@ -121,7 +122,7 @@ function UploadStep({ T, upload, maxRows, template }: { T: Texts, upload: Upload
 
             {/* Las explicaciones, plegadas: nada de texto bajo el campo */}
             <details className="group rounded-lg border border-border/60">
-                <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-4 py-3 font-bold hover:bg-secondary/50 ${FOCUS_RING}`}>
+                <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-4 py-3 font-bold hover-tint ${FOCUS_RING}`}>
                     {T.upload.help}
                     <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>

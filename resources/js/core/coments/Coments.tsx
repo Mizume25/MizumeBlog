@@ -44,7 +44,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
                         disabled={loading}
                         aria-label={DATA.refresh}
                         title={DATA.refresh}
-                        className="rounded-md p-1.5 text-card-header transition-colors hover:bg-item-active disabled:opacity-50 cursor-pointer"
+                        className="rounded-md p-1.5 text-card-header transition-colors hover-tint [--tint:10%] disabled:opacity-50 cursor-pointer"
                     >
                         <RotateCw className={cn('size-5', loading && 'animate-spin')} />
                     </button>
@@ -68,7 +68,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
                             <Loading className='w-full h-full flex flex-col items-center justify-center' text={DATA.loading} textStyles='text-2xl text-mizume-secondary-foreground' />
                         </div>
                     ) : (
-                        <div className="flex justify-center gap-4 p-4 rounded-md bg-mizume-fourthary hover:bg-item-active transition-colors duration-300 border border-card-border/50">
+                        <div className="flex justify-center gap-4 p-4 rounded-md bg-mizume-fourthary hover-tint [--tint:10%] transition-colors duration-300 border border-card-border/50">
                             <BlocTurtleMessage status="welcome" text={DATA.empty} className="p-0" imageClassName="h-20 w-20" />
                         </div>
                     )}
@@ -78,7 +78,7 @@ function Coments({ coments, loading = false, error = null, onCreate, onDelete, o
                 </>
 
             ) : (
-                <div className="flex gap-4 p-4 rounded-md bg-mizume-fourthary hover:bg-item-active transition-colors duration-300 border border-card-border/50">
+                <div className="flex gap-4 p-4 rounded-md bg-mizume-fourthary hover-tint [--tint:10%] transition-colors duration-300 border border-card-border/50">
                     <span>{DATA.guest}</span>
                 </div>
 

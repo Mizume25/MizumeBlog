@@ -25,7 +25,7 @@ function BackofficeClaimShow({ claim, notesMax }: BackofficeClaimShowProps) {
             <WorkShopMain>
                 <Link
                     href={route("panel.backoffice.claims")}
-                    className="md:col-span-2 inline-flex w-fit items-center gap-2 rounded-full bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                    className="md:col-span-2 inline-flex w-fit items-center gap-2 rounded-full bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                 >
                     <ArrowLeft aria-hidden className="size-4" />{DATA.show.back}
                 </Link>

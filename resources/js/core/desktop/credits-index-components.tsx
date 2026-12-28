@@ -1,8 +1,8 @@
 /**
  * @fileoverview Componentes de credits/index: aviso, rejilla y tarjeta
  */
+import HelpLink from "@/components/help-link"
 import { CREDITS, DATA_CREDITS_INDEX_TYPE } from "@/constants/credits-index-constants"
-import { Link } from "@inertiajs/react"
 import { ExternalLink, Info } from "lucide-react"
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
@@ -14,11 +14,11 @@ export const CreditsNotice = ({ notice }: { notice: DATA_CREDITS_INDEX_TYPE["not
         <div className="min-w-0 space-y-1 text-sm leading-relaxed">
             <h2 className="text-base font-extrabold">{notice.title}</h2>
             <p>{notice.text}</p>
-            <Link href={route("legality.show", "service-api")} className={`inline-block rounded font-bold underline underline-offset-2 hover:opacity-80 ${FOCUS}`}>
+            <HelpLink href={route("legality.show", "service-api")} className={`inline-block rounded font-bold underline underline-offset-2 hover-tint ${FOCUS}`}>
                 {notice.link}
-            </Link>
+            </HelpLink>
             {/* Lo genera `npm run build` (vite.config, build.license) */}
-            <a href="/build/licenses.md" target="_blank" rel="noopener noreferrer" className={`block w-fit rounded font-bold underline underline-offset-2 hover:opacity-80 ${FOCUS}`}>
+            <a href="/build/licenses.md" target="_blank" rel="noopener noreferrer" className={`block w-fit rounded font-bold underline underline-offset-2 hover-tint ${FOCUS}`}>
                 {notice.licenses}
             </a>
         </div>

@@ -91,7 +91,7 @@ const AccessibilityCurrent = ({ review, TEXT, processing, onResolve }: Accessibi
                 type="button"
                 disabled={processing}
                 onClick={() => onResolve(review.id)}
-                className="flex items-center gap-2 rounded-lg bg-btn-success px-3 py-2 text-sm font-semibold text-btn-success-foreground transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                className="flex items-center gap-2 rounded-lg bg-btn-success px-3 py-2 text-sm font-semibold text-btn-success-foreground transition-colors hover-tint disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
                 <CheckCircle2 aria-hidden className="size-4" />
                 {TEXT.resolve}

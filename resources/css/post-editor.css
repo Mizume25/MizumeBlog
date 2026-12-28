@@ -22,23 +22,10 @@
 
 .post-editor .milkdown .milkdown-top-bar {
     position: sticky;
-    /* Debajo de la barra de progreso de lectura (h-1) */
-    top: 0.25rem;
+    /* Debajo de la barra propia: 0.25rem de la barra de progreso + h-12 */
+    top: 3.25rem;
     z-index: 20;
-    overflow-x: auto;
-    /* Hueco para el botón Guardar, que flota a la derecha */
-    padding-right: 3.5rem;
-    border-radius: 0.75rem 0.75rem 0 0;
-}
-
-@media (min-width: 640px) {
-    .post-editor .milkdown .milkdown-top-bar {
-        padding-right: 11rem;
-    }
-}
-
-.post-editor .w-md-editor-toolbar {
-    padding-right: 3.5rem;
+    /* Sin overflow: recortaría el desplegable de encabezados. En estrecho, los botones pasan de línea */
 }
 
 .post-editor .milkdown .ProseMirror {
@@ -49,6 +36,30 @@
 .post-editor .milkdown .ProseMirror h2 {
     border-bottom: 2px solid var(--md-border);
     padding-bottom: 0.25rem;
+}
+
+/* Desplegables de la barra y del menú «/»: con el fondo del editor no se distinguían de él */
+.post-editor .milkdown :is(.top-bar-heading-dropdown, .milkdown-slash-menu) {
+    --crepe-color-surface: var(--popover);
+    --crepe-color-on-surface: var(--popover-foreground);
+    --crepe-color-hover: color-mix(in oklab, var(--md-accent) 30%, var(--popover));
+    --crepe-color-selected: color-mix(in oklab, var(--md-accent) 40%, var(--popover));
+    background: var(--popover);
+    border: 1px solid color-mix(in oklab, var(--md-accent) 45%, transparent);
+}
+
+/* Marcas de Markdown del bloque del cursor (milkdown-markdown-marks). Van en ::before: no son texto, así que no
+   se copian, y el texto alternativo vacío evita que se lean en voz alta */
+.post-editor .milkdown .ProseMirror-focused [data-md]::before {
+    content: attr(data-md);
+    content: attr(data-md) / '';
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--md-muted);
+    font-weight: 400;
+    font-style: normal;
+    text-decoration: none;
+    opacity: 0.6;
 }
 
 /* Contraste: iconos de la barra y rejilla de las tablas */

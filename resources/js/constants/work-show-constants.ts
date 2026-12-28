@@ -97,6 +97,16 @@ export const DATA_WORK_SHOW = {
                 offline: "Sin conexión. Puedes seguir escribiendo: el texto queda como borrador en este navegador.",
                 unstored: "Este navegador no puede guardar borradores. Descarga el texto antes de salir.",
                 savedAt: (time: string) => `Guardado a las ${time}`,
+                info: {
+                    label: "Información",
+                    title: "Cómo funciona el editor",
+                    items: [
+                        "Modos: Lectura enseña el texto como se verá en la web; Preview es el editor visual, con las marcas de Markdown del bloque en el que escribes en tono tenue; Código es el Markdown tal cual.",
+                        "Índice: se crea solo a partir de los encabezados. Cada «Sección» (##) abre una sección nueva del post; los subtítulos y apartados se añaden al índice dentro de ella.",
+                        "Versiones anteriores: se conservan los 5 últimos textos guardados de cada idioma. Puedes cargar uno en el editor, y no se publica hasta que guardes.",
+                        "Idiomas: el texto en castellano y el inglés se guardan por separado, cada uno con sus versiones.",
+                    ],
+                },
                 recovery: {
                     title: (date: string) => `Tienes cambios sin guardar del ${date}`,
                     text: "Se quedaron en este navegador. Elige qué hacer con ellos antes de seguir escribiendo.",
@@ -227,6 +237,16 @@ export const DATA_WORK_SHOW = {
                 offline: "You are offline. You can keep writing: the text is kept as a draft in this browser.",
                 unstored: "This browser can't keep drafts. Download the text before leaving.",
                 savedAt: (time: string) => `Saved at ${time}`,
+                info: {
+                    label: "Information",
+                    title: "How the editor works",
+                    items: [
+                        "Modes: Reading shows the text as it will look on the site; Preview is the visual editor, with the Markdown marks of the block you are writing in shown faintly; Code is the raw Markdown.",
+                        "Index: it is built from the headings. Each “Section” (##) starts a new section of the post; subtitles and headings are added to the index inside it.",
+                        "Previous versions: the last 5 saved texts of each language are kept. You can load one into the editor, and it isn't published until you save.",
+                        "Languages: the Spanish and English texts are saved separately, each with its own versions.",
+                    ],
+                },
                 recovery: {
                     title: (date: string) => `You have unsaved changes from ${date}`,
                     text: "They were kept in this browser. Choose what to do with them before you keep writing.",

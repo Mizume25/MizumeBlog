@@ -51,7 +51,7 @@ export default function BirthDate({ canSkip }: { canSkip: boolean }) {
                             <InputError message={errors.birth_date} className="text-red-200" />
                         </div>
 
-                        <Button type="submit" className="h-12 w-full cursor-pointer bg-white font-bold text-[#754C22] hover:bg-white/90" disabled={processing}>
+                        <Button type="submit" className="h-12 w-full cursor-pointer bg-white font-bold text-[#754C22] hover-tint" disabled={processing}>
                             {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                             {DATA.submit}
                         </Button>
