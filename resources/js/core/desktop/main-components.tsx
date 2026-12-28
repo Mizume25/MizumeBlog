@@ -83,13 +83,14 @@ export const BlogWidgetWrap = ({ children }: BlogContentProps) => {
 
 /**
  * Contenedor Inferior
+ * Sin max-w-page a propósito: ocupa el mismo ancho que BlogWidgetWrap
  * @param param0
  * @returns
  */
 export const BlogMain = ({ children }: BlogContentProps) => {
   return (
     <>
-      <div className="flex w-full min-w-0 max-w-page mx-auto min-h-85 flex-col-reverse items-stretch justify-center gap-4 rounded-xl bg-mizume-secondary p-4 text-mizume-secondary-foreground lg:flex-row lg:items-center" >
+      <div className="flex w-full min-w-0 min-h-85 flex-col-reverse items-stretch justify-center gap-4 rounded-xl bg-mizume-secondary p-4 text-mizume-secondary-foreground lg:flex-row lg:items-center" >
         {children}
       </div>
     </>
