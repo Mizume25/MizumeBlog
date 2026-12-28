@@ -3,6 +3,8 @@
  * Misma estructura que la de reportes: filtros, tabla en tablet/desktop y tarjetas en mobile.
  */
 
+import AppCheckbox from "@/components/app-checkbox"
+import AppSelect from "@/components/app-select"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
 import { Button } from "@/components/animate-ui/components/buttons/button"
@@ -132,15 +134,16 @@ const FIELD = "h-10 w-full rounded-md bg-input px-2 text-input-foreground outlin
 const LABEL = "flex min-w-0 flex-col gap-1 text-xs font-semibold text-mizume-primary-foreground"
 
 const FilterSelect = ({ label, all, value, onChange, options, labels }: FilterSelectProps) => (
-    <label className={LABEL}>
-        {label}
-        <span className="rounded-md bg-input-border p-1">
-            <select value={value} onChange={(e) => onChange(e.target.value)} className={FIELD}>
-                <option value="">{all}</option>
-                {options.map((option) => <option key={option} value={option}>{labels[option]}</option>)}
-            </select>
-        </span>
-    </label>
+    <div className={LABEL}>
+        <span aria-hidden="true">{label}</span>
+        <AppSelect
+            label={label}
+            options={[{ value: "", label: all }, ...options.map((option) => ({ value: option, label: labels[option] }))]}
+            value={value}
+            onChange={onChange}
+            triggerClassName="text-base font-normal"
+        />
+    </div>
 )
 
 type TicketsTableProps = ReturnType<typeof useTicketsIndex> & {
@@ -210,7 +213,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <label className="flex cursor-pointer items-center gap-2 text-sm text-mizume-primary-foreground">
-                        <input type="checkbox" checked={values.flagged} onChange={(e) => setValue("flagged", e.target.checked)} className="size-4 cursor-pointer" />
+                        <AppCheckbox checked={values.flagged} onChange={(flagged) => setValue("flagged", flagged)} />
                         {TEXT.onlyFlagged}
                     </label>
                     <div className="flex gap-3">
@@ -241,7 +244,7 @@ export function TicketsTable({ tickets, DATA, values, setValue, onFilter, onRese
                         </thead>
                         <tbody className="divide-y divide-border/50">
                             {tickets.map((ticket) => (
-                                <tr key={ticket.id} className="hover:bg-accent/20 transition-colors">
+                                <tr key={ticket.id} className="hover-tint [--tint:10%] transition-colors">
                                     <td className="px-4 xl:px-5 py-4"><TicketEntity ticket={ticket} DATA={DATA} /></td>
                                     <td className="px-4 xl:px-5 py-4"><TicketChange ticket={ticket} DATA={DATA} /></td>
                                     <td className="px-4 xl:px-5 py-4">

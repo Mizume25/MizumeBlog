@@ -1,16 +1,9 @@
+import AppSelect from "@/components/app-select"
 import { Button } from "@/components/animate-ui/components/buttons/button";
 import { cn } from "@/lib/utils";
 import { Lang } from "@/store/lang-store";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-    ListBox,
-    ListBoxItem,
-    Popover,
-    SelectionIndicator,
-} from '@animate-ui/react/primitives/react-aria';
-// Select y Button no los exporta animate-ui: vienen de react-aria-components
-import { Button as AriaButton, Select } from 'react-aria-components';
 
 export type SectionsTypes = {
     max: number,
@@ -168,7 +161,7 @@ export const BlocTabs = <T extends string>({ tabs, labels, value, onChange, clas
                         onClick={() => onChange(t)}
                         className={cn(
                             'flex-1 text-mizume-tertiary flex flex-row gap-2 items-center justify-center cursor-pointer transition-opacity duration-300 ease-out mb-3',
-                            value === t ? 'opacity-100' : 'opacity-85 hover:opacity-100',
+                            value === t ? 'opacity-100' : 'rounded-md opacity-85 hover:opacity-100 hover-tint',
                             tabClassName,
                         )}
                     >
@@ -203,10 +196,6 @@ interface BlocSelectTabsProps<T extends string> {
     value: T;
     onChange: (tab: T) => void;
     className?: string;
-    /** Clases extra para el botón del select. Sobrescriben las de por defecto */
-    triggerClassName?: string;
-    /** Clases extra para cada opción de la lista. Sobrescriben las de por defecto */
-    itemClassName?: string;
     /** Insignia opcional por pestaña (p. ej. un contador). Sin valor no se pinta */
     badges?: Partial<Record<T, number>>;
     /** Clases extra para las insignias. Sobrescriben las de por defecto */
@@ -217,49 +206,19 @@ interface BlocSelectTabsProps<T extends string> {
  * Versión select de BlocTabs (pensada para móvil): mismas props, mismo valor controlado.
  * El id de cada opción es el valor fijo; solo se traduce el label.
  */
-export const BlocSelectTabs = <T extends string>({ tabs, labels, value, onChange, className, triggerClassName, itemClassName, badges, badgeClassName }: BlocSelectTabsProps<T>) => {
+export const BlocSelectTabs = <T extends string>({ tabs, labels, value, onChange, className, badges, badgeClassName }: BlocSelectTabsProps<T>) => {
     return (
         <div className={className}>
-            <Select
-                aria-label={labels[value]}
+            <AppSelect
+                label={labels[value]}
+                options={tabs.map((t) => ({ value: t, label: labels[t], extra: <TabBadge value={badges?.[t]} className={badgeClassName} /> }))}
                 value={value}
-                onChange={(key) => key && onChange(key as T)}
+                onChange={onChange}
+                size="sm"
                 className="w-full"
-            >
-                <AriaButton
-                    className={cn(
-                        'w-full text-left capitalize bg-input text-input-foreground p-2 rounded-xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-input-focus',
-                        triggerClassName,
-                    )}
-                >
-                    {/* Label propio en vez de SelectValue: así la insignia se ve también en el botón */}
-                    <span className="flex flex-row items-center justify-between gap-2">
-                        {labels[value]}
-                        <TabBadge value={badges?.[value]} className={badgeClassName} />
-                    </span>
-                </AriaButton>
-                <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                    <ListBox className="bg-popover text-popover-foreground p-2 rounded-xl">
-                        {tabs.map((t) => (
-                            <ListBoxItem
-                                key={t}
-                                id={t}
-                                textValue={labels[t]}
-                                className={cn(
-                                    'capitalize outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground',
-                                    itemClassName,
-                                )}
-                            >
-                                <span className="flex flex-row items-center gap-2">
-                                    {labels[t]}
-                                    <TabBadge value={badges?.[t]} className={badgeClassName} />
-                                </span>
-                                <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                            </ListBoxItem>
-                        ))}
-                    </ListBox>
-                </Popover>
-            </Select>
+                triggerClassName="h-10"
+                capitalize
+            />
         </div>
     );
 };

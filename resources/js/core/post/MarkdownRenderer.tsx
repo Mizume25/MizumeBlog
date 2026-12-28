@@ -7,6 +7,7 @@ import remarkHeadingId from 'remark-heading-id';
 import remarkMath from 'remark-math';
 import rehypeMathjax from 'rehype-mathjax';
 import remarkPostLayout from '@/lib/remark-post-layout';
+import remarkLineBreaks from '@/lib/remark-line-breaks';
 import 'katex/dist/katex.min.css';
 
 interface MarkdownRendererProps {
@@ -97,7 +98,7 @@ const components: Components = {
   // ── Tabla ─────────────────────────────────────────────────────────────────
   table: ({ children }) => (
     <div className="overflow-x-auto my-8 text-center">
-      <table className="mx-auto w-full max-w-2xl border-collapse rounded-lg overflow-hidden shadow-2xl border border-md-border text-md-text">
+      <table className="mx-auto w-full wrap-break-word max-w-2xl border-collapse rounded-lg overflow-hidden shadow-2xl border border-md-border text-md-text">
         {children}
       </table>
     </div>
@@ -227,10 +228,10 @@ export default function MarkdownRenderer({ content, className = '', selectedId }
 
 
   return (
-    <div className={`prose-custom max-w-none ${className}`}>
+    <div className={`prose-custom max-w-none wrap-anywhere ${className}`}>
       <style>{`mjx-container { color: var(--md-text); }`}</style>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkHeadingId, remarkMath, remarkPostLayout]}
+        remarkPlugins={[remarkGfm, remarkHeadingId, remarkMath, remarkPostLayout, remarkLineBreaks]}
         rehypePlugins={[rehypeSlug, rehypeMathjax]}
         components={components}
       

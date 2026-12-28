@@ -22,7 +22,7 @@ interface BlogCardWorkProps {
     labelsClass?: string,
     selectWork?: WorkRecord | null
     onWork?: (v: number) => void,
-    /** Ficha de la obra: se abre con doble clic o Enter y, en pantallas táctiles, con un botón detrás de la card */
+    /** Ficha de la obra: se abre con doble clic, con Enter o con el botón de detrás de la card */
     href?: string,
 }
 
@@ -102,10 +102,9 @@ export const FlipWork = ({ work, labels, selectWork, onWork, href }: BlogCardWor
             // select-none: el doble clic no debe seleccionar el texto
             className={`group relative h-96 w-full cursor-pointer rounded-[25px] focus:outline-none sm:h-80 ${href ? "select-none focus-visible:ring-2 focus-visible:ring-input-focus" : ""}`}
             style={{ perspective: 1000 }}
-            onMouseEnter={() => canHover() && setIsFlipped(true)}
-            onMouseLeave={() => canHover() && setIsFlipped(false)}
-            onClick={() => {
-                if (!canHover()) setIsFlipped((f) => !f)
+            onClick={(e) => {
+                // El segundo clic de un doble clic abre la ficha: no la gira otra vez
+                if (!(href && canHover() && e.detail > 1)) setIsFlipped((f) => !f)
                 onWork?.(work.id)
             }}
             // En táctil el doble toque no abre: cada toque gira la card
@@ -152,7 +151,7 @@ export const FlipWork = ({ work, labels, selectWork, onWork, href }: BlogCardWor
                             href={href}
                             tabIndex={isFlipped ? 0 : -1}
                             onClick={(e) => e.stopPropagation()}
-                            className="flex shrink-0 items-center justify-center gap-2 bg-btn-info px-4 py-3 font-bold text-btn-info-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-input-focus [@media(hover:hover)]:hidden"
+                            className="flex shrink-0 items-center justify-center gap-2 bg-btn-info px-4 py-3 font-bold text-btn-info-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-input-focus"
                         >
                             <Notebook size={18} aria-hidden="true" /> {labels.open}
                         </Link>
@@ -222,7 +221,7 @@ interface CardSectionInfoProps {
 
 const CardSectionInfo = ({ work, info, labels, className, withSinopsi = false }: CardSectionInfoProps) => {
     return (
-        <section className={`${className} flex-1 flex-col gap-3 overflow-y-auto bg-card-muted p-4 text-card-muted-foreground [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-card-muted-foreground/20`}>
+        <section className={`${className} flex-1 flex-col gap-3 overflow-y-auto bg-card-muted p-4 text-card-muted-foreground`}>
             <BlogItems
                 data={info}
                 formatKey={(key) => (labels as Record<string, string>)[key] ?? key}
@@ -276,7 +275,7 @@ const CardSectionSinopsi = ({ work, labels, className }: CardSectionSinopsiProps
             <h3 className="mb-2 text-lg font-bold">{labels.sinopsi}</h3>
             <p
                 lang="es"
-                className="line-clamp-7 hyphens-auto break-words text-start text-xs leading-relaxed sm:text-sm"
+                className="line-clamp-6 hyphens-auto break-words text-start text-xs leading-relaxed sm:text-sm"
             >
                 {work.sinopsi}
             </p>

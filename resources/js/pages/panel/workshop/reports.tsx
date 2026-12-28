@@ -5,6 +5,7 @@
 
 import { Head, Link } from "@inertiajs/react"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
+import HelpLink from "@/components/help-link"
 import { Pagination } from "@/components/paginator"
 import { DATA_REPORTS, REPORT_REASON_TEXT } from "@/constants/reports-constants"
 import { DATA_WORKSHOP } from "@/constants/workshop-constants"
@@ -16,7 +17,7 @@ import { PaginatedText } from "@/lib/utils"
 import { useLangStore } from "@/store/lang-store"
 import { WorkShopReportsProps } from "@/types/custom/workshop-types"
 
-const LINK = "rounded font-semibold underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const LINK = "rounded font-semibold underline underline-offset-2 hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 function WorkShopReports({ paginated }: WorkShopReportsProps) {
 
@@ -33,7 +34,7 @@ function WorkShopReports({ paginated }: WorkShopReportsProps) {
                     <h1 className="text-2xl font-bold">{TEXT.title}</h1>
                     <p className="text-sm opacity-90">
                         {TEXT.intro}{" "}
-                        <Link href={route("policies.show", "reports")} className={LINK}>{TEXT.rules}</Link>
+                        <HelpLink href={route("policies.show", "reports")} className={LINK}>{TEXT.rules}</HelpLink>
                     </p>
                 </header>
 
@@ -73,7 +74,7 @@ function WorkShopReports({ paginated }: WorkShopReportsProps) {
                                         type="button"
                                         disabled={sending !== null}
                                         onClick={() => done(report.id, { ...TEXT.confirmDone, ok: TEXT.done })}
-                                        className="cursor-pointer rounded-lg bg-btn-success px-3 py-1.5 text-sm font-bold text-btn-success-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="cursor-pointer rounded-lg bg-btn-success px-3 py-1.5 text-sm font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {TEXT.done}
                                     </button>

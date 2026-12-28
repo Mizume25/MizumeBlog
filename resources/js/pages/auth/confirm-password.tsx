@@ -61,7 +61,7 @@ export default function ConfirmPassword() {
                             </div>
 
                             <div className="flex items-center">
-                                <Button type="submit" className="w-full bg-white text-[#754C22] hover:bg-white/90 font-bold h-12 cursor-pointer" disabled={processing}>
+                                <Button type="submit" className="w-full bg-white text-[#754C22] hover-tint font-bold h-12 cursor-pointer" disabled={processing}>
                                     {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                                     {DATA.submit}
                                 </Button>

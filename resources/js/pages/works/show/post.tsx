@@ -61,6 +61,9 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
   useWorkShowSlots({
     aside: <PostSidebar DATA={DATA} index={edit ? undefined : build.index} onIndex={onIndex} />,
     top: !isMobile && totalSections > 0 && <PageProgress section={section} total={totalSections} />,
+    notice: isOwner && unpublished && (
+      <p role="status" className="mb-4 rounded-xl bg-btn-info px-4 py-3 text-sm font-bold text-btn-info-foreground">{DATA.editor.draft}</p>
+    ),
     // En móvil no hay selector: el contenido va en cascada (max-md:hidden evita el parpadeo inicial)
     headerExtra: !isMobile && (
       <BlocSectionPage
@@ -93,7 +96,7 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
             href={route("panel.posts.edit", post.id)}
             title={DATA.editor.form}
             aria-label={DATA.editor.form}
-            className="flex size-9 shrink-0 items-center justify-center rounded-md bg-mizume-tertiary text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            className="flex size-9 shrink-0 items-center justify-center rounded-md bg-mizume-tertiary text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
           >
             <SquarePen size={16} aria-hidden="true" />
           </Link>
@@ -105,21 +108,18 @@ function WorkShowPost({ work, post, build, locales, source }: WorkShowPostProps)
         )}
       </div>
     ),
-  }, [build, section, isMobile, lang, edit, isOwner, dirty, locales, post.id])
+  }, [build, section, isMobile, lang, edit, isOwner, unpublished, dirty, locales, post.id])
 
   return (
     <>
       <Head title={post.title} />
-      {isOwner && unpublished && (
-        <p role="status" className="mb-4 rounded-xl bg-btn-info px-4 py-3 text-sm font-bold text-btn-info-foreground">{DATA.editor.draft}</p>
-      )}
       {/* Gestor de imágenes del post: está en su formulario (ordenar, alt, reemplazar, quitar) */}
       {edit && isOwner && (
         <div className="mb-4 flex justify-end">
           <Link
             href={`${route("panel.posts.edit", post.id)}#post-images`}
             title={DATA.editor.imagesHint}
-            className="flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            className="flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 text-sm font-bold text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
           >
             <Images size={16} aria-hidden="true" /> {DATA.editor.images}
           </Link>

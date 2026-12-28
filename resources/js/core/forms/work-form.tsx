@@ -74,7 +74,7 @@ export const StatusBadge = ({ status, lang }: StatusBadgeProps) => {
 export const WorkshopLink = ({ lang }: { lang: Lang }) => (
     <Link
         href={route("panel.workshop.posts")}
-        className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-mizume-tertiary px-3 text-mizume-tertiary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+        className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-mizume-tertiary px-3 text-mizume-tertiary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
     >
         <ArrowLeft size={16} aria-hidden="true" />
         <small className="font-bold leading-none">{lang === "es" ? "Volver al taller" : "Back to workshop"}</small>
@@ -204,7 +204,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary/85 px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -213,7 +213,7 @@ const WorkForm = forwardRef<WorkFormHandler, WorkFormProps>(({ tags, authors, se
                             type="button"
                             onClick={onDelete}
                             disabled={processing}
-                            className="rounded-md bg-btn-danger hover:bg-btn-danger/85 px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {deleteLabel}
                         </Button>

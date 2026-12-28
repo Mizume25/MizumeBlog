@@ -14,6 +14,8 @@ export interface LangFieldConfig<T extends FieldValues> {
     /** Texto común o uno por pestaña: { es: 'Ataque a los Titanes', en: 'Attack on Titan' } */
     placeholder?: string | Partial<Record<LANG_TYPES, string>>
     autoFocus?: boolean
+    /** Obligatorio al menos en un idioma */
+    required?: boolean
     /** Alto inicial del textarea en líneas (sin indicar: 2, el del navegador) */
     rows?: number
     /** Idiomas en solo lectura, con su nota: { en: 'Texto de Hardcover: no se cambia' } (textos importados) */
@@ -86,7 +88,7 @@ function LangFields<T extends FieldValues>({ form, fields, noDefault = false, ta
             </div>
 
             <div className="w-full h-auto p-3 md:p-4 flex flex-col gap-3 bg-mizume-fourthary rounded-b-xl md:rounded-tr-xl">
-                {fields.map(({ name, label, type = 'input', icon, placeholder, autoFocus, rows, locked }) => {
+                {fields.map(({ name, label, type = 'input', icon, placeholder, autoFocus, rows, locked, required }) => {
                     const path = pathOf(name, tab)
                     const lockedNote = locked?.[tab]
                     const control = {
@@ -94,6 +96,7 @@ function LangFields<T extends FieldValues>({ form, fields, noDefault = false, ta
                         labelClass: LABEL_CLASS,
                         label: `${label} · ${LANG_NAMES[uiLang][tab]}`,
                         icon,
+                        mark: required ? 'one_language' as const : undefined,
                         placeholder: typeof placeholder === 'string' ? placeholder : placeholder?.[tab],
                         autoFocus,
                         id: `${name}-${tab}`,

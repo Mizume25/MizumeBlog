@@ -130,12 +130,12 @@
     --card-muted: hsl(36, 48%, 72%);
     --card-muted-foreground: hsl(24, 40%, 14%);
     --card-border: hsl(24, 48%, 15%);
-    --card-hover: hsl(31, 52%, 38%);
+    --card-hover: hsl(31, 52%, 22%);
 
     /* Items: segmentos, opciones de listbox, pestañas */
     --item: hsl(29, 50%, 27%);
     --item-foreground: hsl(50, 92%, 48%);
-    --item-hover: hsl(30, 48%, 34%);
+    --item-hover: hsl(30, 48%, 38%);
     --item-active: hsl(24, 42%, 15%);
     --item-active-foreground: hsl(50, 100%, 60%);
     --item-border: hsl(42, 60%, 70%);
@@ -220,6 +220,29 @@
     @apply truncate tracking-tight text-white drop-shadow-[2px_2px_4px_rgba(0,0,0,0.8)] [text-shadow:_2px_2px_4px_rgba(0,0,0,0.8),_0_0_10px_rgba(0,0,0,0.5)];
 }
 /* Botones */
+/* Rojo claro u oscuro según el color del texto. La primera línea es para navegadores sin colores relativos */
+.required-mark {
+    color: color-mix(in oklab, red 38%, currentColor);
+    color: oklch(from currentColor calc(0.36 + 0.51 * l) 0.17 25);
+    font-weight: 700;
+}
+
+/* Hover común de botones, enlaces y listas: tiñe el fondo hacia el color del texto, sin apagar el elemento.
+   En los fondos de color medio (rojo, verde y azul) oscurece: aclararlos dejaría su texto blanco sin contraste.
+   Fuerza: [--tint:10%]. Quien define su propio hover:bg-* no se tiñe */
+@utility hover-tint {
+    @media (hover: hover) {
+        &:hover:not(:disabled, [aria-disabled='true'], [class*='hover:bg-']) {
+            --tint-layer: color-mix(in oklab, currentColor var(--tint, 18%), transparent);
+            background-image: linear-gradient(var(--tint-layer), var(--tint-layer));
+        }
+
+        &:is([class*='bg-btn-danger'], [class*='bg-btn-success'], [class*='bg-btn-info'], [class~='bg-destructive']):hover {
+            --tint-layer: rgb(0 0 0 / 0.28);
+        }
+    }
+}
+
 ._btn_secondary {
     @apply cursor-pointer rounded-md bg-[#3B2314] px-4 py-2 text-sm text-[#E8D5A3] shadow-sm transition-colors hover:bg-[#6B3F1F];
 }
@@ -250,12 +273,12 @@
     --card-muted: hsl(250, 26%, 11%);
     --card-muted-foreground: hsl(250, 25%, 86%);
     --card-border: hsl(255, 30%, 7%);
-    --card-hover: hsl(252, 22%, 22%);
+    --card-hover: hsl(252, 22%, 30%);
 
     /* Items */
     --item: hsl(252, 25%, 14%);
     --item-foreground: hsl(258, 70%, 76%);
-    --item-hover: hsl(254, 26%, 20%);
+    --item-hover: hsl(254, 26%, 32%);
     --item-active: hsl(250, 28%, 8%);
     --item-active-foreground: hsl(262, 85%, 84%);
     --item-border: hsl(258, 45%, 55%);
@@ -359,6 +382,20 @@
     body {
         /*@apply bg-background text-foreground; */
         background-color: var(--app-bg);
+    }
+
+    /* Barra fina y del color del texto: la del navegador tapa las esquinas redondeadas */
+    body * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in oklab, currentColor 35%, transparent) transparent;
+    }
+
+    /* Límites de todos los campos de texto largo; cada formulario puede cambiarlos con min-h-* y max-h-*.
+       El del modo Markdown del editor no: crece con el texto */
+    textarea:not(.w-md-editor-text-input) {
+        resize: vertical;
+        min-height: 5rem;
+        max-height: 24rem;
     }
 }
 

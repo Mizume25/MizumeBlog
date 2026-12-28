@@ -3,6 +3,7 @@ import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 import { AUTH_CONSTANTS, AUTH_PLACEHOLDERS } from '@/constants/auth-constants';
+import RequiredMark from '@/components/required-mark';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,7 @@ export default function Register() {
                     <form className="flex flex-col gap-6" onSubmit={submit}>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">{FIELDS.name}</Label>
+                                <Label htmlFor="name">{FIELDS.name}<RequiredMark /></Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -69,7 +70,7 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{FIELDS.email}</Label>
+                                <Label htmlFor="email">{FIELDS.email}<RequiredMark /></Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -86,7 +87,7 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="birth_date">{FIELDS.birth_date}</Label>
+                                <Label htmlFor="birth_date">{FIELDS.birth_date}<RequiredMark /></Label>
                                 <Input
                                     id="birth_date"
                                     type="date"
@@ -104,7 +105,7 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">{FIELDS.password}</Label>
+                                <Label htmlFor="password">{FIELDS.password}<RequiredMark /></Label>
                                 <Input
                                     id="password"
                                     type="password"
@@ -121,7 +122,7 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">{FIELDS.password_confirmation}</Label>
+                                <Label htmlFor="password_confirmation">{FIELDS.password_confirmation}<RequiredMark /></Label>
                                 <Input
                                     id="password_confirmation"
                                     type="password"
@@ -139,7 +140,7 @@ export default function Register() {
 
                             <Button
                                 type="submit"
-                                className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-white font-bold text-[#754C22] hover:bg-white/90"
+                                className="mt-4 h-12 w-full cursor-pointer rounded-xl bg-white font-bold text-[#754C22] hover-tint"
                                 tabIndex={5}
                                 disabled={processing}
                             >

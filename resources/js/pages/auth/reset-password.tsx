@@ -99,7 +99,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                                 <InputError message={errors.password_confirmation} className="mt-2 text-red-200" />
                             </div>
 
-                            <Button type="submit" className="mt-4 w-full bg-white text-[#754C22] hover:bg-white/90 font-bold h-12 cursor-pointer" disabled={processing}>
+                            <Button type="submit" className="mt-4 w-full bg-white text-[#754C22] hover-tint font-bold h-12 cursor-pointer" disabled={processing}>
                                 {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                                 {DATA.submit}
                             </Button>

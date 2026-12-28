@@ -450,6 +450,25 @@ class PostFormTest extends TestCase
         $this->assertTrue($post->fresh()->isPublished());
     }
 
+    public function test_la_fecha_no_puede_ser_anterior_a_2025(): void
+    {
+        $post = $this->ownPost();
+        $content = fn() => $this->md($this->longText());
+
+        $this->update($post, ['publish_date' => '2024-12-31', 'content' => $content()])->assertSessionHasErrors('publish_date');
+        $this->update($post, ['publish_date' => Post::MIN_PUBLISH_DATE, 'content' => $content()])->assertSessionHasNoErrors();
+        $this->assertStringStartsWith(Post::MIN_PUBLISH_DATE, $post->fresh()->publish_date);
+    }
+
+    public function test_un_post_con_una_fecha_anterior_a_2025_se_puede_seguir_editando(): void
+    {
+        $post = $this->ownPost(['publish_date' => '2024-06-01']);
+        $content = fn() => $this->md($this->longText());
+
+        $this->update($post, ['publish_date' => '2024-06-01', 'content' => $content()])->assertSessionHasNoErrors();
+        $this->update($post, ['publish_date' => '2024-05-31', 'content' => $content()])->assertSessionHasErrors('publish_date');
+    }
+
     public function test_solo_su_autor_o_un_admin_editan(): void
     {
         $post = $this->ownPost();

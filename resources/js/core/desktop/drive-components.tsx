@@ -3,12 +3,12 @@
  */
 
 import HeadingSmall from "@/components/heading-small"
+import HelpLink from "@/components/help-link"
 import { DATA_DRIVE_TYPE } from "@/constants/drive-constants"
 import type { DriveConnection } from "@/types/custom/drive-types"
-import { Link } from "@inertiajs/react"
 import { CircleCheck, CloudUpload, ExternalLink, TriangleAlert, Unplug } from "lucide-react"
 
-const BUTTON = "inline-flex w-fit items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const BUTTON = "inline-flex w-fit items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 const CARD = "space-y-4 rounded-2xl bg-mizume-fourthary p-4 text-mizume-fourthary-foreground"
 
 interface DriveConnectCardProps {
@@ -37,7 +37,7 @@ export const DriveConnectCard = ({ T, connection, configured, processing, onDisc
             ) : (
                 <p className="text-sm">
                     {T.connect.text}{" "}
-                    <Link href={route("legality.show", "politica-privacidad")} className="font-bold underline">{T.connect.privacy}</Link>
+                    <HelpLink href={route("legality.show", "politica-privacidad")} className="font-bold underline">{T.connect.privacy}</HelpLink>
                 </p>
             )}
 

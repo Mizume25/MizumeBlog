@@ -3,7 +3,7 @@
  */
 
 import InputError from "@/components/input-error"
-import { Checkbox, CheckboxIndicator } from "@/components/animate-ui/primitives/radix/checkbox"
+import AppCheckbox from "@/components/app-checkbox"
 import { useLangStore } from "@/store/lang-store"
 import { TriangleAlert } from "lucide-react"
 import { Control, FieldValues, Path, useController } from "react-hook-form"
@@ -38,16 +38,13 @@ export default function ConfirmDuplicate<T extends FieldValues, TOut extends Fie
             </h3>
             <InputError message={fieldState.error?.message} className="text-current dark:text-current" />
             <div className="flex items-center gap-3">
-                <Checkbox
+                <AppCheckbox
                     id="confirm-duplicate"
                     ref={field.ref}
                     checked={checked}
-                    onCheckedChange={(value) => field.onChange(value === true)}
+                    onChange={field.onChange}
                     onBlur={field.onBlur}
-                    className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm border-2 border-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-                >
-                    <CheckboxIndicator className="size-3.5" />
-                </Checkbox>
+                />
                 <label htmlFor="confirm-duplicate" className="cursor-pointer text-sm">{T.confirm}</label>
             </div>
         </section>

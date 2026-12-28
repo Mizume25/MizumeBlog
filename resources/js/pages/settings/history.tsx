@@ -245,7 +245,7 @@ function CommentItem({ comment }: { comment: CommentRecord }) {
                     type="button"
                     title={DATA.delete}
                     onClick={() => onDelete(comment.id)}
-                    className="cursor-pointer flex shrink-0 items-center justify-center w-8 h-8 rounded-full bg-btn-danger text-btn-danger-foreground hover:opacity-90 transition-opacity"
+                    className="cursor-pointer flex shrink-0 items-center justify-center w-8 h-8 rounded-full bg-btn-danger text-btn-danger-foreground hover-tint transition-colors"
                 >
                     <Trash2 size={14} />
                 </button>

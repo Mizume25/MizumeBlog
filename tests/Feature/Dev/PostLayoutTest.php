@@ -324,4 +324,12 @@ class PostLayoutTest extends TestCase
             ->where('post.gallery.0.crop.width', 50)
             ->where('post.gallery.1.crop', null));
     }
+
+    public function test_blank_lines_do_not_count_as_text(): void
+    {
+        $this->assertSame(
+            mb_strlen('Hola adiós'),
+            app(MarkdownService::class)->textLength("Hola\n\n<br />\n\n<br>\n\nadiós\n\n<br />")
+        );
+    }
 }

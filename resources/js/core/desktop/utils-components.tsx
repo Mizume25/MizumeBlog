@@ -30,7 +30,7 @@ export const DATA_ENTITIES = {
             verified_at: "Moderada",
             unverified: "Sin moderar",
             open: "Ver obra",
-            open_hint: "Doble clic para ver la obra"
+            open_hint: "Clic para girar la tarjeta, doble clic para ver la obra"
         },
         post: {
             title: "Título",
@@ -62,7 +62,7 @@ export const DATA_ENTITIES = {
             verified_at: "Moderated",
             unverified: "Unmoderated",
             open: "View work",
-            open_hint: "Double-click to view the work"
+            open_hint: "Click to flip the card, double-click to view the work"
         },
         post: {
             title: "Title",
@@ -403,7 +403,7 @@ export const BlogCardWork = ({ work }: BlogCardWorkProps) => {
                     </section>
 
 
-                    <section className=" flex-1 overflow-y-auto bg-card-muted text-card-muted-foreground p-4 [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-card-muted-foreground/20">
+                    <section className=" flex-1 overflow-y-auto bg-card-muted text-card-muted-foreground p-4">
                         {/* <BlogItems
                             data={work}
                             omit={[...WORK_EXCLUDE]}

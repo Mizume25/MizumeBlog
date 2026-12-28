@@ -2,8 +2,11 @@
  * @fileoverview Componentes del formulario de creación / edición de works
  */
 
+import AppCheckbox from "@/components/app-checkbox"
+import AppSelect from "@/components/app-select"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import LangFields from "@/components/lang-fields"
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import { CATEGORY_SELECT, MEDIUM_BY_CATEGORY, WORK_FORM_TYPE, WORK_PLACEHOLDERS } from "@/constants/work-form-constants"
 import { CreateWorkInput, CreateWorkOutput } from "@/types"
@@ -13,15 +16,6 @@ import { Accordion, Dialog } from '@animate-ui/react/primitives/radix-ui';
 import { useState } from "react"
 import { Book, Calendar, Check, ChevronDown, ImageIcon, Languages, Library, LetterText, Pencil, Plus, Search, Tags, X, XIcon } from "lucide-react"
 import { Control, Controller, FieldErrors, UseFormRegister, useController, useFormState } from "react-hook-form"
-import {
-    Button as AriaButton,
-    ListBox,
-    ListBoxItem,
-    Popover,
-    Select,
-    SelectionIndicator,
-    SelectValue,
-} from '@animate-ui/react/primitives/react-aria';
 import { Category, ImportedTexts, Medium, SeriesOption, Tag } from "@/types/definitions"
 import { lockedNotes } from "@/lib/imported-texts"
 import { IMAGE_TYPES } from "@/lib/schema-messages"
@@ -30,7 +24,6 @@ import { WORK_DETAILS } from "@/constants/work-details-constants"
 import { WorkDetailsFields, WorkLinksField } from "@/core/desktop/forms/work-details-fields"
 import HelpForms from "@/components/help-forms"
 import { Lang } from "@/store/lang-store"
-import { Checkbox, CheckboxIndicator } from "@/components/animate-ui/primitives/radix/checkbox"
 import { usePage } from "@inertiajs/react"
 import { SharedData } from "@/types"
 
@@ -85,7 +78,7 @@ export const WorkLangFields = ({ DATA, control, coverPreview, tags, authors, ser
                 <LangFields
                     form={form}
                     fields={[
-                        { name: 'title', label: DATA.labels.title, icon: Book, placeholder: WORK_PLACEHOLDERS.title, autoFocus: true },
+                        { name: 'title', label: DATA.labels.title, icon: Book, placeholder: WORK_PLACEHOLDERS.title, autoFocus: true, required: true },
                     ]}
                 />
                 <WorkTagsField DATA={DATA} control={control} tags={tags} selectedTagIds={selectedTagIds} refreshTags={refreshTags} />
@@ -201,7 +194,7 @@ export const WorkSynonymsField = ({ DATA, control }: Pick<WorkLangFieldsProps, '
                     {list.map((synonym, index) => (
                         <li key={`${synonym}-${index}`} className="inline-flex items-center gap-1 rounded-full bg-mizume-secondary px-3 py-1 text-sm text-mizume-secondary-foreground">
                             <span className="max-w-60 truncate" title={synonym}>{synonym}</span>
-                            <button type="button" onClick={() => remove(index)} aria-label={`${T.remove} ${synonym}`} className="rounded-full p-0.5 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                            <button type="button" onClick={() => remove(index)} aria-label={`${T.remove} ${synonym}`} className="rounded-full p-0.5 hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
                                 <X className="size-3.5" aria-hidden="true" />
                             </button>
                         </li>
@@ -235,7 +228,7 @@ export const WorkGuide = ({ guide, className }: WorkGuideProps) => (
                     className="rounded-lg border-b border-white/15 transition-colors last:border-b-0 data-[state=open]:bg-white/5"
                 >
                     <Accordion.Header className="flex">
-                        <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-xl font-bold italic outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60">
+                        <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-3 text-left text-xl font-bold italic outline-none transition-colors hover-tint focus-visible:ring-2 focus-visible:ring-white/60">
                             {section.header}
                             <ChevronDown
                                 aria-hidden
@@ -275,10 +268,10 @@ const LabelSelect = ({ DATA, control, authors, series, register, errors }: Label
     const { field: medium, fieldState: mediumState } = useController({ control, name: 'medium' })
     return (
         <div className="bg-mizume-primary border-mizume-secondary border-2 w-full h-full rounded-xl flex flex-col gap-4 p-8">
-            <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.author}</h3>
+            <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.author} <RequiredMark note="required" /></h3>
             <WorkAuthorsField DATA={DATA} control={control} authors={authors} />
 
-            <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.category}</h3>
+            <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.category} <RequiredMark note="required" /></h3>
             <Controller
                 control={control}
                 name="category"
@@ -296,7 +289,7 @@ const LabelSelect = ({ DATA, control, authors, series, register, errors }: Label
                             error={fieldState.error?.message}
                         />
 
-                        <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.medium}</h3>
+                        <h3 className="text-mizume-primary-foreground font-bold text-xl italic border-b-2">{DATA.labels.medium} <RequiredMark note="required" /></h3>
                         <WorkMediumSelect
                             DATA={DATA}
                             category={field.value}
@@ -356,17 +349,14 @@ const WorkAdultField = ({ DATA, control }: Pick<WorkLangFieldsProps, 'DATA' | 'c
 
     return (
         <div className="flex items-center gap-3 text-mizume-primary-foreground">
-            <Checkbox
+            <AppCheckbox
                 id="is_adult"
                 ref={field.ref}
                 checked={field.value === true}
                 disabled={locked}
-                onCheckedChange={(value) => field.onChange(value === true)}
+                onChange={field.onChange}
                 onBlur={field.onBlur}
-                className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-sm border-2 border-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-60"
-            >
-                <CheckboxIndicator className="size-3.5" />
-            </Checkbox>
+            />
             <label htmlFor="is_adult" className="cursor-pointer font-bold">{DATA.labels.is_adult}</label>
         </div>
     )
@@ -400,11 +390,12 @@ export const WorkTagsField = ({ DATA, control, tags, selectedTagIds, refreshTags
                     <h3 className="flex items-center gap-2 text-xl font-bold italic">
                         <Tags className="size-5" aria-hidden="true" />
                         {DATA.labels.tags}
+                        <RequiredMark note="required" />
                         <span className="rounded-full bg-mizume-secondary px-2 text-sm not-italic text-mizume-secondary-foreground">
                             {selected.length}
                         </span>
                     </h3>
-                    <Dialog.Trigger ref={field.ref} type="button" aria-describedby={error ? 'work-tags-error' : undefined} className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80 ${FOCUS_RING}`}>
+                    <Dialog.Trigger ref={field.ref} type="button" aria-describedby={error ? 'work-tags-error' : undefined} className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
                         {selected.length ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                         {selected.length ? T.edit : T.add}
                     </Dialog.Trigger>
@@ -419,7 +410,7 @@ export const WorkTagsField = ({ DATA, control, tags, selectedTagIds, refreshTags
                                     type="button"
                                     onClick={() => refreshTags(tag)}
                                     aria-label={`${T.remove} ${tag.name}`}
-                                    className={`rounded-full p-0.5 cursor-pointer opacity-85 transition hover:bg-black/15 hover:opacity-100 ${FOCUS_RING}`}
+                                    className={`rounded-full p-0.5 cursor-pointer opacity-85 transition hover-tint hover:opacity-100 ${FOCUS_RING}`}
                                 >
                                     <X className="size-3.5" aria-hidden="true" />
                                 </button>
@@ -427,7 +418,7 @@ export const WorkTagsField = ({ DATA, control, tags, selectedTagIds, refreshTags
                         ))}
                     </ul>
                 ) : (
-                    <Dialog.Trigger type="button" className={`w-full rounded-lg border-2 border-dashed border-current/30 px-4 py-5 text-sm opacity-85 cursor-pointer transition hover:opacity-100 ${FOCUS_RING}`}>
+                    <Dialog.Trigger type="button" className={`w-full rounded-lg border-2 border-dashed border-current/30 px-4 py-5 text-sm opacity-85 cursor-pointer transition hover:opacity-100 hover-tint ${FOCUS_RING}`}>
                         {T.empty}
                     </Dialog.Trigger>
                 )}
@@ -515,16 +506,16 @@ const WorkTagsDialogContent = ({ DATA, tags, selectedTagIds, refreshTags }: Work
                         type="button"
                         onClick={clear}
                         disabled={!selectedTagIds.size}
-                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
+                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
                     >
                         {T.clear}
                     </button>
-                    <Dialog.Close type="button" className={`rounded-md bg-mizume-fourthary px-4 py-2 font-bold text-mizume-fourthary-foreground cursor-pointer hover:opacity-80 ${FOCUS_RING}`}>
+                    <Dialog.Close type="button" className={`rounded-md bg-mizume-fourthary px-4 py-2 font-bold text-mizume-fourthary-foreground cursor-pointer hover-tint ${FOCUS_RING}`}>
                         {T.close}
                     </Dialog.Close>
                 </div>
 
-                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
+                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
                     <XIcon className="size-4" aria-hidden="true" />
                 </Dialog.Close>
             </Dialog.Content>
@@ -586,29 +577,15 @@ export const WorkMediumSelect = ({ DATA, category = CATEGORY_SELECT[0], value, o
 
     return (
         <div className="flex flex-col gap-1">
-            <Select
-                aria-label={DATA.select_medium.title}
+            <AppSelect
+                label={DATA.select_medium.title}
+                options={options.map((key) => ({ value: key, label: DATA.select_medium.options[key] }))}
                 value={selected}
-                onChange={(key) => key && onChange(key as Medium)}
+                onChange={onChange}
                 onBlur={onBlur}
-                isInvalid={!!error}
-                className={FIELD_FRAME}
-            >
-                <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left capitalize`}>
-                    <SelectValue className="truncate" />
-                    <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-                </AriaButton>
-                <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                    <ListBox className="bg-popover text-popover-foreground p-2 rounded-xl">
-                        {options.map((key) => (
-                            <ListBoxItem key={key} id={key} textValue={DATA.select_medium.options[key]} className="capitalize outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground">
-                                {DATA.select_medium.options[key]}
-                                <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                            </ListBoxItem>
-                        ))}
-                    </ListBox>
-                </Popover>
-            </Select>
+                required
+                invalid={!!error}
+            />
             <InputError message={error} />
         </div>
     )
@@ -632,29 +609,15 @@ interface WorkCategorySelectProps {
  */
 export const WorkCategorySelect = ({ DATA, value, onChange, onBlur, error }: WorkCategorySelectProps) => (
     <div className="flex flex-col gap-1">
-        <Select
-            aria-label={DATA.select.title}
+        <AppSelect
+            label={DATA.select.title}
+            options={CATEGORY_SELECT.map((key) => ({ value: key, label: DATA.select.options[key] }))}
             value={value ?? CATEGORY_SELECT[0]}
-            onChange={(key) => key && onChange(key as Category)}
+            onChange={onChange}
             onBlur={onBlur}
-            isInvalid={!!error}
-            className={FIELD_FRAME}
-        >
-            <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left capitalize`}>
-                <SelectValue className="truncate" />
-                <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-            </AriaButton>
-            <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                <ListBox className="bg-popover text-popover-foreground p-2 rounded-xl">
-                    {CATEGORY_SELECT.map((key) => (
-                        <ListBoxItem key={key} id={key} textValue={DATA.select.options[key]} className="capitalize outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground">
-                            {DATA.select.options[key]}
-                            <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                        </ListBoxItem>
-                    ))}
-                </ListBox>
-            </Popover>
-        </Select>
+            required
+            invalid={!!error}
+        />
         <InputError message={error} />
     </div>
 )
@@ -701,7 +664,7 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
                             aria-label={DATA.select_author.remove}
                             title={DATA.select_author.remove}
                             onClick={() => update(selected.filter((_, i) => i !== index))}
-                            className="h-12 w-12 shrink-0 flex items-center justify-center rounded-md bg-input text-input-foreground cursor-pointer hover:opacity-80"
+                            className="h-12 w-12 shrink-0 flex items-center justify-center rounded-md bg-input text-input-foreground cursor-pointer hover-tint"
                         >
                             <X className="size-4" aria-hidden="true" />
                         </button>
@@ -713,7 +676,7 @@ const WorkAuthorsField = ({ DATA, control, authors }: WorkAuthorsFieldProps) => 
                 type="button"
                 disabled={!canAdd}
                 onClick={() => nextFree && update([...selected, nextFree.id])}
-                className="self-start flex items-center gap-2 px-3 py-2 rounded-md bg-input text-input-foreground cursor-pointer hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+                className="self-start flex items-center gap-2 px-3 py-2 rounded-md bg-input text-input-foreground cursor-pointer hover-tint disabled:cursor-not-allowed disabled:opacity-50"
             >
                 <Plus className="size-4" aria-hidden="true" />
                 {DATA.select_author.add}
@@ -748,37 +711,17 @@ interface WorkAuthorSelectProps {
  */
 export const WorkAuthorSelect = ({ DATA, authors, value, disabledIds, onChange, onBlur, error }: WorkAuthorSelectProps) => (
     <div className="flex flex-col gap-1">
-        <Select
-            aria-label={DATA.select_author.title}
-            placeholder={DATA.select_author.placeholder}
-            value={value ?? authors[0]?.id ?? null}
-            disabledKeys={disabledIds}
-            onChange={(key) => key != null && onChange(Number(key))}
+        <AppSelect
+            label={DATA.select_author.title}
+            placeholder={authors.length === 0 ? DATA.select_author.empty : DATA.select_author.placeholder}
+            options={authors.map(({ id, name }) => ({ value: id, label: name, disabled: disabledIds?.includes(id) }))}
+            value={value ?? authors[0]?.id}
+            onChange={onChange}
             onBlur={onBlur}
-            isInvalid={!!error}
-            isDisabled={authors.length === 0}
-            className={FIELD_FRAME}
-        >
-            <AriaButton className={`${FIELD_CONTROL} flex cursor-pointer items-center justify-between gap-2 text-left data-disabled:cursor-not-allowed data-disabled:opacity-60`}>
-                <SelectValue className="truncate data-placeholder:opacity-60">
-                    {({ isPlaceholder, defaultChildren }) =>
-                        isPlaceholder && authors.length === 0 ? DATA.select_author.empty : defaultChildren
-                    }
-                </SelectValue>
-                <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-            </AriaButton>
-            <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                {/* Puede haber muchos autores: la lista hace scroll */}
-                <ListBox className="bg-popover text-popover-foreground p-2 rounded-xl max-h-64 overflow-y-auto">
-                    {authors.map((author) => (
-                        <ListBoxItem key={author.id} id={author.id} textValue={author.name} className="outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground data-disabled:opacity-40 data-disabled:cursor-not-allowed">
-                            {author.name}
-                            <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                        </ListBoxItem>
-                    ))}
-                </ListBox>
-            </Popover>
-        </Select>
+            required
+            invalid={!!error}
+            disabled={authors.length === 0}
+        />
         <InputError message={error} />
     </div>
 )

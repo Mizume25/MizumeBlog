@@ -1,3 +1,4 @@
+import AppCheckbox from '@/components/app-checkbox';
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -33,7 +34,7 @@ export default function LeaveEditorRole({ role, lang }: LeaveEditorRoleProps) {
             <Button
                 type="button"
                 onClick={() => onOpenChange(true)}
-                className="cursor-pointer rounded-2xl bg-btn-warning text-btn-warning-foreground transition-transform duration-150 hover:scale-105 hover:bg-btn-warning/85"
+                className="cursor-pointer rounded-2xl bg-btn-warning text-btn-warning-foreground transition-transform duration-150 hover:scale-105 hover-tint"
             >
                 {TEXT.leave.action}
             </Button>
@@ -51,12 +52,7 @@ export default function LeaveEditorRole({ role, lang }: LeaveEditorRoleProps) {
                         }}
                     >
                         <label className="flex cursor-pointer items-start gap-3 text-sm font-bold">
-                            <input
-                                type="checkbox"
-                                checked={data.keeps_posts}
-                                onChange={(e) => setData('keeps_posts', e.target.checked)}
-                                className="mt-0.5 size-4 shrink-0 cursor-pointer"
-                            />
+                            <AppCheckbox checked={data.keeps_posts} onChange={(keeps) => setData('keeps_posts', keeps)} />
                             {TEXT.keeps.labelFormer}
                         </label>
                         <InputError message={errors.keeps_posts} />
@@ -68,10 +64,10 @@ export default function LeaveEditorRole({ role, lang }: LeaveEditorRoleProps) {
                         </ul>
 
                         <DialogFooter>
-                            <Button type="button" variant="secondary" disabled={processing} onClick={() => setOpen(false)} className="cursor-pointer rounded-xl bg-btn-secondary text-btn-secondary-foreground hover:bg-btn-secondary/80">
+                            <Button type="button" variant="secondary" disabled={processing} onClick={() => setOpen(false)} className="cursor-pointer rounded-xl bg-btn-secondary text-btn-secondary-foreground hover-tint">
                                 {TEXT.leave.cancel}
                             </Button>
-                            <Button type="submit" disabled={processing} className="cursor-pointer bg-btn-warning text-btn-warning-foreground hover:bg-btn-warning/85">
+                            <Button type="submit" disabled={processing} className="cursor-pointer bg-btn-warning text-btn-warning-foreground hover-tint">
                                 {processing ? TEXT.leave.saving : TEXT.leave.action}
                             </Button>
                         </DialogFooter>

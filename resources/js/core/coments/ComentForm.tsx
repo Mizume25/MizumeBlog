@@ -1,4 +1,5 @@
 import { COMMENTS_DATA } from '@/constants/comments-constants'
+import HelpLink from '@/components/help-link';
 import { useLangStore } from '@/store/lang-store'
 import { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -45,19 +46,19 @@ function ComentForm({ onCreate }: ComentFormProps) {
                                 value={body} // Vinculamos el valor
                                 onChange={(e) => setBody(e.target.value)} // Actualizamos el estado
                                 placeholder={DATA.placeholder(auth.user.name)}
-                                className="min-h-[100px] w-full resize-y rounded-md border border-card-border bg-input p-3 text-header-foreground placeholder:text-input-placeholder focus:ring-2 focus:ring-input-focus focus:outline-none"
+                                className="min-h-25 w-full rounded-md border border-card-border bg-input p-3 text-header-foreground placeholder:text-input-placeholder focus:ring-2 focus:ring-input-focus focus:outline-none"
                             ></textarea>
 
                             {/* Mostrar errores de validación de Laravel si existen */}
                             {error && <div className="text-sm text-destructive">{error}</div>}
 
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <Link
+                                <HelpLink
                                     href={route('policies.show', 'comments')}
-                                    className="rounded text-sm underline underline-offset-2 opacity-85 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                                    className="rounded text-sm underline underline-offset-2 opacity-85 hover:opacity-100 hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
                                 >
                                     {DATA.rules}
-                                </Link>
+                                </HelpLink>
                                 <button
                                     disabled={processing}
                                     type="submit"

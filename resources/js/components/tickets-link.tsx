@@ -17,7 +17,7 @@ export default function TicketsLink({ label }: { label: string }) {
             href={route("panel.backoffice.tickets")}
             aria-label={pendingTickets ? `${label} (${pendingTickets})` : label}
             title={label}
-            className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-mizume-primary text-mizume-primary-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+            className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-mizume-primary text-mizume-primary-foreground transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
         >
             <TicketCheck className="size-4" aria-hidden="true" />
             {!!pendingTickets && (

@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Pencil, Plus, Quote as QuoteIcon, Search, Trash2 } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import { DATA_BACKOFFICE_QUOTES_TYPE } from "@/constants/backoffice-constants"
 import useBackofficeQuotes, { QuoteFormHandler } from "@/hooks/custom/forms/use-backoffice-quotes"
@@ -194,7 +195,7 @@ const QuoteForm = forwardRef<QuoteFormHandler, QuoteFormProps>(({ quote, process
             </div>
 
             <fieldset className="flex flex-col gap-3">
-                <legend className="mb-1 text-sm font-bold">{T.quote.label} <span className="font-normal opacity-85">· {T.quote.hint}</span></legend>
+                <legend className="mb-1 text-sm font-bold">{T.quote.label} <RequiredMark note="one_language" /> <span className="font-normal opacity-85">· {T.quote.hint}</span></legend>
                 {(["es", "en"] as const).map((locale) => (
                     <div key={locale} className="flex flex-col gap-1">
                         <label htmlFor={`quote-${locale}`} className="text-xs font-bold uppercase tracking-wide opacity-80">{T.quote[locale]}</label>
@@ -208,8 +209,8 @@ const QuoteForm = forwardRef<QuoteFormHandler, QuoteFormProps>(({ quote, process
             <div className="grid gap-3 sm:grid-cols-2">
                 {(["source_title", "source_author"] as const).map((name) => (
                     <div key={name} className="flex flex-col gap-1">
-                        <label htmlFor={`quote-${name}`} className="text-sm font-bold">{T[name].label}</label>
-                        <input id={`quote-${name}`} placeholder={T[name].placeholder} className={FIELD} aria-invalid={Boolean(errors[name])} {...register(name)} />
+                        <label htmlFor={`quote-${name}`} className="text-sm font-bold">{T[name].label} <RequiredMark /></label>
+                        <input id={`quote-${name}`} aria-required placeholder={T[name].placeholder} className={FIELD} aria-invalid={Boolean(errors[name])} {...register(name)} />
                         <InputError message={errors[name]?.message} />
                     </div>
                 ))}

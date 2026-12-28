@@ -138,7 +138,7 @@ export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutio
                 placeholder={TEXT.authorPlaceholder}
                 aria-invalid={errors.author_message ? true : undefined}
                 aria-describedby={errors.author_message ? "report-author-message-error" : undefined}
-                className="w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                className="min-h-28 w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
             <div className="flex justify-between gap-2 text-xs">
                 <span id="report-author-message-error" role="alert" className="font-semibold text-btn-danger">{errors.author_message}</span>
@@ -157,7 +157,7 @@ export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutio
                 placeholder={TEXT.placeholder}
                 aria-invalid={errors.notes ? true : undefined}
                 aria-describedby={errors.notes ? "report-notes-error" : undefined}
-                className="w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                className="min-h-28 w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
             <div className="flex justify-between gap-2 text-xs">
                 <span id="report-notes-error" role="alert" className="font-semibold text-btn-danger">{errors.notes}</span>
@@ -168,7 +168,7 @@ export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutio
                     type="button"
                     disabled={processing}
                     onClick={() => close("resolve", confirm(TEXT.confirmResolve, TEXT.resolve))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success font-bold text-btn-success-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <Check aria-hidden className="size-5" />{TEXT.resolve}
                 </button>
@@ -176,7 +176,7 @@ export const ReportResolutionCard = ({ report, notesMax, DATA }: ReportResolutio
                     type="button"
                     disabled={processing}
                     onClick={() => close("reject", confirm(TEXT.confirmReject, TEXT.reject))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-danger font-bold text-btn-danger-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-danger font-bold text-btn-danger-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <X aria-hidden className="size-5" />{TEXT.reject}
                 </button>

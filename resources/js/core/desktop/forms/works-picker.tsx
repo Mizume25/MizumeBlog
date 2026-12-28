@@ -71,7 +71,7 @@ export const WorksPicker = ({ label, T, lang, works, value, onChange, error, not
                                 {selected.length}
                             </span>
                         </h3>
-                        <Dialog.Trigger type="button" className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-opacity hover:opacity-80 ${FOCUS_RING}`}>
+                        <Dialog.Trigger type="button" className={`flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground cursor-pointer transition-colors hover-tint ${FOCUS_RING}`}>
                             {selected.length ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                             {selected.length ? T.edit : T.add}
                         </Dialog.Trigger>
@@ -96,7 +96,7 @@ export const WorksPicker = ({ label, T, lang, works, value, onChange, error, not
                         ))}
                     </ul>
                 ) : (
-                    <Dialog.Trigger type="button" className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-current/30 px-4 py-8 text-sm opacity-85 cursor-pointer transition hover:opacity-100 ${FOCUS_RING}`}>
+                    <Dialog.Trigger type="button" className={`flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-current/30 px-4 py-8 text-sm opacity-85 cursor-pointer transition hover:opacity-100 hover-tint ${FOCUS_RING}`}>
                         <BookOpen className="size-6" aria-hidden="true" />
                         {T.empty}
                     </Dialog.Trigger>
@@ -205,16 +205,16 @@ const WorksDialogContent = ({ T, MEDIUM, works, selectedIds, onToggle, onClear, 
                         type="button"
                         onClick={onClear}
                         disabled={!selectedIds.size}
-                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
+                        className={`rounded-md px-4 py-2 text-sm font-bold cursor-pointer opacity-85 transition hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}
                     >
                         {T.clear}
                     </button>
-                    <Dialog.Close type="button" className={`rounded-md bg-mizume-fourthary px-4 py-2 font-bold text-mizume-fourthary-foreground cursor-pointer hover:opacity-80 ${FOCUS_RING}`}>
+                    <Dialog.Close type="button" className={`rounded-md bg-mizume-fourthary px-4 py-2 font-bold text-mizume-fourthary-foreground cursor-pointer hover-tint ${FOCUS_RING}`}>
                         {T.close}
                     </Dialog.Close>
                 </div>
 
-                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
+                <Dialog.Close type="button" aria-label={T.close} className={`absolute top-4 right-4 rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
                     <X className="size-4" aria-hidden="true" />
                 </Dialog.Close>
             </Dialog.Content>

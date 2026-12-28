@@ -1,5 +1,4 @@
-import { Checkbox } from '@animate-ui/react/primitives/base-ui/checkbox';
-import { CheckIcon } from 'lucide-react';
+import AppCheckbox from '@/components/app-checkbox';
 
 interface TermsProps {
     id: number,
@@ -9,19 +8,11 @@ interface TermsProps {
     onCheckedChange: (id: number, checked: boolean) => void
 }
 
-export function Terms({ id, value, className, checked, onCheckedChange }: TermsProps) {
-  return (
-    <label className={className}>
-      <Checkbox.Root
-        checked={checked}
-        onCheckedChange={(isChecked) => onCheckedChange(id, isChecked)}
-      >
-        <Checkbox.Indicator animation='pop'>
-          <CheckIcon />
-
-        </Checkbox.Indicator>
-      </Checkbox.Root>
-        {value}
-    </label>
-  );
+export function Terms({ id, value, className, checked = false, onCheckedChange }: TermsProps) {
+    return (
+        <label className={className}>
+            <AppCheckbox checked={checked} onChange={(on) => onCheckedChange(id, on)} />
+            {value}
+        </label>
+    );
 }

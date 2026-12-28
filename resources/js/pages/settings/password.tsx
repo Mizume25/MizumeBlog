@@ -1,3 +1,4 @@
+import RequiredMark from '@/components/required-mark';
 import InputError from '@/components/input-error';
 
 import SettingsLayout from '@/layouts/settings/layout';
@@ -67,7 +68,7 @@ export default function Password() {
 
                     <form onSubmit={updatePassword} className="space-y-6">
                         <div className="grid gap-2">
-                            <Label className='text-mizume-fourthary-foreground' htmlFor="current_password">{DATA.password.labels.current}</Label>
+                            <Label className='text-mizume-fourthary-foreground' htmlFor="current_password">{DATA.password.labels.current}<RequiredMark note="required" /></Label>
 
                             <Input
                                 id="current_password"
@@ -84,7 +85,7 @@ export default function Password() {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label className='text-mizume-fourthary-foreground' htmlFor="password">{DATA.password.labels.new}</Label>
+                            <Label className='text-mizume-fourthary-foreground' htmlFor="password">{DATA.password.labels.new}<RequiredMark note="required" /></Label>
 
                             <Input
                                 id="password"
@@ -101,7 +102,7 @@ export default function Password() {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label className='text-mizume-fourthary-foreground' htmlFor="password_confirmation">{DATA.password.labels.confirm}</Label>
+                            <Label className='text-mizume-fourthary-foreground' htmlFor="password_confirmation">{DATA.password.labels.confirm}<RequiredMark note="required" /></Label>
 
                             <Input
                                 id="password_confirmation"
@@ -118,7 +119,7 @@ export default function Password() {
 
                         <div className="flex items-center gap-4">
                             <Button type="submit" disabled={processing}
-                                className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover:bg-mizume-tertiary/85'
+                                className='bg-mizume-tertiary text-mizume-tertiary-foreground rounded-2xl cursor-pointer transition-transform duration-150 hover:scale-105 hover-tint'
                             >{DATA.password.actions.save}</Button>
 
                             <Transition

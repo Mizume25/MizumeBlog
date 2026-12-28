@@ -3,7 +3,8 @@
  */
 
 import { Button } from "@/components/animate-ui/components/buttons/button";
-import { Checkbox, CheckboxIndicator } from "@/components/animate-ui/primitives/radix/checkbox";
+import AppCheckbox from "@/components/app-checkbox";
+import { AppSelectField } from "@/components/app-select";
 import FormField from "@/components/form-label";
 import HelpForms from "@/components/help-forms";
 import InputError from "@/components/input-error";
@@ -87,16 +88,15 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                 {/* Formulario + posición en una fila (en móvil, apilados) */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     <div className={BLOCK_CLASS}>
-                        <FormField
-                            type="select"
-                            id="context"
+                        <AppSelectField
+                            control={control}
+                            name="context"
                             label={DATA.labels.context}
+                            required
                             icon={ScrollText}
                             options={CONSENT_CONTEXTS.map((value) => ({ value, label: DATA.CONTEXT_LABELS[value] }))}
                             className={FIELD_CLASS}
                             labelClass={LABEL_CLASS}
-                            {...register('context')}
-                            error={errors.context?.message}
                         />
                     </div>
 
@@ -122,7 +122,7 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                     form={{ register, errors, submitCount }}
                     noDefault
                     fields={[
-                        { name: 'body', label: DATA.labels.body, type: 'textarea', rows: 6, icon: ScrollText, placeholder: DATA.placeholders.body },
+                        { name: 'body', label: DATA.labels.body, type: 'textarea', rows: 6, icon: ScrollText, placeholder: DATA.placeholders.body, required: true },
                     ]}
                 />
 
@@ -133,16 +133,13 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                     render={({ field, fieldState }) => (
                         <div className={`mt-6 ${BLOCK_CLASS}`}>
                             <div className="flex flex-row items-center gap-3">
-                                <Checkbox
+                                <AppCheckbox
                                     id="active"
                                     ref={field.ref}
                                     checked={field.value}
-                                    onCheckedChange={(value) => field.onChange(value === true)}
+                                    onChange={field.onChange}
                                     onBlur={field.onBlur}
-                                    className="size-5 shrink-0 flex items-center justify-center rounded-sm border-2 border-current cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-                                >
-                                    <CheckboxIndicator className="size-3.5" />
-                                </Checkbox>
+                                />
                                 <label htmlFor="active" className="font-bold cursor-pointer">{DATA.labels.active}</label>
                             </div>
                             <InputError message={fieldState.error?.message} />
@@ -166,7 +163,7 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                         type="submit"
                         disabled={processing}
                         aria-busy={processing}
-                        className="rounded-md bg-mizume-tertiary hover:bg-mizume-tertiary/85 px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                        className="rounded-md bg-mizume-tertiary hover-tint px-6 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                     >
                         {processing ? DATA.submit.processing : submitLabel}
                     </Button>
@@ -176,7 +173,7 @@ const ConsentTermForm = forwardRef<ConsentTermFormHandler, ConsentTermFormProps>
                             onClick={onDelete}
                             disabled={processing}
                             aria-busy={processing}
-                            className="rounded-md bg-btn-danger hover:bg-btn-danger/85 px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-opacity  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
+                            className="rounded-md bg-btn-danger hover-tint px-6 py-2 font-bold text-btn-danger-foreground cursor-pointer transition-colors  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-wait disabled:opacity-60"
                         >
                             {DATA.delete.label}
                         </Button>

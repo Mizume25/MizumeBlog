@@ -101,7 +101,7 @@ const PostModeration = ({ post }: { post: ClaimPost }) => {
                 ok: label,
                 cancel: TEXT.cancel,
             })}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-bold hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50 ${withdrawn ? "bg-btn-success text-btn-success-foreground" : "bg-btn-warning text-btn-warning-foreground"}`}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-bold hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50 ${withdrawn ? "bg-btn-success text-btn-success-foreground" : "bg-btn-warning text-btn-warning-foreground"}`}
         >
             <Icon aria-hidden className="size-4" />{label}
         </button>
@@ -126,7 +126,7 @@ export const PostRow = ({ post, DATA }: { post: ClaimPost, DATA: { show: PostRow
             <div className="flex flex-wrap items-center gap-2">
                 <PostModeration post={post} />
                 {post.url ? (
-                    <a href={post.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
+                    <a href={post.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
                         <ExternalLink aria-hidden className="size-4" />{TEXT.open}
                     </a>
                 ) : <span className={MUTED}>{TEXT.noUrl}</span>}
@@ -143,7 +143,7 @@ export const ClaimPostsCard = ({ posts, DATA }: { posts: ClaimPost[], DATA: DATA
     </Section>
 )
 
-const LINK_BUTTON = "inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const LINK_BUTTON = "inline-flex items-center gap-1 rounded-lg bg-mizume-tertiary px-3 py-1.5 text-sm font-bold text-mizume-tertiary-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /**
  * Qué se reclama: los posts (como antes), la obra con su portada (la portada va en «Imágenes»)
@@ -169,7 +169,7 @@ export const ClaimTargetCard = ({ claim, DATA }: { claim: ClaimRecord, DATA: DAT
                         </div>
                     )}
                     {claim.target === 'url' && claim.target_url && (
-                        <a href={claim.target_url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2 hover:opacity-80">
+                        <a href={claim.target_url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2 hover-tint">
                             {claim.target_url}
                         </a>
                     )}
@@ -293,7 +293,7 @@ export const ClaimResolutionCard = ({ claim, notesMax, DATA }: ResolutionCardPro
                 placeholder={TEXT.placeholder}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "claim-notes-error" : undefined}
-                className="w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+                className="min-h-28 w-full rounded-md bg-input p-3 text-input-foreground placeholder:text-input-placeholder outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
             />
             <div className="flex justify-between gap-2 text-xs">
                 <span id="claim-notes-error" role="alert" className="font-semibold text-btn-danger">{error}</span>
@@ -304,7 +304,7 @@ export const ClaimResolutionCard = ({ claim, notesMax, DATA }: ResolutionCardPro
                     type="button"
                     disabled={processing}
                     onClick={() => resolve("approve", confirm(TEXT.confirmApprove, TEXT.approve))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success font-bold text-btn-success-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-success font-bold text-btn-success-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <Check aria-hidden className="size-5" />{TEXT.approve}
                 </button>
@@ -312,7 +312,7 @@ export const ClaimResolutionCard = ({ claim, notesMax, DATA }: ResolutionCardPro
                     type="button"
                     disabled={processing}
                     onClick={() => resolve("reject", confirm(TEXT.confirmReject, TEXT.reject))}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-danger font-bold text-btn-danger-foreground hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-btn-danger font-bold text-btn-danger-foreground hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <X aria-hidden className="size-5" />{TEXT.reject}
                 </button>

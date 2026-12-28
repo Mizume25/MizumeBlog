@@ -1,4 +1,5 @@
 import HeadingSmall from '@/components/heading-small';
+import HelpLink from '@/components/help-link';
 import { BlocTurtleMessage } from '@/blocs/bloc-turtle';
 import { STRIKES_CONSTANTS, STRIKE_SEVERITIES } from '@/constants/strikes-constants';
 import { StrikeCounters, StrikeList } from '@/core/desktop/strikes-components';
@@ -7,7 +8,7 @@ import SettingsLayout from '@/layouts/settings/layout';
 import { useLangStore } from '@/store/lang-store';
 import { Route, SharedData } from '@/types';
 import { StrikesProps } from '@/types/custom/strikes-types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 
 const CONTACT = 'contacto@mizumeblog.es';
 
@@ -41,7 +42,7 @@ export default function Strikes({ counts, limits, banDays, months, strikes }: St
                         {T.claim}{' '}
                         <a href={`mailto:${CONTACT}`} className="font-semibold underline">{CONTACT}</a>
                         {'. '}
-                        <Link href={route('policies.show', 'strikes')} className="font-semibold underline">{T.rules}</Link>
+                        <HelpLink href={route('policies.show', 'strikes')} className="font-semibold underline">{T.rules}</HelpLink>
                     </p>
                 </div>
             </SettingsLayout>

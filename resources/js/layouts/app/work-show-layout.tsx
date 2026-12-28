@@ -47,6 +47,8 @@ export interface WorkShowSlots {
     aside?: ReactNode,
     /** Encima del main, sticky (p. ej. PageProgress) */
     top?: ReactNode,
+    /** Encima de la cabecera del post (p. ej. aviso de borrador) */
+    notice?: ReactNode,
     /** Al final de la cabecera del post (p. ej. selector de secciones) */
     headerExtra?: ReactNode,
     /** Entre el selector y el PDF (p. ej. switch de edición). Ausente → el PDF ocupa su hueco */
@@ -166,6 +168,7 @@ export default function WorkShowLayout({ children, work, post, community }: Prop
                     {slots.top}
 
                     <WorkShowMain>
+                        {slots.notice}
                         <SmoothCollapse show={open && active === 'posts'}>
                             {lastPost && <PostHeader post={lastPost} action={slots.headerAction}>{slots.headerExtra}</PostHeader>}
                         </SmoothCollapse>

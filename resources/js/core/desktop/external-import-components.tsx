@@ -7,9 +7,9 @@
  * Modal de React Aria, como PostMediaDialog: los selects son nativos y no hay conflicto con Radix.
  */
 
+import { AppSelectField } from "@/components/app-select"
 import ConfirmDuplicate from "@/components/confirm-duplicate"
 import ConsentTerms from "@/components/consent-terms"
-import InputError from "@/components/input-error"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { EXTERNAL_IMPORT_CONSTANTS, mediumsOf, SOURCE_NAMES, SOURCE_RULES } from "@/constants/external-import-constants"
 import { detailRows } from "@/constants/work-details-constants"
@@ -27,7 +27,7 @@ import { UseFormReturn } from "react-hook-form"
 type Texts = (typeof EXTERNAL_IMPORT_CONSTANTS)[Lang]
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
+const BUTTON = `rounded-md px-4 py-2 text-sm font-bold cursor-pointer transition-colors hover-tint disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
 const PRIMARY = `${BUTTON} bg-mizume-tertiary text-mizume-tertiary-foreground`
 const SECONDARY = `${BUTTON} border border-border bg-secondary text-secondary-foreground`
 const FIELD = `w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-input-foreground placeholder:text-input-foreground/50 ${FOCUS_RING}`
@@ -67,7 +67,7 @@ function ExternalImportDialog({ lang, sources, onClose }: { lang: Lang, sources:
                 <Dialog className="flex max-h-[90dvh] flex-col gap-4 rounded-xl bg-popover p-4 text-popover-foreground shadow-xl outline-none sm:p-6">
                     <div className="flex items-center justify-between gap-4">
                         <Heading slot="title" className="text-lg font-bold">{T.title}</Heading>
-                        <button type="button" onClick={onClose} disabled={confirm.processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
+                        <button type="button" onClick={onClose} disabled={confirm.processing} aria-label={T.close} className={`rounded-md p-1 cursor-pointer opacity-85 hover:opacity-100 hover-tint disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING}`}>
                             <X className="size-5" aria-hidden="true" />
                         </button>
                     </div>
@@ -86,7 +86,7 @@ function ExternalImportDialog({ lang, sources, onClose }: { lang: Lang, sources:
                     </div>
 
                     {/* En otra pestaña: salir de la página descartaría los pasos a medias */}
-                    <a href={route("legality.show", "service-api")} target="_blank" rel="noopener" className={`self-start rounded text-xs underline underline-offset-2 opacity-85 hover:opacity-100 ${FOCUS_RING}`}>
+                    <a href={route("legality.show", "service-api")} target="_blank" rel="noopener" className={`self-start rounded text-xs underline underline-offset-2 opacity-85 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
                         {T.service_terms} <span aria-hidden="true">↗</span>
                     </a>
                 </Dialog>
@@ -214,7 +214,7 @@ interface ConfirmStepProps {
 
 function ConfirmStep({ T, lang, source, preview, form, terms, processing, onBack, onImport }: ConfirmStepProps) {
     const WORK = WORK_FORM_CONSTANT[lang]
-    const { register, watch, setValue, control, formState: { errors } } = form
+    const { watch, setValue, control } = form
     const category = watch("category") as CATEGORY_VALUE
     const name = SOURCE_NAMES[source]
     const mediums = mediumsOf(source, category ?? "literatura")
@@ -282,50 +282,50 @@ function ConfirmStep({ T, lang, source, preview, form, terms, processing, onBack
                         {preview.title_es && <Field label={T.confirm.title_es}><dd lang="es" className="font-bold">{preview.title_es}</dd></Field>}
 
                         {titles.length > 0 && (
-                            <label className="flex flex-col gap-1">
-                                <span className={LABEL}>{T.confirm.title_es}</span>
-                                <select {...register("title_es")} className={FIELD}>
-                                    <option value="">{T.confirm.none}</option>
-                                    {titles.map((value) => <option key={value} value={value}>{value}</option>)}
-                                </select>
-                                <InputError message={errors.title_es?.message} />
-                            </label>
+                            <AppSelectField
+                                control={control}
+                                name="title_es"
+                                label={T.confirm.title_es}
+                                options={[{ value: "", label: T.confirm.none }, ...titles.map((value) => ({ value, label: value }))]}
+                                className="flex min-w-0 flex-col gap-1"
+                                labelClass={LABEL}
+                            />
                         )}
                         {abbreviations.length > 0 && (
-                            <label className="flex flex-col gap-1">
-                                <span className={LABEL}>{T.confirm.abbreviation}</span>
-                                <select {...register("abbreviation")} className={FIELD}>
-                                    <option value="">{T.confirm.none_abbreviation}</option>
-                                    {abbreviations.map((value) => <option key={value} value={value}>{value}</option>)}
-                                </select>
-                                <InputError message={errors.abbreviation?.message} />
-                            </label>
+                            <AppSelectField
+                                control={control}
+                                name="abbreviation"
+                                label={T.confirm.abbreviation}
+                                options={[{ value: "", label: T.confirm.none_abbreviation }, ...abbreviations.map((value) => ({ value, label: value }))]}
+                                className="flex min-w-0 flex-col gap-1"
+                                labelClass={LABEL}
+                            />
                         )}
 
                         {/* Categoría y medio: los propone la fuente y los confirma el editor, salvo los que ella fija */}
                         {SOURCE_RULES[source].category
                             ? <Field label={T.confirm.category}><dd>{WORK.select.options[category]}</dd></Field>
-                            : <label className="flex flex-col gap-1">
-                            <span className={LABEL}>{T.confirm.category}</span>
-                            <select
-                                {...register("category", {
-                                    onChange: (e) => setValue("medium", mediumFor(source, e.target.value as CATEGORY_VALUE, watch("medium"))),
-                                })}
-                                className={FIELD}
-                            >
-                                {CATEGORY_SELECT.map((value) => <option key={value} value={value}>{WORK.select.options[value]}</option>)}
-                            </select>
-                            <InputError message={errors.category?.message} />
-                        </label>}
+                            : <AppSelectField
+                                control={control}
+                                name="category"
+                                label={T.confirm.category}
+                                required
+                                options={CATEGORY_SELECT.map((value) => ({ value, label: WORK.select.options[value] }))}
+                                onSelect={(value) => setValue("medium", mediumFor(source, value as CATEGORY_VALUE, watch("medium")))}
+                                className="flex min-w-0 flex-col gap-1"
+                                labelClass={`${LABEL} flex gap-1`}
+                            />}
                         {mediums.length === 1
                             ? <Field label={T.confirm.medium}><dd>{WORK.select_medium.options[mediums[0]]}</dd></Field>
-                            : <label className="flex flex-col gap-1">
-                            <span className={LABEL}>{T.confirm.medium}</span>
-                            <select {...register("medium")} className={FIELD}>
-                                {mediums.map((value) => <option key={value} value={value}>{WORK.select_medium.options[value]}</option>)}
-                            </select>
-                            <InputError message={errors.medium?.message} />
-                        </label>}
+                            : <AppSelectField
+                                control={control}
+                                name="medium"
+                                label={T.confirm.medium}
+                                required
+                                options={mediums.map((value) => ({ value, label: WORK.select_medium.options[value] }))}
+                                className="flex min-w-0 flex-col gap-1"
+                                labelClass={`${LABEL} flex gap-1`}
+                            />}
 
                         {details.map(({ field, label, value }) => <Field key={field} label={label}><dd>{value}</dd></Field>)}
                         {preview.links.length > 0 && (
@@ -456,7 +456,7 @@ function Cover({ src, className }: { src: string | null, className?: string }) {
 
 function SourceLink({ href, children }: { href: string, children: ReactNode }) {
     return (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={`inline-flex w-fit items-center gap-1 text-xs underline opacity-80 hover:opacity-100 ${FOCUS_RING}`}>
+        <a href={href} target="_blank" rel="noopener noreferrer" className={`inline-flex w-fit items-center gap-1 text-xs underline opacity-80 hover:opacity-100 hover-tint ${FOCUS_RING}`}>
             {children}
             <ExternalLink className="size-3" aria-hidden="true" />
         </a>

@@ -1,6 +1,6 @@
 /**
- * @fileoverview Editor de posts: modo visual (Milkdown Crepe) y modo Markdown (MDEditor).
- * Los dos trabajan sobre la misma cadena Markdown; el borrador y el guardado son de usePostEditor.
+ * @fileoverview Editor de posts con tres modos: Lectura (como en la web), Preview (Milkdown Crepe) y Código (MDEditor).
+ * Todos trabajan sobre la misma cadena Markdown; el borrador y el guardado son de usePostEditor.
  * Las imágenes que se suben desde PostMediaDialog se guardan al momento (galería del post).
  */
 
@@ -10,10 +10,12 @@ import { commandsCtx, editorViewCtx } from '@milkdown/kit/core';
 import type { Ctx } from '@milkdown/kit/ctx';
 import { addBlockTypeCommand, headingSchema, insertImageCommand } from '@milkdown/kit/preset/commonmark';
 import MDEditor from '@uiw/react-md-editor';
-import { AlignCenter, AlignLeft, AlignRight, Code2, PenLine, Save } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight, Save } from 'lucide-react';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 import '../../../css/post-editor.css';
+import AppSelect from '@/components/app-select';
+import { addMarkdownMarks } from '@/core/post/milkdown-markdown-marks';
 import { editorCommands, imageMarkdown } from '@/core/post/md-commands';
 import MarkdownRenderer from '@/core/post/MarkdownRenderer';
 import { addPostLayout, currentAlign, type SelectedImage, selectedImage, setAlign, setImageAlign, setImageWidth } from '@/core/post/milkdown-post-layout';
@@ -22,6 +24,10 @@ import { IMAGE_WIDTHS, withoutMarks } from '@/lib/remark-post-layout';
 import MarkdownService from '@/services/MarkdownService';
 
 type Lang = 'es' | 'en';
+
+const MODES = ['read', 'preview', 'code'] as const;
+
+type Mode = (typeof MODES)[number];
 
 interface EditorProps {
     value: string;
@@ -35,8 +41,10 @@ interface PostEditorProps extends EditorProps {
     dirty: boolean;
     saving: boolean;
     onSave: () => void;
-    /** Descargar, copiar… a la izquierda del cambio de modo (PostEditorPanel) */
+    /** Pie del editor: descargar, versiones… (PostEditorPanel) */
     tools?: React.ReactNode;
+    /** Botón de información, en la barra de arriba (PostEditorPanel) */
+    info?: React.ReactNode;
 }
 
 /** Inserta la imagen elegida donde estaba el cursor al abrir el diálogo */
@@ -45,6 +53,8 @@ type InsertImage = (image: PostImage) => void;
 interface VisualEditorProps extends EditorProps {
     /** Abre el diálogo de imágenes */
     onPickImage: (insert: InsertImage) => void;
+    /** Envía ya lo último escrito: Milkdown avisa con retraso y al cambiar de modo se perdería */
+    flushRef: React.RefObject<(() => void) | null>;
 }
 
 const LABELS = {
@@ -55,7 +65,7 @@ const LABELS = {
         bold: 'Negrita', italic: 'Cursiva', strike: 'Tachado', linkButton: 'Enlace', newSection: 'Nueva sección',
         text: 'Texto', lists: 'Listas', bullet: 'Lista', ordered: 'Lista numerada',
         insert: 'Insertar', quote: 'Cita', divider: 'Separador', image: 'Imagen', table: 'Tabla', math: 'Fórmula',
-        visual: 'Visual', markdown: 'Markdown', sections: 'secciones', words: 'palabras',
+        mode: 'Modo', modes: { read: 'Lectura', preview: 'Preview', code: 'Código' }, empty: 'Aún no hay texto.', sections: 'secciones', words: 'palabras',
         alignLeft: 'Alinear a la izquierda', alignCenter: 'Centrar', alignRight: 'Alinear a la derecha', alignJustify: 'Justificar',
         imageAlign: 'Alineación de la imagen', imageSize: 'Tamaño de la imagen', originalSize: 'Original',
         unsaved: 'Cambios sin guardar', save: 'Guardar', saving: 'Guardando…',
@@ -67,7 +77,7 @@ const LABELS = {
         bold: 'Bold', italic: 'Italic', strike: 'Strikethrough', linkButton: 'Link', newSection: 'New section',
         text: 'Text', lists: 'Lists', bullet: 'List', ordered: 'Numbered list',
         insert: 'Insert', quote: 'Quote', divider: 'Divider', image: 'Image', table: 'Table', math: 'Formula',
-        visual: 'Visual', markdown: 'Markdown', sections: 'sections', words: 'words',
+        mode: 'Mode', modes: { read: 'Reading', preview: 'Preview', code: 'Code' }, empty: 'There is no text yet.', sections: 'sections', words: 'words',
         alignLeft: 'Align left', alignCenter: 'Center', alignRight: 'Align right', alignJustify: 'Justify',
         imageAlign: 'Image alignment', imageSize: 'Image size', originalSize: 'Original',
         unsaved: 'Unsaved changes', save: 'Save', saving: 'Saving…',
@@ -93,10 +103,10 @@ const IMAGE_ALIGNS = [
     { value: 'right', label: 'alignRight', Icon: AlignRight },
 ] as const;
 
-const IMAGE_BUTTON = 'rounded-md px-2.5 py-1.5 transition-colors cursor-pointer hover:bg-md-accent/15 focus-visible:outline-2 focus-visible:outline-md-accent aria-pressed:bg-md-accent/25 aria-pressed:font-bold';
+const IMAGE_BUTTON = 'rounded-md px-2.5 py-1.5 transition-colors cursor-pointer hover-tint focus-visible:outline-2 focus-visible:outline-md-accent aria-pressed:bg-md-accent/25 aria-pressed:font-bold';
 
 /** Editor visual. Se monta con el valor inicial y después solo notifica cambios. */
-function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps) {
+function VisualEditor({ value, onChange, lang, onPickImage, flushRef }: VisualEditorProps) {
     const hostRef = useRef<HTMLDivElement>(null);
     const latestValue = useRef(value);
     const onChangeRef = useRef(onChange);
@@ -218,11 +228,18 @@ function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps)
         });
 
         addPostLayout(crepe.editor);
+        addMarkdownMarks(crepe.editor);
+
+        /** Último Markdown enviado; null hasta que el editor está listo */
+        let sent: string | null = null;
+        let flushed = false;
 
         crepe.on((listener) => {
             listener.selectionUpdated((_ctx, selection) => setImage(selectedImage(selection)));
             listener.markdownUpdated((_ctx, markdown, previous) => {
-                if (markdown !== previous) onChangeRef.current(markdown);
+                if (flushed || markdown === previous) return;
+                sent = markdown;
+                onChangeRef.current(markdown);
             });
         });
 
@@ -245,14 +262,22 @@ function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps)
             });
 
             crepeRef.current = crepe;
+            // Punto de partida: al escribirlo, Milkdown puede cambiar detalles del .md que no son ediciones
+            sent ??= crepe.getMarkdown();
+            flushRef.current = () => {
+                const markdown = crepe.getMarkdown();
+                flushed = true;
+                if (markdown !== sent) onChangeRef.current(markdown);
+            };
         });
 
         return () => {
             crepeRef.current = null;
+            flushRef.current = null;
             setImage(null);
             ready.then(() => crepe.destroy()).finally(() => root.remove());
         };
-    }, [lang]);
+    }, [lang, flushRef]);
 
     /** Cambia la imagen seleccionada y refresca su barra */
     const editImage = (change: (ctx: Ctx) => void) => crepeRef.current?.editor.action((ctx) => {
@@ -307,8 +332,9 @@ function VisualEditor({ value, onChange, lang, onPickImage }: VisualEditorProps)
     );
 }
 
-export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave, tools }: PostEditorProps) {
-    const [mode, setMode] = useState<'visual' | 'markdown'>('visual');
+export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, saving, onSave, tools, info }: PostEditorProps) {
+    const [mode, setMode] = useState<Mode>('preview');
+    const flushRef = useRef<(() => void) | null>(null);
     const t = LABELS[lang];
 
     /** Diálogo de imágenes: cada modo indica cómo insertar la suya */
@@ -333,61 +359,55 @@ export default function PostEditor({ value, onChange, lang, uploadUrl, dirty, sa
         };
     }, [value]);
 
-    const modes = [
-        { id: 'visual', label: t.visual, Icon: PenLine },
-        { id: 'markdown', label: t.markdown, Icon: Code2 },
-    ] as const;
+    const changeMode = (next: Mode) => {
+        if (next === mode) return;
+        flushRef.current?.();
+        setMode(next);
+    };
 
     return (
         // Sin overflow-hidden en este contenedor: anularía el sticky de la barra y de Guardar
         <div className="post-editor rounded-xl border border-md-border bg-mizume-fourthary">
-            {/* Altura 0: el botón flota sobre la barra de cualquiera de los dos modos */}
-            <div className="sticky top-1 z-30 flex h-0 items-start justify-end">
-                <div className="flex h-11 items-center gap-2 pr-2">
-                    {(saving || dirty) && <span role="status" className="hidden text-xs text-md-muted sm:inline">{saving ? t.saving : t.unsaved}</span>}
-                    <button
-                        type="button"
-                        onClick={onSave}
-                        disabled={!dirty || saving}
-                        aria-busy={saving}
-                        title={t.save}
-                        aria-label={t.save}
-                        className="flex h-8 w-8 items-center justify-center rounded-md bg-btn-success text-btn-success-foreground disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        <Save size={16} />
-                    </button>
-                </div>
+            {/* Barra propia, fija al bajar: información, modo y Guardar. La de Crepe se queda debajo de ella */}
+            <div className="sticky top-1 z-30 flex h-12 items-center justify-end gap-2 rounded-t-xl border-b border-md-border bg-mizume-fourthary px-2">
+                {(saving || dirty) && <span role="status" className="mr-auto truncate pl-2 text-xs text-md-muted">{saving ? t.saving : t.unsaved}</span>}
+                {info}
+                <AppSelect label={t.mode} options={MODES.map((id) => ({ value: id, label: t.modes[id] }))} value={mode} onChange={changeMode} size="sm" className="w-32 shrink-0" />
+                <button
+                    type="button"
+                    onClick={onSave}
+                    disabled={!dirty || saving}
+                    aria-busy={saving}
+                    title={t.save}
+                    aria-label={t.save}
+                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-btn-success text-btn-success-foreground hover-tint disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    <Save size={16} aria-hidden="true" />
+                </button>
             </div>
 
-            {mode === 'visual'
-                ? <VisualEditor value={value} onChange={onChange} lang={lang} onPickImage={pickImage} />
-                : (
-                    <MDEditor
-                        value={value}
-                        onChange={(val) => onChange(val ?? '')}
-                        data-color-mode="dark"
-                        height="auto"
-                        preview="edit"
-                        components={{ preview: (source) => <MarkdownRenderer content={source} /> }}
-                        commands={commands}
-                    />
-                )}
+            {mode === 'read' && (
+                <div className="min-h-96 bg-mizume-secondary p-6">
+                    {value.trim() ? <MarkdownRenderer content={value} /> : <p className="text-sm text-md-muted">{t.empty}</p>}
+                </div>
+            )}
+            {mode === 'preview' && <VisualEditor value={value} onChange={onChange} lang={lang} onPickImage={pickImage} flushRef={flushRef} />}
+            {mode === 'code' && (
+                <MDEditor
+                    value={value}
+                    onChange={(val) => onChange(val ?? '')}
+                    data-color-mode="dark"
+                    height="auto"
+                    preview="edit"
+                    components={{ preview: (source) => <MarkdownRenderer content={source} /> }}
+                    commands={commands}
+                />
+            )}
 
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-md-border px-4 py-2 text-xs text-md-muted">
                 <span>{stats.sections} {stats.sections === 1 ? t.section.toLowerCase() : t.sections} · {stats.words.toLocaleString(lang)} {t.words}</span>
                 <div role="group" className="flex flex-wrap gap-1">
                     {tools}
-                    {modes.map(({ id, label, Icon }) => (
-                        <button
-                            key={id}
-                            type="button"
-                            aria-pressed={mode === id}
-                            onClick={() => setMode(id)}
-                            className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-md-muted transition-colors hover:bg-md-accent/15 aria-pressed:bg-md-accent/25 aria-pressed:text-md-text"
-                        >
-                            <Icon size={14} /> {label}
-                        </button>
-                    ))}
                 </div>
             </footer>
 

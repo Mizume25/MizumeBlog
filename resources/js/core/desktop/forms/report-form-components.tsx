@@ -3,6 +3,7 @@
  */
 
 import FormField from "@/components/form-label"
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import { REPORT_FORM_TYPE } from "@/constants/report-form-constants"
 import { REPORT_REASON_TEXT, REPORT_REASONS } from "@/constants/reports-constants"
@@ -20,7 +21,7 @@ const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visibl
 const CARD_CLASS = "bg-mizume-primary text-mizume-primary-foreground w-full rounded-xl flex flex-col gap-4 p-4 md:p-6"
 const CARD_TITLE = "font-bold text-lg italic border-b-2 flex items-center gap-2"
 const HINT_CLASS = "text-xs opacity-85"
-const LINK_CLASS = cn("inline-flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground transition-opacity hover:opacity-80", FOCUS_RING)
+const LINK_CLASS = cn("inline-flex items-center gap-1.5 rounded-md bg-mizume-fourthary px-3 py-1.5 text-sm font-bold text-mizume-fourthary-foreground transition-colors hover-tint", FOCUS_RING)
 
 type ReportControl = Control<CreateReportInput, unknown, CreateReportOutput>
 
@@ -30,10 +31,11 @@ export const ReportReasonField = ({ DATA, lang, control }: { DATA: REPORT_FORM_T
 
     return (
         <fieldset className={CARD_CLASS}>
-            <legend className="sr-only">{DATA.labels.reason}</legend>
+            <legend className="sr-only">{DATA.labels.reason} <RequiredMark note="required" /></legend>
             <h3 className={CARD_TITLE} aria-hidden="true">
                 <Flag className="size-5" />
                 {DATA.labels.reason}
+                <RequiredMark />
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {REPORT_REASONS.map((reason) => {
@@ -45,7 +47,7 @@ export const ReportReasonField = ({ DATA, lang, control }: { DATA: REPORT_FORM_T
                             key={reason}
                             className={cn(
                                 "flex cursor-pointer items-start gap-3 rounded-lg border-2 p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-input-focus",
-                                checked ? "border-mizume-fourthary bg-white/10" : "border-transparent bg-white/5 hover:bg-white/10",
+                                checked ? "border-mizume-fourthary bg-white/10" : "border-transparent bg-white/5 hover-tint",
                             )}
                         >
                             <input
@@ -87,6 +89,7 @@ export const ReportMessageField = ({ DATA, limits, control, register, errors }: 
                 type="textarea"
                 id="report-message"
                 label={DATA.labels.message}
+                mark="required"
                 icon={MessageSquare}
                 rows={5}
                 maxLength={limits.messageMax}

@@ -3,8 +3,9 @@
  * Lo promete el apartado 3.5 de los términos. Dura 30 días (Post::ANNOUNCED_DAYS) y no guarda nada en el navegador.
  */
 
+import HelpLink from "@/components/help-link"
 import { Lang } from "@/store/lang-store"
-import { Link, router } from "@inertiajs/react"
+import { router } from "@inertiajs/react"
 import { Megaphone } from "lucide-react"
 import { useState } from "react"
 
@@ -39,7 +40,7 @@ export const LegalNoticeBanner = ({ notices, lang }: { notices: LegalNotice[], l
             <Megaphone className="size-5 shrink-0" aria-hidden="true" />
             <span className="font-bold">{TEXT[lang].changed}</span>
             {notices.map(({ code, title }) => (
-                <Link key={code} href={route("legality.show", code)} className={`rounded font-semibold underline underline-offset-2 hover:opacity-80 ${FOCUS_RING}`}>{title}</Link>
+                <HelpLink key={code} href={route("legality.show", code)} className={`rounded font-semibold underline underline-offset-2 hover-tint ${FOCUS_RING}`}>{title}</HelpLink>
             ))}
         </aside>
     )
@@ -71,8 +72,8 @@ export const LegalAnnounceIconButton = ({ postId, title, until, lang }: { postId
             aria-pressed={until !== null}
             title={hint}
             className={`flex w-11 shrink-0 items-center justify-center rounded-xl border border-border transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60 ${FOCUS_RING} ${until
-                ? "bg-mizume-tertiary text-mizume-tertiary-foreground hover:bg-mizume-tertiary/85"
-                : "bg-mizume-fourthary text-mizume-fourthary-foreground hover:bg-item-active"}`}
+                ? "bg-mizume-tertiary text-mizume-tertiary-foreground hover-tint"
+                : "bg-mizume-fourthary text-mizume-fourthary-foreground hover-tint [--tint:10%]"}`}
         >
             <Megaphone size={16} aria-hidden="true" />
         </button>
@@ -96,7 +97,7 @@ export const LegalAnnounceButton = ({ postId, until, lang }: { postId: number, u
                 type="button"
                 onClick={toggle}
                 disabled={processing}
-                className={`inline-flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer hover:bg-mizume-tertiary/85 disabled:cursor-wait disabled:opacity-60 ${FOCUS_RING}`}
+                className={`inline-flex items-center gap-2 rounded-md bg-mizume-tertiary px-4 py-2 font-bold text-mizume-tertiary-foreground cursor-pointer hover-tint disabled:cursor-wait disabled:opacity-60 ${FOCUS_RING}`}
             >
                 <Megaphone className="size-4" aria-hidden="true" />
                 {until ? T.remove : T.announce}

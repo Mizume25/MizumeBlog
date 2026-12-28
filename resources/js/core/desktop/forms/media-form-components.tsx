@@ -4,6 +4,7 @@
 
 import FormField from "@/components/form-label"
 import HelpForms from "@/components/help-forms"
+import RequiredMark from "@/components/required-mark"
 import InputError from "@/components/input-error"
 import LangFields from "@/components/lang-fields"
 import { MEDIA_FORM_TYPE, MEDIA_PLACEHOLDERS } from "@/constants/media-form-constants"
@@ -140,12 +141,12 @@ interface MediaImageFieldProps {
  */
 const MediaImageField = ({ label, preview, register, error }: MediaImageFieldProps) => (
     <div className="flex w-full flex-1 flex-col items-center justify-center gap-3">
-        <label className="relative flex w-full min-h-80 flex-1 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-4 border-dotted border-white/50 bg-white/30 transition-opacity duration-150 hover:opacity-90 focus-within:ring-2 focus-within:ring-input-focus">
+        <label className="relative flex w-full min-h-80 flex-1 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-4 border-dotted border-white/50 bg-white/30 transition-colors duration-150 hover-tint focus-within:ring-2 focus-within:ring-input-focus">
             {preview ? (
                 <img src={preview} alt={label} className="absolute inset-0 h-full w-full object-contain" />
             ) : (
                 <>
-                    <span className="font-bold text-mizume-primary-foreground">{label}</span>
+                    <span className="font-bold text-mizume-primary-foreground">{label} <RequiredMark note="required" /></span>
                     <ImageIcon className="font-bold text-mizume-primary-foreground" aria-hidden="true" />
                 </>
             )}

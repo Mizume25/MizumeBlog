@@ -3,6 +3,7 @@
  * Las explicaciones van en el acordeón «Ayuda» (WORK_DETAILS.form.notes).
  */
 
+import { AppSelectField } from "@/components/app-select"
 import FormField from "@/components/form-label"
 import InputError from "@/components/input-error"
 import { DETAILS_BY_MEDIUM, detailLabel, MEDIUM_STATES, TEXT_DETAILS, WORK_DETAILS, WORK_LINKS } from "@/constants/work-details-constants"
@@ -34,18 +35,22 @@ export const WorkDetailsFields = ({ control, register, errors, lang }: WorkDetai
             <legend className={`${TITLE} float-left`}><ListPlus className="size-5" aria-hidden="true" />{T.form.details}</legend>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {fields.map((field) => {
-                    const shared = {
-                        id: `details-${field}`,
+                    const base = {
                         label: detailLabel(field, medium, lang),
                         className: "flex min-w-0 flex-col gap-1",
                         labelClass: "text-secondary text-sm font-bold",
-                        // shouldUnregister: al cambiar de medio, el valor de un campo que ya no se ve no bloquea el envío
-                        ...register(`details.${field}`, { shouldUnregister: true }),
-                        error: errors.details?.[field]?.message,
                     }
 
                     if (field === "state") {
-                        return <FormField key={field} type="select" {...shared} options={[{ value: "", label: T.form.no_state }, ...MEDIUM_STATES.map((value) => ({ value, label: T.states[value] }))]} />
+                        return <AppSelectField key={field} {...base} control={control} name="details.state" size="sm" shouldUnregister options={[{ value: "", label: T.form.no_state }, ...MEDIUM_STATES.map((value) => ({ value, label: T.states[value] }))]} />
+                    }
+
+                    const shared = {
+                        ...base,
+                        id: `details-${field}`,
+                        // shouldUnregister: al cambiar de medio, el valor de un campo que ya no se ve no bloquea el envío
+                        ...register(`details.${field}`, { shouldUnregister: true }),
+                        error: errors.details?.[field]?.message,
                     }
 
                     return TEXT_DETAILS.includes(field)
@@ -109,7 +114,7 @@ export const WorkLinksField = ({ control, register, errors, lang }: WorkDetailsF
                                     onClick={() => remove(i)}
                                     aria-label={`${T.remove} ${i + 1}`}
                                     title={T.remove}
-                                    className={`shrink-0 rounded-md bg-btn-danger p-2 text-btn-danger-foreground cursor-pointer hover:bg-btn-danger/85 ${FOCUS_RING}`}
+                                    className={`shrink-0 rounded-md bg-btn-danger p-2 text-btn-danger-foreground cursor-pointer hover-tint ${FOCUS_RING}`}
                                 >
                                     <Trash2 className="size-4" aria-hidden="true" />
                                 </button>

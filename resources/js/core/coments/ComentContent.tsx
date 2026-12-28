@@ -99,7 +99,7 @@ const content = (coments: CommentRecord[], onDelete: OnDelete, onCreate: OnCreat
 
                     return (
                         <div key={comment.id} className="space-y-2">
-                            <div className="flex gap-4 p-4 rounded-md bg-mizume-fourthary hover:bg-item-active transition-colors duration-300 border border-card-border/50">
+                            <div className="flex gap-4 p-4 rounded-md bg-mizume-fourthary hover-tint [--tint:10%] transition-colors duration-300 border border-card-border/50">
 
 
                                 <ComentProfile avatar={comment.user.avatar} />

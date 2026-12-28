@@ -3,6 +3,8 @@
  * Misma estructura que la de claims: filtros, tabla en tablet/desktop y tarjetas en mobile.
  */
 
+import AppCheckbox from "@/components/app-checkbox"
+import AppSelect from "@/components/app-select"
 import { BlocTurtleMessage } from "@/blocs/bloc-turtle"
 import { BlocSelectTabs, BlocTabs } from "@/blocs/bloc-manage-info"
 import { Button } from "@/components/animate-ui/components/buttons/button"
@@ -124,20 +126,16 @@ export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter,
                     />
                 </div>
 
-                <label className="col-span-2 @2xl:col-span-4 @5xl:col-span-1 bg-input-border rounded-md p-1">
-                    <span className="sr-only">{TEXT.reasonFilter}</span>
-                    <select
-                        value={reason}
-                        onChange={(e) => onReason(e.target.value as ReportReasonType | "")}
-                        className="h-10 w-full rounded-md bg-input px-2 text-input-foreground outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-                    >
-                        <option value="">{TEXT.allReasons}</option>
-                        {REPORT_REASONS.map((r) => <option key={r} value={r}>{REPORT_REASON_TEXT[lang][r].label}</option>)}
-                    </select>
-                </label>
+                <AppSelect
+                    label={TEXT.reasonFilter}
+                    options={[{ value: "", label: TEXT.allReasons }, ...REPORT_REASONS.map((r) => ({ value: r, label: REPORT_REASON_TEXT[lang][r].label }))]}
+                    value={reason}
+                    onChange={onReason}
+                    className="col-span-2 @2xl:col-span-4 @5xl:col-span-1"
+                />
 
                 <label className="col-span-2 @2xl:col-span-4 @5xl:order-last @5xl:col-span-5 flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-mizume-primary-foreground">
-                    <input type="checkbox" checked={awaiting} onChange={(e) => onAwaiting(e.target.checked)} className="size-4 shrink-0 cursor-pointer" />
+                    <AppCheckbox checked={awaiting} onChange={onAwaiting} />
                     {TEXT.awaiting}
                 </label>
 
@@ -166,7 +164,7 @@ export function ReportsTable({ reports, DATA, lang, search, setSearch, onFilter,
                         </thead>
                         <tbody className="divide-y divide-border/50">
                             {reports.map((report) => (
-                                <tr key={report.id} className="hover:bg-accent/20 transition-colors">
+                                <tr key={report.id} className="hover-tint [--tint:10%] transition-colors">
                                     <td className="px-4 xl:px-5 py-4"><ReportReasonBadge reason={report.reason} lang={lang} /></td>
                                     <td className="px-4 xl:px-5 py-4"><ReportTarget report={report} DATA={DATA} /></td>
                                     <td className="px-4 xl:px-5 py-4">

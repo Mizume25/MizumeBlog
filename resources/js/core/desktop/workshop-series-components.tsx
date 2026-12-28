@@ -16,7 +16,7 @@ import { FormEvent } from "react"
 type Text = DATA_SERIES_TYPE["index"]
 
 const RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
-const BTN = `flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-bold transition-opacity hover:opacity-85 ${RING}`
+const BTN = `flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-bold transition-colors hover-tint ${RING}`
 
 interface SeriesFilterProps {
     search: string

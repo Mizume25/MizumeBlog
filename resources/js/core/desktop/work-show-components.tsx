@@ -1,3 +1,4 @@
+import AppSelect from "@/components/app-select"
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Link } from '@inertiajs/react';
 
@@ -10,7 +11,7 @@ import { useEffect, useState } from 'react';
 import { TurtleService } from '@/custom/services';
 
 /** Types */
-import { Author, MediaCredit, Paginated, PostLocales, PostRecord, SeriesGroup, User, UserType, WorkRecord } from '@/types/definitions';
+import { Author, MediaCredit, Paginated, PostLocales, PostRecord, SeriesGroup, UserType, WorkRecord } from '@/types/definitions';
 import { ValueOrder } from '@/lib/order';
 import { ArticleProps, PageProgressProps, PostManageTab, WorkCommunity } from '@/types/custom/work-show-types';
 import { Nodo } from '@/services/MarkdownService';
@@ -31,27 +32,17 @@ import { BlogShowSidebarContent } from '@/layouts/app/blog-show-components';
 import { BlocLabel } from '@/blocs/bloc-filter';
 import { Button as UIButton } from '@/components/ui/button';
 import RevertButton from '@/components/revert-buttono';
-import { Button } from '@/components/animate-ui/components/buttons/button';
 import { FlipWork } from '@/components/flip-work';
 import { MOVE } from '@/lib/motion';
 import LocaleBadges from '@/components/locale-badges';
 import UnmoderatedNotice from '@/components/unmoderated-notice';
-import {
-    ListBox,
-    ListBoxItem,
-    Popover,
-    SelectionIndicator,
-    SelectValue,
-} from '@animate-ui/react/primitives/react-aria';
 import { BlocTabs } from '@/blocs/bloc-manage-info';
 import { BlocTurtleMessage } from '@/blocs/bloc-turtle';
 import { cn, PaginatedText } from '@/lib/utils';
 
-// Select y Button no los exporta animate-ui: vienen de react-aria-components
-import { Button as AriaButton, Select } from 'react-aria-components';
 
 /** Iconos */
-import { Calendar, FilterIcon, RotateCcw, ArrowLeft, RotateCw, Search, UserCircle2, Download, Plus, NotebookText, Users, UserPlus, Send, PenLine, Pencil, Library } from 'lucide-react';
+import { Calendar, FilterIcon, RotateCcw, ArrowLeft, Search, UserCircle2, Download, Plus, NotebookText, Users, UserPlus, Send, PenLine, Pencil, Library } from 'lucide-react';
 
 /**
  * Barra de progreso de lectura del post por secciones.
@@ -544,7 +535,7 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
                             </div>
                             {work.cover_credit && <CoverCredit credit={work.cover_credit} label={DATA.header.cover_credit} />}
                             {work.external_source?.url && (
-                                <a href={work.external_source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100">
+                                <a href={work.external_source.url} target="_blank" rel="noopener noreferrer" className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100 hover-tint">
                                     {DATA.header.source(work.external_source.name)} <span aria-hidden="true">↗</span>
                                 </a>
                             )}
@@ -556,7 +547,7 @@ export const WorkShowHeader = ({ work, WORK, collapsed, community, role, DATA }:
                             )}
                             <WorkSynonyms synonyms={work.synonyms ?? []} TEXT={DATA.header.synonyms} />
                             <WorkFacts work={work} />
-                            <Link href={route('claims.create', { work: work.id })} className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100">
+                            <Link href={route('claims.create', { work: work.id })} className="text-xs text-mizume-secondary-foreground underline underline-offset-2 opacity-90 hover:opacity-100 hover-tint">
                                 {DATA.header.claim}
                             </Link>
                         </div>
@@ -600,27 +591,27 @@ const WorkGroups = ({ groups, workId, TEXT }: {
                     <h2 className="border-b-2 text-lg font-bold italic">
                         {/* El segundo grupo siempre es un universo; el primero, si contiene series */}
                         {index > 0 || group.series.length > 0 ? TEXT.universe : TEXT.series}:{" "}
-                        <Link href={route('works.index', { series: group.id })} className="underline underline-offset-4 hover:opacity-80">{group.name}</Link>
+                        <Link href={route('works.index', { series: group.id })} className="underline underline-offset-4 hover-tint">{group.name}</Link>
                     </h2>
                     <ul className="flex flex-col gap-1 text-sm">
                         {group.works.map((w) => (
                             <li key={w.id} className="flex flex-wrap items-baseline gap-x-2">
                                 {w.id === workId
                                     ? <strong aria-current="page">{w.title}</strong>
-                                    : <Link href={route('works.show', w.slug)} className="underline underline-offset-2 hover:opacity-80">{w.title}</Link>}
+                                    : <Link href={route('works.show', w.slug)} className="underline underline-offset-2 hover-tint">{w.title}</Link>}
                                 <span className="opacity-85">{[mediums[w.medium], w.year].filter(Boolean).join(" · ")}</span>
                                 {w.id === workId && <span className="text-xs italic opacity-85">{TEXT.current}</span>}
                             </li>
                         ))}
                         {group.series.map((s) => (
                             <li key={`series-${s.id}`} className="flex flex-wrap items-baseline gap-x-2">
-                                <Link href={route('works.index', { series: s.id })} className="font-bold underline underline-offset-2 hover:opacity-80">{s.name}</Link>
+                                <Link href={route('works.index', { series: s.id })} className="font-bold underline underline-offset-2 hover-tint">{s.name}</Link>
                                 <span className="opacity-85">{TEXT.works(s.total)}</span>
                             </li>
                         ))}
                     </ul>
                     {group.total > group.works.length && (
-                        <Link href={route('works.index', { series: group.id })} className="self-start text-xs font-bold underline underline-offset-2 hover:opacity-80">{TEXT.all(group.total)}</Link>
+                        <Link href={route('works.index', { series: group.id })} className="self-start text-xs font-bold underline underline-offset-2 hover-tint">{TEXT.all(group.total)}</Link>
                     )}
                     </div>
                 </div>
@@ -634,7 +625,7 @@ const CoverCredit = ({ credit, label }: { credit: MediaCredit, label: string }) 
     <p className="text-xs text-mizume-secondary-foreground opacity-90">
         {label}:{" "}
         {credit.social_url
-            ? <a href={credit.social_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-100">{credit.artist}</a>
+            ? <a href={credit.social_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-100 hover-tint">{credit.artist}</a>
             : credit.artist}
     </p>
 )
@@ -662,7 +653,7 @@ const WorkSynonyms = ({ synonyms, TEXT }: { synonyms: string[], TEXT: DATA_WORK_
                 ))}
             </p>
             {synonyms.length > SYNONYMS_SHOWN && (
-                <button type="button" onClick={() => setAll(!all)} aria-expanded={all} aria-controls="work-synonyms" className="self-start text-xs font-bold underline underline-offset-2 hover:opacity-80">
+                <button type="button" onClick={() => setAll(!all)} aria-expanded={all} aria-controls="work-synonyms" className="self-start text-xs font-bold underline underline-offset-2 hover-tint">
                     {all ? TEXT.less : `${TEXT.all} (${synonyms.length})`}
                 </button>
             )}
@@ -695,7 +686,7 @@ const WorkFacts = ({ work }: { work: WorkRecord }) => {
                     <ul className="flex flex-wrap gap-x-3 gap-y-1">
                         {links.map((link) => (
                             <li key={link.url} className="min-w-0">
-                                <a href={link.url} target="_blank" rel="noopener nofollow" className="break-words underline underline-offset-2 hover:opacity-80">
+                                <a href={link.url} target="_blank" rel="noopener nofollow" className="break-words underline underline-offset-2 hover-tint">
                                     {link.label} <span aria-hidden="true">↗</span>
                                 </a>
                             </li>
@@ -707,7 +698,7 @@ const WorkFacts = ({ work }: { work: WorkRecord }) => {
     )
 }
 
-const HEADER_LINK = "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
+const HEADER_LINK = "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-bold transition-colors hover-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-focus"
 
 /** Publicadas, lectores y la más reciente */
 const WorkCommunityCard = ({ community, DATA }: { community: WorkCommunity, DATA: DATA_WORK_SHOW_TYPE }) => {
@@ -736,7 +727,7 @@ const WorkCommunityCard = ({ community, DATA }: { community: WorkCommunity, DATA
                 <p className="flex flex-wrap items-center gap-x-2 text-sm">
                     <Calendar aria-hidden className="size-4 shrink-0" />
                     <span className="font-bold">{TEXT.last}:</span>
-                    <Link href={community.last.url} prefetch className="underline underline-offset-2 hover:opacity-80">
+                    <Link href={community.last.url} prefetch className="underline underline-offset-2 hover-tint">
                         {community.last.date}{community.last.user && ` ${TEXT.by} ${community.last.user}`}
                     </Link>
                 </p>
@@ -832,53 +823,6 @@ const WorkContextAction = ({ role, ownPost, workSlug, seriesId, DATA }: WorkCont
     )
 }
 
-interface BlocSelectUserProps {
-    className: string,
-    user: User,
-    users: User[],
-    onUser: (v: number) => void
-}
-
-export const BlocSelectUser = ({ user, users, onUser, className }: BlocSelectUserProps) => {
-    return (
-        <div className={`${className}`}>
-            <h3 className='title'>Usuario</h3>
-            <div className='flex flex-col items-center justify-center gap-2 w-full'>
-
-                <Select
-                    aria-label={user.name}
-                    value={user.id}
-                    onChange={(key) => key && onUser(key as number)}
-                    className={`w-full`}
-                >
-                    <AriaButton className="w-full text-left capitalize bg-input text-input-foreground p-2 rounded-xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
-                        <SelectValue />
-                    </AriaButton>
-                    <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                        <ListBox className={`bg-popover text-popover-foreground p-2 rounded-xl`} >
-                            {users.map((user) => (
-                                <ListBoxItem key={user.uuid} id={user.id} textValue={user.name} className={`capitalize outline-none  py-2 bg-popover cursor-pointer  text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground`}>
-                                    {user.name}
-                                    <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                                </ListBoxItem>
-                            ))}
-                        </ListBox>
-                    </Popover>
-                </Select>
-                <Button variant={'accent'} className='w-full bg-btn-success text-btn-success-foreground hover:bg-btn-success-foreground hover:text-btn-success flex flex-row gap-2 p-4' >
-                    <RotateCw />
-                    Ver Post de {user.name}
-                </Button>
-                <Button variant={'accent'} className='w-full bg-btn-info text-btn-info-foreground hover:bg-btn-info-foreground hover:text-btn-info flex flex-row gap-2 p-4' >
-                    <UserCircle2 />
-                    Ver Perfil de {user.name}
-                </Button>
-            </div>
-
-        </div>
-    )
-}
-
 interface BlocTabsSelectProps {
     tab: PostManageTab,
     onTab: (v: PostManageTab) => void,
@@ -895,26 +839,15 @@ export const BlocTabsSelect = ({ tab, onTab, DATA, className }: BlocTabsSelectPr
 
     return (
         <div className={className}>
-            <Select
-                aria-label={LABELS[tab]}
+            <AppSelect
+                label={LABELS[tab]}
+                options={DATA.postManage.POST_TABS.map((key) => ({ value: key, label: LABELS[key] }))}
                 value={tab}
-                onChange={(key) => key && onTab(key as PostManageTab)}
+                onChange={onTab}
+                size="sm"
                 className="w-full"
-            >
-                <AriaButton className="w-full text-left capitalize bg-input text-input-foreground p-2 rounded-xl cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-input-focus">
-                    <SelectValue />
-                </AriaButton>
-                <Popover placement="bottom start" offset={4} className="w-(--trigger-width)">
-                    <ListBox className="bg-popover text-popover-foreground p-2 rounded-xl">
-                        {DATA.postManage.POST_TABS.map((key) => (
-                            <ListBoxItem key={key} id={key} textValue={LABELS[key]} className="capitalize outline-none py-2 bg-popover cursor-pointer text-item-foreground flex flex-row-reverse justify-center items-center data-focused:bg-item-hover data-selected:text-item-active-foreground">
-                                {LABELS[key]}
-                                <SelectionIndicator animation="pop">✓</SelectionIndicator>
-                            </ListBoxItem>
-                        ))}
-                    </ListBox>
-                </Popover>
-            </Select>
+                triggerClassName="h-10"
+            />
         </div>
     )
 }
