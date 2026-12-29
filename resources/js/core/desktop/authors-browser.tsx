@@ -47,7 +47,7 @@ export const AuthorsBrowser = ({ paginated, filters, options, canEdit = false, c
 
     return (
         <>
-            <BlocContent title={DATA.main_title}>
+            <BlocContent>
                 <BlocMain>
                     <div className="w-full grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] items-stretch gap-4">
                         {/* 1. Slider */}

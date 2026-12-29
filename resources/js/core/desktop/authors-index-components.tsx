@@ -11,7 +11,7 @@ interface AuthorsIndexProps {
 
 export const AuthorsMain = ({ children }: AuthorsIndexProps) => {
     return (
-        <div className="mx-auto grid w-full max-w-page grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-panel md:grid-cols-1 xl:grid-cols-3">
+        <div className="mx-auto grid w-full grid-cols-1 gap-8 rounded-2xl bg-mizume-primary p-panel md:grid-cols-1 xl:grid-cols-3">
             {children}
         </div>
     )

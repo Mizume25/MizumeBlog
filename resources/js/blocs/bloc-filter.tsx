@@ -6,13 +6,11 @@ import { LucideIcon } from "lucide-react"
 
 interface BlocContentProps {
     children: React.ReactNode,
-    title: string
 }
 
-export const BlocContent = ({ children , title} : BlocContentProps) => {
+export const BlocContent = ({ children} : BlocContentProps) => {
     return (
         <>
-            <h2 className="title">{title}</h2>
             <div className="mx-auto w-full max-w-page rounded-2xl bg-mizume-primary text-mizume-primary-foreground p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 *:min-w-0">
                 {children}
             </div>

@@ -60,7 +60,7 @@ export const WorksBrowser = ({ paginated, tags, filters, series, options, action
     return (
         <>
             <AdultNotice />
-            <BlocContent title={DATA.main_title}>
+            <BlocContent>
                 {/* Izquierda: qué se busca (texto y etiquetas). Derecha: cómo se acota y se ordena, y las acciones */}
                 <BlocTopLeft>
 
